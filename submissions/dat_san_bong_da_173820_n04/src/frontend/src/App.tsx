@@ -15,6 +15,7 @@ const ResetPasswordPage = lazy(() =>
 );
 const BookingPage = lazy(() => import("./pages/player/BookingPage.tsx").then((m) => ({ default: m.BookingPage })));
 const BookingField = lazy(() => import("./pages/player/BookingField.tsx").then((m) => ({ default: m.BookingField })));
+const MatchPage = lazy(() => import("./pages/player/MatchPage.tsx").then((m) => ({ default: m.MatchPage })));
 const ProfilePage = lazy(() => import("./pages/player/ProfilePage.tsx").then((m) => ({ default: m.ProfilePage })));
 const CheckoutPage = lazy(() => import("./pages/player/CheckoutPage.tsx").then((m) => ({ default: m.CheckoutPage })));
 const PaymentResultPage = lazy(() =>
@@ -53,8 +54,8 @@ function App() {
           <Route path="/booking/:fieldId" element={<BookingField />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/booking" element={<BookingPage />} />
+          <Route path="/match" element={<MatchPage />} />
           {/* Nhánh 3 (Giải đấu) tạm hoãn trong bản Demo */}
-          <Route path="/match" element={<Navigate to="/" replace />} />
           <Route path="/team" element={<Navigate to="/" replace />} />
           <Route path="/leagues" element={<Navigate to="/" replace />} />
           <Route path="/register" element={<RegisterPage />} />

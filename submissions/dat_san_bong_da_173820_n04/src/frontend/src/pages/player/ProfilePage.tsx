@@ -7,7 +7,7 @@ import {
 } from "../../features/account";
 import { PlayerNavBar } from "../../layouts/player/PlayerNavBar";
 import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { getPlayerBookings, topUpWallet, updatePlayerProfile } from "../../features/account/api/account.api";
 import { createPitchReview } from "@/features/venue/api/venueApi";
 import {
@@ -27,6 +27,7 @@ const formatCurrency = (amount: number): string =>
   `${Math.round(amount || 0).toLocaleString("vi-VN")}đ`;
 
 export function ProfilePage() {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user, checkAuth } = useAuthContext();
   const { userInfo, loadingUser, userError } = usePlayerProfile();
@@ -214,10 +215,19 @@ export function ProfilePage() {
           </div>
         ) : userError || !userInfo ? (
           <div className="flex items-center justify-center py-20">
-            <div className="text-red-500 text-lg font-semibold bg-white/10 px-6 py-4 rounded-xl border border-white/20">
-              {userError === "Unauthenticated"
-                ? "Bạn cần đăng nhập để xem thông tin tài khoản."
-                : userError || "Không thể tải thông tin tài khoản."}
+            <div className="flex flex-col items-center gap-4 text-center bg-white/10 px-6 py-5 rounded-xl border border-white/20">
+              <div className="text-red-200 text-lg font-semibold">
+                {userError === "Unauthenticated" || !userError
+                  ? "Bạn cần đăng nhập để xem thông tin tài khoản."
+                  : userError}
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate("/login")}
+                className="rounded-lg bg-[#F8B416] px-5 py-2 text-sm font-bold text-white hover:bg-[#e09e10] transition"
+              >
+                Đăng nhập ngay
+              </button>
             </div>
           </div>
         ) : (

@@ -458,7 +458,7 @@ export function PitchManagementTab() {
         </section>
       )}
 
-      {selectedVenueId && venueFormMode === null && pitchFormMode === null && (
+      {selectedVenueId && Number.isFinite(Number(selectedVenueId)) && venueFormMode === null && pitchFormMode === null && (
         <ServiceManagementPanel venueId={Number(selectedVenueId)} />
       )}
 

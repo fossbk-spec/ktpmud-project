@@ -343,7 +343,7 @@ export const CheckoutPage = () => {
         <div className="space-y-3">
           <Button
             onClick={handleSubmitDepositReport}
-            disabled={isSubmitting}
+            disabled={isSubmitting || countdownText === "Đã hết hạn giữ chỗ"}
             className="flex w-full items-center justify-center gap-2 py-3 text-base"
           >
             {isSubmitting ? (
@@ -351,6 +351,8 @@ export const CheckoutPage = () => {
                 <Loader2 className="h-5 w-5 animate-spin" />
                 Đang gửi xác nhận cọc...
               </>
+            ) : countdownText === "Đã hết hạn giữ chỗ" ? (
+              "Đã hết hạn giữ chỗ — vui lòng đặt lại sân"
             ) : (
               <>
                 <Send className="h-4 w-4" />

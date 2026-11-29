@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { CircleUserRound } from "lucide-react";
+import { CircleUserRound, Menu, X } from "lucide-react";
 import logoImage from "../../assets/icons/soccer-booker-logo.svg";
 import { logoutUser } from "../../features/auth/api/authApi";
 import { useAuthContext } from "../../features/auth/hooks/useAuthContext";
@@ -12,6 +12,7 @@ export function PlayerNavBar() {
   const location = useLocation();
   const { user, isAuthenticated, logout, checkAuth } = useAuthContext(); // GIỮ INCOMING + HOÀN TRỘN checkAuth của HEAD
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [prevAvatar, setPrevAvatar] = useState(user?.avatar);
   const [hasAvatarError, setHasAvatarError] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
@@ -46,6 +47,7 @@ export function PlayerNavBar() {
   const navItems = [
     { label: "Trang chủ", path: "/" },
     { label: "Đặt sân", path: "/booking" },
+    { label: "Ghép kèo", path: "/match" },
     { label: "Hồ sơ", path: "/profile" },
   ];
 
@@ -160,8 +162,45 @@ export function PlayerNavBar() {
               panelClassName="bg-[#005E2E]"
             />
           ) : null}
+
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white transition hover:bg-white/20 lg:hidden"
+            aria-label={isMobileMenuOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
       </div>
+
+      {isMobileMenuOpen && (
+        <nav
+          aria-label="Menu điều hướng di động"
+          className="border-t border-white/15 bg-[#005E2E] px-6 py-3 lg:hidden"
+        >
+          <div className="flex flex-col gap-1">
+            {navItems.map((item) => (
+              <button
+                key={item.path}
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  navigate(item.path);
+                }}
+                className={`rounded-lg px-3 py-2 text-left text-base font-semibold transition ${
+                  location.pathname === item.path
+                    ? "bg-white/15 text-[#84e30f]"
+                    : "text-white hover:bg-white/10"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </nav>
+      )}
 
       <LogoutConfirmModal
         isOpen={isLogoutModalOpen}

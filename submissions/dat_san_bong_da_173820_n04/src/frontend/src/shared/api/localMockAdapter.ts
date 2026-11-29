@@ -16,6 +16,7 @@ interface StoredUser {
   phoneNumber: string;
   password: string;
   role: "CLIENT" | "PITCH_OWNER";
+  walletBalance?: number;
   createdAt: string;
 }
 
@@ -150,6 +151,41 @@ interface StoredSlotBlock {
   reason: string;
 }
 
+export type MatchPostTeamSize = "5v5" | "7v7" | "11v11";
+export type MatchPostSkillLevel = "FUN" | "AVERAGE" | "GOOD" | "HARD";
+export type MatchPostCostSplit = "50_50" | "60_40" | "70_30" | "LOSER_PAYS" | "NEGOTIABLE";
+export type MatchPostStatus = "OPEN" | "MATCHED" | "CLOSED";
+
+export interface StoredMatchPostComment {
+  id: number;
+  authorUserId: number;
+  authorName: string;
+  contactPhone?: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface StoredMatchPost {
+  id: number;
+  authorUserId: number;
+  authorName: string;
+  teamName: string;
+  teamSize: MatchPostTeamSize;
+  venueId: number | null;
+  venueName: string;
+  hasBookedPitch: boolean;
+  matchDate: string;
+  timeRange: string;
+  skillLevel: MatchPostSkillLevel;
+  costSplit: MatchPostCostSplit;
+  contactPhone: string;
+  caption: string;
+  status: MatchPostStatus;
+  comments: StoredMatchPostComment[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface StaticDatabase {
   version: number;
   seq: {
@@ -162,6 +198,8 @@ interface StaticDatabase {
     service: number;
     log: number;
     notification: number;
+    matchPost: number;
+    matchPostComment: number;
   };
   users: StoredUser[];
   timeSlots: StoredTimeSlot[];
@@ -174,6 +212,7 @@ interface StaticDatabase {
   slotBlocks: StoredSlotBlock[];
   activityLogs: StoredActivityLog[];
   notifications: StoredNotification[];
+  matchPosts: StoredMatchPost[];
 }
 
 const DEFAULT_TIME_SLOTS: StoredTimeSlot[] = [
@@ -216,6 +255,182 @@ function makeSlotPrices(base5Or7: "5" | "7" | "11"): SlotPriceConfig[] {
   ];
 }
 
+function normalizeViText(input: string): string {
+  return input
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .trim();
+}
+
+const VN_PHONE_REGEX = /^0[35789]\d{8}$/;
+const VALID_TEAM_SIZES: MatchPostTeamSize[] = ["5v5", "7v7", "11v11"];
+const VALID_SKILL_LEVELS: MatchPostSkillLevel[] = ["FUN", "AVERAGE", "GOOD", "HARD"];
+const VALID_COST_SPLITS: MatchPostCostSplit[] = ["50_50", "60_40", "70_30", "LOSER_PAYS", "NEGOTIABLE"];
+const VALID_MATCH_STATUSES: MatchPostStatus[] = ["OPEN", "MATCHED", "CLOSED"];
+
+function createDefaultMatchPosts(today: string, nowIso: string): StoredMatchPost[] {
+  const tomorrow = new Date(Date.now() + 24 * 3600 * 1000).toISOString().slice(0, 10);
+  const twoDaysLater = new Date(Date.now() + 2 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+  return [
+    {
+      id: 1,
+      authorUserId: 2,
+      authorName: "Đội Giao Lưu Bách Khoa",
+      teamName: "Đội Giao Lưu Bách Khoa",
+      teamSize: "7v7",
+      venueId: 1,
+      venueName: "Cụm Sân Bóng Đá Bách Khoa",
+      hasBookedPitch: true,
+      matchDate: today,
+      timeRange: "17:30 - 19:00",
+      skillLevel: "AVERAGE",
+      costSplit: "50_50",
+      contactPhone: "0900000101",
+      caption:
+        "Tối nay 17h30 team mình đã chốt sân 7A Bách Khoa, cần tìm 1 đối mềm trung bình giao lưu vui vẻ, đá sạch không vào bóng thô bạo. Anh em nào rảnh alo hoặc comment nhận kèo nhé!",
+      status: "OPEN",
+      comments: [
+        {
+          id: 1,
+          authorUserId: 1,
+          authorName: "Thành viên 202414021",
+          contactPhone: "0900000109",
+          message: "Bên mình đủ 7 người trình trung bình, giữ kèo giúp mình nhé!",
+          createdAt: nowIso,
+        },
+      ],
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
+    {
+      id: 2,
+      authorUserId: 1,
+      authorName: "CLB Phủi Cầu Giấy",
+      teamName: "CLB Phủi Cầu Giấy",
+      teamSize: "7v7",
+      venueId: 3,
+      venueName: "Sân Bóng Thành Phát",
+      hasBookedPitch: true,
+      matchDate: tomorrow,
+      timeRange: "19:00 - 20:30",
+      skillLevel: "GOOD",
+      costSplit: "60_40",
+      contactPhone: "0900000102",
+      caption:
+        "Tìm đối trình Khá đá sân Thành Phát Hoàng Minh Giám tối mai. Team mình anh em văn phòng rèn thể lực, chia sân 60/40 hoặc thỏa thuận thêm nước uống.",
+      status: "OPEN",
+      comments: [],
+      createdAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
+      updatedAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
+    },
+    {
+      id: 3,
+      authorUserId: 2,
+      authorName: "Đội Bóng Công Nghệ 04",
+      teamName: "Đội Bóng Công Nghệ 04",
+      teamSize: "5v5",
+      venueId: 4,
+      venueName: "Sân Bóng Đông Đô",
+      hasBookedPitch: false,
+      matchDate: tomorrow,
+      timeRange: "20:30 - 22:00",
+      skillLevel: "FUN",
+      costSplit: "50_50",
+      contactPhone: "0900000103",
+      caption:
+        "Nhóm sinh viên 5 người cần tìm đối đá sân 5 khu Cầu Giấy (Đông Đô hoặc lân cận). Chưa đặt sân, có đối chốt là tụi mình bấm đặt sân ngay!",
+      status: "OPEN",
+      comments: [],
+      createdAt: new Date(Date.now() - 5 * 3600 * 1000).toISOString(),
+      updatedAt: new Date(Date.now() - 5 * 3600 * 1000).toISOString(),
+    },
+    {
+      id: 4,
+      authorUserId: 1,
+      authorName: "Team Giao Hữu Mỹ Đình",
+      teamName: "Team Giao Hữu Mỹ Đình",
+      teamSize: "11v11",
+      venueId: 5,
+      venueName: "Sân Bóng Đại học Thủy Lợi",
+      hasBookedPitch: true,
+      matchDate: twoDaysLater,
+      timeRange: "16:00 - 17:30",
+      skillLevel: "HARD",
+      costSplit: "70_30",
+      contactPhone: "0900000104",
+      caption:
+        "Kèo 11 người sân Thủy Lợi chiều cuối tuần chuẩn bị giải phong trào. Cần đối cứng có tổ chức, chia 70/30 hoặc thua trả nước.",
+      status: "OPEN",
+      comments: [
+        {
+          id: 2,
+          authorUserId: 2,
+          authorName: "FC Sinh Viên Đống Đa",
+          contactPhone: "0900000105",
+          message: "Team mình đang tập 11 người, xin phép ghép kèo thử sức ạ.",
+          createdAt: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
+        },
+      ],
+      createdAt: new Date(Date.now() - 8 * 3600 * 1000).toISOString(),
+      updatedAt: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
+    },
+    {
+      id: 5,
+      authorUserId: 2,
+      authorName: "FC Sinh Viên Đống Đa",
+      teamName: "FC Sinh Viên Đống Đa",
+      teamSize: "7v7",
+      venueId: 6,
+      venueName: "Sân Bóng 69 Hoàng Cầu",
+      hasBookedPitch: true,
+      matchDate: today,
+      timeRange: "20:30 - 22:00",
+      skillLevel: "AVERAGE",
+      costSplit: "LOSER_PAYS",
+      contactPhone: "0900000105",
+      caption:
+        "Kèo vui có thưởng cuối tuần tại 69 Hoàng Cầu, đã có sân 20h30. Đã chốt được đối rồi nhé anh em!",
+      status: "MATCHED",
+      comments: [
+        {
+          id: 3,
+          authorUserId: 1,
+          authorName: "Đội Bóng Khu Thanh Xuân",
+          contactPhone: "0900000106",
+          message: "Chốt kèo tối nay nhé bạn!",
+          createdAt: new Date(Date.now() - 9 * 3600 * 1000).toISOString(),
+        },
+      ],
+      createdAt: new Date(Date.now() - 12 * 3600 * 1000).toISOString(),
+      updatedAt: new Date(Date.now() - 9 * 3600 * 1000).toISOString(),
+    },
+    {
+      id: 6,
+      authorUserId: 1,
+      authorName: "Đội Bóng Khu Thanh Xuân",
+      teamName: "Đội Bóng Khu Thanh Xuân",
+      teamSize: "7v7",
+      venueId: 7,
+      venueName: "Sân Bóng Phòng Không - Không Quân",
+      hasBookedPitch: false,
+      matchDate: twoDaysLater,
+      timeRange: "17:30 - 19:00",
+      skillLevel: "GOOD",
+      costSplit: "NEGOTIABLE",
+      contactPhone: "0900000106",
+      caption:
+        "Tìm đối khu vực Lê Trọng Tấn - Thanh Xuân đá khung 17h30. Tiền sân thỏa thuận, ưu tiên đội đá giữ chân cho anh em đi làm.",
+      status: "OPEN",
+      comments: [],
+      createdAt: new Date(Date.now() - 16 * 3600 * 1000).toISOString(),
+      updatedAt: new Date(Date.now() - 16 * 3600 * 1000).toISOString(),
+    },
+  ];
+}
+
 function createInitialDb(): StaticDatabase {
   const today = new Date().toISOString().slice(0, 10);
   const nowIso = new Date().toISOString();
@@ -254,7 +469,7 @@ function createInitialDb(): StaticDatabase {
 
   return {
     version: DB_VERSION,
-    seq: { user: 3, venue: 11, pitch: 16, booking: 4, review: 3, comment: 3, service: 4, log: 4, notification: 3 },
+    seq: { user: 3, venue: 11, pitch: 16, booking: 4, review: 3, comment: 3, service: 4, log: 4, notification: 3, matchPost: 7, matchPostComment: 4 },
     users: [
       { id: 1, username: "Chủ sân Demo Bách Khoa", email: "owner@soccerbooker.vn", phoneNumber: "0912345678", password: "Demo@123", role: "PITCH_OWNER", createdAt: "2026-10-01T08:00:00.000Z" },
       { id: 2, username: "Khách hàng Demo", email: "client@soccerbooker.vn", phoneNumber: "0987654321", password: "Demo@123", role: "CLIENT", createdAt: "2026-10-05T09:30:00.000Z" },
@@ -454,6 +669,7 @@ function createInitialDb(): StaticDatabase {
         readAt: null,
       },
     ],
+    matchPosts: createDefaultMatchPosts(today, nowIso),
   };
 }
 
@@ -470,6 +686,17 @@ function loadDb(): StaticDatabase {
       const initial = createInitialDb();
       saveDb(initial);
       return initial;
+    }
+    if (!Array.isArray(parsed.matchPosts)) {
+      const today = new Date().toISOString().slice(0, 10);
+      const nowIso = new Date().toISOString();
+      parsed.matchPosts = createDefaultMatchPosts(today, nowIso);
+      parsed.seq = {
+        ...parsed.seq,
+        matchPost: parsed.seq?.matchPost ?? 7,
+        matchPostComment: parsed.seq?.matchPostComment ?? 4,
+      };
+      saveDb(parsed);
     }
     expireHoldsInPlace(parsed);
     return parsed;
@@ -696,8 +923,23 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
       avatarUrl: null,
       teamId: null,
       membershipPoints: 120,
-      walletBalance: 0,
+      walletBalance: currentUser.walletBalance ?? 0,
       createdAt: currentUser.createdAt,
+    });
+  }
+
+  if (method === "POST" && pathname === "/wallet/top-up") {
+    if (!currentUser) makeError(config, 401, "Vui lòng đăng nhập.");
+    const amount = Number(body.amount || 0);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      makeError(config, 400, "Số tiền nạp không hợp lệ.");
+    }
+    currentUser.walletBalance = (currentUser.walletBalance ?? 0) + amount;
+    saveDb(db);
+    return makeResponse(config, {
+      walletBalance: currentUser.walletBalance,
+      amount,
+      success: true,
     });
   }
 
@@ -800,7 +1042,108 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
 
   const playerServicesMatch = pathname.match(/^\/player\/venues\/(\d+)\/services$/);
   if (method === "GET" && playerServicesMatch) {
-    return makeResponse(config, []);
+    const venueId = Number(playerServicesMatch[1]);
+    return makeResponse(
+      config,
+      db.services.filter((s) => s.venueId === venueId && s.status === "ACTIVE"),
+    );
+  }
+
+  if (method === "POST" && pathname === "/player/bookings/recurring") {
+    if (!currentUser) makeError(config, 401, "Vui lòng đăng nhập để đặt sân.");
+    const pitchId = Number(body.pitchId);
+    const timeSlotId = Number(body.timeSlotId);
+    const startDate = String(body.startDate || body.bookingDate || "");
+    const endDate = String(body.endDate || startDate);
+    const pitch = db.pitches.find((p) => p.id === pitchId && p.isActive);
+    if (!pitch) makeError(config, 404, "Không tìm thấy sân bóng.");
+    const venue = db.venues.find((v) => v.id === pitch.venueId);
+    const ts = db.timeSlots.find((s) => s.timeSlotId === timeSlotId);
+    if (!ts) makeError(config, 400, "Khung giờ không hợp lệ.");
+
+    const activeStatuses = new Set(["PENDING", "WAITING_FOR_DEPOSIT", "CONFIRMED", "COMPLETED", "NO_SHOW"]);
+    const createdBookings: Array<Record<string, unknown>> = [];
+    const skippedOccurrences: string[] = [];
+    let cursor = new Date(`${startDate}T00:00:00Z`);
+    const limit = new Date(`${endDate}T00:00:00Z`);
+    let guard = 0;
+    while (cursor <= limit && guard < 12) {
+      const dateStr = cursor.toISOString().slice(0, 10);
+      const conflict = db.bookings.some(
+        (b) =>
+          b.pitchId === pitchId &&
+          b.bookingDate === dateStr &&
+          b.timeSlotId === timeSlotId &&
+          activeStatuses.has(b.status),
+      );
+      if (conflict) {
+        skippedOccurrences.push(dateStr);
+      } else {
+        const totalPrice = getSlotPriceForDate(pitch, ts.slotNumber, dateStr);
+        const depositAmount = Math.min(pitch.depositAmount || Math.round(totalPrice * 0.5), totalPrice);
+        const id = db.seq.booking++;
+        const bookingCode = `SB-${dateStr.replace(/-/g, "")}-${String(id).padStart(4, "0")}`;
+        const nowIso = new Date().toISOString();
+        const expiresAt = new Date(Date.now() + 4 * 3600 * 1000).toISOString();
+        const item: StoredBooking = {
+          id,
+          bookingCode,
+          userId: currentUser.id,
+          customerName: currentUser.username,
+          customerPhone: currentUser.phoneNumber,
+          customerEmail: currentUser.email,
+          pitchId,
+          bookingDate: dateStr,
+          timeSlotId,
+          totalPrice,
+          depositAmount,
+          status: "WAITING_FOR_DEPOSIT",
+          expiresAt,
+          bankName: "MB Bank",
+          accountNumber: "0389999888",
+          accountHolder: "CHU SAN DEMO SOCCER BOOKER",
+          transferInstruction: `COC ${bookingCode}`,
+          reportedAmount: null,
+          depositReportStatus: null,
+          clientMessage: null,
+          adminNote: "Đặt lịch định kỳ",
+          reviewed: false,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+        db.bookings.unshift(item);
+        createdBookings.push({
+          id,
+          bookingId: id,
+          bookingCode,
+          pitchId,
+          pitchName: pitch.name,
+          venueName: venue?.name ?? "",
+          bookingDate: dateStr,
+          startTime: ts.startTime,
+          endTime: ts.endTime,
+          totalPrice,
+          depositAmount,
+          status: item.status,
+          expiresAt,
+          bankName: item.bankName,
+          accountNumber: item.accountNumber,
+          accountHolder: item.accountHolder,
+          transferInstruction: item.transferInstruction,
+        });
+      }
+      cursor = new Date(cursor.getTime() + 7 * 24 * 3600 * 1000);
+      guard++;
+    }
+    if (createdBookings.length === 0) {
+      makeError(config, 409, "Tất cả các ngày định kỳ đều đã bị đặt.");
+    }
+    saveDb(db);
+    return makeResponse(config, {
+      bookings: createdBookings,
+      skippedOccurrences,
+      totalPrice: createdBookings.reduce((s, b) => s + Number(b.totalPrice || 0), 0),
+    }, 201);
   }
 
   // ==================== 4. PLAYER BOOKINGS & DEPOSIT REPORTS ====================
@@ -826,8 +1169,15 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     );
     if (conflict) makeError(config, 409, "Khung giờ này vừa có người khác đặt giữ chỗ.");
 
-    const totalPrice = getSlotPriceForDate(pitch, ts.slotNumber, bookingDate);
-    const depositAmount = Math.min(pitch.depositAmount || Math.round(totalPrice * 0.5), totalPrice);
+    const servicesTotal = Array.isArray(body.services)
+      ? (body.services as Array<{ serviceId: number; quantity: number }>).reduce((sum, item) => {
+          const svc = db.services.find((s) => s.id === Number(item.serviceId));
+          return sum + (svc ? svc.price * Number(item.quantity || 0) : 0);
+        }, 0)
+      : 0;
+    const basePrice = getSlotPriceForDate(pitch, ts.slotNumber, bookingDate);
+    const totalPrice = basePrice + servicesTotal;
+    const depositAmount = Math.min(pitch.depositAmount || Math.round(basePrice * 0.5), totalPrice);
     const id = db.seq.booking++;
     const bookingCode = `SB-${bookingDate.replace(/-/g, "")}-${String(id).padStart(4, "0")}`;
     const nowIso = new Date().toISOString();
@@ -1060,7 +1410,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     db.reviews.unshift(created);
     booking.reviewed = true;
     saveDb(db);
-    return makeResponse(config, created, 201);
+    return makeResponse(config, { ...created, rewardPoints: 10 }, 201);
   }
 
   const pitchReviewsMatch = pathname.match(/^\/pitches\/(\d+)\/reviews$/);
@@ -1251,7 +1601,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
   const adminServicesMatch = pathname.match(/^\/admin\/venues\/(\d+)\/services$/);
   if (method === "GET" && adminServicesMatch) {
     const venueId = Number(adminServicesMatch[1]);
-    return makeResponse(config, db.services.filter((s) => s.venueId === venueId || s.venueId === 1));
+    return makeResponse(config, db.services.filter((s) => s.venueId === venueId));
   }
   if (method === "POST" && adminServicesMatch) {
     const venueId = Number(adminServicesMatch[1]);
@@ -1267,6 +1617,26 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     db.services.push(item);
     saveDb(db);
     return makeResponse(config, item, 201);
+  }
+
+  const adminServiceItemMatch = pathname.match(/^\/admin\/services\/(\d+)$/);
+  if (method === "PUT" && adminServiceItemMatch) {
+    const serviceId = Number(adminServiceItemMatch[1]);
+    const item = db.services.find((s) => s.id === serviceId);
+    if (!item) makeError(config, 404, "Không tìm thấy dịch vụ.");
+    if (body.name) item.name = String(body.name);
+    if (body.description !== undefined) item.description = body.description ? String(body.description) : null;
+    if (body.price !== undefined) item.price = Number(body.price);
+    if (body.unit) item.unit = String(body.unit);
+    if (body.status === "ACTIVE" || body.status === "INACTIVE") item.status = body.status;
+    saveDb(db);
+    return makeResponse(config, item);
+  }
+  if (method === "DELETE" && adminServiceItemMatch) {
+    const serviceId = Number(adminServiceItemMatch[1]);
+    db.services = db.services.filter((s) => s.id !== serviceId);
+    saveDb(db);
+    return makeResponse(config, { success: true });
   }
 
   // ==================== 7. ADMIN BOOKINGS, SCHEDULES & STATS ====================
@@ -1362,10 +1732,27 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
         ? "COMPLETED"
         : raw === "NO_SHOW"
         ? "NO_SHOW"
+        : raw === "REJECTED"
+        ? "REJECTED"
         : "CANCELLED";
     if (booking.status === "CONFIRMED") {
       booking.depositReportStatus = "CONFIRMED";
       booking.expiresAt = null;
+    } else if (booking.status === "REJECTED") {
+      booking.depositReportStatus = "REJECTED";
+      booking.expiresAt = null;
+      db.notifications.unshift({
+        id: db.seq.notification++,
+        userId: booking.userId,
+        type: "DEPOSIT_REJECTED",
+        title: "Chủ sân từ chối xác nhận cọc",
+        message: `Đơn ${booking.bookingCode} bị từ chối${body.adminNote ? `: ${String(body.adminNote)}` : "."}`,
+        targetType: "BOOKING",
+        targetId: String(booking.id),
+        read: false,
+        createdAt: new Date().toISOString(),
+        readAt: null,
+      });
     }
     booking.adminNote = String(body.adminNote || booking.adminNote || "");
     booking.updatedAt = new Date().toISOString();
@@ -1539,6 +1926,190 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
       size,
       number: page,
     });
+  }
+
+  // ==================== 7.5. MATCH POSTS (FACEBOOK-STYLE FEED) ====================
+  if (method === "GET" && pathname === "/match-posts") {
+    const teamSize = params.get("teamSize")?.trim() || "";
+    const skillLevel = params.get("skillLevel")?.trim() || "";
+    const costSplit = params.get("costSplit")?.trim() || "";
+    const status = params.get("status")?.trim() || "";
+    const q = normalizeViText(params.get("q") || "");
+
+    const filtered = db.matchPosts
+      .filter((post) => {
+        if (teamSize && post.teamSize !== teamSize) return false;
+        if (skillLevel && post.skillLevel !== skillLevel) return false;
+        if (costSplit && post.costSplit !== costSplit) return false;
+        if (status && post.status !== status) return false;
+        if (q) {
+          const haystack = normalizeViText(
+            `${post.caption} ${post.venueName} ${post.authorName} ${post.teamName} ${post.timeRange} ${post.contactPhone}`,
+          );
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+    return makeResponse(config, filtered);
+  }
+
+  if (method === "POST" && pathname === "/match-posts") {
+    if (!currentUser) {
+      makeError(config, 401, "Vui lòng đăng nhập để đăng bài tìm kèo.");
+    }
+    const teamSize = String(body.teamSize || "") as MatchPostTeamSize;
+    const skillLevel = String(body.skillLevel || "") as MatchPostSkillLevel;
+    const costSplit = String(body.costSplit || "") as MatchPostCostSplit;
+    const venueName = String(body.venueName || "").trim();
+    const venueId = body.venueId ? Number(body.venueId) : null;
+    const hasBookedPitch = Boolean(body.hasBookedPitch);
+    const matchDate = String(body.matchDate || "").trim();
+    const timeRange = String(body.timeRange || "").trim();
+    const contactPhone = String(body.contactPhone || "").trim();
+    const caption = String(body.caption || "").trim();
+    const teamName = String(body.teamName || currentUser.username).trim();
+
+    if (!VALID_TEAM_SIZES.includes(teamSize)) {
+      makeError(config, 400, "Loại sân không hợp lệ (5v5, 7v7, 11v11).");
+    }
+    if (!venueName) {
+      makeError(config, 400, "Vui lòng chọn sân bóng hoặc nhập khu vực thi đấu.");
+    }
+    if (!matchDate || !timeRange) {
+      makeError(config, 400, "Vui lòng chọn ngày đá và khung giờ thi đấu.");
+    }
+    if (!VALID_SKILL_LEVELS.includes(skillLevel)) {
+      makeError(config, 400, "Trình độ không hợp lệ.");
+    }
+    if (!VALID_COST_SPLITS.includes(costSplit)) {
+      makeError(config, 400, "Hình thức chia tiền sân không hợp lệ.");
+    }
+    if (!VN_PHONE_REGEX.test(contactPhone)) {
+      makeError(config, 400, "Số điện thoại liên hệ không đúng định dạng Việt Nam (10 số, bắt đầu bằng 03/05/07/08/09).");
+    }
+    if (!caption) {
+      makeError(config, 400, "Vui lòng nhập nội dung bài đăng tìm kèo.");
+    }
+
+    const nowIso = new Date().toISOString();
+    const newPost: StoredMatchPost = {
+      id: db.seq.matchPost++,
+      authorUserId: currentUser.id,
+      authorName: currentUser.username,
+      teamName,
+      teamSize,
+      venueId,
+      venueName,
+      hasBookedPitch,
+      matchDate,
+      timeRange,
+      skillLevel,
+      costSplit,
+      contactPhone,
+      caption,
+      status: "OPEN",
+      comments: [],
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    db.matchPosts.unshift(newPost);
+    saveDb(db);
+    return makeResponse(config, newPost, 201);
+  }
+
+  const matchPostStatusMatch = pathname.match(/^\/match-posts\/(\d+)\/status$/);
+  if (method === "PATCH" && matchPostStatusMatch) {
+    if (!currentUser) {
+      makeError(config, 401, "Vui lòng đăng nhập để thực hiện thao tác này.");
+    }
+    const postId = Number(matchPostStatusMatch[1]);
+    const post = db.matchPosts.find((p) => p.id === postId);
+    if (!post) {
+      makeError(config, 404, "Không tìm thấy bài đăng tìm kèo.");
+    }
+    if (post.authorUserId !== currentUser.id) {
+      makeError(config, 403, "Chỉ tác giả bài đăng mới có quyền thay đổi trạng thái.");
+    }
+    const nextStatus = String(body.status || "") as MatchPostStatus;
+    if (!VALID_MATCH_STATUSES.includes(nextStatus)) {
+      makeError(config, 400, "Trạng thái bài đăng không hợp lệ.");
+    }
+    post.status = nextStatus;
+    post.updatedAt = new Date().toISOString();
+    saveDb(db);
+    return makeResponse(config, post);
+  }
+
+  const matchPostCommentMatch = pathname.match(/^\/match-posts\/(\d+)\/comments$/);
+  if (method === "POST" && matchPostCommentMatch) {
+    if (!currentUser) {
+      makeError(config, 401, "Vui lòng đăng nhập để bình luận nhận kèo.");
+    }
+    const postId = Number(matchPostCommentMatch[1]);
+    const post = db.matchPosts.find((p) => p.id === postId);
+    if (!post) {
+      makeError(config, 404, "Không tìm thấy bài đăng tìm kèo.");
+    }
+    const message = String(body.message || "").trim();
+    const contactPhone = body.contactPhone ? String(body.contactPhone).trim() : undefined;
+    if (!message) {
+      makeError(config, 400, "Vui lòng nhập nội dung bình luận.");
+    }
+    if (contactPhone && !VN_PHONE_REGEX.test(contactPhone)) {
+      makeError(config, 400, "Số điện thoại liên hệ không đúng định dạng Việt Nam.");
+    }
+
+    const nowIso = new Date().toISOString();
+    const newComment: StoredMatchPostComment = {
+      id: db.seq.matchPostComment++,
+      authorUserId: currentUser.id,
+      authorName: currentUser.username,
+      ...(contactPhone ? { contactPhone } : {}),
+      message,
+      createdAt: nowIso,
+    };
+
+    post.comments.push(newComment);
+    post.updatedAt = nowIso;
+
+    if (post.authorUserId !== currentUser.id) {
+      db.notifications.unshift({
+        id: db.seq.notification++,
+        userId: post.authorUserId,
+        type: "MATCH_COMMENT",
+        title: "Có đội bình luận nhận kèo",
+        message: `${currentUser.username} vừa bình luận vào bài tìm kèo tại ${post.venueName}.`,
+        targetType: "MATCH_POST",
+        targetId: String(post.id),
+        read: false,
+        createdAt: nowIso,
+        readAt: null,
+      });
+    }
+
+    saveDb(db);
+    return makeResponse(config, newComment, 201);
+  }
+
+  const matchPostDeleteMatch = pathname.match(/^\/match-posts\/(\d+)$/);
+  if (method === "DELETE" && matchPostDeleteMatch) {
+    if (!currentUser) {
+      makeError(config, 401, "Vui lòng đăng nhập để thực hiện thao tác này.");
+    }
+    const postId = Number(matchPostDeleteMatch[1]);
+    const index = db.matchPosts.findIndex((p) => p.id === postId);
+    if (index === -1) {
+      makeError(config, 404, "Không tìm thấy bài đăng tìm kèo.");
+    }
+    if (db.matchPosts[index].authorUserId !== currentUser.id) {
+      makeError(config, 403, "Chỉ tác giả bài đăng mới có quyền xóa bài viết.");
+    }
+    db.matchPosts.splice(index, 1);
+    saveDb(db);
+    return makeResponse(config, { success: true, id: postId });
   }
 
   // ==================== 8. NOTIFICATIONS ====================

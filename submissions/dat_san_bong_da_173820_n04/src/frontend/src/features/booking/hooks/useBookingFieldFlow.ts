@@ -408,12 +408,15 @@ export function useBookingFieldFlow(venueId: number, initialDate?: Date) {
         0,
       );
 
-      const pitchNameDisplay = selectedSlots.length > 1
-        ? `${selectedSlots[0].pitchName} và ${selectedSlots.length - 1} sân khác`
-        : selectedSlots[0].pitchName;
+      const sortedSlots = [...selectedSlots].sort((a, b) =>
+        a.startTime.localeCompare(b.startTime),
+      );
+      const pitchNameDisplay = sortedSlots.length > 1
+        ? `${sortedSlots[0].pitchName} và ${sortedSlots.length - 1} sân khác`
+        : sortedSlots[0].pitchName;
       const bDate = pendingBooking.bookingDate;
-      const sTime = selectedSlots[0].startTime;
-      const eTime = selectedSlots[selectedSlots.length - 1].endTime;
+      const sTime = sortedSlots[0].startTime;
+      const eTime = sortedSlots[sortedSlots.length - 1].endTime;
       const tPrice = pendingBooking.totalPrice;
 
       setShowConfirmModal(false);
