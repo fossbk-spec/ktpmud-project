@@ -43,8 +43,10 @@ flowchart LR
 **Yêu cầu:** Node.js 24 trở lên, npm, trình duyệt web. Máy cần Internet để cài dependencies lần đầu.
 
 ```bash
-git clone https://github.com/fossbk-spec/ktpmud-project.git
-cd ktpmud-project/submissions/linh_kien_31/src
+git clone https://github.com/tranlam592006-beep/ktpmud-project.git
+cd ktpmud-project
+git checkout submit/linh_kien-173820_n31
+cd submissions/linh_kien_173820_n31/src
 npm ci
 npm run dev
 ```
@@ -83,7 +85,7 @@ Bảng trên là **kế hoạch**, chưa khẳng định các tuần tương lai
 
 ## 6. Nhóm & tuân thủ
 
-- **Nhóm:** 31. Thành viên theo báo cáo của nhóm: `202414205`, `202414265`, `202414410` (MSSV). Không ghi họ tên đầy đủ trong bài nộp công khai.
+- **Nhóm:** 173820_n31 (lớp 173820, nhóm 31). Thành viên theo báo cáo của nhóm: `202414205`, `202414265`, `202414410` (MSSV). Không ghi họ tên đầy đủ trong bài nộp công khai.
 - **Quyền riêng tư:** Chỉ sử dụng dữ liệu minh họa/synthetic cho demo; không commit `.env`, `data/`, `backups/`, mật khẩu phát sinh, khóa API hay thông tin người dùng thật.
 - **Công cụ hỗ trợ:** ChatGPT được sử dụng để hỗ trợ rà soát và soạn tài liệu hướng dẫn nộp; nhóm chịu trách nhiệm đối chiếu mã nguồn, kết quả kiểm thử và nội dung.
 - **Dữ liệu lớn:** Không có bộ dữ liệu tải ngoài được khai báo cho bản demo hiện tại.
