@@ -3,7 +3,7 @@
 **Kỳ nộp:** Tuần 12 — kiểm thử & tích hợp · **Ngày ghi nhận:** 30/11/2026  
 **Sản phẩm:** Website tra cứu, mua bán và quản lý kho linh kiện điện tử  
 **Nguồn mã kiểm thử:** `src/tests/business.test.js` (Node.js Test Runner).  
-**Nguồn minh chứng mới:** ảnh chụp kết quả chạy lệnh `npm test` do thành viên nhóm cung cấp trong cuộc trò chuyện ngày 30/11/2026. **Ảnh gốc chưa được commit vào PR.**  
+**Nguồn minh chứng mới:** ảnh chụp kết quả chạy `npm test` và `npm run build` do thành viên nhóm cung cấp trong cuộc trò chuyện ngày 30/11/2026. **Ảnh gốc chưa được commit vào PR.**  
 **Nguồn tham chiếu lịch sử:** `src/docs/TEST-RESULTS.md` (kiểm thử bản bàn giao 26–27/10/2026).
 
 ## 1. Mục tiêu và phạm vi
@@ -14,17 +14,18 @@
 
 ## 2. Môi trường và cách chạy
 
-Lệnh được dùng: `npm test` tại thư mục mã nguồn. Mã nguồn định nghĩa script `test`: `node --test tests/*.test.js` trong `src/package.json`.
+Lệnh đã được nhóm chạy tại thư mục mã nguồn: `npm test` và `npm run build`. Mã nguồn định nghĩa script `test`: `node --test tests/*.test.js` và script `build`: `vite build --config frontend/vite.config.js` trong `src/package.json`.
 
 | Thuộc tính | Kết quả ghi nhận |
 |---|---|
 | Ngày | 30/11/2026 |
 | Người chạy | Thành viên Nhóm 31 (cung cấp ảnh Terminal) |
-| Nền tảng | Máy của thành viên; hệ điều hành và cấu hình cụ thể chưa được ghi nhận |
+| Nền tảng | Windows PowerShell (thấy trong ảnh build), cấu hình phần cứng chưa ghi nhận; ảnh `npm test` chưa ghi rõ hệ điều hành |
 | Node.js/npm | Phiên bản trong lần chạy chưa được ghi nhận (dự án yêu cầu Node.js >= 24) |
 | Bộ test | `src/tests/business.test.js` |
 | Database kiểm thử | Bộ test sử dụng CSDL thử theo cấu hình mã nguồn; không lấy dữ liệu thật |
-| CI GitHub | Không dùng kết quả `npm test` để suy ra CI nộp bài đã xanh |
+| Build production | **PASS (ảnh ngày 30/11)** — Vite v8.3.5, 1.570 modules transformed, `✓ built in 330ms`, tạo `frontend/dist/index.html`, CSS và JS |
+| CI GitHub | Không dùng kết quả `npm test`/`npm run build` cục bộ để suy ra CI nộp bài đã xanh |
 
 ## 3. Tổng hợp kết quả Test Report v1
 
@@ -35,9 +36,22 @@ Lệnh được dùng: `npm test` tại thư mục mã nguồn. Mã nguồn đ�
 | Tỷ lệ đạt của **31 ca hiển thị** | **31/31 = 100%** |
 | Phạm vi | Backend/API/DB và nghiệp vụ được kiểm bằng bộ Node.js Test Runner |
 | Lỗi mới quan sát trên ảnh | Chưa thấy |
+| Build production (`npm run build`) | **PASS** — Vite 8.3.5; 1.570 module; hoàn thành trong 330 ms theo ảnh Terminal |
 | Độ bao phủ dòng/nhánh hoặc ≥ 60% module | **Chưa đo**, không được suy ra từ 31/31 PASS |
 
-### 3.1. Kết quả từng ca
+### 3.1. Kiểm tra build frontend production
+
+Ảnh Terminal ngày 30/11/2026 cho thấy lệnh `npm run build` trả về `✓ built in 330ms` và quay lại dấu nhắc PowerShell, không có lỗi. Đầu ra được hiển thị:
+
+| Đầu ra | Kích thước | Gzip theo Vite |
+|---|---:|---:|
+| `frontend/dist/index.html` | 0,41 kB | 0,30 kB |
+| `frontend/dist/assets/index-*.css` | 14,11 kB | 3,99 kB |
+| `frontend/dist/assets/index-*.js` | 279,40 kB | 85,14 kB |
+
+**Diễn giải:** Build thành công xác nhận frontend biên dịch được ở cấu hình hiện tại, nhưng **chưa chứng minh giao diện hoạt động đúng trong trình duyệt hay deployment Render ổn định**. Các thông số này chỉ là kết quả một lần build cục bộ, không phải benchmark hiệu năng hệ thống.
+
+### 3.2. Kết quả từng ca
 
 Các tên trường hợp kiểm thử dưới đây được đối chiếu trực tiếp với `src/tests/business.test.js`; trạng thái PASS lấy từ dấu ✓ tương ứng trên ảnh kết quả mà nhóm gửi.
 
@@ -75,7 +89,7 @@ Các tên trường hợp kiểm thử dưới đây được đối chiếu tr�
 | TC30 | Transaction, sao lưu và đồng thời | Concurrent add-to-cart increments instead of losing updates | PASS |
 | TC31 | Transaction, sao lưu và đồng thời | File database survives close and reopen; exclusive data lock works | PASS |
 
-### 3.2. Ý nghĩa nghiệp vụ của kết quả
+### 3.3. Ý nghĩa nghiệp vụ của kết quả
 
 - **Tài khoản và bảo mật:** Chặn đăng ký vai trò chủ, truy cập sai quyền và truy cập dữ liệu đơn/BOM của người khác; kiểm tra khóa tài khoản, thu hồi quyền, CSRF và origin.
 - **Mua hàng:** Kiểm tra giữ hàng khi đặt, không trừ tồn vật lý trước xuất kho, chống tạo đơn trùng, giá đơn bất biến, không hủy đơn đã xác nhận.
@@ -89,7 +103,7 @@ Các tên trường hợp kiểm thử dưới đây được đối chiếu tr�
 | Backend/API và nghiệp vụ DB | **PASS trong 31 ca mới** | Ảnh log ngày 30/11 |
 | Giao diện End-to-End trên trình duyệt | **Chưa chạy lại theo bằng chứng mới** | Tài liệu tháng 10 có ghi nhận Chromium headless, không coi là kết quả của lần chạy 30/11 |
 | Cài đặt theo README trên máy sạch | **Chưa có bằng chứng** | Cần thử `npm ci`, khởi chạy `npm run dev` |
-| Build frontend | **Chưa có bằng chứng mới** | Chạy `npm run build`; lưu log |
+| Build frontend production | **PASS (ảnh ngày 30/11)** | Vite 8.3.5; 1.570 module; `✓ built in 330ms`; không thay thế kiểm thử UI/E2E |
 | Rà soát Audit Trail / logging | **Có ca liên quan PASS**, chưa nghiệm thu thủ công | TC24; kiểm chứng nhật ký thay đổi giá, quyền và đơn |
 | Test độ bao phủ ≥60% module cốt lõi | **Chưa đo** | Cần công bố danh sách module cốt lõi và phương pháp đo |
 | Kiểm thử nhiều trình duyệt / kích cỡ | **Chưa có bằng chứng mới** | Chrome, Edge, Firefox; desktop và mobile |
@@ -98,12 +112,12 @@ Các tên trường hợp kiểm thử dưới đây được đối chiếu tr�
 ## 5. Lỗi, rủi ro và giới hạn
 
 1. Không quan sát thấy dòng báo FAIL trong 31 test đã chụp; điều này **không có nghĩa toàn bộ phần mềm không còn lỗi**.
-2. Kết quả kiểm thử này không xác nhận tốc độ thực tế, tính dễ sử dụng, triển khai Render, tích hợp PostgreSQL server độc lập hay độ bao phủ 60% module.
+2. Kết quả kiểm thử và build thành công chưa xác nhận tốc độ thực tế, tính dễ sử dụng, triển khai Render, tích hợp PostgreSQL server độc lập hay độ bao phủ 60% module.
 3. Mục `case_study_slug = linh_kien` của `submission.json` vẫn chưa được hệ thống CI môn học chấp nhận. **Lỗi CI nộp bài độc lập với việc 31 test nghiệp vụ PASS.**
-4. Ảnh minh chứng của ngày 30/11 được gửi qua chat, chưa có đường dẫn file ảnh trong PR. Khi cần nghiệm thu bằng chứng lưu trên GitHub, thêm vào `report/evidence/test-2026-11-30.png` mà không chứa thông tin cá nhân.
+4. Hai ảnh minh chứng `npm test` và `npm run build` ngày 30/11 được gửi qua chat, chưa có đường dẫn file ảnh trong PR. Khi cần minh chứng lưu trên GitHub, hãy cắt bỏ đường dẫn Windows/nhận dạng cá nhân rồi thêm vào `report/evidence/test-2026-11-30.png` và `report/evidence/build-2026-11-30.png`.
 
 ## 6. Kết luận và bước tiếp theo
 
-Với bằng chứng nhóm cung cấp ngày **30/11/2026**, **31/31 ca kiểm thử nghiệp vụ/backend được hiển thị đạt**, đủ để ghi nhận một kết quả hồi quy tích cực cho **Test Report v1**. Kết luận chỉ áp dụng cho các ca được chạy và nhìn thấy trong ảnh, không thay cho đo coverage hay nghiệm thu E2E/CI.
+Với bằng chứng nhóm cung cấp ngày **30/11/2026**, **31/31 ca kiểm thử nghiệp vụ/backend được hiển thị đạt** và **`npm run build` thành công** (Vite 8.3.5, 1.570 module, 330 ms). Đây là kết quả hồi quy và build tích cực cho **Test Report v1**, nhưng không thay thế đo coverage, nghiệm thu E2E hoặc CI.
 
-Nhóm cần bổ sung log `npm run build`, thử chạy README trên môi trường sạch, kiểm tra một hành trình giao diện end-to-end, ghi phiên bản Node/npm và bổ sung ảnh/log nếu được yêu cầu. README của nhóm được cập nhật tham chiếu đến báo cáo này.
+Nhóm còn cần thử chạy README trên môi trường sạch, kiểm tra một hành trình giao diện end-to-end, ghi phiên bản Node/npm, xác minh tiêu chí ≥60% module cốt lõi và bổ sung ảnh/log đã che thông tin cá nhân nếu giảng viên yêu cầu. README đã liên kết đến báo cáo này.
