@@ -1,0 +1,162 @@
+TAP version 13
+# (node:683) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: I01: local schema is repeatable; registration persists a blank farm, hashed password and session
+ok 1 - I01: local schema is repeatable; registration persists a blank farm, hashed password and session
+  ---
+  duration_ms: 93.22641
+  type: 'test'
+  ...
+# Subtest: I02: correct login works, wrong password is rejected, logout invalidates session
+ok 2 - I02: correct login works, wrong password is rejected, logout invalidates session
+  ---
+  duration_ms: 108.090314
+  type: 'test'
+  ...
+# Subtest: I03: two farm identities use separate stored documents
+ok 3 - I03: two farm identities use separate stored documents
+  ---
+  duration_ms: 51.157233
+  type: 'test'
+  ...
+# Subtest: I04: stale revision is rejected without overwriting stored data
+ok 4 - I04: stale revision is rejected without overwriting stored data
+  ---
+  duration_ms: 30.900156
+  type: 'test'
+  ...
+# Subtest: I05: audit entry is persisted with action, actor and timestamp
+ok 5 - I05: audit entry is persisted with action, actor and timestamp
+  ---
+  duration_ms: 32.569353
+  type: 'test'
+  ...
+# Subtest: I06: worker view is restricted to assigned flocks and hides finance and audit
+ok 6 - I06: worker view is restricted to assigned flocks and hides finance and audit
+  ---
+  duration_ms: 17.167367
+  type: 'test'
+  ...
+# Subtest: new farms contain no operational demo data; each demo starts fresh
+ok 7 - new farms contain no operational demo data; each demo starts fresh
+  ---
+  duration_ms: 21.879964
+  type: 'test'
+  ...
+# Subtest: registration ignores a submitted request for full sample data
+ok 8 - registration ignores a submitted request for full sample data
+  ---
+  duration_ms: 37.551967
+  type: 'test'
+  ...
+# Subtest: only integer bags and integer litres are accepted, including kilogram bypass
+ok 9 - only integer bags and integer litres are accepted, including kilogram bypass
+  ---
+  duration_ms: 9.56333
+  type: 'test'
+  ...
+# Subtest: a feeding date range creates daily logs and multiplies stock and finance totals
+ok 10 - a feeding date range creates daily logs and multiplies stock and finance totals
+  ---
+  duration_ms: 6.781867
+  type: 'test'
+  ...
+# Subtest: approved usage prices remain stable after inventory price changes and log corrections
+ok 11 - approved usage prices remain stable after inventory price changes and log corrections
+  ---
+  duration_ms: 5.447214
+  type: 'test'
+  ...
+# Subtest: pending worker use is priced and subtracted only on approval
+ok 12 - pending worker use is priced and subtracted only on approval
+  ---
+  duration_ms: 3.183441
+  type: 'test'
+  ...
+# Subtest: owner can treat a pending health report without approving mortality twice
+ok 13 - owner can treat a pending health report without approving mortality twice
+  ---
+  duration_ms: 3.446897
+  type: 'test'
+  ...
+# Subtest: flock purchase cost is automatic and editable while sale revenue stays manual
+ok 14 - flock purchase cost is automatic and editable while sale revenue stays manual
+  ---
+  duration_ms: 4.616993
+  type: 'test'
+  ...
+# Subtest: warehouse cash is counted once, while flock usage is accumulated once per item
+ok 15 - warehouse cash is counted once, while flock usage is accumulated once per item
+  ---
+  duration_ms: 7.128799
+  type: 'test'
+  ...
+# Subtest: approved attendance is split across assigned flocks by bird quantity using the saved daily wage
+ok 16 - approved attendance is split across assigned flocks by bird quantity using the saved daily wage
+  ---
+  duration_ms: 4.845557
+  type: 'test'
+  ...
+# Subtest: attendance date ranges use the employee monthly wage and skip dates already recorded
+ok 17 - attendance date ranges use the employee monthly wage and skip dates already recorded
+  ---
+  duration_ms: 5.980599
+  type: 'test'
+  ...
+# Subtest: all-farm labor is grouped once per month with worker names and daily rates
+ok 18 - all-farm labor is grouped once per month with worker names and daily rates
+  ---
+  duration_ms: 18.757905
+  type: 'test'
+  ...
+# Subtest: monthly wage updates existing attendance and workers cannot edit the rate
+ok 19 - monthly wage updates existing attendance and workers cannot edit the rate
+  ---
+  duration_ms: 2.595544
+  type: 'test'
+  ...
+# Subtest: calendar attendance toggles full days without changing half-day meaning
+ok 20 - calendar attendance toggles full days without changing half-day meaning
+  ---
+  duration_ms: 3.524995
+  type: 'test'
+  ...
+# Subtest: the first wage entered snapshots older attendance before later wage changes
+ok 21 - the first wage entered snapshots older attendance before later wage changes
+  ---
+  duration_ms: 1.337727
+  type: 'test'
+  ...
+# Subtest: multi-year reports keep monthly cash totals and separate sheets for every flock
+ok 22 - multi-year reports keep monthly cash totals and separate sheets for every flock
+  ---
+  duration_ms: 2.715075
+  type: 'test'
+  ...
+# Subtest: sample breed catalogue toggles preserve edited or historically used breeds
+ok 23 - sample breed catalogue toggles preserve edited or historically used breeds
+  ---
+  duration_ms: 1.22678
+  type: 'test'
+  ...
+# Subtest: map pins keep their compact horizontal or vertical orientation
+ok 24 - map pins keep their compact horizontal or vertical orientation
+  ---
+  duration_ms: 0.998996
+  type: 'test'
+  ...
+# Subtest: legacy flocks receive stable male or female classifications without changing other fields
+ok 25 - legacy flocks receive stable male or female classifications without changing other fields
+  ---
+  duration_ms: 0.877593
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 434.664294

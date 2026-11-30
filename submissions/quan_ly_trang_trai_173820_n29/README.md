@@ -22,7 +22,7 @@
 | Trạng thái | Nội dung |
 |---|---|
 | ✅ Đã làm | Website trực tuyến; đăng ký, đăng nhập, dùng thử; quản lý đàn, chuồng, nhân viên, nhật ký cho ăn và sức khỏe, kho vật tư, chấm công, phê duyệt, thu chi và báo cáo. |
-| 🚧 Đang làm | Chuẩn hóa README, hoàn thiện hồ sơ nộp PR và chuẩn bị minh chứng kiểm thử, bảo mật. |
+| 🚧 Đang làm | Hoàn thiện CI cho slug đề tài tự chọn; kiểm thử giao diện/E2E, chạy thử trên máy sạch và chuẩn bị báo cáo bảo mật. |
 | ⬜ Chưa làm | Tích hợp cảm biến IoT, ứng dụng di động riêng và cảnh báo khi người dùng không mở website. |
 | 🚫 Ngoài phạm vi | Chẩn đoán bệnh thay cho chuyên gia thú y; tự động điều khiển thiết bị chăn nuôi trong MVP hiện tại. |
 
@@ -103,7 +103,15 @@ npx --yes pnpm@11.25.0 typecheck
 npx --yes pnpm@11.25.0 build
 ```
 
-**Kết quả xác minh ngày 25/11/2026:** `node --test farm/workflows.test.mjs` đạt 19/19 trên Node.js 22.16.0. Test giao diện `farm/views.test.mjs` chưa chạy được trong môi trường rà soát vì thiếu TypeScript và các dependency chưa được cài; chưa xác nhận kết quả toàn bộ test, build, typecheck hoặc thời gian chạy trên máy sạch. Nhóm cần thực hiện lại trên máy đã cài đầy đủ dependency và lưu minh chứng trong Test Report v1.
+**Kết quả kiểm thử ngày 30/11/2026:** Node.js 22.16.0; 19/19 test nghiệp vụ và 6/6 test tích hợp bổ sung đạt (25/25 khi chạy cùng nhau). Coverage của bộ test nghiệp vụ trên các module được nạp, loại trừ file test: line 84,14%, branch 67,33%, function 75,44%. Đây không phải coverage của toàn bộ ứng dụng. Bộ test giao diện chưa chạy được vì thiếu dependency; E2E trên trình duyệt, build/typecheck và cài đặt trên máy sạch chưa được xác minh lại.
+
+Từ thư mục gốc của nhóm (chứa `src/` và `report/`), có thể chạy ngay bộ test nghiệp vụ và tích hợp SQLite tạm thời bằng Node.js 22.13+ mà không cần truy cập Cloudflare:
+
+```bash
+node --test src/farm/workflows.test.mjs report/integration-v1.test.mjs
+```
+
+Chi tiết ca kiểm thử, giới hạn, coverage và log thực thi: [Test Report v1](report/Test_Report_v1.md).
 
 **Dữ liệu/tài khoản mẫu (synthetic):** Chế độ dùng thử không cần tài khoản thật. Theo báo cáo, dữ liệu demo được khôi phục khi mở lại và không làm thay đổi dữ liệu nghiệp vụ của các trang trại. Chỉ sử dụng dữ liệu giả lập khi trình diễn.
 
@@ -129,9 +137,11 @@ Lộ trình dưới đây theo các mốc trong slide giảng viên ngày 25/11.
 |:---:|---|---|---|---|:---:|
 | 11 | Chốt MVP | Hoàn thiện các luồng chính, triển khai demo | 202414241, 202414434, 202414422 | Website trực tuyến, có thể trình diễn nghiệp vụ chính | ✅ |
 | 12 | PR đầu | Hoàn thiện README, submission.json, kiểm tra CI và tạo PR | 202414241, 202414434, 202414422 | PR trước 23:59 ngày 25/11, CI PASSED | 🚧 |
-| 13 | Kiểm thử | Unit/integration test, E2E, kiểm tra README trên máy sạch, lập Test Report v1 | 202414241, 202414422 | Test Report v1 trước 30/11; luồng chính không lỗi nghiêm trọng; hướng tới độ bao phủ 60% module cốt lõi | ⬜ |
+| 13 | Kiểm thử | Unit/integration test, E2E, kiểm tra README trên máy sạch, lập Test Report v1 | 202414241, 202414422 | Test Report v1 trước 30/11; luồng chính không lỗi nghiêm trọng; hướng tới độ bao phủ 60% module cốt lõi | 🚧 |
 | 14 | Bảo mật và AI | Kiểm tra phân quyền, đầu vào, secret, hiệu năng và đánh giá việc dùng AI | 202414241, 202414422 | Báo cáo bảo mật và AI trước 07/12, có minh chứng kiểm tra | ⬜ |
 | 15 | Review và code freeze | Review chéo một nhóm, xử lý góp ý, quay demo | 202414241, 202414434, 202414422 | Review chéo, đóng băng mã nguồn và video 3–5 phút trước 14/12 | ⬜ |
+
+**Cập nhật 30/11/2026:** Tuần 12 đã mở PR nhưng lần kiểm tra gần nhất chưa đạt CI do slug tự chọn; PR #58 đề xuất bổ sung slug, trạng thái hiện tại chưa được xác minh. Tuần 13 đã có Test Report v1 và minh chứng 25 test đạt; phần giao diện/E2E, kiểm tra máy sạch và coverage toàn hệ thống còn phải hoàn thiện. Không đánh dấu hoàn thành toàn bộ tiêu chí khi chưa đủ bằng chứng.
 
 **Tuần 16:** Nộp bản cuối gồm mã nguồn, báo cáo, slide, video, README và tag v1.0 trước 23:59 ngày 20/12/2026. Cập nhật trạng thái lộ trình hằng tuần.
 
