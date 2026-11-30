@@ -1,0 +1,153 @@
+TAP version 13
+# node:internal/modules/run_main:123
+#     triggerUncaughtException(
+#     ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'typescript' imported from ./src/farm/views.test.mjs
+# Did you mean to import "typescript/lib/typescript.js"?
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: farm/views.test.mjs
+not ok 1 - farm/views.test.mjs
+  ---
+  duration_ms: 92.822765
+  type: 'test'
+  location: './src/farm/views.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: new farms contain no operational demo data; each demo starts fresh
+ok 2 - new farms contain no operational demo data; each demo starts fresh
+  ---
+  duration_ms: 23.900622
+  type: 'test'
+  ...
+# Subtest: registration ignores a submitted request for full sample data
+ok 3 - registration ignores a submitted request for full sample data
+  ---
+  duration_ms: 47.493691
+  type: 'test'
+  ...
+# Subtest: only integer bags and integer litres are accepted, including kilogram bypass
+ok 4 - only integer bags and integer litres are accepted, including kilogram bypass
+  ---
+  duration_ms: 7.781932
+  type: 'test'
+  ...
+# Subtest: a feeding date range creates daily logs and multiplies stock and finance totals
+ok 5 - a feeding date range creates daily logs and multiplies stock and finance totals
+  ---
+  duration_ms: 6.916726
+  type: 'test'
+  ...
+# Subtest: approved usage prices remain stable after inventory price changes and log corrections
+ok 6 - approved usage prices remain stable after inventory price changes and log corrections
+  ---
+  duration_ms: 3.277905
+  type: 'test'
+  ...
+# Subtest: pending worker use is priced and subtracted only on approval
+ok 7 - pending worker use is priced and subtracted only on approval
+  ---
+  duration_ms: 1.579923
+  type: 'test'
+  ...
+# Subtest: owner can treat a pending health report without approving mortality twice
+ok 8 - owner can treat a pending health report without approving mortality twice
+  ---
+  duration_ms: 2.792343
+  type: 'test'
+  ...
+# Subtest: flock purchase cost is automatic and editable while sale revenue stays manual
+ok 9 - flock purchase cost is automatic and editable while sale revenue stays manual
+  ---
+  duration_ms: 3.295793
+  type: 'test'
+  ...
+# Subtest: warehouse cash is counted once, while flock usage is accumulated once per item
+ok 10 - warehouse cash is counted once, while flock usage is accumulated once per item
+  ---
+  duration_ms: 4.327539
+  type: 'test'
+  ...
+# Subtest: approved attendance is split across assigned flocks by bird quantity using the saved daily wage
+ok 11 - approved attendance is split across assigned flocks by bird quantity using the saved daily wage
+  ---
+  duration_ms: 3.737309
+  type: 'test'
+  ...
+# Subtest: attendance date ranges use the employee monthly wage and skip dates already recorded
+ok 12 - attendance date ranges use the employee monthly wage and skip dates already recorded
+  ---
+  duration_ms: 2.641876
+  type: 'test'
+  ...
+# Subtest: all-farm labor is grouped once per month with worker names and daily rates
+ok 13 - all-farm labor is grouped once per month with worker names and daily rates
+  ---
+  duration_ms: 17.117929
+  type: 'test'
+  ...
+# Subtest: monthly wage updates existing attendance and workers cannot edit the rate
+ok 14 - monthly wage updates existing attendance and workers cannot edit the rate
+  ---
+  duration_ms: 1.752314
+  type: 'test'
+  ...
+# Subtest: calendar attendance toggles full days without changing half-day meaning
+ok 15 - calendar attendance toggles full days without changing half-day meaning
+  ---
+  duration_ms: 2.135913
+  type: 'test'
+  ...
+# Subtest: the first wage entered snapshots older attendance before later wage changes
+ok 16 - the first wage entered snapshots older attendance before later wage changes
+  ---
+  duration_ms: 1.352631
+  type: 'test'
+  ...
+# Subtest: multi-year reports keep monthly cash totals and separate sheets for every flock
+ok 17 - multi-year reports keep monthly cash totals and separate sheets for every flock
+  ---
+  duration_ms: 2.183795
+  type: 'test'
+  ...
+# Subtest: sample breed catalogue toggles preserve edited or historically used breeds
+ok 18 - sample breed catalogue toggles preserve edited or historically used breeds
+  ---
+  duration_ms: 0.836752
+  type: 'test'
+  ...
+# Subtest: map pins keep their compact horizontal or vertical orientation
+ok 19 - map pins keep their compact horizontal or vertical orientation
+  ---
+  duration_ms: 0.744804
+  type: 'test'
+  ...
+# Subtest: legacy flocks receive stable male or female classifications without changing other fields
+ok 20 - legacy flocks receive stable male or female classifications without changing other fields
+  ---
+  duration_ms: 0.787588
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 19
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 264.247949

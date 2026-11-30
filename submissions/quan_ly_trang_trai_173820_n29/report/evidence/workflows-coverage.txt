@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: new farms contain no operational demo data; each demo starts fresh
+ok 1 - new farms contain no operational demo data; each demo starts fresh
+  ---
+  duration_ms: 19.755647
+  type: 'test'
+  ...
+# Subtest: registration ignores a submitted request for full sample data
+ok 2 - registration ignores a submitted request for full sample data
+  ---
+  duration_ms: 46.008761
+  type: 'test'
+  ...
+# Subtest: only integer bags and integer litres are accepted, including kilogram bypass
+ok 3 - only integer bags and integer litres are accepted, including kilogram bypass
+  ---
+  duration_ms: 9.003749
+  type: 'test'
+  ...
+# Subtest: a feeding date range creates daily logs and multiplies stock and finance totals
+ok 4 - a feeding date range creates daily logs and multiplies stock and finance totals
+  ---
+  duration_ms: 5.783208
+  type: 'test'
+  ...
+# Subtest: approved usage prices remain stable after inventory price changes and log corrections
+ok 5 - approved usage prices remain stable after inventory price changes and log corrections
+  ---
+  duration_ms: 3.895039
+  type: 'test'
+  ...
+# Subtest: pending worker use is priced and subtracted only on approval
+ok 6 - pending worker use is priced and subtracted only on approval
+  ---
+  duration_ms: 2.555377
+  type: 'test'
+  ...
+# Subtest: owner can treat a pending health report without approving mortality twice
+ok 7 - owner can treat a pending health report without approving mortality twice
+  ---
+  duration_ms: 2.808629
+  type: 'test'
+  ...
+# Subtest: flock purchase cost is automatic and editable while sale revenue stays manual
+ok 8 - flock purchase cost is automatic and editable while sale revenue stays manual
+  ---
+  duration_ms: 3.924593
+  type: 'test'
+  ...
+# Subtest: warehouse cash is counted once, while flock usage is accumulated once per item
+ok 9 - warehouse cash is counted once, while flock usage is accumulated once per item
+  ---
+  duration_ms: 5.216173
+  type: 'test'
+  ...
+# Subtest: approved attendance is split across assigned flocks by bird quantity using the saved daily wage
+ok 10 - approved attendance is split across assigned flocks by bird quantity using the saved daily wage
+  ---
+  duration_ms: 5.297075
+  type: 'test'
+  ...
+# Subtest: attendance date ranges use the employee monthly wage and skip dates already recorded
+ok 11 - attendance date ranges use the employee monthly wage and skip dates already recorded
+  ---
+  duration_ms: 5.299899
+  type: 'test'
+  ...
+# Subtest: all-farm labor is grouped once per month with worker names and daily rates
+ok 12 - all-farm labor is grouped once per month with worker names and daily rates
+  ---
+  duration_ms: 15.968
+  type: 'test'
+  ...
+# Subtest: monthly wage updates existing attendance and workers cannot edit the rate
+ok 13 - monthly wage updates existing attendance and workers cannot edit the rate
+  ---
+  duration_ms: 3.666885
+  type: 'test'
+  ...
+# Subtest: calendar attendance toggles full days without changing half-day meaning
+ok 14 - calendar attendance toggles full days without changing half-day meaning
+  ---
+  duration_ms: 4.442354
+  type: 'test'
+  ...
+# Subtest: the first wage entered snapshots older attendance before later wage changes
+ok 15 - the first wage entered snapshots older attendance before later wage changes
+  ---
+  duration_ms: 1.46472
+  type: 'test'
+  ...
+# Subtest: multi-year reports keep monthly cash totals and separate sheets for every flock
+ok 16 - multi-year reports keep monthly cash totals and separate sheets for every flock
+  ---
+  duration_ms: 4.150424
+  type: 'test'
+  ...
+# Subtest: sample breed catalogue toggles preserve edited or historically used breeds
+ok 17 - sample breed catalogue toggles preserve edited or historically used breeds
+  ---
+  duration_ms: 1.779246
+  type: 'test'
+  ...
+# Subtest: map pins keep their compact horizontal or vertical orientation
+ok 18 - map pins keep their compact horizontal or vertical orientation
+  ---
+  duration_ms: 1.008783
+  type: 'test'
+  ...
+# Subtest: legacy flocks receive stable male or female classifications without changing other fields
+ok 19 - legacy flocks receive stable male or female classifications without changing other fields
+  ---
+  duration_ms: 0.983695
+  type: 'test'
+  ...
+(node:597) ExperimentalWarning: glob is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 265.437392
+# start of coverage report
+# -------------------------------------------------------------------------------
+# file             | line % | branch % | funcs % | uncovered lines
+# -------------------------------------------------------------------------------
+# farm             |        |          |         | 
+#  catalog.mjs     | 100.00 |    60.00 |   50.00 | 
+#  excel-style.mjs | 100.00 |   100.00 |  100.00 | 
+#  export.mjs      | 100.00 |    91.26 |   96.97 | 
+#  finance.mjs     | 100.00 |    74.42 |   96.36 | 
+#  flocks.mjs      | 100.00 |    70.00 |  100.00 | 
+#  model.mjs       | 100.00 |    58.21 |   69.77 | 
+#  operations.mjs  |  79.63 |    48.33 |   26.92 | 31-34 38 47-52
+#  reports.mjs     | 100.00 |    74.19 |   86.84 | 
+#  service.mjs     |  20.69 |   100.00 |    0.00 | 5-13 16-29
+#  supplies.mjs    | 100.00 |    68.85 |  100.00 | 
+# server           |        |          |         | 
+#  farm-auth.mjs   |  75.61 |    37.50 |   50.00 | 5-8 11-13 37-39
+#  worker-auth.mjs |  32.31 |    85.71 |   33.33 | 14-18 21-28 30-35 37-54 59-65
+# -------------------------------------------------------------------------------
+# all files        |  84.14 |    67.33 |   75.44 | 
+# -------------------------------------------------------------------------------
+# end of coverage report

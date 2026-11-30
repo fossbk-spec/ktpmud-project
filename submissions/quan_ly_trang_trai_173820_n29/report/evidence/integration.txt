@@ -1,0 +1,48 @@
+TAP version 13
+# (node:658) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: I01: local schema is repeatable; registration persists a blank farm, hashed password and session
+ok 1 - I01: local schema is repeatable; registration persists a blank farm, hashed password and session
+  ---
+  duration_ms: 71.553047
+  type: 'test'
+  ...
+# Subtest: I02: correct login works, wrong password is rejected, logout invalidates session
+ok 2 - I02: correct login works, wrong password is rejected, logout invalidates session
+  ---
+  duration_ms: 85.326079
+  type: 'test'
+  ...
+# Subtest: I03: two farm identities use separate stored documents
+ok 3 - I03: two farm identities use separate stored documents
+  ---
+  duration_ms: 66.368928
+  type: 'test'
+  ...
+# Subtest: I04: stale revision is rejected without overwriting stored data
+ok 4 - I04: stale revision is rejected without overwriting stored data
+  ---
+  duration_ms: 31.369404
+  type: 'test'
+  ...
+# Subtest: I05: audit entry is persisted with action, actor and timestamp
+ok 5 - I05: audit entry is persisted with action, actor and timestamp
+  ---
+  duration_ms: 47.145715
+  type: 'test'
+  ...
+# Subtest: I06: worker view is restricted to assigned flocks and hides finance and audit
+ok 6 - I06: worker view is restricted to assigned flocks and hides finance and audit
+  ---
+  duration_ms: 27.760788
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 441.492265
