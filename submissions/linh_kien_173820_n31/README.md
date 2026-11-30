@@ -89,4 +89,4 @@ Bảng trên là **kế hoạch**, chưa khẳng định các tuần tương lai
 - **Quyền riêng tư:** Chỉ sử dụng dữ liệu minh họa/synthetic cho demo; không commit `.env`, `data/`, `backups/`, mật khẩu phát sinh, khóa API hay thông tin người dùng thật.
 - **Công cụ hỗ trợ:** ChatGPT được sử dụng để hỗ trợ rà soát và soạn tài liệu hướng dẫn nộp; nhóm chịu trách nhiệm đối chiếu mã nguồn, kết quả kiểm thử và nội dung.
 - **Dữ liệu lớn:** Không có bộ dữ liệu tải ngoài được khai báo cho bản demo hiện tại.
-- **Lưu ý quy trình:** Nhóm xác nhận thầy đã cho phép đề tài tự chọn. Tuy nhiên, repository `fossbk-spec/ktpmud-project` hiện kiểm tra `case_study_slug` theo danh sách cố định; đề tài linh kiện điện tử chưa có slug hợp lệ trong danh sách. Cần có hướng dẫn/chấp thuận của giảng viên trước khi tạo Pull Request nộp bài chính thức.
+- **Lưu ý quy trình:** Nhóm xác nhận thầy đã cho phép đề tài tự chọn. Tuy nhiên, repository `fossbk-spec/ktpmud-project` hiện kiểm tra `case_study_slug` theo danh sách cố định; đề tài linh kiện điện tử chưa có slug hợp lệ trong danh sách. Đã tạo Draft Pull Request để thầy/TA xem xét; cần thầy/TA xác nhận slug đề tài tự chọn trước khi coi bài nộp là hợp lệ.
