@@ -1,22 +1,42 @@
 services:
-  gateway:
+  web:
     build: .
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      DEMO_PASSWORD: ${DEMO_PASSWORD:?Set DEMO_PASSWORD locally}
+      MVP_HOSTED: "0"
+      MVP_HOST: 0.0.0.0
+      MVP_DATABASE_URL: "postgresql://hf_demo:${N27_DB_PASSWORD:?Set a URL-safe N27_DB_PASSWORD}@db:5432/hf_demo"
+      MVP_AUTH_SECRET: "${N27_AUTH_SECRET:?Set N27_AUTH_SECRET}"
+      MVP_CREDENTIAL_KEY: "${N27_CREDENTIAL_KEY:?Set N27_CREDENTIAL_KEY}"
+      MVP_SEED_DOCTOR_PASSWORD: "${N27_DOCTOR_PASSWORD:?Set N27_DOCTOR_PASSWORD}"
+      MVP_SEED_ADMIN_PASSWORD: "${N27_ADMIN_PASSWORD:?Set N27_ADMIN_PASSWORD}"
   db:
     image: postgres:16
-    profiles: [database]
     environment:
       POSTGRES_DB: hf_demo
       POSTGRES_USER: hf_demo
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-local-synthetic-demo-only}
-    ports:
-      - "127.0.0.1:5432:5432"
+      POSTGRES_PASSWORD: "${N27_DB_PASSWORD:?Set a URL-safe N27_DB_PASSWORD}"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "hf_demo", "-d", "hf_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
     volumes:
       - hf_data:/var/lib/postgresql/data
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/000-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/001-seed.sql:ro
+      - ./database/migrations/005_visit_amendment_reopen.sql:/docker-entrypoint-initdb.d/005.sql:ro
+      - ./database/migrations/006_workflow.sql:/docker-entrypoint-initdb.d/006.sql:ro
+      - ./database/migrations/007_workflow_form_v12.sql:/docker-entrypoint-initdb.d/007.sql:ro
+      - ./database/migrations/008_workflow_visit_inputs.sql:/docker-entrypoint-initdb.d/008.sql:ro
+      - ./database/migrations/009_v2_roles_queue.sql:/docker-entrypoint-initdb.d/009.sql:ro
+      - ./database/migrations/010_form_v2.sql:/docker-entrypoint-initdb.d/010.sql:ro
+      - ./database/migrations/011_v2_runtime_grants.sql:/docker-entrypoint-initdb.d/011.sql:ro
+      - ./database/migrations/012_record_and_password_requests.sql:/docker-entrypoint-initdb.d/012.sql:ro
+      - ./database/migrations/013_role_permissions_and_workflow.sql:/docker-entrypoint-initdb.d/013.sql:ro
 volumes:
   hf_data:

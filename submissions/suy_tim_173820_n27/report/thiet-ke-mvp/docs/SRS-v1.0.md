@@ -358,7 +358,7 @@ NFR09 cần khôi phục thử vào môi trường riêng và đối chiếu c�
 
 Hình tổng quan biểu diễn sáu nhóm chức năng của hệ thống. Hình chi tiết và các đặc tả bên dưới phân rã phạm vi đó; phần nhập liệu và quyết định chuyên môn do người dùng có quyền thực hiện. AI là thành phần trong hệ thống. HIS/EMR cung cấp dữ liệu qua file do Bác sĩ đưa vào sản phẩm; không biểu diễn kết nối API hoặc ghi trả viện.
 
-Đặc tả đầy đủ 54 ca: [Đặc tả Use Case v0.4 trên GitHub](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md). Bản đi kèm: [Đặc tả Use Case đầy đủ](<Đặc tả usecase đầy đủ.md>). Mỗi mã ở danh mục 8.3 dẫn trực tiếp đến bảng sáu trường tương ứng.
+Đặc tả đầy đủ 54 ca: [Đặc tả Use Case v0.4 trên GitHub](<Đặc tả usecase đầy đủ.md>). Bản đi kèm: [Đặc tả Use Case đầy đủ](<Đặc tả usecase đầy đủ.md>). Mỗi mã ở danh mục 8.3 dẫn trực tiếp đến bảng sáu trường tương ứng.
 
 ![Hình 8.1 Use Case tổng quan](architecture/UC-00-Tong-quan.png)
 
@@ -410,85 +410,85 @@ Danh mục 54 ca theo sáu hình chi tiết, phân bố 12/9/8/9/6/10. Mã đư�
 
 | Mã | Ca sử dụng | Tác nhân |
 | --- | --- | --- |
-| [UC1.01](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc1-01) | Tra cứu hồ sơ bệnh án | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.02](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc1-02) | Tạo hồ sơ bệnh án | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.03](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc1-03) | Cập nhật thông tin hành chính | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.04](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc1-04) | Liên kết tài khoản bệnh nhân với bệnh án | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.05](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc1-05) | Quản lý khung giờ khám | Nhân viên y tế (theo quyền) |
-| [UC1.06](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc1-06) | Quản lý lịch hẹn tại quầy | Nhân viên y tế (theo quyền) |
-| [UC1.07](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc1-07) | Tiếp nhận và mở lượt khám | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.08](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc1-08) | Cập nhật dữ liệu lâm sàng | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.09](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc1-09) | Ghi nhận chỉ định cận lâm sàng | Bác sĩ |
-| [UC1.10](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc1-10) | Ghi nhận kết quả cận lâm sàng | Bác sĩ |
-| [UC1.11](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc1-11) | Tra cứu lịch sử khám và điều trị | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.12](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc1-12) | Hoàn tất lượt khám | Bác sĩ |
+| [UC1.01](<Đặc tả usecase đầy đủ.md#uc1-01>) | Tra cứu hồ sơ bệnh án | Bác sĩ, Nhân viên y tế (theo quyền) |
+| [UC1.02](<Đặc tả usecase đầy đủ.md#uc1-02>) | Tạo hồ sơ bệnh án | Bác sĩ, Nhân viên y tế (theo quyền) |
+| [UC1.03](<Đặc tả usecase đầy đủ.md#uc1-03>) | Cập nhật thông tin hành chính | Bác sĩ, Nhân viên y tế (theo quyền) |
+| [UC1.04](<Đặc tả usecase đầy đủ.md#uc1-04>) | Liên kết tài khoản bệnh nhân với bệnh án | Bác sĩ, Nhân viên y tế (theo quyền) |
+| [UC1.05](<Đặc tả usecase đầy đủ.md#uc1-05>) | Quản lý khung giờ khám | Nhân viên y tế (theo quyền) |
+| [UC1.06](<Đặc tả usecase đầy đủ.md#uc1-06>) | Quản lý lịch hẹn tại quầy | Nhân viên y tế (theo quyền) |
+| [UC1.07](<Đặc tả usecase đầy đủ.md#uc1-07>) | Tiếp nhận và mở lượt khám | Bác sĩ, Nhân viên y tế (theo quyền) |
+| [UC1.08](<Đặc tả usecase đầy đủ.md#uc1-08>) | Cập nhật dữ liệu lâm sàng | Bác sĩ, Nhân viên y tế (theo quyền) |
+| [UC1.09](<Đặc tả usecase đầy đủ.md#uc1-09>) | Ghi nhận chỉ định cận lâm sàng | Bác sĩ |
+| [UC1.10](<Đặc tả usecase đầy đủ.md#uc1-10>) | Ghi nhận kết quả cận lâm sàng | Bác sĩ |
+| [UC1.11](<Đặc tả usecase đầy đủ.md#uc1-11>) | Tra cứu lịch sử khám và điều trị | Bác sĩ, Nhân viên y tế (theo quyền) |
+| [UC1.12](<Đặc tả usecase đầy đủ.md#uc1-12>) | Hoàn tất lượt khám | Bác sĩ |
 
 #### Nhóm 2 Tiếp nhận và tiền xử lý dữ liệu
 
 | Mã | Ca sử dụng | Tác nhân |
 | --- | --- | --- |
-| [UC2.01](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc2-01) | Tiếp nhận dữ liệu viện vào hồ sơ bệnh án | Bác sĩ, HIS/EMR nguồn file |
-| [UC2.02](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc2-02) | Đối chiếu hồ sơ và lượt khám | Qua ca gọi, không khởi tạo độc lập |
-| [UC2.03](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc2-03) | Kiểm tra dữ liệu hợp lệ và dữ liệu thiếu | Qua ca gọi, không khởi tạo độc lập |
-| [UC2.04](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc2-04) | Chuẩn hóa dữ liệu | Qua ca gọi, không khởi tạo độc lập |
-| [UC2.05](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc2-05) | Kiểm soát dữ liệu trùng và bản sửa | Qua ca gọi, không khởi tạo độc lập |
-| [UC2.07](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc2-07) | Tra cứu lịch sử nhận dữ liệu | Bác sĩ |
-| [UC2.09](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc2-09) | Xử lý lại lần nhập dữ liệu bị lỗi | Bác sĩ |
-| [UC2.11](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc2-11) | Quản lý cấu hình dữ liệu | Admin, HIS/EMR nguồn file |
-| [UC2.12](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc2-12) | Kiểm tra kết quả nhập dữ liệu | Bác sĩ |
+| [UC2.01](<Đặc tả usecase đầy đủ.md#uc2-01>) | Tiếp nhận dữ liệu viện vào hồ sơ bệnh án | Bác sĩ, HIS/EMR nguồn file |
+| [UC2.02](<Đặc tả usecase đầy đủ.md#uc2-02>) | Đối chiếu hồ sơ và lượt khám | Qua ca gọi, không khởi tạo độc lập |
+| [UC2.03](<Đặc tả usecase đầy đủ.md#uc2-03>) | Kiểm tra dữ liệu hợp lệ và dữ liệu thiếu | Qua ca gọi, không khởi tạo độc lập |
+| [UC2.04](<Đặc tả usecase đầy đủ.md#uc2-04>) | Chuẩn hóa dữ liệu | Qua ca gọi, không khởi tạo độc lập |
+| [UC2.05](<Đặc tả usecase đầy đủ.md#uc2-05>) | Kiểm soát dữ liệu trùng và bản sửa | Qua ca gọi, không khởi tạo độc lập |
+| [UC2.07](<Đặc tả usecase đầy đủ.md#uc2-07>) | Tra cứu lịch sử nhận dữ liệu | Bác sĩ |
+| [UC2.09](<Đặc tả usecase đầy đủ.md#uc2-09>) | Xử lý lại lần nhập dữ liệu bị lỗi | Bác sĩ |
+| [UC2.11](<Đặc tả usecase đầy đủ.md#uc2-11>) | Quản lý cấu hình dữ liệu | Admin, HIS/EMR nguồn file |
+| [UC2.12](<Đặc tả usecase đầy đủ.md#uc2-12>) | Kiểm tra kết quả nhập dữ liệu | Bác sĩ |
 
 #### Nhóm 3 Hỗ trợ chuyên môn AI-CDSS
 
 | Mã | Ca sử dụng | Tác nhân |
 | --- | --- | --- |
-| [UC3.01](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc3-01) | Hỗ trợ chẩn đoán (Diagnosis) | Bác sĩ |
-| [UC3.02](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc3-02) | Gợi ý cận lâm sàng (Lab/Test) | Bác sĩ |
-| [UC3.03](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc3-03) | Đề xuất phương án điều trị (Treatment) | Bác sĩ |
-| [UC3.04](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc3-04) | Rà soát an toàn thuốc (MedSafety) | Bác sĩ |
-| [UC3.05](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc3-05) | Kiểm tra đầu vào và điều kiện áp dụng | Qua ca gọi, không khởi tạo độc lập |
-| [UC3.06](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc3-06) | Xem kết quả, căn cứ và cảnh báo | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC3.07](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc3-07) | Xem lại các lần hỗ trợ, gợi ý | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC3.08](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc3-08) | Yêu cầu đánh giá lại | Bác sĩ |
+| [UC3.01](<Đặc tả usecase đầy đủ.md#uc3-01>) | Hỗ trợ chẩn đoán (Diagnosis) | Bác sĩ |
+| [UC3.02](<Đặc tả usecase đầy đủ.md#uc3-02>) | Gợi ý cận lâm sàng (Lab/Test) | Bác sĩ |
+| [UC3.03](<Đặc tả usecase đầy đủ.md#uc3-03>) | Đề xuất phương án điều trị (Treatment) | Bác sĩ |
+| [UC3.04](<Đặc tả usecase đầy đủ.md#uc3-04>) | Rà soát an toàn thuốc (MedSafety) | Bác sĩ |
+| [UC3.05](<Đặc tả usecase đầy đủ.md#uc3-05>) | Kiểm tra đầu vào và điều kiện áp dụng | Qua ca gọi, không khởi tạo độc lập |
+| [UC3.06](<Đặc tả usecase đầy đủ.md#uc3-06>) | Xem kết quả, căn cứ và cảnh báo | Bác sĩ, Nhân viên y tế (theo quyền) |
+| [UC3.07](<Đặc tả usecase đầy đủ.md#uc3-07>) | Xem lại các lần hỗ trợ, gợi ý | Bác sĩ, Nhân viên y tế (theo quyền) |
+| [UC3.08](<Đặc tả usecase đầy đủ.md#uc3-08>) | Yêu cầu đánh giá lại | Bác sĩ |
 
 #### Nhóm 4 Quản lý kết luận và kế hoạch điều trị
 
 | Mã | Ca sử dụng | Tác nhân |
 | --- | --- | --- |
-| [UC4.01](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc4-01) | Ghi, xác nhận kết luận và hướng xử trí | Bác sĩ |
-| [UC4.02](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc4-02) | Xem xét và phản hồi gợi ý hỗ trợ | Bác sĩ |
-| [UC4.03](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc4-03) | Lập, sửa dự thảo kế hoạch điều trị | Bác sĩ |
-| [UC4.04](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc4-04) | Lập phương án thuốc và yêu cầu rà soát | Bác sĩ |
-| [UC4.05](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc4-05) | Lập kế hoạch theo dõi và tái khám | Bác sĩ |
-| [UC4.06](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc4-06) | Xác nhận kế hoạch điều trị | Bác sĩ |
-| [UC4.07](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc4-07) | Điều chỉnh kế hoạch đã xác nhận | Bác sĩ |
-| [UC4.08](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc4-08) | Công bố kết quả và kế hoạch điều trị | Bác sĩ |
-| [UC4.09](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc4-09) | Cập nhật hoặc thu hồi nội dung đã công bố | Bác sĩ |
+| [UC4.01](<Đặc tả usecase đầy đủ.md#uc4-01>) | Ghi, xác nhận kết luận và hướng xử trí | Bác sĩ |
+| [UC4.02](<Đặc tả usecase đầy đủ.md#uc4-02>) | Xem xét và phản hồi gợi ý hỗ trợ | Bác sĩ |
+| [UC4.03](<Đặc tả usecase đầy đủ.md#uc4-03>) | Lập, sửa dự thảo kế hoạch điều trị | Bác sĩ |
+| [UC4.04](<Đặc tả usecase đầy đủ.md#uc4-04>) | Lập phương án thuốc và yêu cầu rà soát | Bác sĩ |
+| [UC4.05](<Đặc tả usecase đầy đủ.md#uc4-05>) | Lập kế hoạch theo dõi và tái khám | Bác sĩ |
+| [UC4.06](<Đặc tả usecase đầy đủ.md#uc4-06>) | Xác nhận kế hoạch điều trị | Bác sĩ |
+| [UC4.07](<Đặc tả usecase đầy đủ.md#uc4-07>) | Điều chỉnh kế hoạch đã xác nhận | Bác sĩ |
+| [UC4.08](<Đặc tả usecase đầy đủ.md#uc4-08>) | Công bố kết quả và kế hoạch điều trị | Bác sĩ |
+| [UC4.09](<Đặc tả usecase đầy đủ.md#uc4-09>) | Cập nhật hoặc thu hồi nội dung đã công bố | Bác sĩ |
 
 #### Nhóm 5 Hỗ trợ bệnh nhân ngoại trú
 
 | Mã | Ca sử dụng | Tác nhân |
 | --- | --- | --- |
-| [UC5.01](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc5-01) | Đặt lịch khám | Bệnh nhân |
-| [UC5.02](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc5-02) | Xem lịch khám và trạng thái | Bệnh nhân |
-| [UC5.03](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc5-03) | Xem kết quả và kế hoạch đã công bố | Bệnh nhân |
-| [UC5.04](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc5-04) | Nhận và xem thông báo | Bệnh nhân |
-| [UC5.05](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc5-05) | Nhận nhắc lịch khám | Bệnh nhân |
-| [UC5.06](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc5-06) | Nhận nhắc thuốc theo kế hoạch | Bệnh nhân |
+| [UC5.01](<Đặc tả usecase đầy đủ.md#uc5-01>) | Đặt lịch khám | Bệnh nhân |
+| [UC5.02](<Đặc tả usecase đầy đủ.md#uc5-02>) | Xem lịch khám và trạng thái | Bệnh nhân |
+| [UC5.03](<Đặc tả usecase đầy đủ.md#uc5-03>) | Xem kết quả và kế hoạch đã công bố | Bệnh nhân |
+| [UC5.04](<Đặc tả usecase đầy đủ.md#uc5-04>) | Nhận và xem thông báo | Bệnh nhân |
+| [UC5.05](<Đặc tả usecase đầy đủ.md#uc5-05>) | Nhận nhắc lịch khám | Bệnh nhân |
+| [UC5.06](<Đặc tả usecase đầy đủ.md#uc5-06>) | Nhận nhắc thuốc theo kế hoạch | Bệnh nhân |
 
 #### Nhóm 6 Quản trị hệ thống và dữ liệu dùng chung
 
 | Mã | Ca sử dụng | Tác nhân |
 | --- | --- | --- |
-| [UC6.01](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc6-01) | Đăng ký tài khoản bệnh nhân | Bệnh nhân |
-| [UC6.02](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc6-02) | Đăng nhập, đăng xuất | Bác sĩ, Nhân viên y tế (theo quyền), Admin, Bệnh nhân |
-| [UC6.03](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc6-03) | Cập nhật thông tin tài khoản | Bác sĩ, Nhân viên y tế (theo quyền), Admin, Bệnh nhân |
-| [UC6.04](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc6-04) | Khôi phục truy cập tài khoản | Bác sĩ, Nhân viên y tế (theo quyền), Admin, Bệnh nhân |
-| [UC6.05](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc6-05) | Quản lý tài khoản người dùng | Admin |
-| [UC6.06](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc6-06) | Quản lý vai trò và quyền truy cập | Admin |
-| [UC6.07](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc6-07) | Quản lý danh mục dùng chung | Admin |
-| [UC6.08](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc6-08) | Quản lý phiên bản biểu mẫu và trường dữ liệu | Admin |
-| [UC6.09](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc6-09) | Tra cứu nhật ký hệ thống | Admin |
-| [UC6.12](https://github.com/tnhh175/ktpmud-project/blob/submit/suy_tim-nhom27/submissions/suy_tim_nhom27/docs/%C4%90%E1%BA%B7c%20t%E1%BA%A3%20usecase%20%C4%91%E1%BA%A7y%20%C4%91%E1%BB%A7.md#uc6-12) | Sao lưu và khôi phục dữ liệu | Admin |
+| [UC6.01](<Đặc tả usecase đầy đủ.md#uc6-01>) | Đăng ký tài khoản bệnh nhân | Bệnh nhân |
+| [UC6.02](<Đặc tả usecase đầy đủ.md#uc6-02>) | Đăng nhập, đăng xuất | Bác sĩ, Nhân viên y tế (theo quyền), Admin, Bệnh nhân |
+| [UC6.03](<Đặc tả usecase đầy đủ.md#uc6-03>) | Cập nhật thông tin tài khoản | Bác sĩ, Nhân viên y tế (theo quyền), Admin, Bệnh nhân |
+| [UC6.04](<Đặc tả usecase đầy đủ.md#uc6-04>) | Khôi phục truy cập tài khoản | Bác sĩ, Nhân viên y tế (theo quyền), Admin, Bệnh nhân |
+| [UC6.05](<Đặc tả usecase đầy đủ.md#uc6-05>) | Quản lý tài khoản người dùng | Admin |
+| [UC6.06](<Đặc tả usecase đầy đủ.md#uc6-06>) | Quản lý vai trò và quyền truy cập | Admin |
+| [UC6.07](<Đặc tả usecase đầy đủ.md#uc6-07>) | Quản lý danh mục dùng chung | Admin |
+| [UC6.08](<Đặc tả usecase đầy đủ.md#uc6-08>) | Quản lý phiên bản biểu mẫu và trường dữ liệu | Admin |
+| [UC6.09](<Đặc tả usecase đầy đủ.md#uc6-09>) | Tra cứu nhật ký hệ thống | Admin |
+| [UC6.12](<Đặc tả usecase đầy đủ.md#uc6-12>) | Sao lưu và khôi phục dữ liệu | Admin |
 
 ### 8.4 Quy ước tác nhân và quan hệ Use Case
 

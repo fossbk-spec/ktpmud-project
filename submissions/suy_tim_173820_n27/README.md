@@ -4,6 +4,9 @@
 
 HFCARE hỗ trợ nhân viên y tế và bác sĩ quản lý hồ sơ, tiếp nhận dữ liệu và xử lý lượt khám cho người cao tuổi mắc suy tim. Web có hồ sơ và dấu hiệu sinh tồn, hàng chờ chuyển cho bác sĩ, biểu mẫu khám, màn hình xem lại và xác nhận, cùng phần quản trị tài khoản và nhật ký thao tác. [Báo cáo nhóm](report/BaoCao_N27.docx).
 
+- [Demo chính](https://hfcare.up.railway.app/) chạy từ nhánh `demo/web`.
+- [Demo đối chiếu](https://hfcarewf.up.railway.app/) là môi trường riêng của bản `test-workflow`.
+
 ## 2. Phạm vi MVP
 
 | Trạng thái | Nội dung |
@@ -59,7 +62,9 @@ Mở `http://127.0.0.1:8000`. Tài khoản mẫu `doctor_demo` và `admin_demo` 
 2. Bác sĩ nhận lượt từ hàng chờ, rà dữ liệu và xác nhận khi đủ thông tin.
 3. Quản trị viên tra cứu nhật ký và đối chiếu thao tác với tài khoản thực hiện.
 
-Chạy nhóm kiểm thử nhanh từ thư mục `src/` của bài nộp:
+Nếu dùng Docker Compose, đặt `N27_DB_PASSWORD` bằng chuỗi hex, đặt `N27_AUTH_SECRET` và `N27_CREDENTIAL_KEY` tối thiểu 32 ký tự, rồi chọn mật khẩu cho `N27_DOCTOR_PASSWORD` và `N27_ADMIN_PASSWORD` trong môi trường của terminal. Chạy `docker compose up --build` từ thư mục ứng dụng. PostgreSQL nạp dữ liệu mô phỏng khi tạo volume lần đầu.
+
+Chạy nhóm kiểm thử nhanh của bản web từ thư mục `src/` của bài nộp:
 
 ```powershell
 & $python -m pytest -q tests/test_auth.py tests/test_rules.py
@@ -79,6 +84,6 @@ node --check web/api-client.js
 
 ## 6. Nhóm & tuân thủ
 
-- Lớp 173820, nhóm N27. Thành viên phát triển có MSSV 202414049, 202414097 và 202414050.
+- Lớp 173820, nhóm N27. MSSV 202414049 phụ trách Product Owner và phân tích yêu cầu, 202414097 phụ trách Scrum Master và backend, 202414050 phụ trách frontend và QA.
 - Bản chạy lại sử dụng dữ liệu synthetic từ seed và dữ liệu mẫu tạo trong quá trình kiểm thử. Mật khẩu local nhập khi chạy.
 - Codex hỗ trợ đóng gói bài nộp, chuẩn bị hướng dẫn chạy và thực hiện kiểm thử trên bản đóng gói.

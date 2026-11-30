@@ -1,6 +1,5 @@
 """Generate pinned v2 form/mapping/schema and idempotent migration 010."""
 from copy import deepcopy
-import importlib.util
 import json
 from pathlib import Path
 import sys
@@ -120,14 +119,5 @@ def build():
     dump(ROOT/'api/schemas/hf-ai-input-2.0.schema.json',base)
     return definitions
 
-
-def build_image_assets():
-    """Reuse the existing deterministic packer within C11's file ownership."""
-    spec=importlib.util.spec_from_file_location('workflow_image_assets',ROOT/'scripts/build_workflow_image_assets.py')
-    packer=importlib.util.module_from_spec(spec);spec.loader.exec_module(packer)
-    packer.FILES+=('api/hf-map-2.0.json','api/schemas/hf-ai-input-2.0.schema.json',
-                   'database/migrations/009_v2_roles_queue.sql','database/migrations/010_form_v2.sql')
-    packer.build()
-
 if __name__=='__main__':
-    result=build();build_image_assets();print(f'v2.0: {len(result)} fields, {len(SECTIONS)} sections')
+    result=build();print(f'v2.0: {len(result)} fields, {len(SECTIONS)} sections')

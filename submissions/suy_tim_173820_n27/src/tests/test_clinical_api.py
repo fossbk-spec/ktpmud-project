@@ -12,7 +12,7 @@ import pytest
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.testclient import TestClient
 
-from gateway.clinical import build_clinical_router
+from src.gateway.clinical import build_clinical_router
 
 DOCTOR_A = UUID("00000000-0000-4000-8000-000000000001")
 DOCTOR_B = UUID("00000000-0000-4000-8000-000000000002")

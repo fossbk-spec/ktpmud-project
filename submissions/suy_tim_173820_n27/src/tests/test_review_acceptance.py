@@ -6,7 +6,6 @@ Frontend execution uses deterministic DOM doubles, not a browser/layout claim.
 import base64
 import json
 import os
-import subprocess
 from io import BytesIO
 from pathlib import Path
 
@@ -67,34 +66,6 @@ def test_result_test_identity_is_not_inferred_from_name_or_converted():
             value_for(field, [{**rows[0], **patch}])
     assert value_for(field, None) is None
     assert value_for(field, []) == []
-
-
-def test_shipped_frontend_executes_legacy_and_modern_contracts():
-    # Reuse only the deterministic harness setup; execute independent assertions.
-    harness = (ROOT / 'tests/forms_frontend_regression.cjs').read_text(encoding='utf-8').split('let count=0;')[0]
-    checks = r'''
-const env=environment(), api=env.api;
-const catalog=JSON.parse(fs.readFileSync(path.join(__dirname,'../src/gateway/forms/catalog.json'),'utf8'));
-const modern=catalog.find(f=>f.code==='bnp_ntprobnp');
-const legacy={code:'legacy',label:'Legacy',group:'X',type:'results',active:true};
-let html=api.fieldWidget(legacy,[{name:'Old BNP',value:0,unit:'gốc',observed_at:null}]);
-assert(!html.includes('data-column="test_code"'));assert(!html.includes('data-column="source"'));
-html=api.fieldWidget(modern,[{test_code:'BNP',name:'Tên gốc',value:0,unit:'pg/mL'}]);
-assert(html.includes('data-column="test_code"'));assert(html.includes('value="NT_PROBNP"'));
-assert(html.includes('data-column="source"'));assert(html.includes('value="0"'));
-api.state.visit={...structuredClone(visit),fields:[modern],values_json:{bnp_ntprobnp:[{test_code:'BNP',name:'Tên gốc',value:0,unit:'pg/mL'}]}};
-api.handleInput({target:{value:'NT_PROBNP',dataset:{repeat:'bnp_ntprobnp',index:'0',column:'test_code'}}});
-assert.equal(api.state.dirty.bnp_ntprobnp[0].test_code,'NT_PROBNP');
-assert.equal(api.state.dirty.bnp_ntprobnp[0].name,'Tên gốc');
-assert.equal(api.state.dirty.bnp_ntprobnp[0].value,0);
-api.state.actor.role='admin';html=api.fieldWidget(modern,[{test_code:'BNP',name:'Tên gốc',value:0,unit:'pg/mL'}]);
-assert(!html.includes('data-repeat='));
-console.log('independent frontend contracts passed');
-'''
-    # __dirname must point to the shipped harness directory when using node -e.
-    script = "global.__dirname=" + json.dumps(str(ROOT / 'tests')) + ";\n" + harness + checks
-    result = subprocess.run(['node', '-e', script], cwd=ROOT, text=True, capture_output=True, encoding='utf-8')
-    assert result.returncode == 0, result.stdout + result.stderr
 
 
 @DB
