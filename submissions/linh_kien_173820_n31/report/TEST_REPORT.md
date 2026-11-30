@@ -4,7 +4,8 @@
 **Sản phẩm:** Website tra cứu, mua bán và quản lý kho linh kiện điện tử  
 **Nguồn mã kiểm thử:** `src/tests/business.test.js` (Node.js Test Runner).  
 **Nguồn minh chứng mới:** ảnh chụp kết quả chạy `npm test` và `npm run build` do thành viên nhóm cung cấp trong cuộc trò chuyện ngày 30/11/2026. **Ảnh gốc chưa được commit vào PR.**  
-**Nguồn tham chiếu lịch sử:** `src/docs/TEST-RESULTS.md` (kiểm thử bản bàn giao 26–27/10/2026).
+**Nguồn tham chiếu lịch sử:** `src/docs/TEST-RESULTS.md` (kiểm thử bản bàn giao 26–27/10/2026).  
+**E2E thủ công (30/11/2026):** Thành viên nhóm xác nhận đã thực hiện đủ sáu bước E2E-01 trên website với dữ liệu thử nghiệm. **Chưa có ảnh, mã đơn thử, số lượng tồn trước/sau hoặc log trình duyệt để đối chiếu độc lập.**
 
 ## 1. Mục tiêu và phạm vi
 
@@ -98,10 +99,32 @@ Các tên trường hợp kiểm thử dưới đây được đối chiếu tr�
 
 ## 4. Kiểm thử tích hợp, E2E và việc còn thiếu
 
+### 4.1. Kịch bản E2E-01 — Mua linh kiện và xử lý đơn hàng (thủ công)
+
+- **Ngày nhóm báo cáo:** 30/11/2026.
+- **Môi trường:** Website linh kiện điện tử; nhóm cho biết đã thao tác trên giao diện thực tế bằng dữ liệu thử nghiệm. Trình duyệt, phiên bản và URL dùng trong từng bước chưa được ghi lại.
+- **Trạng thái:** **6/6 bước đã thực hiện theo xác nhận của thành viên**; chưa được người kiểm tra độc lập xác nhận và **chưa có ảnh minh chứng được commit**. Không tự động coi là bằng chứng E2E có thể tái lập.
+- **Dữ liệu kiểm thử:** Chỉ dùng tài khoản, sản phẩm, địa chỉ, số điện thoại giả lập. Không công khai mật khẩu hoặc dữ liệu người dùng thật.
+
+| Bước | Thao tác kiểm thử do nhóm xác nhận đã thực hiện | Kết quả cần đối chiếu bằng minh chứng | Ghi nhận |
+|---|---|---|---|
+| 1 | Đăng nhập tài khoản khách hàng thử nghiệm | Đăng nhập thành công và hiển thị chức năng khách | Đã thực hiện (nhóm xác nhận) |
+| 2 | Tìm linh kiện còn hàng; thêm vào giỏ | Giỏ có sản phẩm đã chọn và số lượng chính xác | Đã thực hiện (nhóm xác nhận) |
+| 3 | Đặt hàng COD bằng thông tin giả lập | Có mã đơn, đơn ban đầu ở trạng thái Chờ xác nhận | Đã thực hiện (nhóm xác nhận) |
+| 4 | Đăng nhập nhân viên/chủ; xác nhận đơn | Đơn chuyển Đã xác nhận, quyền thao tác hợp lệ | Đã thực hiện (nhóm xác nhận) |
+| 5 | Xác nhận xuất kho; cập nhật trạng thái | Có phiếu xuất; đơn chuyển theo trạng thái hợp lệ | Đã thực hiện (nhóm xác nhận) |
+| 6 | Kiểm tra đơn Hoàn thành và tồn kho | Có trạng thái Hoàn thành; tồn thực tế giảm đúng số lượng xuất | Đã thực hiện (nhóm xác nhận) |
+
+**Thông tin còn cần lưu để nghiệm thu:** mã đơn giả lập (che thông tin người nhận), mã linh kiện, số lượng mua, tồn trước và sau, thời điểm thực hiện và ảnh của 4 mốc: giỏ hàng, đơn Chờ xác nhận, đơn Hoàn thành, đối chiếu tồn kho/phiếu xuất. Hiện chưa có các giá trị đó nên không điền số liệu giả định.
+
+**Vị trí đề xuất:** `report/evidence/e2e-01-cart.png`, `e2e-01-order-pending.png`, `e2e-01-order-completed.png`, `e2e-01-stock-check.png`. Trước khi tải lên repository công khai, che tên thật, địa chỉ, số điện thoại, email cá nhân, cookie/token, ảnh nhạy cảm và thông tin đăng nhập.
+
+### 4.2. Bảng trạng thái các hạng mục kiểm thử
+
 | Hạng mục | Trạng thái | Ghi chú |
 |---|---|---|
 | Backend/API và nghiệp vụ DB | **PASS trong 31 ca mới** | Ảnh log ngày 30/11 |
-| Giao diện End-to-End trên trình duyệt | **Chưa chạy lại theo bằng chứng mới** | Tài liệu tháng 10 có ghi nhận Chromium headless, không coi là kết quả của lần chạy 30/11 |
+| Giao diện End-to-End trên trình duyệt | **Nhóm báo cáo đã thực hiện E2E-01 (6/6 bước)** | Chưa đính kèm ảnh/mã đơn hoặc đối chiếu độc lập; xem mục 4.1 |
 | Cài đặt theo README trên máy sạch | **Chưa có bằng chứng** | Cần thử `npm ci`, khởi chạy `npm run dev` |
 | Build frontend production | **PASS (ảnh ngày 30/11)** | Vite 8.3.5; 1.570 module; `✓ built in 330ms`; không thay thế kiểm thử UI/E2E |
 | Rà soát Audit Trail / logging | **Có ca liên quan PASS**, chưa nghiệm thu thủ công | TC24; kiểm chứng nhật ký thay đổi giá, quyền và đơn |
@@ -112,7 +135,7 @@ Các tên trường hợp kiểm thử dưới đây được đối chiếu tr�
 ## 5. Lỗi, rủi ro và giới hạn
 
 1. Không quan sát thấy dòng báo FAIL trong 31 test đã chụp; điều này **không có nghĩa toàn bộ phần mềm không còn lỗi**.
-2. Kết quả kiểm thử và build thành công chưa xác nhận tốc độ thực tế, tính dễ sử dụng, triển khai Render, tích hợp PostgreSQL server độc lập hay độ bao phủ 60% module.
+2. Kết quả kiểm thử, build và xác nhận thực hiện E2E-01 chưa xác nhận tốc độ thực tế, tính dễ sử dụng, triển khai Render, tích hợp PostgreSQL server độc lập hay độ bao phủ 60% module.
 3. Mục `case_study_slug = linh_kien` của `submission.json` vẫn chưa được hệ thống CI môn học chấp nhận. **Lỗi CI nộp bài độc lập với việc 31 test nghiệp vụ PASS.**
 4. Hai ảnh minh chứng `npm test` và `npm run build` ngày 30/11 được gửi qua chat, chưa có đường dẫn file ảnh trong PR. Khi cần minh chứng lưu trên GitHub, hãy cắt bỏ đường dẫn Windows/nhận dạng cá nhân rồi thêm vào `report/evidence/test-2026-11-30.png` và `report/evidence/build-2026-11-30.png`.
 
@@ -120,4 +143,4 @@ Các tên trường hợp kiểm thử dưới đây được đối chiếu tr�
 
 Với bằng chứng nhóm cung cấp ngày **30/11/2026**, **31/31 ca kiểm thử nghiệp vụ/backend được hiển thị đạt** và **`npm run build` thành công** (Vite 8.3.5, 1.570 module, 330 ms). Đây là kết quả hồi quy và build tích cực cho **Test Report v1**, nhưng không thay thế đo coverage, nghiệm thu E2E hoặc CI.
 
-Nhóm còn cần thử chạy README trên môi trường sạch, kiểm tra một hành trình giao diện end-to-end, ghi phiên bản Node/npm, xác minh tiêu chí ≥60% module cốt lõi và bổ sung ảnh/log đã che thông tin cá nhân nếu giảng viên yêu cầu. README đã liên kết đến báo cáo này.
+Nhóm cho biết đã thực hiện E2E-01 đủ 6 bước nhưng cần bổ sung bằng chứng ảnh và đối chiếu số lượng tồn thực tế. Ngoài ra, vẫn cần thử chạy README trên môi trường sạch, ghi phiên bản Node/npm, xác minh tiêu chí ≥60% module cốt lõi và lưu log minh chứng đã che thông tin cá nhân nếu giảng viên yêu cầu. README đã liên kết đến báo cáo này.
