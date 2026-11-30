@@ -69,14 +69,14 @@ Khi dùng `npm start` sau khi build, mở `http://localhost:3001/`. Không chạ
 3. Đăng nhập chủ/nhân viên có quyền → xác nhận đơn → lập và xác nhận phiếu xuất → cập nhật Đang giao/Hoàn thành → đối chiếu báo cáo.
 4. Lập phiếu nhập kho → xác nhận → kiểm tra tồn tại vị trí và lịch sử biến động.
 
-**Kết quả kiểm thử Tuần 12 (30/11/2026):** Nhóm đã cung cấp ảnh log chạy `npm test` với **31/31 ca được hiển thị PASS**, không thấy ca FAIL. Xem [Test Report v1](report/TEST_REPORT.md) để biết danh sách test, giới hạn của bằng chứng và những hạng mục chưa nghiệm thu. Kết quả này **không đồng nghĩa CI nộp bài đã xanh, không chứng minh độ bao phủ ≥60% module, không thay thế build hay E2E**. Đối chiếu với lần kiểm thử cũ trong `src/docs/TEST-RESULTS.md` (26–27/10/2026).
+**Kết quả kiểm thử Tuần 12 (30/11/2026):** Nhóm đã cung cấp ảnh log chạy `npm test` với **31/31 ca được hiển thị PASS**, không thấy ca FAIL; thêm ảnh chạy `npm run build` **thành công** (Vite 8.3.5, 1.570 module, `✓ built in 330ms`). Xem [Test Report v1](report/TEST_REPORT.md) để biết danh sách test, giới hạn của bằng chứng và những hạng mục chưa nghiệm thu. Kết quả này **không đồng nghĩa CI nộp bài đã xanh, không chứng minh độ bao phủ ≥60% module và không thay thế E2E**. Đối chiếu với lần kiểm thử cũ trong `src/docs/TEST-RESULTS.md` (26–27/10/2026).
 
 ## 5. Hướng phát triển Tuần 11–15
 
 | Tuần | Mục tiêu | Đầu việc | Phụ trách | Tiêu chí | Trạng thái |
 |---|---|---|---|---|---|
 | 11 (từ 18/11) | Chuẩn hóa MVP | Rà soát chức năng, tài liệu, cấu trúc repository | Nhóm 31 | Có bản MVP và README rõ cách chạy | 🚧 |
-| 12 | Kiểm thử tích hợp | Đã có kết quả `npm test` 31/31 PASS; cần bổ sung build, E2E, coverage, log | Nhóm 31 | Test Report v1; kiểm chứng build/E2E | 🚧 |
+| 12 | Kiểm thử tích hợp | `npm test` 31/31 PASS, `npm run build` PASS; còn E2E, coverage và log minh chứng cần bổ sung | Nhóm 31 | Test Report v1 có kết quả test & build; chờ E2E/coverage | 🚧 |
 | 13 | Bảo mật và hiệu năng | Kiểm tra quyền, thử dữ liệu nhiều hơn, tối ưu truy vấn nếu cần | Nhóm 31 | Báo cáo đo lường và lỗi đã khắc phục | ⬜ |
 | 14 | Review chéo & đóng băng mã | Sửa lỗi, rà soát tài liệu, chốt phiên bản | Nhóm 31 | Mã nguồn và báo cáo thống nhất | ⬜ |
 | 15 | Nghiệm thu & bảo vệ | Demo sản phẩm, tổng hợp kiểm thử và chuẩn bị thuyết trình | Nhóm 31 | Có bản demo và minh chứng nghiệm thu | ⬜ |
