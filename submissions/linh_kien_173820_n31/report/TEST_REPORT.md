@@ -3,7 +3,7 @@
 **Kỳ nộp:** Tuần 12 — kiểm thử & tích hợp · **Ngày ghi nhận:** 30/11/2026  
 **Sản phẩm:** Website tra cứu, mua bán và quản lý kho linh kiện điện tử  
 **Nguồn mã kiểm thử:** `src/tests/business.test.js` (Node.js Test Runner).  
-**Nguồn minh chứng mới:** ảnh chụp kết quả chạy `npm test` và `npm run build` do thành viên nhóm cung cấp trong cuộc trò chuyện ngày 30/11/2026. **Ảnh gốc chưa được commit vào PR.**  
+**Nguồn minh chứng mới:** ảnh chụp kết quả `npm test`, `npm run build` và 3 ảnh giao diện E2E-01 do thành viên nhóm cung cấp ngày 30/11/2026. Các ảnh gốc chứa thông tin người nhận ở giao diện khách hàng; **bản đã ẩn thông tin được chuẩn bị riêng, chưa commit vào PR**.  
 **Nguồn tham chiếu lịch sử:** `src/docs/TEST-RESULTS.md` (kiểm thử bản bàn giao 26–27/10/2026).  
 **E2E thủ công (30/11/2026):** Thành viên nhóm xác nhận đã thực hiện đủ sáu bước E2E-01 trên website với dữ liệu thử nghiệm. **Chưa có ảnh, mã đơn thử, số lượng tồn trước/sau hoặc log trình duyệt để đối chiếu độc lập.**
 
@@ -109,22 +109,35 @@ Các tên trường hợp kiểm thử dưới đây được đối chiếu tr�
 | Bước | Thao tác kiểm thử do nhóm xác nhận đã thực hiện | Kết quả cần đối chiếu bằng minh chứng | Ghi nhận |
 |---|---|---|---|
 | 1 | Đăng nhập tài khoản khách hàng thử nghiệm | Đăng nhập thành công và hiển thị chức năng khách | Đã thực hiện (nhóm xác nhận) |
-| 2 | Tìm linh kiện còn hàng; thêm vào giỏ | Giỏ có sản phẩm đã chọn và số lượng chính xác | Đã thực hiện (nhóm xác nhận) |
-| 3 | Đặt hàng COD bằng thông tin giả lập | Có mã đơn, đơn ban đầu ở trạng thái Chờ xác nhận | Đã thực hiện (nhóm xác nhận) |
+| 2 | Tìm linh kiện còn hàng; thêm vào giỏ | Giỏ có sản phẩm đã chọn và số lượng chính xác | Có ảnh giỏ hàng Arduino Nano ×1 và tụ 100 nF ×3, tổng 99.500đ |
+| 3 | Đặt hàng COD bằng thông tin giả lập | Có mã đơn, đơn ban đầu ở trạng thái Chờ xác nhận | Nhóm xác nhận; có ảnh đơn Chờ xác nhận `ĐH-00006` |
 | 4 | Đăng nhập nhân viên/chủ; xác nhận đơn | Đơn chuyển Đã xác nhận, quyền thao tác hợp lệ | Đã thực hiện (nhóm xác nhận) |
 | 5 | Xác nhận xuất kho; cập nhật trạng thái | Có phiếu xuất; đơn chuyển theo trạng thái hợp lệ | Đã thực hiện (nhóm xác nhận) |
 | 6 | Kiểm tra đơn Hoàn thành và tồn kho | Có trạng thái Hoàn thành; tồn thực tế giảm đúng số lượng xuất | Đã thực hiện (nhóm xác nhận) |
 
-**Thông tin còn cần lưu để nghiệm thu:** mã đơn giả lập (che thông tin người nhận), mã linh kiện, số lượng mua, tồn trước và sau, thời điểm thực hiện và ảnh của 4 mốc: giỏ hàng, đơn Chờ xác nhận, đơn Hoàn thành, đối chiếu tồn kho/phiếu xuất. Hiện chưa có các giá trị đó nên không điền số liệu giả định.
+#### 4.1.1. Đối chiếu ba ảnh minh chứng nhận ngày 30/11/2026
 
-**Vị trí đề xuất:** `report/evidence/e2e-01-cart.png`, `e2e-01-order-pending.png`, `e2e-01-order-completed.png`, `e2e-01-stock-check.png`. Trước khi tải lên repository công khai, che tên thật, địa chỉ, số điện thoại, email cá nhân, cookie/token, ảnh nhạy cảm và thông tin đăng nhập.
+| Minh chứng | Quan sát trực tiếp | Phạm vi xác minh |
+|---|---|---|
+| E2E-01-IMG01 — giỏ hàng | Arduino Nano (`ARD-NANO`) ×1, thành tiền 95.000đ; tụ gốm 100 nF (`CAP-100N`) ×3, thành tiền 4.500đ; tổng **99.500đ**; có biểu mẫu đặt COD | Xác minh giao diện giỏ và thông tin giao dịch dự kiến, chưa chứng minh nút đặt hàng đã tạo đơn |
+| E2E-01-IMG02 — danh sách đơn | Đơn `ĐH-00006`, lúc **23:48:12 ngày 30/11/2026**, tiền hàng **99.500đ**, trạng thái **Chờ xác nhận** | Phù hợp với tổng tiền ở ảnh giỏ; xác minh đơn đã tồn tại và trạng thái ban đầu |
+| E2E-01-IMG03 — tồn kho | Tổng tồn thực tế **322**, đang giữ **47**; `ARD-NANO`: 48 thực tế / 2 đang giữ / 46 khả dụng; `CAP-100N`: 47 thực tế / 20 đang giữ / 27 khả dụng | Xác minh giao diện báo cáo tồn ở một thời điểm; chưa chứng minh số đang giữ của riêng `ĐH-00006`, hoặc mức tồn giảm sau khi xuất đơn đó |
+
+**Đánh giá:** Ảnh `ĐH-00001` trong danh sách có trạng thái *Hoàn thành* là **đơn khác**; không sử dụng nó làm minh chứng `ĐH-00006` đã hoàn thành. Tại thời điểm chụp, `ĐH-00006` vẫn *Chờ xác nhận*. Do đó ảnh nhận được hiện **chưa chứng minh trực tiếp bước 4, 5, 6 của chính đơn kiểm thử** mặc dù thành viên nhóm đã báo cáo thực hiện đủ sáu bước.
+
+**Trạng thái lưu file:** Ba ảnh đã được ẩn tên, số điện thoại và địa chỉ trong bản sao chuẩn bị cho việc nộp; hiện **chưa được đưa lên GitHub**. Khi tải lên, đặt:
+- `report/evidence/e2e-01-cart-redacted.png`
+- `report/evidence/e2e-01-order-pending-redacted.png`
+- `report/evidence/e2e-01-stock-overview.png`
+
+**Minh chứng cần bổ sung để nghiệm thu đầy đủ:** ảnh đơn **`ĐH-00006` Hoàn thành**, phiếu xuất kho liên kết với chính đơn đó và ảnh/số liệu tồn trước–sau của hai mã sản phẩm. Chỉ dùng dữ liệu giả lập, che thông tin nhận hàng, tài khoản và cookie/token. Các ảnh chụp toàn cảnh tồn kho không thay thế được chứng cứ đối chiếu tồn trước/sau cùng một đơn.
 
 ### 4.2. Bảng trạng thái các hạng mục kiểm thử
 
 | Hạng mục | Trạng thái | Ghi chú |
 |---|---|---|
 | Backend/API và nghiệp vụ DB | **PASS trong 31 ca mới** | Ảnh log ngày 30/11 |
-| Giao diện End-to-End trên trình duyệt | **Nhóm báo cáo đã thực hiện E2E-01 (6/6 bước)** | Chưa đính kèm ảnh/mã đơn hoặc đối chiếu độc lập; xem mục 4.1 |
+| Giao diện End-to-End trên trình duyệt | **Nhóm báo cáo 6/6 bước; có 3 ảnh một phần** | Ảnh xác minh giỏ, đơn `ĐH-00006` Chờ xác nhận và tồn tổng hợp; chưa chứng minh hoàn thành/xuất của đơn này; xem mục 4.1 |
 | Cài đặt theo README trên máy sạch | **Chưa có bằng chứng** | Cần thử `npm ci`, khởi chạy `npm run dev` |
 | Build frontend production | **PASS (ảnh ngày 30/11)** | Vite 8.3.5; 1.570 module; `✓ built in 330ms`; không thay thế kiểm thử UI/E2E |
 | Rà soát Audit Trail / logging | **Có ca liên quan PASS**, chưa nghiệm thu thủ công | TC24; kiểm chứng nhật ký thay đổi giá, quyền và đơn |
@@ -143,4 +156,4 @@ Các tên trường hợp kiểm thử dưới đây được đối chiếu tr�
 
 Với bằng chứng nhóm cung cấp ngày **30/11/2026**, **31/31 ca kiểm thử nghiệp vụ/backend được hiển thị đạt** và **`npm run build` thành công** (Vite 8.3.5, 1.570 module, 330 ms). Đây là kết quả hồi quy và build tích cực cho **Test Report v1**, nhưng không thay thế đo coverage, nghiệm thu E2E hoặc CI.
 
-Nhóm cho biết đã thực hiện E2E-01 đủ 6 bước nhưng cần bổ sung bằng chứng ảnh và đối chiếu số lượng tồn thực tế. Ngoài ra, vẫn cần thử chạy README trên môi trường sạch, ghi phiên bản Node/npm, xác minh tiêu chí ≥60% module cốt lõi và lưu log minh chứng đã che thông tin cá nhân nếu giảng viên yêu cầu. README đã liên kết đến báo cáo này.
+Nhóm cho biết đã thực hiện E2E-01 đủ 6 bước và cung cấp 3 ảnh chứng minh một phần; cần bổ sung ảnh trạng thái Hoàn thành, phiếu xuất của chính đơn `ĐH-00006` và đối chiếu tồn trước/sau. Ngoài ra, vẫn cần thử chạy README trên môi trường sạch, ghi phiên bản Node/npm, xác minh tiêu chí ≥60% module cốt lõi và lưu log minh chứng đã che thông tin cá nhân nếu giảng viên yêu cầu. README đã liên kết đến báo cáo này.
