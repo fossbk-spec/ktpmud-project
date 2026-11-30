@@ -78,4 +78,6 @@
 - **Một số hạng mục ghi nhận cho Tuần 14 (`07/12`):**
   - Thêm handler khóa/mở khóa bảo trì slot thủ công trên `FieldSchedulePage` + `localMockAdapter.ts`.
   - Chuẩn hóa filter `timeRange` (`7d`, `30d`, `custom`) trong `/admin/dashboard/stats` và chuẩn hóa múi giờ `yyyy-MM-dd` theo giờ địa phương (`date-fns`).
-  - Hoàn thiện tab đổi mật khẩu trực tiếp trên `ProfilePage` và báo cáo Bảo mật & Đánh giá AI.
+  - **Bổ sung giao diện Đổi mật khẩu cho Khách hàng (`CLIENT`) trên `ProfilePage.tsx`** (`/#/profile` → tab Bảo mật gọi `PATCH /users/me/password`, hiện mới chỉ có ở `/#/admin/settings` của Chủ sân).
+  - **Cải thiện UX tách vai trò `PITCH_OWNER` khi đặt sân & nút `"Chuyển sau (Giữ 4h)"`:** Đổi nhãn rõ nghĩa hơn (vd `"Thanh toán sau (Giữ 4h)"`), hiển thị cảnh báo/badge rõ khi đang đăng nhập vai `PITCH_OWNER` mà thao tác ở trang Player (`/#/booking`, `/#/checkout`, `/#/profile`) để tránh nhầm tưởng bị tự chuyển tài khoản, và thêm đường dẫn chuyển nhanh về `/#/admin` cho Chủ sân.
+  - Hoàn thiện báo cáo Bảo mật & Đánh giá AI.
