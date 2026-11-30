@@ -1,0 +1,202 @@
+<mxfile host="app.diagrams.net" agent="claude" pages="2">
+  <diagram name="1.C1 - System Context" id="c4page1">
+    <mxGraphModel dx="1381" dy="832" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n2" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;" value="C1 – SYSTEM CONTEXT: HỆ THỐNG ĐẶT PHÒNG TRỰC TUYẾN CHO KHÁCH SẠN VỪA VÀ NHỎ, HOMESTAY" vertex="1">
+          <mxGeometry height="30" width="970" x="100" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#1168BD;strokeColor=#0B4884;fontColor=#ffffff;fontSize=12;" value="&lt;b&gt;Hệ thống đặt phòng trực tuyến&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;&lt;br&gt;Cho phép mỗi cơ sở lưu trú nhập thông tin, phân quyền nhân viên, quản lý phòng và nhận đặt phòng qua link riêng" vertex="1">
+          <mxGeometry height="150" width="390" x="390" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#08427B;strokeColor=#052E56;fontColor=#ffffff;fontSize=11;" value="&lt;b&gt;Khách hàng&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;&lt;br&gt;Đặt phòng qua link của cơ sở" vertex="1">
+          <mxGeometry height="100" width="190" x="30" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" edge="1" parent="1" source="n4" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.500;exitY=1.000;exitPerimeter=0;entryX=0.100;entryY=0.000;entryPerimeter=0;" target="n3" value="Tìm phòng, đặt phòng,&lt;br&gt;thanh toán, tra cứu, hủy&lt;br&gt;[HTTPS]">
+          <mxGeometry relative="1" x="-0.4" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#08427B;strokeColor=#052E56;fontColor=#ffffff;fontSize=11;" value="&lt;b&gt;Lễ tân&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;&lt;br&gt;Nhân viên trực quầy" vertex="1">
+          <mxGeometry height="100" width="190" x="260" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" edge="1" parent="1" source="n6" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.500;exitY=1.000;exitPerimeter=0;entryX=0.300;entryY=0.000;entryPerimeter=0;" target="n3" value="Đặt phòng tại quầy,&lt;br&gt;check-in/out, xác nhận&lt;br&gt;thanh toán&lt;br&gt;[HTTPS]">
+          <mxGeometry relative="1" x="-0.4" as="geometry" />
+        </mxCell>
+        <mxCell id="n8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#08427B;strokeColor=#052E56;fontColor=#ffffff;fontSize=11;" value="&lt;b&gt;Quản lý&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;&lt;br&gt;Giám sát vận hành" vertex="1">
+          <mxGeometry height="100" width="190" x="490" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" edge="1" parent="1" source="n8" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.500;exitY=1.000;exitPerimeter=0;entryX=0.500;entryY=0.000;entryPerimeter=0;" target="n3" value="Quản lý phòng, giá,&lt;br&gt;xem báo cáo&lt;br&gt;[HTTPS]">
+          <mxGeometry relative="1" x="-0.4" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#08427B;strokeColor=#052E56;fontColor=#ffffff;fontSize=11;" value="&lt;b&gt;Chủ cơ sở&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;&lt;br&gt;Chủ khách sạn / homestay" vertex="1">
+          <mxGeometry height="100" width="190" x="720" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="n11" edge="1" parent="1" source="n10" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.500;exitY=1.000;exitPerimeter=0;entryX=0.700;entryY=0.000;entryPerimeter=0;" target="n3" value="Khai báo cơ sở, loại phòng,&lt;br&gt;tạo link đặt phòng&lt;br&gt;[HTTPS]">
+          <mxGeometry relative="1" x="-0.4" as="geometry" />
+        </mxCell>
+        <mxCell id="n12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#08427B;strokeColor=#052E56;fontColor=#ffffff;fontSize=11;" value="&lt;b&gt;Admin&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;&lt;br&gt;Quản trị nền tảng" vertex="1">
+          <mxGeometry height="100" width="190" x="950" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="n13" edge="1" parent="1" source="n12" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.500;exitY=1.000;exitPerimeter=0;entryX=0.900;entryY=0.000;entryPerimeter=0;" target="n3" value="Duyệt / khóa tài khoản,&lt;br&gt;giám sát hệ thống&lt;br&gt;[HTTPS]">
+          <mxGeometry relative="1" x="-0.4" as="geometry" />
+        </mxCell>
+        <mxCell id="n14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#8A8A8A;strokeColor=#5F5F5F;fontColor=#ffffff;fontSize=11;" value="&lt;b&gt;Email service&lt;/b&gt;&lt;br&gt;[External System]&lt;br&gt;&lt;br&gt;Dịch vụ gửi email (SMTP / API)" vertex="1">
+          <mxGeometry height="100" width="240" x="110" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="n15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#8A8A8A;strokeColor=#5F5F5F;fontColor=#ffffff;fontSize=11;" value="&lt;b&gt;Cloud storage&lt;/b&gt;&lt;br&gt;[External System]&lt;br&gt;&lt;br&gt;Lưu trữ ảnh cơ sở và ảnh phòng" vertex="1">
+          <mxGeometry height="100" width="240" x="465" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="n16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#8A8A8A;strokeColor=#5F5F5F;fontColor=#ffffff;fontSize=11;dashed=1;dashPattern=8 4;" value="&lt;b&gt;Cổng thanh toán (tùy chọn)&lt;/b&gt;&lt;br&gt;[External System]&lt;br&gt;&lt;br&gt;VNPay / MoMo / PayOS – phần mở rộng" vertex="1">
+          <mxGeometry height="100" width="240" x="820" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="n17" edge="1" parent="1" source="n3" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.150;exitY=1.000;exitPerimeter=0;entryX=0.500;entryY=0.000;entryPerimeter=0;" target="n14" value="Gửi email xác nhận đặt phòng,&lt;br&gt;hóa đơn&lt;br&gt;[SMTP / HTTPS API]">
+          <mxGeometry relative="1" x="-0.2" as="geometry" />
+        </mxCell>
+        <mxCell id="n18" edge="1" parent="1" source="n3" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.500;exitY=1.000;exitPerimeter=0;entryX=0.500;entryY=0.000;entryPerimeter=0;" target="n15" value="Lưu và truy xuất ảnh&lt;br&gt;[HTTPS – S3 API]">
+          <mxGeometry relative="1" x="-0.2" as="geometry" />
+        </mxCell>
+        <mxCell id="n19" edge="1" parent="1" source="n3" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.850;exitY=1.000;exitPerimeter=0;entryX=0.500;entryY=0.000;entryPerimeter=0;" target="n16" value="Yêu cầu thanh toán, nhận kết quả&lt;br&gt;[HTTPS/REST, webhook]">
+          <mxGeometry relative="1" x="-0.2" as="geometry" />
+        </mxCell>
+        <mxCell id="n20" parent="1" style="text;html=1;whiteSpace=wrap;fontSize=11;align=left;verticalAlign=top;" value="&lt;b&gt;Ghi chú:&lt;/b&gt; 5 tác nhân truy cập hệ thống qua trình duyệt web. Cổng thanh toán (nét đứt) là dịch vụ mở rộng; mặc định Lễ tân xác nhận thanh toán thủ công (UC13)." vertex="1">
+          <mxGeometry height="45" width="720" x="30" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="n21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#08427B;strokeColor=#052E56;fontColor=#ffffff;fontSize=9;" value="Person" vertex="1">
+          <mxGeometry height="30" width="80" x="790" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="n22" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#1168BD;strokeColor=#0B4884;fontColor=#ffffff;fontSize=9;" value="System" vertex="1">
+          <mxGeometry height="30" width="80" x="880" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="n23" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#8A8A8A;strokeColor=#5F5F5F;fontColor=#ffffff;fontSize=9;" value="External" vertex="1">
+          <mxGeometry height="30" width="80" x="970" y="760" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="EG-5-yIk42_T2EvSqZ4m" name="2.C2 - Container(Django)">
+    <mxGraphModel dx="491" dy="296" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="uKXSf9for_i-9yKLou8Z-1" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=14;" value="C2 – CONTAINER DIAGRAM: HỆ THỐNG ĐẶT PHÒNG TRỰC TUYẾN (DJANGO)" vertex="1">
+          <mxGeometry height="28" width="730" x="450" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#08427B;strokeColor=#052E56;fontColor=#ffffff;fontSize=11;" value="&lt;b&gt;Khách hàng&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;&lt;br&gt;Đặt phòng qua link" vertex="1">
+          <mxGeometry height="90" width="170" x="372" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontSize=10;" value="&lt;b&gt;Trình duyệt web&lt;/b&gt;&lt;br&gt;[Container: HTML, Bootstrap 5, HTMX]&lt;br&gt;&lt;br&gt;Giao diện cho khách và nhân viên, dùng được trên máy tính và điện thoại" vertex="1">
+          <mxGeometry height="90" width="300" x="595" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#08427B;strokeColor=#052E56;fontColor=#ffffff;fontSize=11;" value="&lt;b&gt;Lễ tân, Quản lý,&lt;br&gt;Chủ cơ sở, Admin&lt;/b&gt;&lt;br&gt;[Person]&lt;br&gt;&lt;br&gt;Nhân viên và quản trị" vertex="1">
+          <mxGeometry height="90" width="170" x="980" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;fillColor=none;strokeColor=#438DD5;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=11;fontColor=#1F4E85;" value="Django Web App – [Python 3.13, Django] – một ứng dụng web duy nhất, chia thành các app , hosted on Render" vertex="1">
+          <mxGeometry height="360" width="650" x="420" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontSize=10;" value="&lt;code&gt;&lt;font face=&quot;Helvetica&quot;&gt;Django URL Routing &amp;amp; Middleware&lt;/font&gt;&lt;/code&gt;&lt;div&gt;&lt;font face=&quot;Helvetica&quot;&gt;Định tuyến URL, xác thực phiên đăng nhập, phân quyền theo vai trò và theo cơ sở, chống CSRF&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="56" width="622" x="430" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontSize=10;" value="&lt;b&gt;app hotels&lt;/b&gt;&lt;br&gt;[Django app]&lt;br&gt;Cơ sở, loại phòng, phòng, giá, link đặt phòng" vertex="1">
+          <mxGeometry height="110" width="112" x="430" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontSize=10;" value="&lt;b&gt;app accounts&lt;/b&gt;&lt;br&gt;[Django app]&lt;br&gt;Đăng nhập, phân quyền, duyệt tài khoản" vertex="1">
+          <mxGeometry height="110" width="112" x="555" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontSize=10;" value="&lt;b&gt;app bookings&lt;/b&gt;&lt;br&gt;[Django app]&lt;br&gt;Tìm phòng, đặt phòng, giữ chỗ, check-in/out" vertex="1">
+          <mxGeometry height="110" width="112" x="680" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontSize=10;" value="&lt;b&gt;Django Admin&lt;/b&gt;&lt;br&gt;[Django]&lt;br&gt;Trang quản trị: duyệt tài khoản, khai báo dữ liệu" vertex="1">
+          <mxGeometry height="110" width="112" x="810" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontSize=10;" value="&lt;b&gt;app payments&lt;/b&gt;&lt;br&gt;[Django app]&lt;br&gt;Thanh toán, hóa đơn PDF, gửi email" vertex="1">
+          <mxGeometry height="110" width="112" x="940" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontSize=10;" value="&lt;b&gt;Django ORM&lt;/b&gt; [Models, Migrations]&lt;br&gt;Truy cập dữ liệu, giao dịch, ràng buộc chống đặt trùng phòng&amp;nbsp;" vertex="1">
+          <mxGeometry height="48" width="622" x="430" y="585" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-13" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#2B6CB0;strokeColor=#1F4E85;fontColor=#ffffff;fontSize=10;" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;[Relational DB]&lt;br&gt;&lt;br&gt;Cơ sở dữ liệu Neon PostgreSQL" vertex="1">
+          <mxGeometry height="80" width="220" x="520" y="685" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontSize=10;" value="&lt;b&gt;Tác vụ nền ( dự kiến )&lt;/b&gt;&lt;br&gt;[Django management command + cron]&lt;br&gt;&lt;br&gt;Mỗi phút giải phóng đơn hết hạn giữ chỗ (15 phút)" vertex="1">
+          <mxGeometry height="80" width="260" x="790" y="685" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#8A8A8A;strokeColor=#5F5F5F;fontColor=#ffffff;fontSize=10;" value="&lt;b&gt;Cloud storage&lt;/b&gt;&lt;br&gt;[External]&lt;br&gt;&lt;br&gt;Ảnh cơ sở, phòng" vertex="1">
+          <mxGeometry height="110" width="125" x="240" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#8A8A8A;strokeColor=#5F5F5F;fontColor=#ffffff;fontSize=10;" value="&lt;b&gt;Email service&lt;/b&gt;&lt;br&gt;[External]&lt;br&gt;SMTP / API" vertex="1">
+          <mxGeometry height="56" width="130" x="1167" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-18" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-2" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=1.000;exitY=0.500;exitPerimeter=0;entryX=0.000;entryY=0.500;entryPerimeter=0;" target="uKXSf9for_i-9yKLou8Z-3" value="Đặt phòng&lt;br&gt;[HTTPS]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-19" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-4" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.000;exitY=0.500;exitPerimeter=0;entryX=1.000;entryY=0.500;entryPerimeter=0;" target="uKXSf9for_i-9yKLou8Z-3" value="Quản trị, vận hành&lt;br&gt;[HTTPS]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-20" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-3" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.500;exitY=1.000;exitPerimeter=0;entryX=0.509;entryY=0.000;entryPerimeter=0;" target="uKXSf9for_i-9yKLou8Z-6" value="[HTTPS] HTML,&amp;nbsp;Django Templates">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-21" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-6" style="endArrow=blockThin;endFill=1;html=1;rounded=0;fontSize=9;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.089;exitY=1.002;exitPerimeter=0;entryX=0.500;entryY=0.000;entryPerimeter=0;exitDx=0;exitDy=0;" target="uKXSf9for_i-9yKLou8Z-7" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-22" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-7" style="endArrow=blockThin;endFill=1;html=1;rounded=0;fontSize=9;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.500;exitY=1.000;exitPerimeter=0;entryX=0.09;entryY=0.007;entryPerimeter=0;entryDx=0;entryDy=0;" target="uKXSf9for_i-9yKLou8Z-12" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-23" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-5" style="endArrow=blockThin;endFill=1;html=1;rounded=0;fontSize=9;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.294;exitY=0.236;exitPerimeter=0;entryX=0.500;entryY=0.000;entryPerimeter=0;exitDx=0;exitDy=0;" target="uKXSf9for_i-9yKLou8Z-8" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-24" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-8" style="endArrow=blockThin;endFill=1;html=1;rounded=0;fontSize=9;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.500;exitY=1.000;exitPerimeter=0;entryX=0.292;entryY=-0.009;entryPerimeter=0;entryDx=0;entryDy=0;" target="uKXSf9for_i-9yKLou8Z-12" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-25" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-5" style="endArrow=blockThin;endFill=1;html=1;rounded=0;fontSize=9;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.486;exitY=0.236;exitPerimeter=0;entryX=0.500;entryY=0.000;entryPerimeter=0;exitDx=0;exitDy=0;" target="uKXSf9for_i-9yKLou8Z-9" value="">
+          <mxGeometry relative="1" x="0.0256" as="geometry">
+            <Array as="points">
+              <mxPoint x="736" y="415" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-26" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-9" style="endArrow=blockThin;endFill=1;html=1;rounded=0;fontSize=9;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.500;exitY=1.000;exitPerimeter=0;entryX=0.492;entryY=0.007;entryPerimeter=0;entryDx=0;entryDy=0;" target="uKXSf9for_i-9yKLou8Z-12" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-27" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-5" style="endArrow=blockThin;endFill=1;html=1;rounded=0;fontSize=9;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;entryX=0.500;entryY=0.000;entryPerimeter=0;exitX=0.686;exitY=0.236;exitDx=0;exitDy=0;exitPerimeter=0;" target="uKXSf9for_i-9yKLou8Z-10" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-28" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-10" style="endArrow=blockThin;endFill=1;html=1;rounded=0;fontSize=9;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.500;exitY=1.000;exitPerimeter=0;entryX=0.702;entryY=-0.017;entryPerimeter=0;entryDx=0;entryDy=0;" target="uKXSf9for_i-9yKLou8Z-12" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-29" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-5" style="endArrow=blockThin;endFill=1;html=1;rounded=0;fontSize=9;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;entryX=0.500;entryY=0.000;entryPerimeter=0;exitX=0.886;exitY=0.236;exitDx=0;exitDy=0;exitPerimeter=0;" target="uKXSf9for_i-9yKLou8Z-11" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-30" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-11" style="endArrow=blockThin;endFill=1;html=1;rounded=0;fontSize=9;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.500;exitY=1.000;exitPerimeter=0;entryX=0.911;entryY=0.015;entryPerimeter=0;entryDx=0;entryDy=0;" target="uKXSf9for_i-9yKLou8Z-12" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-31" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-12" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.326;exitY=1.000;exitPerimeter=0;entryX=0.500;entryY=0.000;entryPerimeter=0;" target="uKXSf9for_i-9yKLou8Z-13" value="[&lt;code&gt;PostgreSQL Protocol / TCP&lt;/code&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-32" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-14" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.500;exitY=0.000;exitPerimeter=0;entryX=0.787;entryY=1.000;entryPerimeter=0;" target="uKXSf9for_i-9yKLou8Z-12" value="Giải phóng đơn hết hạn">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-33" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-7" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=0.000;exitY=0.500;exitPerimeter=0;entryX=1.000;entryY=0.500;entryPerimeter=0;" target="uKXSf9for_i-9yKLou8Z-15" value="Ảnh&lt;br&gt;[HTTPS – S3 API]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-34" edge="1" parent="1" source="uKXSf9for_i-9yKLou8Z-11" style="endArrow=blockThin;endFill=1;dashed=1;dashPattern=8 4;html=1;rounded=0;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#707070;fontColor=#333333;exitX=1.000;exitY=0.255;exitPerimeter=0;entryX=0.000;entryY=0.500;entryPerimeter=0;" target="uKXSf9for_i-9yKLou8Z-16" value="[SMTP /&lt;br&gt;HTTPS API]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-36" parent="1" style="text;html=1;whiteSpace=wrap;fontSize=10;align=left;verticalAlign=top;" value="&lt;b&gt;Ghi chú:&lt;/b&gt;&lt;br&gt;• Django Web App là một ứng dụng duy nhất chia thành các app (modular monolith); mỗi app tương ứng một service ở thiết kế ban đầu và có thể tách riêng khi hệ thống mở rộng.&lt;br&gt;• Giữ chỗ 15 phút bằng cột hold_expires_at trong PostgreSQL; tác vụ nền chạy mỗi phút để giải phóng đơn hết hạn.&lt;br&gt;• Thanh toán mặc định do Quản lý xác nhận (UC13); cổng thanh toán (nét đứt) là phần mở rộng.&lt;br&gt;• Giao diện được Django render sẵn (template); cập nhật từng phần trang, không cần ứng dụng frontend riêng." vertex="1">
+          <mxGeometry height="120" width="800" x="420" y="815" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-37" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#08427B;strokeColor=#052E56;fontColor=#ffffff;fontSize=9;" value="Person" vertex="1">
+          <mxGeometry height="26" width="90" x="1240" y="815" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-38" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#438DD5;strokeColor=#3C7FC0;fontColor=#ffffff;fontSize=9;" value="Container" vertex="1">
+          <mxGeometry height="26" width="90" x="1240" y="847" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-39" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#2B6CB0;strokeColor=#1F4E85;fontColor=#ffffff;fontSize=9;" value="Database" vertex="1">
+          <mxGeometry height="26" width="90" x="1240" y="879" as="geometry" />
+        </mxCell>
+        <mxCell id="uKXSf9for_i-9yKLou8Z-40" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#8A8A8A;strokeColor=#5F5F5F;fontColor=#ffffff;fontSize=9;" value="External" vertex="1">
+          <mxGeometry height="26" width="90" x="1240" y="911" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
