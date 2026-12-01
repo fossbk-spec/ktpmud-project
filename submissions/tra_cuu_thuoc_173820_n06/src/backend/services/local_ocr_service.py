@@ -216,95 +216,139 @@ def _to_text_lines(
     return lines
 
 
-def extract_text_from_image(image: Any) -> str:
-    """Run PaddleOCR on an image path or an OpenCV/numpy image."""
+def _run_ocr_once(engine: Any, image: Any, threshold: float) -> dict[str, Any]:
+    """Chạy một lượt OCR, chuẩn hóa text và giữ metadata chất lượng."""
+    with _INFERENCE_LOCK:
+        predict = getattr(engine, "predict", None)
+        if callable(predict):
+            result = predict(input=image)
+        else:
+            ocr_method = getattr(engine, "ocr", None)
+            if not callable(ocr_method):
+                raise LocalOCRError("Phiên bản PaddleOCR hiện tại không có predict() hoặc ocr().")
+            try:
+                result = ocr_method(image, cls=True)
+            except TypeError:
+                result = ocr_method(image)
+
+    boxes: list = []
+    normalized = _to_text_lines(result, boxes)
+    detected = len(normalized)
+    scored = [score for _, score in normalized if score is not None]
+    accepted = [
+        (line, score, box)
+        for (line, score), box in zip(normalized, boxes)
+        if score is None or score >= threshold
+    ]
+    accepted_scores = [score for _, score, _ in accepted if score is not None]
+
+    text = ""
+    layout_used = False
+    if os.getenv("OCR_LAYOUT_ROWS", "1").strip() == "1":
+        try:
+            from .layout_service import rows_from_items
+        except ImportError:
+            from layout_service import rows_from_items
+        try:
+            rows = rows_from_items(accepted)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[OCR] Bỏ qua dựng hàng/cột: {exc}", flush=True)
+            rows = None
+        if rows:
+            text = "\n".join(rows).strip()
+            layout_used = True
+
+    if not text:
+        text = "\n".join(item[0] for item in accepted).strip()
+    if not text:
+        raise LocalOCRError(
+            "PaddleOCR không đọc được chữ trong ảnh. Hãy chụp rõ hơn, đủ sáng và đặt ảnh thẳng."
+        )
+
+    return {
+        "text": text,
+        "detected_lines": detected,
+        "accepted_lines": len(accepted),
+        "rejected_lines": max(0, detected - len(accepted)),
+        "mean_confidence": round(sum(accepted_scores) / len(accepted_scores), 4) if accepted_scores else None,
+        "min_confidence": round(min(accepted_scores), 4) if accepted_scores else None,
+        "confidence_available": bool(scored),
+        "layout_used": layout_used,
+    }
+
+
+def _enhance_for_ocr(image: Any) -> Any:
+    """Tăng tương phản cục bộ cho ảnh chụp giấy; không ghi đè ảnh gốc."""
+    import cv2
+    import numpy as np
 
     if isinstance(image, (str, Path)):
+        source = cv2.imread(str(image), cv2.IMREAD_COLOR)
+        if source is None:
+            raise LocalOCRError(f"Không đọc được ảnh: {image}")
+    else:
+        source = np.asarray(image)
+    if source.ndim == 2:
+        gray = source
+    else:
+        gray = cv2.cvtColor(source, cv2.COLOR_BGR2GRAY)
+    # CLAHE giúp chữ mờ/ánh sáng không đều rõ hơn, nhưng vẫn giữ nét mảnh.
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    enhanced = clahe.apply(gray)
+    return cv2.cvtColor(enhanced, cv2.COLOR_GRAY2BGR)
+
+
+def extract_text_from_image_with_metadata(image: Any) -> tuple[str, dict[str, Any]]:
+    """OCR thích ứng: thử ảnh gốc trước, chỉ tăng cường và chạy lại khi chất lượng thấp."""
+    if isinstance(image, (str, Path)):
         image_path = Path(image)
-
         if not image_path.is_file():
-            raise LocalOCRError(
-                f"Không tìm thấy ảnh để OCR: {image}"
-            )
-
+            raise LocalOCRError(f"Không tìm thấy ảnh để OCR: {image}")
         image = str(image_path)
 
     engine = _get_engine()
-
     try:
-        with _INFERENCE_LOCK:
-            # PaddleOCR 3.x
-            predict = getattr(engine, "predict", None)
+        threshold = float(os.getenv("OCR_MIN_CONFIDENCE", "0.30"))
+        first = _run_ocr_once(engine, image, threshold)
+        best = first
+        attempts = 1
+        preprocessing = "none"
 
-            if callable(predict):
-                result = predict(input=image)
-
-            else:
-                # PaddleOCR 2.x
-                ocr = getattr(engine, "ocr", None)
-
-                if not callable(ocr):
-                    raise LocalOCRError(
-                        "Phiên bản PaddleOCR hiện tại "
-                        "không có predict() hoặc ocr()."
-                    )
-
-                try:
-                    result = ocr(image, cls=True)
-                except TypeError:
-                    result = ocr(image)
-
-        threshold = float(
-            os.getenv("OCR_MIN_CONFIDENCE", "0.30")
+        mode = os.getenv("OCR_PREPROCESS", "auto").strip().lower()
+        try:
+            retry_confidence = float(os.getenv("OCR_RETRY_CONFIDENCE", "0.78"))
+        except ValueError:
+            retry_confidence = 0.78
+        confidence = first.get("mean_confidence")
+        should_retry = mode == "always" or (
+            mode == "auto" and (confidence is None or confidence < retry_confidence)
         )
+        if should_retry and mode != "off":
+            enhanced = _enhance_for_ocr(image)
+            second = _run_ocr_once(engine, enhanced, threshold)
+            attempts = 2
+            # Ưu tiên confidence; khi engine không cung cấp confidence thì ưu tiên
+            # lượt có nhiều dòng hợp lệ hơn, không bao giờ chọn kết quả rỗng.
+            first_score = confidence if confidence is not None else first.get("accepted_lines", 0) / max(first.get("detected_lines", 1), 1)
+            second_conf = second.get("mean_confidence")
+            second_score = second_conf if second_conf is not None else second.get("accepted_lines", 0) / max(second.get("detected_lines", 1), 1)
+            if second.get("text") and (not first.get("text") or second_score > first_score):
+                best = second
+                preprocessing = "clahe"
 
-        boxes: list = []
-        normalized = _to_text_lines(result, boxes)
-
-        accepted_items = [
-            (text, score, box)
-            for (text, score), box in zip(normalized, boxes)
-            if score is None or score >= threshold
-        ]
-
-        text = ""
-
-        # Gom các ô cùng hàng (có bù độ nghiêng) để số lượng/đơn vị ở cột phải nằm cùng dòng với
-        # tên thuốc. Thiếu tọa độ hoặc lỗi thì dùng cách cũ. Tắt bằng OCR_LAYOUT_ROWS=0.
-        if os.getenv("OCR_LAYOUT_ROWS", "1").strip() == "1":
-            try:
-                from .layout_service import rows_from_items
-            except ImportError:
-                from layout_service import rows_from_items
-
-            try:
-                rows = rows_from_items(accepted_items)
-            except Exception as exc:
-                print(f"[OCR] Bỏ qua dựng hàng/cột: {exc}", flush=True)
-                rows = None
-
-            if rows:
-                text = "\n".join(rows).strip()
-
-        if not text:
-            text = "\n".join(item[0] for item in accepted_items).strip()
-
-        if not text:
-            raise LocalOCRError(
-                "PaddleOCR không đọc được chữ trong ảnh. "
-                "Hãy chụp rõ hơn, đủ sáng và đặt ảnh thẳng."
-            )
-
-        return text
-
+        metadata = {k: v for k, v in best.items() if k != "text"}
+        metadata.update({"attempts": attempts, "preprocessing": preprocessing})
+        return best["text"], metadata
     except LocalOCRError:
         raise
+    except Exception as exc:  # noqa: BLE001
+        raise LocalOCRError(f"Lỗi khi chạy PaddleOCR: {exc}") from exc
 
-    except Exception as exc:
-        raise LocalOCRError(
-            f"Lỗi khi chạy PaddleOCR: {exc}"
-        ) from exc
 
+def extract_text_from_image(image: Any, return_metadata: bool = False) -> str | tuple[str, dict[str, Any]]:
+    """Tương thích API cũ; tùy chọn trả metadata chất lượng OCR."""
+    text, metadata = extract_text_from_image_with_metadata(image)
+    return (text, metadata) if return_metadata else text
 
 def _prepare_image(image: Any) -> Any:
     """Phóng to ảnh nhỏ trước khi OCR. Chữ quá nhỏ là nguyên nhân chính khiến OCR sai chính tả.
@@ -339,7 +383,7 @@ def _prepare_image(image: Any) -> Any:
     )
 
 
-def extract_text_from_bytes(image_bytes: bytes) -> str:
+def extract_text_from_bytes(image_bytes: bytes, return_metadata: bool = False) -> str | tuple[str, dict[str, Any]]:
     """Decode uploaded image bytes and run local OCR."""
 
     try:
@@ -368,4 +412,4 @@ def extract_text_from_bytes(image_bytes: bytes) -> str:
             "File tải lên không phải ảnh hợp lệ hoặc ảnh bị hỏng."
         )
 
-    return extract_text_from_image(_prepare_image(image))
+    return extract_text_from_image(_prepare_image(image), return_metadata=return_metadata)

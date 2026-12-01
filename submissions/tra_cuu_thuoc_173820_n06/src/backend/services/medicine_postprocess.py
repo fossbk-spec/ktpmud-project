@@ -731,6 +731,65 @@ def _is_generic_name(brand: str, others: list[str | None], generics: set[str]) -
     return bool(words) and " ".join(words) in generics
 
 
+def clean_prescription_name(value):
+    """Remove explicit table row markers, not digits belonging to drug names."""
+    if not isinstance(value, str):
+        return value
+    value = value.strip()
+    value = re.sub(r"^\s*\|?\s*(?:STT\s*)?\d+\s*\|\s*", "", value, flags=re.I)
+    value = re.sub(r"^\s*STT\s+(?=[^\d\s])", "", value, flags=re.I)
+    return value.strip(" |\t\r\n") or None
+
+
+def clean_medicine_names(med, exact_name=None):
+    # Preserve raw OCR and only remove ambiguous numeric prefixes with catalog evidence.
+    for key in ("prescription_name", "brand_name"):
+        raw = med.get(key)
+        if not isinstance(raw, str):
+            continue
+        value = clean_prescription_name(raw)
+        if value and exact_name and not exact_name(value):
+            m = re.match(r"^\d{1,3}(?:[.)]\s*|\s+)(.+)$", value)
+            if m and exact_name(m.group(1)):
+                value = m.group(1)
+        if value != raw:
+            med.setdefault(key + "_raw", raw)
+        med[key] = value
+    # Resolve combined row-number and split-strength errors in one pass.
+    strength = med.get("strength")
+    if exact_name and isinstance(strength, str):
+        tail = re.fullmatch(r"(\d{3})\s*(IU|UI|U)", strength.strip(), re.I)
+        if tail:
+            repairs = {}
+            for key in ("prescription_name", "brand_name"):
+                name = med.get(key)
+                if not isinstance(name, str) or exact_name(name):
+                    continue
+                m = re.fullmatch(r"(.+?)\s+(\d{1,3})", name)
+                if not m:
+                    continue
+                base, digits = m.groups()
+                if not exact_name(base):
+                    row = re.match(r"^\d{1,3}(?:[.)]\s*|\s+)(.+)$", base)
+                    if not row or not exact_name(row.group(1)):
+                        continue
+                    base = row.group(1)
+                repairs[key] = (base, digits)
+            if repairs and len({v[1] for v in repairs.values()}) == 1:
+                for key, (base, digits) in repairs.items():
+                    med.setdefault(key + "_raw", med[key])
+                    med[key] = base
+                med.setdefault("strength_raw", strength)
+                med["strength"] = digits + tail.group(1) + " " + tail.group(2)
+                med["needs_review"] = True
+                reason = "Hàm lượng bị tách giữa tên thuốc và hàm lượng; đối chiếu ảnh gốc."
+                med["review_reasons"] = list(dict.fromkeys([*(med.get("review_reasons") or []), reason]))
+                med["strength_split_repaired"] = True
+    if isinstance(med.get("name_alternatives"), list):
+        med["name_alternatives"] = [v for x in med["name_alternatives"] if (v := clean_prescription_name(x))]
+    return med
+
+
 def finalize_medicine(
     med: dict[str, Any],
     section: str | None,
@@ -742,10 +801,11 @@ def finalize_medicine(
     Sửa `med` tại chỗ. Trả về (warnings_cho_người_dùng, debug_notes).
     Thêm các trường: name_status, needs_review, review_reasons, usage_structured, suggestions.
     """
+    clean_medicine_names(med, (lambda name: fold(name) in index.brand_exact or fold(name) in index.active_exact) if index else None)
     if auto_correct is None:
         auto_correct = os.getenv("DRUG_AUTO_CORRECT", "0") == "1"
 
-    reasons: list[str] = []
+    reasons: list[str] = ["Hàm lượng bị tách giữa tên thuốc và hàm lượng; đối chiếu ảnh gốc."] if med.get("strength_split_repaired") else []
     debug: list[str] = []
     section_fold = fold(section) if section else ""
     generics = index.generics if index else {fold(g) for g in BUILTIN_GENERICS}
@@ -780,9 +840,9 @@ def finalize_medicine(
                 reasons.append(
                     "Tên thuốc và biệt dược trên đơn không cùng một thuốc trong CSDL; cần kiểm tra ảnh gốc."
                 )
-            ids = common or set.union(*sets)
+            ids = common
             matched = [index.records[i] for i in sorted(ids)]
-            med["name_status"] = "verified"
+            med["name_status"] = "verified" if common else "unverified"
             if name_lk.exact_key:
                 med["prescription_name"] = index.display[name_lk.exact_key]
             if brand_lk.exact_key:

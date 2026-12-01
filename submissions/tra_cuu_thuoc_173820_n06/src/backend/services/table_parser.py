@@ -97,6 +97,31 @@ def _clean_name(text: str) -> str:
     return re.sub(r"[\s\-–:,.;]+$", "", re.sub(r"\s+", " ", text)).strip()
 
 
+# Hàm lượng phối hợp ghi trong ngoặc, đơn vị chung đứng sau ngoặc: "(160 + 500 + 267) mg/10 mL", "(10 + 100 + 2,5) mg".
+_SHARED_UNIT_STRENGTH = re.compile(
+    rf"\(\s*({_NUM}(?:\s*[+/]\s*{_NUM})*)\s*\)\s*"
+    rf"({_UNIT}(?:\s*/\s*(?:{_NUM}\s*)?(?:ml|g|l)(?![^\W\d_]))?)(?![^\W\d_])",
+    re.I,
+)
+
+
+def _top_level_split(text: str, sep: str = "+") -> list[str]:
+    """Tách theo `sep` ở mức ngoặc ngoài cùng; bỏ nội dung trong ngoặc con (tên gọi khác: "(natri bicarbonat)")."""
+    parts, depth, current = [], 0, []
+    for ch in text:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        elif depth == 0 and ch == sep:
+            parts.append("".join(current))
+            current = []
+        elif depth == 0:
+            current.append(ch)
+    parts.append("".join(current))
+    return [_clean_name(re.sub(r"\s+", " ", part)) for part in parts if _clean_name(part)]
+
+
 def parse_name_text(name_text: str) -> dict[str, Any]:
     """Tách tên thuốc theo quy ước "Hoạt chất (Biệt dược hàm lượng)".
 
@@ -106,12 +131,33 @@ def parse_name_text(name_text: str) -> dict[str, Any]:
       Mecobalamin (methylcobalamin)(Methylcobalamin Capsules 1500mcg) -> Mecobalamin, tên khác methylcobalamin, 1500mcg
     """
     text = _balance_parentheses(re.sub(r"\s+", " ", name_text or "").strip())
-    groups = re.findall(r"\(([^()]*)\)", text)
-    outer = re.sub(r"\([^()]*\)", " ", text)
+
+    # Hàm lượng phối hợp có đơn vị chung sau ngoặc: tách ra TRƯỚC khi bỏ nhóm ngoặc, nếu không đơn vị ("mg",
+    # "mg/10 mL") sẽ rớt vào tên thuốc và "10 mL" bị đọc nhầm thành hàm lượng.
+    shared = _SHARED_UNIT_STRENGTH.search(text)
+    shared_raw: str | None = None
+    shared_parts: list[str] = []
+    if shared:
+        shared_parts = re.findall(r"\d+(?:[.,]\d+)?", shared.group(1))
+        shared_raw = re.sub(r"\s+", " ", f"{shared.group(1)} {shared.group(2)}").strip()
+        text = re.sub(r"\s+", " ", (text[: shared.start()] + " " + text[shared.end():])).strip()
+
+    groups = re.findall(r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)", text)
+    outer = re.sub(r"\((?:[^()]|\([^()]*\))*\)", " ", text)
     outer = re.sub(r"\s+", " ", outer).strip()
 
     strength, strength_raw, pos = find_strength(outer)
     outer_name = _clean_name(outer[:pos] if pos is not None else outer)
+    if shared_raw and strength_raw is None:
+        # Giữ nguyên văn, KHÔNG gán đơn vị cho từng thành phần và không chuẩn hóa: để người dùng đối chiếu.
+        strength, strength_raw = None, shared_raw
+
+    # "Biệt dược (Hoạt chất 1 + Hoạt chất 2 ...)": nhóm ngoặc có dấu '+' và không có hàm lượng là danh sách hoạt chất.
+    combo_actives: list[str] = []
+    for group in groups:
+        if "+" in group and not find_strength(group)[1] and not fold(group).startswith(("duoi dang", "dang ")):
+            combo_actives = _top_level_split(group)
+            break
 
     brand: str | None = None
     alternatives: list[str] = []
@@ -122,6 +168,8 @@ def parse_name_text(name_text: str) -> dict[str, Any]:
         group = group.strip()
         if not group:
             continue
+        if combo_actives and "+" in group and not find_strength(group)[1]:
+            continue  # đã xử lý thành danh sách hoạt chất
         if fold(group).startswith(("duoi dang", "dang ", "as ")):
             salt_note = group  # dạng muối/dẫn chất: hàm lượng ở đây KHÔNG phải hàm lượng sản phẩm
             continue
@@ -143,12 +191,20 @@ def parse_name_text(name_text: str) -> dict[str, Any]:
 
     return {
         "prescription_name": outer_name,
-        "brand_name": brand,
+        "brand_name": outer_name if combo_actives else brand,
         # Quy ước "Hoạt chất (Biệt dược ...)": tên ngoài là hoạt chất khi có nhóm biệt dược trong ngoặc.
-        "active_ingredient": outer_name if brand else None,
+        # Quy ước "Biệt dược (A + B + C)": các hoạt chất lấy nguyên văn từ danh sách trong ngoặc.
+        "active_ingredient": " + ".join(combo_actives) if combo_actives else (outer_name if brand else None),
         "name_alternatives": alternatives,
         "strength": strength,
         "strength_raw": strength_raw,
+        # Hàm lượng phối hợp ("325 +37.5"): tách các số để giao diện hiển thị; KHÔNG tự gán đơn vị.
+        "strength_parts": (
+            shared_parts if shared_raw and strength_raw == shared_raw and len(shared_parts) > 1
+            else re.findall(r"\d+(?:[.,]\d+)?", strength_raw)
+            if strength_raw and re.search(r"[+/]", strength_raw)
+            else []
+        ),
         "salt_note": salt_note,
         "name_text": text,
     }
@@ -207,6 +263,35 @@ def extract_prescription_date(text: str) -> str | None:
         except ValueError:
             continue
     return None
+
+
+# ---------------------------------------------------------------- bộ lọc tiêu đề / thông tin không phải thuốc
+def _is_non_medicine_heading(text: str) -> bool:
+    """Nhận diện tiêu đề hoặc trường thông tin hành chính, không phải tên thuốc.
+
+    Chỉ loại các cụm có ngữ nghĩa tiêu đề rõ ràng; không dựa vào việc tên có
+    chứa chữ số hay không để tránh loại nhầm tên thuốc có hàm lượng.
+    """
+    key = fold(re.sub(r"\s+", " ", str(text or "")).strip())
+    if not key:
+        return True
+
+    headings = (
+        "don thuoc", "toa thuoc", "danh sach thuoc", "ten thuoc",
+        "thuoc dieu tri", "huong dan su dung", "huong dan", "ghi chu",
+        "cach dung", "lieu dung", "ngay uong", "chan doan",
+        "ho va ten", "ho ten benh nhan", "benh nhan", "ngay sinh",
+        "gioi tinh", "dia chi", "so dien thoai", "ma benh nhan",
+        "benh vien", "so y te", "khoa dieu tri", "bac si",
+    )
+    if key in headings or any(key.startswith(h + " ") for h in headings):
+        return True
+
+    # Các dòng chỉ có số/ký hiệu (ví dụ số thứ tự OCR tách riêng).
+    if not re.search(r"[^\W\d_]", key):
+        return True
+
+    return False
 
 
 # ---------------------------------------------------------------- bộ phân tích chính

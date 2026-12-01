@@ -6,13 +6,16 @@ import difflib
 import json
 import os
 import re
+import time
 from typing import Any
 
 import requests
 from dotenv import load_dotenv
 
 try:  # chạy trong package (services.prescription_parser) hoặc chạy file trực tiếp
-    from .table_parser import extract_prescription_date, find_strength, parse_table_prescription
+    from .line_parser import identify_package_traditional, parse_generic_prescription, text_quality
+    from .processing_mode import resolve_llm_mode
+    from .table_parser import extract_prescription_date, find_strength, parse_table_prescription, _is_non_medicine_heading
     from .medicine_postprocess import (
         correct_with_vocabulary,
         finalize_medicine,
@@ -20,8 +23,16 @@ try:  # chạy trong package (services.prescription_parser) hoặc chạy file t
         parse_schedule,
     )
 except ImportError:
-    from table_parser import extract_prescription_date, find_strength, parse_table_prescription
-    from medicine_postprocess import (
+    # Khi backend được chạy từ thư mục gốc, dùng đường dẫn package services.*.
+    from services.line_parser import identify_package_traditional, parse_generic_prescription, text_quality
+    from services.processing_mode import resolve_llm_mode
+    from services.table_parser import (
+        extract_prescription_date,
+        find_strength,
+        parse_table_prescription,
+        _is_non_medicine_heading,
+    )
+    from services.medicine_postprocess import (
         correct_with_vocabulary,
         finalize_medicine,
         get_drug_index,
@@ -198,6 +209,18 @@ def _clean_value(value: Any) -> str | None:
     return text[:1000]
 
 
+def _is_non_medicine_candidate(name: str) -> bool:
+    """Loại tiêu đề/câu hướng dẫn bị OCR hoặc LLM nhận nhầm thành tên thuốc."""
+    value = str(name or "").strip()
+    if not value or _is_non_medicine_heading(value):
+        return True
+    key = _normalize_match_text(value)
+    return bool(re.match(
+        r"^(?:huong dan|ghi chu|cach dung|uong theo|ngay uong|thuoc dieu tri|danh sach thuoc|ten thuoc)\b",
+        key,
+    ))
+
+
 def _normalize_medicine(
     item: Any,
 ) -> dict[str, Any] | None:
@@ -249,6 +272,7 @@ def _normalize_medicine(
             str(x) for x in (item.get("name_alternatives") or []) if _clean_value(x)
         ],
         "salt_note": _clean_value(item.get("salt_note")),
+        "strength_parts": [str(x) for x in (item.get("strength_parts") or [])],
         "quantity_inferred": bool(item.get("quantity_inferred")),
     }
 
@@ -1010,8 +1034,111 @@ def _validate_medicine_fields(
     return warnings
 
 
+
+# Từ chỉ cách dùng/liều trong một đoạn văn dài (dòng OCR bị dính cột).
+_INSTRUCTION_LINE_TERMS = re.compile(
+    r"\b(uong|uống|dung|dùng|boi|bôi|nho|nhỏ|xịt|ngậm|tiêm|"
+    r"ngay|ngày|lan|lần|sang|sáng|trua|trưa|chieu|chiều|toi|tối)\b",
+    re.I,
+)
+# Từ chỉ cách dùng trong TÊN thuốc. Không gồm dạng bào chế (nhỏ mắt, xịt, ngậm, tiêm, dung dịch...)
+# vì chúng nằm trong tên thuốc hợp lệ ("Tobrex nhỏ mắt", "Viên ngậm Strepsils", "Natri clorid dung dịch").
+_INSTRUCTION_NAME_TERMS = re.compile(
+    r"\b(uong|uống|ngay|ngày|lan|lần|sang|sáng|trua|trưa|chieu|chiều|toi|tối|sau an|sau ăn|truoc an|trước ăn)\b",
+    re.I,
+)
+
+
+def _needs_llm_fallback(ocr_text: str, candidates: list[dict[str, Any]] | None,
+                        quality: dict[str, Any]) -> tuple[bool, list[str]]:
+    """Phát hiện lỗi CẤU TRÚC mà confidence ký tự OCR không phản ánh được.
+
+    Chất lượng chữ (`quality`) được xét riêng ở nơi gọi, nên không tính ở đây.
+    """
+    reasons: list[str] = []
+    lines = [line.strip() for line in (ocr_text or "").splitlines() if line.strip()]
+
+    # Một dòng có nhiều trường thuốc/cách dùng bị dính vào nhau.
+    for line in lines:
+        if len(line) >= 150 and len(_INSTRUCTION_LINE_TERMS.findall(line)) >= 3:
+            reasons.append("long_instruction_line")
+            break
+
+    # Dòng OCR có dấu hiệu nhiều cột bị nối thành một đoạn duy nhất.
+    if any(len(line.split()) >= 24 and len(_INSTRUCTION_LINE_TERMS.findall(line)) >= 2 for line in lines):
+        reasons.append("merged_columns_or_fields")
+
+    # Tên thuốc do luật trích xuất có dấu hiệu chứa liều dùng/hướng dẫn.
+    for item in candidates or []:
+        name = str(item.get("prescription_name") or item.get("name") or "").strip()
+        if not name:
+            continue
+        words = name.split()
+        if len(words) >= 7 or _INSTRUCTION_NAME_TERMS.search(name):
+            reasons.append("medicine_name_contains_instruction")
+            break
+        if len(words) >= 5 and re.search(r"\d+\s*(?:ml|mg|mcg|g|%)", name, re.I):
+            reasons.append("suspicious_medicine_name_structure")
+            break
+
+    return bool(reasons), sorted(set(reasons))
+
+
+def _safe_ocr_metadata(metadata: Any) -> dict[str, Any] | None:
+    """Số liệu do bước OCR gửi kèm (độ tin cậy, số dòng...) -> dict JSON an toàn (cache dùng json.dump).
+
+    numpy float/int hay đối tượng lạ được ép về chuỗi/số thường; không phải dict thì bỏ qua.
+    """
+    if not isinstance(metadata, dict) or not metadata:
+        return None
+    try:
+        return json.loads(json.dumps(metadata, ensure_ascii=False, default=str))
+    except (TypeError, ValueError):
+        return None
+
+
+def _ocr_review_warnings(metadata: Any) -> list[str]:
+    """Cảnh báo từ số liệu của bước OCR (không gọi Qwen): độ tin cậy thấp, hoặc nhiều dòng bị loại.
+
+    Dòng có độ tin cậy dưới OCR_MIN_CONFIDENCE bị loại khỏi văn bản trước khi vào parser, nên một dòng thuốc
+    có thể biến mất mà không ai hay: đây là lý do cần báo người dùng đối chiếu ảnh gốc.
+    """
+    if not isinstance(metadata, dict):
+        return []
+
+    def number(key: str) -> float | None:
+        try:
+            value = metadata.get(key)
+            return float(value) if value is not None else None
+        except (TypeError, ValueError):
+            return None
+
+    warnings: list[str] = []
+    try:
+        review_below = float(os.getenv("OCR_REVIEW_CONFIDENCE", "0.80"))
+    except ValueError:
+        review_below = 0.80
+
+    confidence = number("mean_confidence")
+    if confidence is not None and confidence < review_below:
+        warnings.append(
+            f"Độ tin cậy OCR trung bình thấp ({confidence:.0%}); chữ có thể bị đọc sai, cần đối chiếu ảnh gốc."
+        )
+
+    detected = number("detected_lines") or 0
+    rejected = number("rejected_lines") or 0
+    if rejected >= 3 or (detected and rejected / detected >= 0.10 and rejected >= 1):
+        warnings.append(
+            f"{int(rejected)}/{int(detected)} dòng chữ có độ tin cậy quá thấp nên bị bỏ qua; "
+            "có thể thiếu thuốc hoặc thiếu thông tin, cần đối chiếu ảnh gốc."
+        )
+    return warnings
+
+
 def parse_prescription_text(
     ocr_text: str,
+    llm_mode: str | None = None,
+    ocr_metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
 
     if not ocr_text or not ocr_text.strip():
@@ -1019,25 +1146,81 @@ def parse_prescription_text(
             "Không có văn bản OCR để phân tích."
         )
 
-    # BƯỚC 1: nếu đơn có bố cục bảng rõ ràng thì đọc thẳng bằng luật: giá trị lấy nguyên văn từ
-    # OCR, không để Qwen "sửa" (và nhanh hơn nhiều). Ngược lại Qwen sửa lỗi OCR như trước.
-    if parse_table_prescription(ocr_text).confident:
+    # Xử lý truyền thống là chính (luật bố cục -> luật theo dòng + từ điển); Qwen chỉ là tùy chọn (xem processing_mode).
+    mode = resolve_llm_mode(llm_mode)
+    started = time.perf_counter()
+    quality = text_quality(ocr_text)
+    drug_index = get_drug_index()
+
+    deterministic: dict[str, Any] | None = None   # kết quả của luật (đủ tin cậy hoặc một phần)
+    partial: dict[str, Any] | None = None
+
+    if mode != "on":
+        table = parse_table_prescription(ocr_text)
+
+        if table.confident:
+            deterministic = {"medicines": table.medicines, "method": "layout", "confident": True}
+        else:
+            generic = parse_generic_prescription(ocr_text, drug_index)
+
+            if generic["confident"]:
+                deterministic = {"medicines": generic["medicines"], "method": "lines", "confident": True}
+            else:
+                found = generic["medicines"] if len(generic["medicines"]) >= len(table.medicines) else table.medicines
+                if found:
+                    partial = {
+                        "medicines": found,
+                        "method": "lines" if found is generic["medicines"] else "layout",
+                        "confident": False,
+                    }
+
+    # Fallback không chỉ dựa vào OCR confidence: confidence ký tự cao vẫn có thể
+    # đi kèm lỗi ghép cột/tên thuốc chứa hướng dẫn dùng.
+    rule_candidate = deterministic or partial
+    structural_review, fallback_reasons = _needs_llm_fallback(
+        ocr_text,
+        (rule_candidate or {}).get("medicines", []),
+        quality,
+    )
+    use_llm = mode == "on" or (
+        mode == "fallback" and (
+            (deterministic is None and (quality["level"] == "poor" or partial is None))
+            or structural_review
+        )
+    )
+
+    # Khi fallback được kích hoạt, không để kết quả luật "confident" chặn Qwen.
+    # Giữ bản luật làm phương án dự phòng nếu Ollama lỗi hoặc trả JSON không hợp lệ.
+    deterministic_backup = deterministic or partial
+    if use_llm:
+        print(
+            "[PARSE] Kích hoạt Qwen fallback: "
+            + (", ".join(fallback_reasons) if fallback_reasons else "quality_or_no_rule_result")
+        )
+        deterministic = None
+    elif deterministic is None and partial is not None:
+        deterministic = partial
+
+    layout_used = deterministic is not None   # đã có danh sách thuốc từ luật: không chạy heuristic của luồng Qwen
+    extraction_failed = False
+    rules_backup_used = False   # Qwen lỗi/rỗng và kết quả cuối thực ra là của luật dự phòng
+
+    if deterministic is not None:
         correction = {
             "corrected_text": ocr_text,
             "uncertain": [],
             "success": True,
-            "skipped": "layout",
+            "skipped": deterministic["method"],
         }
-    else:
+    elif use_llm:
         correction = correct_ocr_text(ocr_text)
+    else:
+        correction = {"corrected_text": ocr_text, "uncertain": [], "success": True, "skipped": "no_llm"}
 
     corrected_text = _strip_ocr_tags(
         correction["corrected_text"]
     )
 
-    # BƯỚC 1b: sửa chính tả tên thuốc bằng từ vựng của CSDL thuốc (xác định, có ghi chú).
-    # Qwen 3B hay sửa sai tên thuốc; CSDL là nguồn đối chiếu đáng tin hơn.
-    drug_index = get_drug_index()
     vocabulary_notes = []
 
     # Ghi đè chữ in trên đơn bằng tên CSDL từng làm sai một tên đọc đúng ("Gastroprazol"
@@ -1053,34 +1236,49 @@ def parse_prescription_text(
             correction.get("uncertain", [])
         ) + vocabulary_notes
 
-    # BƯỚC 2: ưu tiên luật xác định cho bố cục bảng (nhanh, không bịa đơn vị/dạng bào chế);
-    # không nhận ra bố cục thì để Qwen trích xuất, dùng tên thuốc làm mốc phân đoạn.
-    extraction_failed = False
-    table = parse_table_prescription(corrected_text)
-    layout_used = bool(table.confident)
-
     if layout_used:
         parsed = {}
-        raw_medicines = table.medicines
-        print(f"[PARSE] Dùng luật bố cục: {len(raw_medicines)} thuốc.")
-    else:
+        raw_medicines = deterministic["medicines"]
+        print(f"[PARSE] Dùng luật ({deterministic['method']}): {len(raw_medicines)} thuốc.")
+    elif use_llm:
         prompt = _build_prescription_prompt(corrected_text)
 
         try:
             parsed = _ollama_json(prompt)
             raw_medicines = parsed.get("medicines", [])
-        except ValueError as exc:
-            # JSON hỏng sau khi thử lại: không làm hỏng cả lần quét.
-            # Trả văn bản OCR đã hiệu chỉnh để người dùng kiểm tra thủ công.
-            print(f"[PARSE] Trích xuất thuốc thất bại: {exc}")
-            extraction_failed = True
+        except (ValueError, RuntimeError) as exc:
+            # Qwen lỗi: dùng kết quả luật đã lưu, nhưng đánh dấu cần rà soát.
+            print(f"[PARSE] Trích xuất Qwen thất bại: {exc}")
+            extraction_failed = deterministic_backup is None
             parsed = {}
-            raw_medicines = []
+            raw_medicines = (deterministic_backup or {}).get("medicines", [])
+            if deterministic_backup:
+                rules_backup_used = True
+                deterministic = {
+                    **deterministic_backup,
+                    "confident": False,
+                    "method": f"{deterministic_backup.get('method', 'rules')}_fallback",
+                }
+                layout_used = True
+    else:
+        parsed = {}
+        raw_medicines = []
 
     if not isinstance(raw_medicines, list):
         raise ValueError(
             "Trường medicines do Ollama trả về không phải danh sách."
         )
+
+    if use_llm and not raw_medicines and deterministic_backup:
+        rules_backup_used = True
+        raw_medicines = deterministic_backup.get("medicines", [])
+        deterministic = {
+            **deterministic_backup,
+            "confident": False,
+            "method": f"{deterministic_backup.get('method', 'rules')}_fallback",
+        }
+        layout_used = True
+        extraction_failed = True
 
     # BƯỚC 3: Ghép từng thuốc với đúng đoạn OCR dựa trên tên thuốc.
     # Không dùng index của danh sách thuốc làm ranh giới OCR vì số thứ tự
@@ -1102,6 +1300,11 @@ def parse_prescription_text(
         normalized = _normalize_medicine(item)
         if not normalized:
             continue
+        if _is_non_medicine_candidate(normalized.get("prescription_name", "")):
+            debug_notes.append(
+                f"Bỏ mục OCR không phải thuốc: {normalized.get('prescription_name', '')[:120]}"
+            )
+            continue
 
         section = (
             medicine_sections[index]
@@ -1110,6 +1313,35 @@ def parse_prescription_text(
         )
 
         field_warnings: list[str] = []
+
+        # Không dùng hoạt chất/tên thay thế do mô hình tự suy diễn nếu không có
+        # bằng chứng trong chính đoạn OCR của thuốc. Nếu không có section thì
+        # chỉ chấp nhận khi cụm từ xuất hiện nguyên văn trong toàn văn OCR.
+        evidence_text = section or corrected_text
+        evidence_key = _normalize_match_text(evidence_text)
+        declared_ingredient = normalized.get("active_ingredient")
+        if declared_ingredient and _normalize_match_text(declared_ingredient) not in evidence_key:
+            normalized["active_ingredient"] = None
+            field_warnings.append(
+                f"Thuốc thứ {index + 1}: Hoạt chất do hệ thống đề xuất không xuất hiện trong phần chữ nhận diện; đã bỏ để tránh phân tích nhầm."
+            )
+        alternatives = normalized.get("name_alternatives") or []
+        verified_alternatives = [
+            value for value in alternatives
+            if _normalize_match_text(value) and _normalize_match_text(value) in evidence_key
+        ]
+        if len(verified_alternatives) != len(alternatives):
+            normalized["name_alternatives"] = verified_alternatives
+            field_warnings.append(
+                f"Thuốc thứ {index + 1}: Đã bỏ tên hoạt chất/tên thay thế không có bằng chứng trong đoạn OCR."
+            )
+
+        if layout_used:
+            for field, label in (("quantity", "số lượng"), ("usage", "cách dùng")):
+                if not normalized.get(field):
+                    msg = f"Thuốc thứ {index + 1}: chưa đọc được {label}; cần đối chiếu ảnh gốc hoặc nhập tay."
+                    field_warnings.append(msg)
+                    validation_warnings.append(msg)
 
         if normalized.get("quantity_inferred"):
             msg = (
@@ -1267,9 +1499,12 @@ def parse_prescription_text(
 
     if not medicines:
         warnings.append(
-            "Không trích xuất được thuốc chắc chắn "
-            "từ văn bản OCR; cần kiểm tra ảnh gốc."
+            "Không trích xuất được thuốc chắc chắn từ văn bản OCR; hãy kiểm tra ảnh gốc "
+            "hoặc nhập đơn thuốc bằng tay."
         )
+
+    ocr_review = _ocr_review_warnings(ocr_metadata)
+    warnings.extend(ocr_review)
 
     if os.getenv("SHOW_DEBUG_WARNINGS", "0") == "1":
         warnings = warnings + debug_notes
@@ -1289,9 +1524,25 @@ def parse_prescription_text(
         "needs_review": (
             extraction_failed
             or needs_count_review
+            or bool(ocr_review)
             or any(m.get("needs_review") for m in medicines)
         ),
         "extraction_failed": extraction_failed,
+        "processing": {
+            "mode": mode,
+            "method": deterministic["method"] if deterministic else ("qwen" if use_llm else "none"),
+            "confidence": (
+                "high" if deterministic and deterministic["confident"]
+                else "low" if medicines else "none"
+            ),
+            "llm_attempted": bool(use_llm),
+            "llm_used": bool(use_llm and not rules_backup_used),
+            "fallback_reasons": fallback_reasons,
+            "text_quality": quality,
+            "ocr_metadata": _safe_ocr_metadata(ocr_metadata),
+            "needs_manual_entry": not medicines,
+            "timings_ms": {"parse": round((time.perf_counter() - started) * 1000)},
+        },
         "prescription_date": extract_prescription_date(ocr_text),
         "debug_notes": debug_notes,
     }
@@ -1303,12 +1554,23 @@ def parse_prescription_text(
 
 def parse_medicine_package_text(
     ocr_text: str,
+    llm_mode: str | None = None,
+    ocr_metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
 
     if not ocr_text or not ocr_text.strip():
         raise ValueError(
             "Không đọc được chữ trên bao bì thuốc."
         )
+
+    # Từ điển CSDL trước; Qwen chỉ khi chế độ "on", hoặc "fallback" mà từ điển không nhận ra thuốc nào.
+    mode = resolve_llm_mode(llm_mode)
+
+    if mode != "on":
+        found = identify_package_traditional(ocr_text, get_drug_index())
+
+        if found["prescription_name"] or mode == "off":
+            return found
 
     # Hiệu chỉnh OCR trước khi phân tích.
     correction = correct_ocr_text(

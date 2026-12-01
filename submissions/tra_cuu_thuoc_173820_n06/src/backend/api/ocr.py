@@ -1,6 +1,8 @@
 import os
 import json
 import hashlib
+import time
+import traceback
 import uuid
 from pathlib import Path
 
@@ -18,7 +20,10 @@ from services.ocr_service import (
     identify_medicine_image_logic,
 )
 from services.medicine_matching_service import load_catalog, match_prescription_medicines
-from services.drug_interaction_service import analyze_drug_interactions
+from services.analysis_pipeline import analyze_prescription_medicines
+from services.interaction_summary import build_explanation, risk_level
+from services.drug_interaction_service import analyze_drug_interactions, normalize_ingredient
+from services.cross_prescription_pairs import prepare_cross_pairs
 from services.profile_service import default_window_days, select_for_cross_check
 
 
@@ -151,8 +156,17 @@ async def scan_prescription(
         None,
         description="Hồ sơ người dùng thuốc: nếu có, đơn được lưu vào hồ sơ và so sánh tương tác với các đơn cũ.",
     ),
+    llm: str | None = Form(
+        None,
+        description="Chế độ AI: off (mặc định, chỉ luật + từ điển) | fallback (AI khi văn bản quá lỗi) | on (luôn dùng AI, chậm).",
+    ),
+    ai_explain: bool | None = Form(
+        None,
+        description="true: thêm phần giải thích bằng Qwen (chậm). Mặc định giải thích do luật sinh.",
+    ),
     db: Session = Depends(get_db),
 ):
+    request_started = time.perf_counter()
     read_image_upload(file)
 
     if profile_id is not None and not db.get(Profile, profile_id):
@@ -179,51 +193,26 @@ async def scan_prescription(
         # BƯỚC 1: OCR ĐƠN THUỐC
         # -------------------------------------------------
 
-        raw_result = await process_prescription_image(image_path)
+        raw_result = await process_prescription_image(image_path, llm)
         ocr_data = json.loads(raw_result)
 
         medicines = ocr_data.get("medicines", [])
 
         # -------------------------------------------------
-        # BƯỚC 2: ĐỐI CHIẾU THUỐC VỚI DATABASE
+        # BƯỚC 2-4: ĐỐI CHIẾU CSDL -> HOẠT CHẤT -> TƯƠNG TÁC -> TÓM TẮT
+        # (luật + CSDL; AI chỉ giải thích thêm khi được bật rõ ràng)
         # -------------------------------------------------
 
-        matching_results = match_prescription_medicines(
-            db,
-            medicines,
+        analysis = await run_in_threadpool(
+            analyze_prescription_medicines, db, medicines, ai_explain
         )
+        matching_results = analysis["medicine_matching"]
+        interaction_result = analysis["interaction_analysis"]
+        interaction_explanation = analysis["interaction_explanation"]
 
-        # -------------------------------------------------
-        # BƯỚC 3: PHÂN TÍCH TƯƠNG TÁC THUỐC
-        # -------------------------------------------------
-
-        interaction_result = analyze_drug_interactions(
-            db,
-            matching_results,
-        )
-
-        # -------------------------------------------------
-        # BƯỚC 4: GIẢI THÍCH KẾT QUẢ BẰNG AI
-        # -------------------------------------------------
-
-        try:
-            interaction_explanation = await run_in_threadpool(
-                explain_drug_interactions,
-                interaction_result,
-            )
-
-        except Exception:
-            # Lỗi AI không được làm hỏng kết quả OCR
-            # và kết quả phân tích tương tác từ database.
-
-            interaction_explanation = {
-                "status": "unavailable",
-                "explanation": (
-                    "Chưa tạo được phần giải thích bằng AI. "
-                    "Hãy xem kết quả đối chiếu và nguồn dữ liệu bên dưới."
-                ),
-                "source_based": False,
-            }
+        timings = ocr_data.setdefault("processing", {}).setdefault("timings_ms", {})
+        timings.update(analysis["timings_ms"])
+        timings["total_request"] = round((time.perf_counter() - request_started) * 1000)
 
         # -------------------------------------------------
         # BƯỚC 5: TẠO RESPONSE
@@ -287,6 +276,8 @@ async def scan_prescription(
         raise
 
     except Exception as e:
+        # In traceback ra console: HTTP 500 một mình không cho biết lỗi nằm ở bước nào.
+        traceback.print_exc()
         # Nếu xử lý thất bại, lưu lịch sử lỗi.
 
         try:
@@ -342,9 +333,11 @@ async def identify_medicine_by_image(
         )
 
         # Đối chiếu thuốc với database.
+        # Ảnh bao bì: tên + hàm lượng + dạng bào chế khớp duy nhất một sản phẩm thì được xác nhận.
         matching = match_prescription_medicines(
             db,
             [detected],
+            trust_unique_name=True,
         )
 
         response_data = {
@@ -385,6 +378,8 @@ async def identify_medicine_by_image(
         raise
 
     except Exception as e:
+        # In traceback ra console: HTTP 500 một mình không cho biết lỗi nằm ở bước nào.
+        traceback.print_exc()
         try:
             save_history(
                 db=db,
@@ -676,7 +671,7 @@ def run_cross_prescription_check(db, history_ids, explain=True):
     matching_by_id = {}
     medicine_sources = {}
     unmatched_medicines = []
-    virtual_counter = {}
+    groups = []
     catalog = None
 
     selected_prescriptions = []
@@ -745,121 +740,12 @@ def run_cross_prescription_check(db, history_ids, explain=True):
             "profile_id": record.profile_id,
         })
 
+        groups.append((record.id, matching_results))
         for item in matching_results:
+            if isinstance(item, dict) and item.get("match_status") != "matched":
+                unmatched_medicines.append(dict(item, history_id=record.id))
 
-            if not isinstance(item, dict):
-                continue
-
-            if item.get("match_status") != "matched":
-                unmatched_medicines.append({
-                    "history_id": record.id,
-                    "prescription_medicine": item.get(
-                        "prescription_medicine"
-                    ),
-                    "match_status": item.get("match_status"),
-                    "match_reasons": item.get("match_reasons", []),
-                    "ingredient_resolution": item.get("ingredient_resolution"),
-                })
-
-                # Chưa chọn được sản phẩm nhưng đã xác định được hoạt chất: vẫn đưa vào phân
-                # tích (id âm duy nhất theo đơn + vị trí) để không bỏ sót tương tác.
-                resolution = item.get("ingredient_resolution") or {}
-
-                if (
-                    resolution.get("status") == "resolved"
-                    and resolution.get("ingredients")
-                ):
-                    virtual_counter[record.id] = virtual_counter.get(record.id, 0) + 1
-                    analysis_id = -(record.id * 1000 + virtual_counter[record.id])
-
-                    matching_by_id[analysis_id] = dict(item, analysis_id=analysis_id)
-                    medicine_sources.setdefault(analysis_id, set()).add(record.id)
-
-                continue
-
-            matched = item.get("matched_medicine")
-
-            if not isinstance(matched, dict):
-                continue
-
-            raw_id = (
-                matched.get("id")
-                or matched.get("medicine_id")
-            )
-
-            try:
-                medicine_id = int(raw_id)
-            except (TypeError, ValueError):
-                continue
-
-            # Mỗi medicine ID chỉ đưa vào phân tích một lần.
-            matching_by_id.setdefault(
-                medicine_id,
-                item,
-            )
-
-            # Nhưng vẫn lưu tất cả đơn có chứa thuốc này.
-            medicine_sources.setdefault(
-                medicine_id,
-                set(),
-            ).add(record.id)
-
-    # -----------------------------------------------------
-    # BƯỚC 3: KIỂM TRA THUỐC ĐÃ GHÉP THÀNH CÔNG
-    # -----------------------------------------------------
-
-    if not matching_by_id:
-        return {
-            "success": True,
-            "status": "unavailable",
-            "message": (
-                "Không có thuốc nào được ghép thành công "
-                "với cơ sở dữ liệu."
-            ),
-            "selected_prescriptions": selected_prescriptions,
-            "interaction_analysis": {
-                "status": "unavailable",
-                "medicine_count": 0,
-                "ingredient_count": 0,
-                "checked_pairs": 0,
-                "expected_pairs": 0,
-                "interactions": [],
-                "unverified_pairs": [],
-            },
-            "unmatched_medicines": unmatched_medicines,
-        }
-
-    medicine_ids = sorted(matching_by_id.keys())
-
-    # -----------------------------------------------------
-    # BƯỚC 4: TẠO CÁC CẶP THUỐC NẰM Ở HAI ĐƠN KHÁC NHAU
-    # -----------------------------------------------------
-
-    allowed_medicine_pairs = set()
-
-    for index, left_id in enumerate(medicine_ids):
-
-        left_sources = medicine_sources.get(left_id, set())
-
-        for right_id in medicine_ids[index + 1:]:
-
-            right_sources = medicine_sources.get(
-                right_id,
-                set(),
-            )
-
-            # Chỉ chấp nhận nếu hai thuốc có thể thuộc
-            # hai đơn khác nhau.
-            has_cross_prescription = any(
-                left_history_id != right_history_id
-                for left_history_id in left_sources
-                for right_history_id in right_sources
-            )
-
-            if has_cross_prescription:
-                allowed_medicine_pairs.add(
-                    (left_id, right_id)
-                )
+    matching_by_id, medicine_sources, product_ids, allowed_medicine_pairs = prepare_cross_pairs(groups)
 
     # -----------------------------------------------------
     # BƯỚC 5: PHÂN TÍCH TƯƠNG TÁC
@@ -886,9 +772,11 @@ def run_cross_prescription_check(db, history_ids, explain=True):
         )
 
         medicine["prescription_history_ids"] = sources
+        medicine["medicine_id"] = product_ids.get(medicine_id)
+        medicine["product_resolved"] = bool(product_ids.get(medicine_id))
 
         medicine_provenance[medicine_id] = {
-            "medicine_id": medicine_id if medicine_id > 0 else None,
+            "medicine_id": product_ids.get(medicine_id),
             "medicine_name": medicine.get("medicine_name"),
             "prescription_history_ids": sources,
         }
@@ -909,9 +797,7 @@ def run_cross_prescription_check(db, history_ids, explain=True):
     # -----------------------------------------------------
 
     def normalize_name(value):
-        return " ".join(
-            str(value or "").strip().casefold().split()
-        )
+        return normalize_ingredient(value)
 
     ingredient_provenance = {}
 
@@ -994,29 +880,29 @@ def run_cross_prescription_check(db, history_ids, explain=True):
     for pair in interaction_result.get("unverified_pairs", []):
         enrich_pair(pair)
 
+    for pair in interaction_result.get("caution_pairs", []):
+        enrich_pair(pair)
+
     # -----------------------------------------------------
     # BƯỚC 8: GIẢI THÍCH BẰNG AI
     # -----------------------------------------------------
 
-    try:
-        if not explain:
-            raise RuntimeError("explanation skipped")
+    # Tóm tắt bằng luật (tức thì, bám sát dữ liệu); Qwen chỉ giải thích thêm khi được yêu cầu rõ ràng.
+    interaction_result["risk_level"] = risk_level(interaction_result)
+    interaction_explanation = build_explanation(interaction_result)
+    interaction_result["summary"] = interaction_explanation["summary"]
 
-        interaction_explanation = explain_drug_interactions(
-            interaction_result
-        )
-
-    except Exception:
-        interaction_explanation = {
-            "status": "unavailable" if explain else "skipped",
-            "explanation": (
-                "Chưa tạo được phần giải thích bằng AI. "
-                "Hãy xem kết quả đối chiếu từ cơ sở dữ liệu."
-                if explain
-                else "Bỏ qua phần giải thích AI; dùng kết quả đối chiếu từ cơ sở dữ liệu."
-            ),
-            "source_based": False,
-        }
+    if explain:
+        try:
+            ai = explain_drug_interactions(interaction_result)
+            if ai.get("explanation") and ai.get("status") != "unavailable":
+                interaction_explanation = {
+                    **interaction_explanation,
+                    "status": "ai_assisted",
+                    "ai_explanation": ai["explanation"],
+                }
+        except Exception:  # noqa: BLE001 - AI lỗi không được làm hỏng kết quả luật
+            pass
 
     # -----------------------------------------------------
     # BƯỚC 9: TRẢ KẾT QUẢ

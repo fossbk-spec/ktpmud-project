@@ -32,7 +32,7 @@ def _ollama_generate(prompt: str) -> str:
             {"role": "user", "content": prompt},
         ],
         "stream": False,
-        "options": {"temperature": 0.1, "num_ctx": 8192},
+        "options": {"temperature": 0.1, "num_ctx": 4096, "num_predict": 400},
     }
 
     last_error = None
@@ -85,13 +85,13 @@ def explain_drug_interactions(interaction_result):
         }
 
     verified_data = []
-    for item in interactions:
+    for item in interactions[:8]:
         verified_data.append({
             "ingredient_a": item.get("ingredient_a"),
             "ingredient_b": item.get("ingredient_b"),
             "severity": item.get("severity"),
-            "description": item.get("description"),
-            "recommendation": item.get("recommendation"),
+            "description": str(item.get("description") or "")[:400],
+            "recommendation": str(item.get("recommendation") or "")[:300],
             "source": item.get("source"),
         })
 

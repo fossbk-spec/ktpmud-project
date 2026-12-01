@@ -90,7 +90,7 @@ def _best_slope(cells: list[_Cell], bin_width: float) -> float:
 
 _ANCHOR_CELL = re.compile(r"^\s*(\d{1,2})\s*[.)](?:\s*\S|\s*$)")
 _NUMBER_CELL = re.compile(r"^\s*\d{1,4}\s*$")
-_UNIT_CELL = re.compile(r"^\s*(viên|vien|gói|goi|ống|ong|chai|lọ|lo|tuýp|tuyp|hộp|hop|vỉ|vi)\s*$", re.I)
+_UNIT_CELL = re.compile(r"^\s*(viên|vien|gói|goi|ống|ong|chai|lọ|lo|tuýp|tuyp|hộp|hop|vỉ|vi|cái|cai)\s*$", re.I)
 
 
 def _snap_quantity_cells(cells: list[_Cell], slope: float, median_height: float) -> None:

@@ -1,25 +1,36 @@
 
-import unicodedata
-
 from sqlalchemy import inspect, text
+
+try:
+    from .ingredient_names import skeleton
+    from .leaflet_service import find_leaflet_pairs
+except ImportError:  # chạy trực tiếp ngoài package
+    from ingredient_names import skeleton
+    from leaflet_service import find_leaflet_pairs
 
 
 def normalize_ingredient(value):
-    """Chuẩn hóa tên hoạt chất: hạ chữ thường, bỏ dấu tiếng Việt, gộp khoảng trắng.
+    """Khóa định danh hoạt chất: bỏ dấu, hoa/thường, đuôi muối/hydrat và khác biệt phiên âm INN.
 
-    Dùng cùng một cách chuẩn hóa cho tên từ đơn thuốc, tên trong DB và tên trong
-    drug_interactions để "Acid mefenamic" / "acid mefenamic" / "Acid mêfenamic" khớp nhau.
+    Dùng cùng một khóa cho tên từ đơn thuốc, tên trong DB và tên trong drug_interactions để
+    "Carbamazepin" / "Carbamazepine", "Lansoprazol" / "Lansoprazole", "Acid mefenamic" / "Mefenamic acid"
+    đều khớp cặp tương tác trong QĐ 5948. (Tên hiển thị vẫn giữ nguyên bản.)
     """
     if not value:
         return ""
 
-    text_value = str(value).replace("đ", "d").replace("Đ", "D")
-    text_value = unicodedata.normalize("NFD", text_value.casefold())
-    text_value = "".join(
-        ch for ch in text_value if unicodedata.category(ch) != "Mn"
-    )
+    return skeleton(value)
 
-    return " ".join(text_value.split())
+
+def _coverage(analyzed, not_analyzed, skipped=None):
+    """Mức phủ của lần kiểm tra: bao nhiêu thuốc trong đơn thực sự đã được kiểm tra tương tác."""
+    total = analyzed + len(not_analyzed) + len(skipped or [])
+
+    return {
+        "medicines_total": total,
+        "medicines_analyzed": analyzed,
+        "complete": analyzed == total and total > 0,
+    }
 
 
 def find_duplicate_ingredients(
@@ -141,6 +152,8 @@ def _empty_result(message, medicines=None, skipped=None):
         "unverified_pairs": [],
         "duplicate_ingredients": [],
         "not_analyzed_medicines": [],
+        "caution_pairs": [],
+        "coverage": {"medicines_total": 0, "medicines_analyzed": 0, "complete": False},
         "skipped_medicines": skipped or [],
         "message": message,
         "safety_note": (
@@ -182,12 +195,22 @@ def analyze_drug_interactions(
     # 1. Extract successfully matched medicines
     # --------------------------------------------------
 
+    def verified_resolution(item):
+        resolution = item.get("ingredient_resolution") or {}
+        entries = resolution.get("ingredients") or []
+        return resolution.get("status") == "resolved" and bool(entries) and all(
+            isinstance(e, dict) and e.get("confidence") == "verified" and e.get("name")
+            for e in entries
+        )
+
     for item in matched_medicines:
 
         if not (
             isinstance(item, dict)
             and item.get("match_status") == "matched"
             and isinstance(item.get("matched_medicine"), dict)
+            and verified_resolution(item)
+            and bool(item["matched_medicine"].get("active_ingredients"))
         ):
             continue
 
@@ -209,7 +232,7 @@ def analyze_drug_interactions(
         selected.append({
             "id": med_id,
             "name": med.get("name") or med.get("medicine_name"),
-            "active_ingredient": med.get("active_ingredient"),
+            "active_ingredient": None,
             "active_ingredients": med.get("active_ingredients") or [],
         })
 
@@ -226,27 +249,43 @@ def analyze_drug_interactions(
 
     for item in matched_medicines:
 
-        if not isinstance(item, dict) or item.get("match_status") == "matched":
+        if not isinstance(item, dict):
+            continue
+        if item.get("match_status") == "matched" and verified_resolution(item) and (item.get("matched_medicine") or {}).get("active_ingredients"):
             continue
 
         resolution = item.get("ingredient_resolution") or {}
         resolved = resolution.get("ingredients") or []
 
-        if resolution.get("status") != "resolved" or not resolved:
-            # Phải nói rõ thuốc nào CHƯA được kiểm tra, để không ai tưởng đã kiểm tra cả đơn.
+        # Chỉ đưa hoạt chất đã xác minh vào phép kiểm tra. Kết quả gần đúng (near)
+        # hoặc liên kết dữ liệu tạm thời (provisional) phải chờ người dùng xác nhận;
+        # nếu vẫn đem đi so cặp sẽ tạo cảnh báo giả như các mẫu đơn người dùng cung cấp.
+        verified = bool(resolved) and all(
+            str(entry.get("confidence") or "").lower() == "verified" and bool(entry.get("name"))
+            for entry in resolved if isinstance(entry, dict)
+        ) and all(isinstance(entry, dict) for entry in resolved)
+        if resolution.get("status") != "resolved" or not resolved or not verified:
             prescription = item.get("prescription_medicine") or {}
+            confidence_values = [
+                str(entry.get("confidence") or "").lower()
+                for entry in resolved if isinstance(entry, dict)
+            ]
+            needs_confirmation = any(value in ("near", "provisional") for value in confidence_values)
             not_analyzed.append({
                 "medicine_name": (
                     prescription.get("prescription_name")
                     or prescription.get("brand_name")
+                    or "Thuốc chưa xác định"
                 ),
                 "status": (
-                    "ingredient_conflict"
-                    if resolution.get("status") == "conflict"
+                    "ingredient_conflict" if resolution.get("status") == "conflict"
+                    else "ingredient_confirmation_required" if needs_confirmation
                     else "ingredient_unresolved"
                 ),
                 "reason": (
-                    "Chưa xác định được hoạt chất nên thuốc này chưa được kiểm tra tương tác."
+                    "Hoạt chất mới là gợi ý, cần xác nhận trước khi kiểm tra tương tác."
+                    if needs_confirmation else
+                    "Chưa xác định được hoạt chất đã xác minh nên thuốc này chưa được kiểm tra tương tác."
                 ),
             })
             continue
@@ -316,6 +355,7 @@ def analyze_drug_interactions(
             "Không có thuốc đã được xác nhận để kiểm tra." + not_analyzed_note
         )
         result["not_analyzed_medicines"] = not_analyzed
+        result["coverage"] = _coverage(0, not_analyzed)
         return result
 
     # --------------------------------------------------
@@ -579,6 +619,7 @@ def analyze_drug_interactions(
     # --------------------------------------------------
 
     pair_map = {}
+    medicine_pair_count = 0
 
     valid_medicine_ids = [
         med_id
@@ -608,6 +649,7 @@ def analyze_drug_interactions(
                 {},
             )
 
+            medicine_pair_count += 1
             for left_name in left_ingredients.values():
 
                 for right_name in right_ingredients.values():
@@ -645,11 +687,13 @@ def analyze_drug_interactions(
             skipped,
         )
 
+        result["medicine_pairs"] = medicine_pair_count
         result["medicine_count"] = len(response_medicines)
         result["ingredient_count"] = len(ingredients)
         result["ingredients"] = ingredients
         result["duplicate_ingredients"] = duplicate_ingredients
         result["not_analyzed_medicines"] = not_analyzed
+        result["coverage"] = _coverage(len(response_medicines), not_analyzed, skipped)
         result["message"] = result["message"] + not_analyzed_note
 
         if (
@@ -729,7 +773,9 @@ def analyze_drug_interactions(
             "ingredients": ingredients,
             "duplicate_ingredients": duplicate_ingredients,
             "expected_pairs": len(pairs),
-            "checked_pairs": len(pairs),
+            "checked_pairs": 0,
+            "coverage": _coverage(len(response_medicines), not_analyzed, skipped),
+            "not_analyzed_medicines": not_analyzed,
             "unverified_pairs": [
                 {
                     "ingredient_a": a,
@@ -804,6 +850,18 @@ def analyze_drug_interactions(
                 ),
             })
 
+    from .interaction_rules import evaluate_pair, therapeutic_duplicate
+    therapeutic_duplicates = []
+    for a, b in pairs:
+        key = frozenset(map(normalize_ingredient, (a,b)))
+        rule = evaluate_pair(a,b)
+        if rule and key not in interaction_index:
+            interactions.append(rule)
+            unverified = [x for x in unverified if frozenset(map(normalize_ingredient, (x['ingredient_a'], x['ingredient_b']))) != key]
+        duplicate = therapeutic_duplicate(a,b)
+        if duplicate:
+            therapeutic_duplicates.append(duplicate)
+
     # --------------------------------------------------
     # 12. Determine final status
     # --------------------------------------------------
@@ -828,6 +886,12 @@ def analyze_drug_interactions(
         level_b = confidence_by_key.get(normalize_ingredient(entry["ingredient_b"]), "verified")
         entry["ingredient_confidence"] = {"ingredient_a": level_a, "ingredient_b": level_b}
         entry["needs_confirmation"] = "verified" != level_a or "verified" != level_b
+
+    # Tầng tham khảo: tờ hướng dẫn nhắc đích danh hoạt chất kia (chỉ cho cặp chưa có trong QĐ 5948).
+    try:
+        caution_pairs = find_leaflet_pairs(db, unverified)
+    except Exception:  # noqa: BLE001 - bảng ghi chú chưa nạp/lỗi đọc không được làm hỏng kiểm tra chính
+        caution_pairs = []
 
     found_pair_count = len(pairs) - len(unverified)
 
@@ -865,6 +929,7 @@ def analyze_drug_interactions(
         "medicine_count": len(response_medicines),
         "ingredient_count": len(ingredients),
         "checked_pairs": len(pairs),
+        "medicine_pairs": medicine_pair_count,
         "pairs_with_interaction_records": found_pair_count,
         "expected_pairs": len(pairs),
         "medicines": response_medicines,
@@ -879,6 +944,9 @@ def analyze_drug_interactions(
         },
         "skipped_medicines": skipped,
         "not_analyzed_medicines": not_analyzed,
+        "caution_pairs": caution_pairs,
+        "therapeutic_duplicates": therapeutic_duplicates,
+        "coverage": _coverage(len(response_medicines), not_analyzed, skipped),
         "message": message + not_analyzed_note,
         "safety_note": (
             "Không tìm thấy bản ghi trong cơ sở dữ liệu "

@@ -6,6 +6,9 @@ import os
 from datetime import date, datetime
 
 
+PRESCRIPTION_TYPES = ("prescription_ocr", "prescription_manual")
+
+
 def default_window_days() -> int:
     try:
         return int(os.getenv("CROSS_CHECK_DAYS", "90"))
@@ -55,7 +58,7 @@ def select_for_cross_check(records, days: int | None = None, today: date | None 
     candidates = []
 
     for record in records:
-        if record.operation_type != "prescription_ocr":
+        if record.operation_type not in PRESCRIPTION_TYPES:
             reason = "not_prescription_ocr"
         elif record.status != "success":
             reason = "failed_scan"

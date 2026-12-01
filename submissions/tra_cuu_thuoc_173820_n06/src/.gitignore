@@ -1,0 +1,45 @@
+# Bí mật
+.env
+*.env
+!.env.example
+!.env.ocr.example
+
+# Cơ sở dữ liệu và bản sao lưu
+*.db
+*.sqlite
+*.sqlite3
+backend/*backup*.db
+
+# Dữ liệu bệnh nhân / ảnh tải lên / cache OCR
+backend/uploads/
+backend/ocr_result.txt
+
+# Dữ liệu crawl lớn
+backend/data/raw/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.venv*/
+venv/
+.pytest_cache/
+
+# Node (frontend sau này)
+node_modules/
+dist/
+
+# Deployment exclusions
+.env.*
+!.env.example
+!.env.ocr.example
+*.zip
+*.bak
+*.log
+*.db-wal
+*.db-shm
+*.tsbuildinfo
+backend/edit-thuoc-*.webp
+backend/data/reports/
+.vscode/
+.idea/
