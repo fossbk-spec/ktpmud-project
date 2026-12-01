@@ -1,6 +1,6 @@
 # BÁO CÁO KIỂM THỬ & TÍCH HỢP V1 (Test_Report_v1) — ThamThuoc v1.0
 
-- **Đề tài:** Xây dựng hệ thống hỗ trợ tra cứu thuốc và phân tích đơn thuốc.
+- **Case study:** `CS-10` (`tra_cuu_thuoc`): Xây dựng hệ thống hỗ trợ tra cứu thuốc và phân tích đơn thuốc.
 - **Nhóm:** Nhóm 6 (202414334, 202414030).
 - **Ngày lập báo cáo:** 01/12/2026.
 - **Môi trường kiểm thử:** Windows, Python 3.12, Node.js, SQLite, Google Chrome.
