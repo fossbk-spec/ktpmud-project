@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: thamthuoc-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements-deploy.txt
+    startCommand: python prepare_database.py && uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: CLOUD_DEPLOY
+        value: "1"
+      - key: LLM_MODE
+        value: groq
+      - key: LLM_EXPLAIN
+        value: "0"
+      - key: REQUIRE_EXISTING_DB
+        value: "1"
+      - key: OCR_INCLUDE_RAW_TEXT
+        value: "0"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_VISION_MODEL
+        value: qwen/qwen3.8-27b
+      - key: GROQ_TIMEOUT
+        value: "90"
+      - key: GROQ_MAX_COMPLETION_TOKENS
+        value: "1000"
+      - key: CORS_ORIGINS
+        sync: false
