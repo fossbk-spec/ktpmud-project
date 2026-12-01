@@ -27,17 +27,6 @@ services:
       retries: 20
     volumes:
       - hf_data:/var/lib/postgresql/data
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/000-schema.sql:ro
-      - ./database/seed.sql:/docker-entrypoint-initdb.d/001-seed.sql:ro
-      - ./database/migrations/005_visit_amendment_reopen.sql:/docker-entrypoint-initdb.d/005.sql:ro
-      - ./database/migrations/006_workflow.sql:/docker-entrypoint-initdb.d/006.sql:ro
-      - ./database/migrations/007_workflow_form_v12.sql:/docker-entrypoint-initdb.d/007.sql:ro
-      - ./database/migrations/008_workflow_visit_inputs.sql:/docker-entrypoint-initdb.d/008.sql:ro
-      - ./database/migrations/009_v2_roles_queue.sql:/docker-entrypoint-initdb.d/009.sql:ro
-      - ./database/migrations/010_form_v2.sql:/docker-entrypoint-initdb.d/010.sql:ro
-      - ./database/migrations/011_v2_runtime_grants.sql:/docker-entrypoint-initdb.d/011.sql:ro
-      - ./database/migrations/012_record_and_password_requests.sql:/docker-entrypoint-initdb.d/012.sql:ro
-      - ./database/migrations/013_role_permissions_and_workflow.sql:/docker-entrypoint-initdb.d/013.sql:ro
-      - ./database/migrations/014_form_v2_revisions.sql:/docker-entrypoint-initdb.d/014.sql:ro
+      - ./database/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
 volumes:
   hf_data:

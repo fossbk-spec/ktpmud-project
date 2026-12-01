@@ -10,7 +10,7 @@ from psycopg.types.json import Jsonb
 from .db import normalize_ip
 
 
-# Keep in sync with schema.sql fn_audit_log_no_clinical_data + camelCase equivalents
+# Keep in sync with fn_audit_log_no_clinical_data in database/init.sql.
 _FORBIDDEN_KEYS_LOWER = {
     "values",
     "visit_values",

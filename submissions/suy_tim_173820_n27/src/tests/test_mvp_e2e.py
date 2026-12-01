@@ -1,6 +1,6 @@
 """HFCARE HTTP integration tests on disposable copies of a PostgreSQL v2 template.
 
-Initialize the template with the schema, synthetic seed and migrations documented
+Initialize the template with database/init.sql as documented
 in the submission README. Configure it using the MVP_TEST_PG_* variables.
 """
 from __future__ import annotations
@@ -580,7 +580,7 @@ def test_tc06_form_publish_keeps_existing_visit_bound(
     old_path = f"/api/v1/admin/form-versions/{first['formVersionId']}"
     parent = _expect(client.get(old_path, headers=admin_headers))
     baseline = parent["formVersion"]
-    assert baseline["versionLabel"] == "v2.0"
+    assert baseline["versionLabel"] == "v2.1"
     locked = client.patch(
         old_path, headers=_auth_headers(admin, baseline["rowVersion"]),
         json={"sections": parent["sections"]},
@@ -599,7 +599,7 @@ def test_tc06_form_publish_keeps_existing_visit_bound(
     draft_body = {"basedOnVersionId": baseline["id"], "changeNote": "Synthetic draft"}
     draft = _expect(client.post(versions, headers=admin_headers, json=draft_body), 201)
     assert draft["status"] == "draft"
-    assert draft["versionLabel"] == "v2.1"
+    assert draft["versionLabel"] == "v2.2"
     assert client.post(versions, headers=admin_headers, json=draft_body).status_code == 409
     draft_path = f"/api/v1/admin/form-versions/{draft['id']}"
     sections = _expect(client.get(draft_path, headers=admin_headers))["sections"]
@@ -632,7 +632,7 @@ def test_tc06_form_publish_keeps_existing_visit_bound(
     intake_values.append({"fieldCode": "ha_tam_thu_dung", "valueNum": 112})
     _expect(_draft(client, nurse, second, values=intake_values))
     detail = _visit_detail(client, nurse, second["id"])
-    assert detail["visit"]["formVersionLabel"] == "v2.1"
+    assert detail["visit"]["formVersionLabel"] == "v2.2"
     values = {item["fieldCode"]: item["valueNum"] for item in detail["values"]}
     assert values["huyet_ap_tam_thu"] == 120
     assert values["huyet_ap_tam_truong"] == 80
@@ -654,7 +654,7 @@ def test_tc06_form_publish_keeps_existing_visit_bound(
     ))["visit"]
     _expect(client.post(
         f"{second_path}/confirm", headers=_auth_headers(doctor, answered["rowVersion"]),
-        json={"confirmNote": "Synthetic confirmation on form v2.1"},
+        json={"confirmNote": "Synthetic confirmation on form v2.2"},
     ))
     export = _expect(client.get(
         f"{second_path}/ai-input/hf/2.0",
@@ -665,7 +665,44 @@ def test_tc06_form_publish_keeps_existing_visit_bound(
     next_draft = _expect(client.post(
         versions, headers=admin_headers, json={"basedOnVersionId": published["id"]},
     ), 201)
-    assert next_draft["versionLabel"] == "v2.2"
+    assert next_draft["versionLabel"] == "v2.3"
+
+
+def test_custom_form_label_keeps_v2_data_contract(client: TestClient, nurse: str, doctor: str) -> None:
+    admin = _login(client, "admin_demo", "Admin@2026!")["accessToken"]
+    patient = _create_patient(client, nurse)
+    baseline = _create_visit(client, nurse, patient["id"])
+    source = _expect(client.get(
+        f"/api/v1/admin/form-versions/{baseline['formVersionId']}", headers=_auth_headers(admin),
+    ))["formVersion"]
+    versions = f"/api/v1/admin/forms/{source['formTemplateId']}/versions"
+    draft_body = {"basedOnVersionId": source["id"]}
+
+    conflict = client.post(versions, headers=_auth_headers(admin), json={**draft_body, "versionLabel": "v2.1"})
+    assert _expect(conflict, 409)["code"] == "FORM_VERSION_LABEL_EXISTS"
+    invalid = client.post(versions, headers=_auth_headers(admin), json={**draft_body, "versionLabel": "v0.-1"})
+    assert invalid.status_code == 422
+
+    response = client.post(versions, headers=_auth_headers(admin), json={**draft_body, "versionLabel": "v7.4"})
+    draft = _expect(response, 201)
+    assert (draft["versionLabel"], draft["formContract"]) == ("v7.4", "v2")
+    _expect(client.post(
+        f"/api/v1/admin/form-versions/{draft['id']}/publish",
+        headers=_auth_headers(admin, draft["rowVersion"]), json={},
+    ))
+    visit = _create_visit(client, nurse, patient["id"], "2026-11-21T18:00:00Z")
+    assert visit["formVersionId"] == draft["id"]
+    visit = _submit_and_claim(client, nurse, doctor, visit)
+    detail = _visit_detail(client, doctor, visit["id"])
+    assert detail["visit"]["formVersionLabel"] == "v7.4"
+    pressure = {"huyet_ap_tam_thu", "huyet_ap_tam_truong"}
+    assert {row["fieldCode"]: row["valueNum"] for row in detail["values"] if row["fieldCode"] in pressure} == {
+        code: INTAKE_VITALS[code] for code in pressure
+    }
+    assert detail["workflow"] is not None
+    response = client.post(versions, headers=_auth_headers(admin), json={"basedOnVersionId": draft["id"]})
+    successor = _expect(response, 201)
+    assert (successor["versionLabel"], successor["formContract"]) == ("v7.5", "v2")
 
 
 def test_tc07_refresh_and_visit_persist_across_app_restart(temp_pg_dsn: str) -> None:

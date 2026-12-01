@@ -68,6 +68,4 @@ def test_contract_and_sql():
                     actual[method, route.path] = operation_id
     assert actual == expected
 
-    database = root / "database"
-    for path in [database / "schema.sql", database / "seed.sql", *sorted((database / "migrations").glob("*.sql"))]:
-        parse_sql(path.read_text(encoding="utf-8"))
+    parse_sql((root / "database/init.sql").read_text(encoding="utf-8"))

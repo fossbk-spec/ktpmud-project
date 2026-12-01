@@ -2,9 +2,13 @@
 
 Hệ thống quản lý bệnh nhân suy tim
 
-Nhóm 27  |  Môn Kỹ thuật phần mềm ứng dụng  |  Phiên bản 1.0  |  Ngày 31/10/2026
+Nhóm 27  |  Môn Kỹ thuật phần mềm ứng dụng  |  Phiên bản 1.0
 
-Tài liệu xác định phạm vi, hành vi và tiêu chí kiểm tra của sản phẩm để trưởng nhóm, giảng viên, bên chuyên môn và nhóm phát triển cùng rà soát. Nền tảng hồ sơ, biểu mẫu, nhập file và quản trị được xây trước; AI và chức năng bệnh nhân phát triển theo giai đoạn. Bản SRS này chưa là biên bản nghiệm thu hoặc phê duyệt triển khai tại bệnh viện.
+Tài liệu xác định phạm vi, hành vi và tiêu chí kiểm tra của sản phẩm để trưởng nhóm, giảng viên, bên chuyên môn và nhóm phát triển cùng rà soát. Bản nộp có luồng tiếp nhận, hàng chờ, khám và xác nhận, quản trị biểu mẫu và bốn module hỗ trợ mô phỏng. Bản SRS này chưa là biên bản nghiệm thu hoặc phê duyệt triển khai tại bệnh viện.
+
+## Phạm vi hiện có trong bản nộp
+
+Nhân viên y tế mở lượt, ghi sinh hiệu và gửi hàng chờ. Bác sĩ nhận lượt và xác nhận dữ liệu. Quản trị viên quản lý tài khoản và xuất bản biểu mẫu. Cài mới có biểu mẫu v2.1. Các mã FR, UC, US và BDD bên dưới mô tả cả phạm vi thiết kế. Chức năng bệnh nhân ngoại trú và tích hợp trực tiếp HIS/LIS/PACS thuộc phạm vi mở rộng.
 
 <a id="muc-luc"></a>
 
@@ -356,11 +360,9 @@ NFR09 cần khôi phục thử vào môi trường riêng và đối chiếu c�
 
 ### 8.1 Use Case tổng quan
 
-Hình tổng quan biểu diễn sáu nhóm chức năng của hệ thống. Hình chi tiết và các đặc tả bên dưới phân rã phạm vi đó; phần nhập liệu và quyết định chuyên môn do người dùng có quyền thực hiện. AI là thành phần trong hệ thống. HIS/EMR cung cấp dữ liệu qua file do Bác sĩ đưa vào sản phẩm; không biểu diễn kết nối API hoặc ghi trả viện.
+Danh mục bên dưới phân rã sáu nhóm chức năng của hệ thống. Phần nhập liệu và quyết định chuyên môn do người dùng có quyền thực hiện. AI là thành phần trong hệ thống. HIS/EMR cung cấp dữ liệu qua file do Bác sĩ đưa vào sản phẩm; không biểu diễn kết nối API hoặc ghi trả viện.
 
-Đặc tả đầy đủ 54 ca: [Đặc tả Use Case v0.4 trên GitHub](<Đặc tả usecase đầy đủ.md>). Bản đi kèm: [Đặc tả Use Case đầy đủ](<Đặc tả usecase đầy đủ.md>). Mỗi mã ở danh mục 8.3 dẫn trực tiếp đến bảng sáu trường tương ứng.
-
-![Hình 8.1 Use Case tổng quan](architecture/UC-00-Tong-quan.png)
+Luồng của 54 ca được trình bày trong [Đặc tả Use Case đầy đủ](<Đặc tả usecase đầy đủ.md>). Mỗi mã ở danh mục 8.3 dẫn trực tiếp đến bảng sáu trường tương ứng.
 
 <a id="uc-chi-tiet"></a>
 
@@ -368,37 +370,25 @@ Hình tổng quan biểu diễn sáu nhóm chức năng của hệ thống. Hìn
 
 #### Nhóm 1 Quản lý hồ sơ bệnh án, lượt khám
 
-![Hình 8.2 Use Case chi tiết nhóm 1](architecture/UC-01-Nhom-1.png)
-
 Nhóm 1 có 12 ca được đặc tả tại mục 8.3 và tài liệu v0.4. Các chức năng phát triển sau vẫn được thể hiện trong phạm vi toàn sản phẩm; chưa được xem là đã hiện thực.
 
 #### Nhóm 2 Tiếp nhận và tiền xử lý dữ liệu
-
-![Hình 8.3 Use Case chi tiết nhóm 2](architecture/UC-02-Nhom-2.png)
 
 Nhóm 2 có 9 ca được đặc tả tại mục 8.3 và tài liệu v0.4. Các chức năng phát triển sau vẫn được thể hiện trong phạm vi toàn sản phẩm; chưa được xem là đã hiện thực.
 
 #### Nhóm 3 Hỗ trợ chuyên môn AI-CDSS
 
-![Hình 8.4 Use Case chi tiết nhóm 3](architecture/UC-03-Nhom-3.png)
-
 Nhóm 3 có 8 ca được đặc tả tại mục 8.3 và tài liệu v0.4. Các chức năng phát triển sau vẫn được thể hiện trong phạm vi toàn sản phẩm; chưa được xem là đã hiện thực.
 
 #### Nhóm 4 Quản lý kết luận và kế hoạch điều trị
-
-![Hình 8.5 Use Case chi tiết nhóm 4](architecture/UC-04-Nhom-4.png)
 
 Nhóm 4 có 9 ca được đặc tả tại mục 8.3 và tài liệu v0.4. Các chức năng phát triển sau vẫn được thể hiện trong phạm vi toàn sản phẩm; chưa được xem là đã hiện thực.
 
 #### Nhóm 5 Hỗ trợ bệnh nhân ngoại trú
 
-![Hình 8.6 Use Case chi tiết nhóm 5](architecture/UC-05-Nhom-5.png)
-
 Nhóm 5 có 6 ca được đặc tả tại mục 8.3 và tài liệu v0.4. Các chức năng phát triển sau vẫn được thể hiện trong phạm vi toàn sản phẩm; chưa được xem là đã hiện thực.
 
 #### Nhóm 6 Quản trị hệ thống và dữ liệu dùng chung
-
-![Hình 8.7 Use Case chi tiết nhóm 6](architecture/UC-06-Nhom-6.png)
 
 Nhóm 6 có 10 ca được đặc tả tại mục 8.3 và tài liệu v0.4. Các chức năng phát triển sau vẫn được thể hiện trong phạm vi toàn sản phẩm; chưa được xem là đã hiện thực.
 
@@ -648,64 +638,28 @@ Bằng chứng kiểm thử ghi phiên bản mã, cấu hình, dữ liệu, ngà
 | TK01 | Phân cấp chức năng 28/10, DFD, bộ ảnh Use Case do trưởng nhóm cung cấp, C1/C2 31/10 | Giữ sáu nhóm chức năng, nguồn dữ liệu qua file và kế hoạch theo giai đoạn. |
 | TK02 | Đặc tả Use Case đầy đủ v0.4 ngày 31/10 | 54 bảng sáu trường theo bộ ảnh; mã ca đã gộp có liên kết chuyển tiếp. |
 | TK03 | Report (6) do trưởng nhóm gửi ngày 31/10/2026 | Nguồn rà soát report; phần Use Case trong SRS được đồng bộ theo bộ bảy ảnh trưởng nhóm chọn và đặc tả v0.4. |
-| TK04 | C1 và C2 v0.1 được trưởng nhóm thống nhất ngày 31/10/2026 | Hai hình gốc được giữ trong phụ lục 12.4–12.5; kiến trúc toàn sản phẩm được phát triển theo giai đoạn. |
+| TK04 | C1 và C2 v0.1 được trưởng nhóm thống nhất ngày 31/10/2026 | Mục 12.4–12.5 dẫn đến sơ đồ kiến trúc áp dụng cho bản nộp. |
 
 ### 12.2 Tài liệu phương pháp và quan hệ phụ lục
 
-Bộ ảnh và thuyết minh hiện hành được lưu tại [Kiến trúc và sơ đồ](architecture/architecture.md).
+Sơ đồ C4, ERD và luồng xử lý được lưu tại [Kiến trúc và sơ đồ](architecture/architecture.md).
 
 Cấu trúc tài liệu tham khảo [bài giảng môn học về yêu cầu và thiết kế hệ thống](https://fossbk-spec.github.io/ktpmud-book/ch02_yeu_cau_thiet_ke_c4), tổ chức phần giới thiệu, mô tả tổng quan và yêu cầu cụ thể, kèm kiểm chứng/truy vết. Các nội dung của ví dụ đề tài khác trong bài giảng không được dùng làm yêu cầu của sản phẩm suy tim.
 
 [Đặc tả Use Case đầy đủ v0.4](<Đặc tả usecase đầy đủ.md>) trình bày luồng của 54 ca. SRS giữ yêu cầu, dữ liệu, quy tắc và RTM. Phân cấp biểu diễn nhóm chức năng, DFD biểu diễn luồng dữ liệu, C1/C2 biểu diễn cấu trúc; các sơ đồ bổ trợ nhau.
 
-### 12.3 Lịch sử phát hành SRS
+### 12.3 Tài liệu đi kèm
 
-Phiên bản 1.0 ngày 31/10/2026
-
-- Tách 33 User Story, bảng INVEST và 50 Scenario BDD vào [User Story INVEST và BDD](User-Stories.md); SRS giữ phần giới thiệu, điều kiện nghiệm thu và RTM.
-- Giữ nguyên mã FR/NFR/UC/US và BDD01–BDD45; bổ sung BDD46–BDD50 cho các chức năng tài khoản đã có, cập nhật truy vết FR40.
-- Phiên bản tài liệu không đồng nghĩa mọi yêu cầu đã được bệnh viện phê duyệt hoặc phần mềm đã được kiểm thử đạt.
-
-Phiên bản 0.3 ngày 31/10/2026
-
-- Đồng bộ toàn bộ nội dung Use Case theo bảy ảnh trưởng nhóm chọn; danh mục có 54 ca và đặc tả đi kèm v0.4.
-- Gộp xác nhận nhập vào UC2.01, tách kiểm tra kết quả ở UC2.12; gộp mẫu/trường/phiên bản ở UC6.08 và sao lưu/khôi phục ở UC6.12.
-- Thống nhất quyền hỗ trợ nhập/xem, include UC4.07 tới UC4.06, FR/US và RTM; có 50 BDD dự kiến, chưa đánh dấu đạt.
-- Giữ nguyên hình C1/C2 đã thống nhất; kiến trúc và thứ tự xây nhóm 1, 2, 6 trước tiếp tục áp dụng.
+[User Story và BDD](User-Stories.md) · [Ma trận truy vết](RTM.md) · [Thiết kế dữ liệu](thiet-ke-du-lieu.md) · [Thiết kế luồng](thiet-ke-UML.md)
 
 <a id="kien-truc-c1"></a>
 
 ### 12.4 C1 Ngữ cảnh hệ thống
 
-C1 thể hiện Hệ thống quản lý bệnh nhân suy tim trong quan hệ với Bác sĩ, Người quản trị, Bệnh nhân ngoại trú và HIS. Hai sơ đồ kiến trúc ở mục 12.4–12.5 được trưởng nhóm thống nhất ngày 31/10/2026; hình được giữ nguyên theo bản gửi.
-
-![Hình 12.1 C1 Ngữ cảnh Hệ thống quản lý bệnh nhân suy tim](architecture/C1-Ngu-canh-he-thong-v0.1.drawio.png)
-
-Bác sĩ nhập, kiểm tra và bổ sung dữ liệu, sử dụng hỗ trợ AI và xác nhận chuyên môn. Người quản trị quản lý tài khoản, quyền, biểu mẫu/cấu hình và nhật ký theo quyền; dữ liệu lâm sàng chỉ đọc. Bệnh nhân đặt/xem lịch, xem phần công bố và nhận thông báo theo giai đoạn.
-
-HIS là nguồn cung cấp file, bác sĩ đưa file vào sản phẩm để đối chiếu và nhập phần được xác nhận. Quan hệ này không biểu diễn kết nối API hoặc ghi trả HIS trong demo. Dữ liệu khám và quyết định được lưu trong bệnh án của sản phẩm.
+HFCARE phục vụ nhân viên y tế tiếp nhận, bác sĩ xử lý lượt khám và quản trị viên quản lý tài khoản, quyền và biểu mẫu. [Sơ đồ C1](architecture/architecture.md#c1-ngữ-cảnh-hệ-thống)
 
 <a id="kien-truc-c2"></a>
 
 ### 12.5 C2 Các ứng dụng và kho dữ liệu
 
-C2 biểu diễn sáu container logic của sản phẩm. Web và app sử dụng API theo quyền; Backend chịu trách nhiệm xử lý nghiệp vụ, AI, truy cập dữ liệu và kho tệp. Container C4 là ứng dụng hoặc kho dữ liệu, không mặc định tương ứng với một máy chủ hoặc container Docker.
-
-![Hình 12.2 C2 Các container của Hệ thống quản lý bệnh nhân suy tim](architecture/C2-Container-v0.1.drawio.png)
-
-Diagnosis, Lab/Test, Treatment và MedSafety nằm trong Backend. WEB/API/DB/FILE phục vụ nền tảng trước; AI, APP và WORKER được phát triển theo giai đoạn. Nhãn HTTPS/JSON mô tả giao tiếp mục tiêu, không xác nhận demo local đã triển khai HTTPS.
-
-#### 12.5.1 Trách nhiệm của các container
-
-| Mã | Công nghệ | Trách nhiệm | Giai đoạn |
-| --- | --- | --- | --- |
-| WEB | HTML, CSS, JavaScript | Giao diện Bác sĩ/Admin: hồ sơ, lượt khám, biểu mẫu, nhập file, tra cứu và quản trị theo quyền. | Nền tảng trước |
-| API | Python, FastAPI | Kiểm tra quyền, nhận/đối chiếu/chuẩn hóa và lưu dữ liệu; nghiệp vụ, quyết định, phiên bản và nhật ký; bốn module AI bổ sung bên trong. | Nền tảng trước; AI sau |
-| DB | PostgreSQL | Lưu hồ sơ/lượt, dữ liệu khám, mẫu/phiên bản, tài khoản/quyền, lần nhập, kết quả hỗ trợ, quyết định và thông báo. | Nền tảng trước |
-| FILE | File system | Kho file nhập, tệp cần thiết và bản sao theo chính sách; Backend đọc/ghi trên máy chủ, không cho web/app truy cập trực tiếp. | Nền tảng trước |
-| APP | React Native | Đặt/xem lịch, xem nội dung công bố và lấy thông báo/nhắc qua API. | Giai đoạn sau |
-| WORKER | Python; APScheduler đề xuất | Đọc lịch/kế hoạch còn hiệu lực, tạo và cập nhật thông báo/nhắc trong DB để app lấy qua API. | Giai đoạn sau |
-
-Worker theo lịch và cách chạy thành tiến trình riêng tiếp tục cụ thể hóa khi triển khai. Kênh push khi app đóng chưa được chọn; sơ đồ hiện thể hiện worker ghi thông báo và app lấy qua API. APScheduler là lựa chọn đề xuất đang ghi trên hình.
-
-Nguồn phương pháp: [C4 System Context](https://c4model.com/diagrams/system-context), [C4 Container](https://c4model.com/diagrams/container). C1/C2 mô tả cấu trúc và trách nhiệm; SRS giữ hành vi, điều kiện và truy vết. Việc chốt kiến trúc không tự thay đổi trạng thái duyệt các yêu cầu hoặc chứng minh mọi chức năng đã chạy.
+Web gọi FastAPI qua HTTP/JSON. FastAPI xử lý quyền, lượt khám, biểu mẫu và quy tắc hỗ trợ mô phỏng, rồi lưu trạng thái trong PostgreSQL. [Sơ đồ C2](architecture/architecture.md#c2-container)

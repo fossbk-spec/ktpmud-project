@@ -9,11 +9,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY src/__init__.py src/
 COPY src/mvp/ src/mvp/
-COPY scripts/run_mvp.py scripts/bootstrap_hosted_mvp.py scripts/
+COPY scripts/run_mvp.py scripts/
 COPY api/ api/
-COPY database/schema.sql database/seed.sql database/
-COPY database/migrations/ database/migrations/
-COPY tests/fixtures/workflow/mock_ai_rules.json tests/fixtures/workflow/
 COPY web/ web/
 USER demo
 CMD ["python", "scripts/run_mvp.py"]
