@@ -16,7 +16,7 @@ HFCARE hỗ trợ nhân viên y tế tiếp nhận và bác sĩ xử lý lượt
 
 ## 3. Kiến trúc & công nghệ
 
-Frontend dùng HTML, CSS và JavaScript. Backend dùng Python 3.13, FastAPI và PostgreSQL 16 trở lên. Bản nộp đồng bộ mã web với `demo/web` tại commit `78fab9f` và khởi tạo biểu mẫu `v2.1` khi cài mới. [SRS](report/SRS_v1.0.md) · [C4, ERD và luồng xử lý](report/thiet-ke-mvp/docs/architecture/architecture.md) · [OpenAPI](src/api/openapi.yaml)
+Frontend dùng HTML, CSS và JavaScript. Backend dùng Python 3.13, FastAPI và PostgreSQL 16 trở lên. Bản nộp đồng bộ mã web với `demo/web` tại commit `78fab9f` và khởi tạo biểu mẫu `v2.1` khi cài mới. [SRS](docs/SRS.md) · [C4, ERD và luồng xử lý](docs/architecture/architecture.md) · [OpenAPI](src/api/openapi.yaml)
 
 ## 4. Cài đặt & cách sử dụng
 
