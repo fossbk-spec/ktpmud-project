@@ -1,665 +1,493 @@
 # Đặc tả yêu cầu phần mềm SRS
 
-Hệ thống quản lý bệnh nhân suy tim
+**HFCARE — Hệ thống quản lý bệnh nhân suy tim**
 
-Nhóm 27  |  Môn Kỹ thuật phần mềm ứng dụng  |  Phiên bản 1.0
+Nhóm 173820_n27 · **Phiên bản nội dung 1.1 · Cập nhật 01/12/2026**
 
-Tài liệu xác định phạm vi, hành vi và tiêu chí kiểm tra của sản phẩm để trưởng nhóm, giảng viên, bên chuyên môn và nhóm phát triển cùng rà soát. Bản nộp có luồng tiếp nhận, hàng chờ, khám và xác nhận, quản trị biểu mẫu và bốn module hỗ trợ mô phỏng. Bản SRS này chưa là biên bản nghiệm thu hoặc phê duyệt triển khai tại bệnh viện.
-
-## Phạm vi hiện có trong bản nộp
-
-Nhân viên y tế mở lượt, ghi sinh hiệu và gửi hàng chờ. Bác sĩ nhận lượt và xác nhận dữ liệu. Quản trị viên quản lý tài khoản và xuất bản biểu mẫu. Cài mới có biểu mẫu v2.1. Các mã FR, UC, US và BDD bên dưới mô tả cả phạm vi thiết kế. Chức năng bệnh nhân ngoại trú và tích hợp trực tiếp HIS/LIS/PACS thuộc phạm vi mở rộng.
-
-<a id="muc-luc"></a>
+Tên tệp SRS-v1.0.md được giữ để không làm đứt liên kết. Phiên bản nội dung mới thay cho các mô tả phạm vi cũ mâu thuẫn trong tệp này. Đây là yêu cầu và căn cứ đối chiếu, chưa phải biên bản nghiệm thu hoặc phê duyệt sử dụng lâm sàng.
 
 ## Mục lục
 
-- [1 Giới thiệu](#gioi-thieu)
-- [2 Mô tả tổng quan](#tong-quan)
-- [3 Yêu cầu giao diện](#giao-dien)
-- [4 Yêu cầu chức năng](#chuc-nang)
-- [5 Yêu cầu dữ liệu](#du-lieu)
-- [6 Quy tắc nghiệp vụ và trạng thái](#quy-tac)
-- [7 Yêu cầu phi chức năng](#phi-chuc-nang)
-- [8 Use Case và User Story](#use-case-story)
-- [9 Tiêu chí nghiệm thu](#nghiem-thu)
-- [10 Ma trận truy vết yêu cầu](#truy-vet)
-- [11 Vấn đề còn mở và kiểm soát thay đổi](#van-de-mo)
-- [12 Tài liệu tham chiếu và phụ lục](#tham-chieu)
-- [Use Case tổng quan](#uc-tong-quan)
-- [Sáu nhóm Use Case chi tiết](#uc-chi-tiet)
-- [C1 Ngữ cảnh hệ thống](#kien-truc-c1)
-- [C2 Các container](#kien-truc-c2)
+- [1. Giới thiệu](#gioi-thieu)
+- [2. Mô tả tổng quan](#tong-quan)
+- [3. Yêu cầu giao diện](#giao-dien)
+- [4. Yêu cầu chức năng](#chuc-nang)
+- [5. Yêu cầu dữ liệu](#du-lieu)
+- [6. Quy tắc và trạng thái](#quy-tac)
+- [7. Yêu cầu phi chức năng](#phi-chuc-nang)
+- [8. Use Case và User Story](#use-case-story)
+- [9. Tiêu chí nghiệm thu](#nghiem-thu)
+- [10. RTM](#truy-vet)
+- [11. Giới hạn và kiểm soát thay đổi](#van-de-mo)
+- [12. Tài liệu tham chiếu](#tham-chieu)
 
 <a id="gioi-thieu"></a>
 
-## 1 Giới thiệu
+## 1. Giới thiệu
 
-### 1.1 Mục đích và người đọc
+### 1.1 Mục đích
 
-SRS là căn cứ thiết kế, lập trình, xây bộ ca thử và đánh giá sản phẩm. Trưởng nhóm dùng để kiểm soát thay đổi; giảng viên và bệnh viện kiểm tra phạm vi/nghiệp vụ; nhóm phát triển dùng mã yêu cầu và tiêu chí nghiệm thu để hiện thực. ERD, API chi tiết, giao diện màn hình và thuật toán cụ thể được thiết kế từ các yêu cầu này.
+SRS thống nhất yêu cầu giữa nhóm phát triển, trưởng nhóm, giảng viên và bên chuyên môn. Mã FR/UC/US/BDD là căn cứ thiết kế dữ liệu, API, giao diện và kiểm thử. Các tài liệu chuyên môn cung cấp nền nghiệp vụ; điều kiện/thuật toán y khoa cần xác nhận riêng trước khi dùng thực tế.
 
-### 1.2 Phạm vi và trạng thái nội dung
+### 1.2 Phạm vi bản hiện tại
 
-Sản phẩm là web chuyên suy tim, lấy hồ sơ và dữ liệu theo lượt khám làm trung tâm, có biểu mẫu nhập tay và tiếp nhận file vào cùng bệnh án. Bốn module Diagnosis, Lab/Test, Treatment và MedSafety hỗ trợ bác sĩ; quyết định chuyên môn được bác sĩ xác nhận và lưu tại sản phẩm. App ngoại trú phục vụ các chức năng bệnh nhân được triển khai sau.
+HFCARE là web chuyên suy tim, lấy hồ sơ bệnh nhân và lượt khám làm trung tâm. Nhóm chức năng 1, 2, 6 tạo nền thu thập, kiểm tra và quản trị dữ liệu. Hiện có luồng NVYT tiếp nhận, hàng chờ, bác sĩ nhận và xử lý lượt, xác nhận dữ liệu, quản trị tài khoản/biểu mẫu/nhật ký. M1–M4 được dùng để demo quy trình hỗ trợ bằng quy tắc mô phỏng, không phải bốn AI lâm sàng đã kiểm định.
 
-| Trạng thái | Nội dung |
+**Nhập tay là luồng chính.** Tệp dữ liệu bệnh viện dùng đối chiếu trường; nhập file không là điều kiện để bắt đầu khám hoặc chức năng đã cam kết trong bản hiện tại. Các mã yêu cầu nhập file vẫn được giữ ở phần mở rộng để truy vết thiết kế trước.
+
+Không mở rộng thành HIS/EMR toàn viện. Kết nối HIS/LIS/PACS trực tiếp, y lệnh cận lâm sàng độc lập, kế hoạch điều trị đầy đủ, ứng dụng bệnh nhân, lịch hẹn, công bố và nhắc thuốc chưa được coi là hoàn thiện trong bản này. Sao lưu/khôi phục là yêu cầu vận hành, chưa là tính năng web có UI/API được xác nhận.
+
+### 1.3 Thuật ngữ
+
+| Thuật ngữ | Ý nghĩa |
 | --- | --- |
-| Định hướng đã thống nhất | Tên mô tả sản phẩm; sáu nhóm chức năng; nguồn file từ HIS qua bác sĩ; một trang đăng nhập theo vai trò; ưu tiên nhánh 1, 2, 6; giữ bác sĩ quyết định cuối cùng. |
-| Đặc tả để rà soát | Các bảng FR/NFR/UC/US, quy tắc dữ liệu, phân quyền và nghiệm thu tổng hợp trong SRS. Chỉ được coi là baseline khi trưởng nhóm chốt phần tương ứng. |
-| Điều kiện chưa chốt | Chi tiết file/mẫu, ngưỡng đo hiệu năng, điều kiện hoàn tất/xác nhận, bộ quy tắc y khoa và kênh nhắc được quản lý ở mục 11; chưa được tự coi là đã xác nhận. |
-
-Không mở rộng thành hệ thống quản lý toàn viện hoặc đủ năm bệnh. Nội trú ở mức liên kết/tóm tắt được cung cấp; chưa đi sâu giường bệnh, thực hiện thuốc và chăm sóc hằng ngày. Người chăm sóc, nhật ký uống thuốc/tuân thủ, thanh toán và chọn bác sĩ chưa thuộc phạm vi được cam kết.
-
-### 1.3 Thuật ngữ và quy ước
-
-| Thuật ngữ | Ý nghĩa trong SRS |
-| --- | --- |
-| SRS | Đặc tả yêu cầu phần mềm; FR là yêu cầu chức năng, NFR là yêu cầu chất lượng/ràng buộc. |
-| Hồ sơ bệnh nhân và bệnh án | Hồ sơ định danh người bệnh và dữ liệu khám/điều trị theo thời gian. Trên giao diện dùng “Hồ sơ bệnh nhân”; dữ liệu chuyên môn của từng lượt nằm trong hồ sơ bệnh án. |
-| Lượt khám | Đơn vị ghi nhận lần khám/đánh giá, có mã, thời điểm, trạng thái và phiên bản mẫu; khác một lịch hẹn. |
-| HIS, LIS, PACS/RIS, EMR | HIS: thông tin bệnh viện; LIS: xét nghiệm; PACS/RIS: ảnh/chẩn đoán hình ảnh; EMR: bệnh án điện tử. Hiện HIS được xét là nguồn file, không phải kết nối API. |
-| AI-CDSS | Hỗ trợ quyết định lâm sàng. Từ “AI/module” chưa đồng nghĩa đã có mô hình học máy huấn luyện hoặc đã kiểm định. |
-| NULL | Chưa có/chưa biết/chưa đánh giá theo định nghĩa trường; khác 0, Không, không áp dụng và danh sách đã xác nhận rỗng. |
-| Xác nhận và công bố | Xác nhận nhập: ghi dữ liệu file; xác nhận chuyên môn: quyết định bác sĩ; công bố: cấp phạm vi nội dung cho bệnh nhân. |
-| Phiên bản và hiệu lực | Phiên bản nhận diện cấu trúc/nội dung đã dùng; hiệu lực xác định bản được áp dụng theo thời điểm. |
-| UC, US, BDD, RTM | Use Case; User Story; kịch bản Given–When–Then; ma trận liên kết yêu cầu với mục tiêu, ca sử dụng, kiểm tra và thành phần liên quan. |
-
-Mỗi dòng FR biểu thị hành vi phần mềm cần hỗ trợ trong giai đoạn áp dụng. Mã FR01–FR46 và NFR01–NFR13 được giữ để truy vết; Use Case theo bộ ảnh trưởng nhóm cung cấp và đặc tả v0.4. Mã US và UC có khoảng trống do giữ lịch sử, không đánh lại mã để lấp chỗ.
+| Hồ sơ bệnh nhân | Định danh/hành chính của một người, mã BN ổn định, liên kết nhiều lượt. |
+| Lượt khám | Lần tiếp nhận/khám với mã, thời điểm, trạng thái và phiên bản biểu mẫu riêng. |
+| NVYT / nurse | Vai trò đăng nhập riêng cho tiếp nhận, không mặc nhiên là bác sĩ. |
+| doctor / admin | Bác sĩ quyết định chuyên môn trên lượt được phép / người quản trị theo quyền. |
+| M1–M4 | Diagnosis, Lab/Test, Treatment, MedSafety; hiện là mô phỏng. |
+| Xác nhận lượt | Chốt dữ liệu của lượt sau kiểm tra quyền, dữ liệu và an toàn. |
+| Hoàn tất workflow | Chốt cả bốn module theo điều kiện riêng; khác xác nhận lượt. |
+| Sẵn sàng đầu vào | Đạt yêu cầu của thao tác/module/hợp đồng cụ thể; khác đã lưu nháp hoặc đã được AI đánh giá. |
 
 ### 1.4 Phiên bản và căn cứ
 
-SRS 1.0 đồng bộ nội dung theo nguyên bộ bảy ảnh Use Case trưởng nhóm cung cấp: 54 ca thuộc sáu nhóm, cùng hai sơ đồ C1/C2 đã thống nhất ngày 31/10. Tên chức năng, phạm vi tác nhân, luồng nhập file, quan hệ include và mức gộp các ca được thống nhất trong danh mục, đặc tả v0.4 và RTM.
+Đối chiếu bài nộp `submit/suy_tim-173820_n27@1ddde1f`, mã web tương ứng `demo/web@78fab9f`. DDL và OpenAPI được đọc trực tiếp; kết quả kiểm thử thực thi chưa được xác nhận lại trong lần sửa tài liệu này. Tình trạng một môi trường deploy không được suy chỉ từ nhánh nguồn.
 
 <a id="tong-quan"></a>
 
-## 2 Mô tả tổng quan
+## 2. Mô tả tổng quan
 
-### 2.1 Bối cảnh và ranh giới sản phẩm
+### 2.1 Bối cảnh và quy trình
 
-Dữ liệu được thu thập trên biểu mẫu suy tim. Bác sĩ tạo/chọn hồ sơ và lượt, nhập tay hoặc tải file từ HIS, kiểm tra và bổ sung phần thiếu trước khi sử dụng. File được xem trước rồi xác nhận ghi vào bệnh án sản phẩm. Trong bản demo, bệnh án của sản phẩm là nơi lưu/cập nhật; chưa mô phỏng HIS/LIS/PACS, mở ca từ HIS hoặc ghi trả viện.
-
-Dữ liệu đã ghi là nguồn dùng chung của bốn module. Lab/Test gợi ý cận lâm sàng; kết quả thực hiện được ghi nhận hoặc nhập qua file; bác sĩ đánh giá lại, lập và xác nhận quyết định. Mục tiêu giảm thời gian đánh giá và lựa chọn xét nghiệm cần được đo trên bộ ca phù hợp; chưa gắn một tỷ lệ cải thiện khi chưa có bằng chứng.
+NVYT tạo/tra hồ sơ, mở lượt bằng biểu mẫu phát hành, ghi phần tiếp nhận và sinh hiệu rồi gửi hàng chờ. Bác sĩ nhận lượt, bổ sung dữ liệu khám, thuốc/dị ứng/xét nghiệm, dùng các module mô phỏng khi phù hợp, xem lại và xác nhận. Admin quản lý tài khoản, quyền, phiên bản biểu mẫu, nhật ký và trạng thái hồ sơ theo quyền.
 
 ### 2.2 Sáu nhóm chức năng
 
-| Nhóm | Phạm vi |
+| Nhóm | Nội dung hiện tại / mở rộng |
 | --- | --- |
-| Quản lý hồ sơ bệnh án, lượt khám | Quản lý thông tin người bệnh, lịch/lượt, dữ liệu khám và lịch sử. |
-| Tiếp nhận và tiền xử lý dữ liệu | Nhận file, đối chiếu, kiểm tra/chuẩn hóa, xác nhận nhập và theo dõi lần nhập. |
-| Hỗ trợ chuyên môn AI-CDSS | Bốn module hỗ trợ và kết quả/căn cứ/cảnh báo có phiên bản. |
-| Quản lý kết luận và kế hoạch điều trị | Bác sĩ ghi kết luận, lập/chỉnh/xác nhận kế hoạch và công bố. |
-| Hỗ trợ bệnh nhân ngoại trú | Đặt/xem lịch, xem thông tin công bố, nhận thông báo/nhắc. |
-| Quản trị hệ thống và dữ liệu dùng chung | Tài khoản/quyền, biểu mẫu/dữ liệu chung, nhật ký và sao lưu/khôi phục. |
+| 1. Hồ sơ và lượt khám | Hồ sơ, tiếp nhận, hàng chờ, nhận khám, nhập dữ liệu, lịch sử, xác nhận/bản sửa; lịch hẹn và tài khoản bệnh nhân là mở rộng. |
+| 2. Tiếp nhận và tiền xử lý | Kiểm tra dữ liệu nhập tay, trạng thái thiếu và chuẩn bị đầu vào; nhập file/ánh xạ/lần nhập là mở rộng. |
+| 3. AI-CDSS | Kịch bản M1–M4 mô phỏng, lần chạy, kết quả, quyết định và dữ liệu lỗi thời; tích hợp AI thực tế/thẩm định sau. |
+| 4. Kết luận và kế hoạch | Dữ liệu/ghi chú/quyết định theo lượt và module; kế hoạch đầy đủ và công bố chỉ có phạm vi một phần hoặc mở rộng. |
+| 5. Hỗ trợ ngoại trú | Tài khoản bệnh nhân, lịch hẹn, kết quả công bố và nhắc thuộc mở rộng. |
+| 6. Quản trị | Tài khoản, quyền, phiên bản biểu mẫu, trạng thái hồ sơ/yêu cầu và nhật ký; sao lưu cần nghiệm thu bằng quy trình vận hành riêng. |
 
-### 2.3 Người dùng và quyền
+### 2.3 Vai trò và phạm vi quyền
 
-Tác nhân nghiệp vụ gồm Bác sĩ, Nhân viên y tế theo quyền, Admin và Bệnh nhân. Nhân viên y tế hỗ trợ các công việc được giao trên hình chi tiết; chỉ Bác sĩ xác nhận kết luận và kế hoạch. Bản demo hiện vẫn dùng hai loại tài khoản Bác sĩ và Admin; công việc hỗ trợ được cấp cho tài khoản phù hợp, chưa tạo một loại đăng nhập riêng. HIS/EMR cung cấp file và quy ước dữ liệu nguồn, không đăng nhập vào sản phẩm.
+| Vai trò | Hành động chính | Giới hạn |
+| --- | --- | --- |
+| NVYT | Hồ sơ theo quyền, mở lượt, nhập tiếp nhận/sinh hiệu, gửi/rút lượt trước khi được nhận | Không xác nhận chuyên môn, không chạy/chấp nhận workflow; không sửa ngoài phần được cấp. |
+| Bác sĩ | Hàng chờ, nhận lượt, dữ liệu khám, xem lại, xác nhận, bản sửa và quyết định module | Không mặc nhiên truy cập mọi lượt; kiểm tra bác sĩ phụ trách và quyền API. |
+| Admin | Tài khoản, ma trận quyền, biểu mẫu, nhật ký, trạng thái hồ sơ hành chính | Không mặc nhiên nhập/xác nhận hoặc đọc toàn bộ nội dung lâm sàng. |
 
-| Công việc | Bác sĩ | Nhân viên y tế theo quyền | Admin | Bệnh nhân |
-| --- | --- | --- | --- | --- |
-| Tra cứu/tạo bệnh án, hành chính, liên kết tài khoản | Theo quyền | Theo phân công | Quản trị theo quyền, không tự tạo thay Bác sĩ trong demo | Chỉ xem phần công bố sau xác minh |
-| Khung giờ và lịch hẹn tại quầy | Khi được giao công việc hỗ trợ | Theo phân công | Quản lý theo quyền vận hành | Đặt/xem lịch của mình |
-| Tiếp nhận, mở lượt và nhập lâm sàng | Theo quyền | Theo phân công | Không nhập hoặc xác nhận lâm sàng | Không |
-| Ghi chỉ định/kết quả; hoàn tất lượt | Theo quyền | Không tự quyết định/chốt | Không | Không |
-| Nhập file, kiểm tra kết quả, xử lý lại | Theo quyền | Không thuộc luồng nhập file đã vẽ | Cấu hình nguồn/ánh xạ | Không |
-| Yêu cầu AI, ghi/xác nhận kết luận/kế hoạch | Theo quyền | Không xác nhận chuyên môn | Không | Không |
-| Xem kết quả và lịch sử hỗ trợ | Theo quyền | Chỉ đọc đúng phạm vi | Không là người quyết định lâm sàng | Chỉ phần đã công bố |
-| Công bố/thay thế/thu hồi | Theo quyền | Không | Không | Xem nội dung được cấp |
-| Quản trị tài khoản/quyền, mẫu/danh mục, nhật ký, bản sao | Tài khoản cá nhân | Tài khoản cá nhân | Theo quyền kỹ thuật | Tài khoản cá nhân khi triển khai |
+Cùng một trang đăng nhập xác định vai trò từ tài khoản. Không xây lại cổng lựa chọn vai trò. Người tạo bệnh nhân khác bác sĩ nhận lượt; không dùng created_by hoặc bảng phân công bệnh nhân cũ để suy quyền chuyên môn hiện hành.
 
-Khôi phục dữ liệu là quyền kỹ thuật có phạm vi và nhật ký, không phải quyền sửa/xác nhận chuyên môn hằng ngày. Phạm vi hồ sơ và điều kiện cấp quyền còn phải cụ thể hóa; không coi mọi bác sĩ hoặc mọi tài khoản Admin có mọi quyền.
+### 2.4 Môi trường
 
-### 2.4 Trình tự triển khai
-
-| Giai đoạn | Phần được xây và chứng minh |
-| --- | --- |
-| Nền tảng nhập tay | Một trang đăng nhập Bác sĩ/Admin; tạo/chọn hồ sơ và lượt; nhập theo mẫu, lưu/mở lại; quản lý trường và phiên bản, tra dữ liệu theo quyền. |
-| Hoàn thiện nền tảng | Nhập file vào cùng biểu mẫu; xem trước/đối chiếu/xác nhận; theo dõi lỗi, thử lại, nhật ký và kiểm tra sao lưu/khôi phục. Các mục lịch ở nhánh 1 được triển khai theo kế hoạch cụ thể. |
-| AI và quyết định chuyên môn | Kiểm chứng lần lượt bốn module với bộ dữ liệu/quy tắc đủ điều kiện; bác sĩ xem xét, lập/chỉnh/xác nhận kết luận và kế hoạch. |
-| Bệnh nhân ngoại trú | Liên kết tài khoản đã xác minh, app, lịch hẹn, nội dung công bố và nhắc. Các ca bệnh nhân tại nhánh 1/6 cũng theo giai đoạn này. |
-
-Ưu tiên P1/P2/P3 áp dụng khi nghiệm thu phần chức năng tương ứng; không đồng nghĩa thứ tự triển khai hoặc đã hoàn thành. FR và US nhóm kết luận/kế hoạch cùng ghi P1. Trình tự xây vẫn là nhóm 1, 2, 6 trước, AI và kế hoạch sau dữ liệu ổn định, bệnh nhân sau luồng chính.
-
-### 2.5 Môi trường và phụ thuộc
-
-Web dùng Chrome/Edge; hướng hiện thực hiện tại là HTML/CSS/JavaScript, Backend Python/FastAPI và PostgreSQL. Bốn module nằm trong Backend theo thiết kế C2. App React Native và công việc theo lịch Python/APScheduler thuộc giai đoạn sau. Kho tệp lưu các tệp cần thiết; Docker Compose là cách đóng gói khi cấu hình được hoàn thiện, không phải một chức năng nghiệp vụ hoặc bằng chứng đã triển khai.
-
-Dữ liệu phát triển là ca giả lập hoặc dữ liệu được bệnh viện cho phép. Cấu trúc nguồn, định danh, đơn vị, thời điểm và ý nghĩa trường phải đối chiếu tệp mẫu. Nhóm phụ thuộc nguồn chuyên môn và người rà soát để chốt thuật toán/điều kiện kiểm thử AI. Việc kết nối, nhúng hoặc sử dụng thật tại viện là phạm vi thỏa thuận riêng.
+Frontend HTML/CSS/JavaScript, backend Python/FastAPI và PostgreSQL. Web gọi API qua HTTP/JSON ở môi trường cục bộ, HTTPS ở triển khai phù hợp. Phiên bản phụ thuộc và cách khởi động theo README của bài nộp. Cài mới dùng init.sql có biểu mẫu v2.1; nâng cấp CSDL cũ cần migration riêng.
 
 <a id="giao-dien"></a>
 
-## 3 Yêu cầu giao diện
+## 3. Yêu cầu giao diện
 
 ### 3.1 Giao diện người dùng
 
-| Mã | Yêu cầu giao diện | Liên quan |
-| --- | --- | --- |
-| IF01 | Hệ thống dùng một trang đăng nhập, chuyển chức năng theo vai trò; có tên mô tả ứng dụng. Bác sĩ/Admin thấy cùng dữ liệu hồ sơ trong phạm vi được cấp. | FR40, FR42 |
-| IF02 | Trang “Hồ sơ bệnh nhân” nhận diện mã BN và hành chính, thông tin bệnh/thuốc có thời điểm và danh sách lượt. Mở lượt vẫn hiển thị đúng người/lượt; ICD gắn ngữ cảnh lượt phù hợp. | FR01, FR04, FR07 |
-| IF03 | Biểu mẫu giữ nhóm mục để tra cứu; trường nhập trình bày theo một cột dọc, có nhãn, đơn vị/lựa chọn và trạng thái thiếu phù hợp. Phải truy cập được mọi điều khiển khi cuộn/phóng to. | FR05, FR06, FR41, NFR10 |
-| IF04 | Màn hình nhập file chỉ rõ nguồn, đích hồ sơ/lượt, ánh xạ đang dùng, giá trị nguồn/đích, phần lỗi/thiếu/xung đột và phần sẽ ghi. Hành động xem trước khác xác nhận nhập. | FR08–FR15 |
-| IF05 | Giao diện AI phân biệt gợi ý, căn cứ, cảnh báo, phần chưa đánh giá và phiên bản. Màn hình xác nhận thể hiện đúng dự thảo, quyết định và trạng thái công bố. | FR16–FR34 |
-| IF06 | App chỉ hiển thị lịch/nội dung được phép của đúng bệnh nhân; phần công bố có ngày khám, thời điểm/hiệu lực và hướng dẫn. | FR35–FR39 |
+- Đăng nhập chung, thông tin ứng dụng rõ và thông báo lỗi không làm lộ bí mật.
+- Trang NVYT: hồ sơ bệnh nhân, lượt tiếp nhận, hành chính/sinh hiệu và gửi/rút hàng chờ.
+- Trang bác sĩ: hàng chờ, lượt của tôi, dữ liệu khám có nhóm rõ, nhiều bản ghi thuốc/xét nghiệm, module mô phỏng, xem lại và xác nhận.
+- Trang Admin: tài khoản/quyền, biểu mẫu/phiên bản, nhật ký, yêu cầu và trạng thái hồ sơ theo quyền.
+- Mọi trang lâm sàng nhận diện rõ bệnh nhân, mã lượt, thời điểm, trạng thái và phiên bản dữ liệu; lỗi chỉ rõ mục/trường, thao tác lỗi không báo thành công.
+- Cuộn tới mọi điều khiển, không chỉ báo lỗi bằng màu, kiểm tra phóng to 200% và bàn phím. Yêu cầu này cần kiểm thử riêng, chưa được coi đạt từ mã backend.
 
-### 3.2 Giao diện nhập file
+### 3.2 Giao diện dữ liệu và nhập file
 
-Sản phẩm phải nhận file theo đặc tả đầu vào được hỗ trợ; không suy rằng hỗ trợ mọi loại file. Admin quản lý cấu hình/ánh xạ chung; Bác sĩ chọn cấu hình, tải file, đối chiếu và xác nhận ghi. Không yêu cầu dựng hệ thống viện mô phỏng hoặc có API viện để chứng minh luồng này.
+Biểu mẫu hiện tại nhập tay. Tệp nguồn hỗ trợ rà danh sách trường/kiểu/đơn vị; không tạo màn hình hoặc yêu cầu upload trước khi nhập tay trong kịch bản chính. Khi triển khai nhập file, các yêu cầu FR08–FR15 và Use Case nhóm 2 tương ứng trở thành phạm vi nghiệm thu riêng.
 
-| Thông tin giao diện | Hành vi cần bảo đảm |
-| --- | --- |
-| Định danh đích | File/cấu hình phải chỉ rõ cách nhận diện hồ sơ/người bệnh và lượt. Mã nguồn được ánh xạ với mã BN/mã lượt đã xác minh; tên hoặc lượt đang mở chưa đủ để tự gán. |
-| Nội dung và ý nghĩa | Đặc tả xác định trường/cột, kiểu, đơn vị, danh mục, ngày giờ, múi giờ khi cần và cách biểu diễn dữ liệu thiếu. Giá trị gốc/quy tắc chuyển đổi được truy vết. |
-| Kết quả tiếp nhận | Có mã lần nhập và phần đã ghi/chưa ghi, lỗi/chờ/xung đột. Không thông báo thành công chỉ vì tải file hoặc xem trước được. |
-| Thay đổi và thử lại | Đối chiếu lại nếu đích/cấu hình liên quan đổi. Phân biệt thử lại cùng thao tác với lần nhập mới từ cùng nội dung file. |
-| Phạm vi lỗi | Báo theo phần lỗi có thể nhận diện. Lưu phần hợp lệ chỉ khi được Bác sĩ chọn/xác nhận; kết quả phản ánh đúng từng phần đã lưu. |
+### 3.3 Giao diện module và API
 
-### 3.3 Giao diện giữa các module
+Module dùng dữ liệu và quyết định có phiên bản; snapshot đầu vào, mã lần chạy, hash/phiên bản quy tắc phục vụ truy vết. [OpenAPI](../../../src/api/openapi.yaml) hiện khai báo chuẩn 3.1.0, định nghĩa request/response và lỗi. Đường dẫn path dùng tiền tố /api/v1 trong bản web; không dùng các URL /encounters hoặc /admin/audit-events của thiết kế dự kiến cũ.
 
-Đây là hợp đồng logic bên trong sản phẩm, chưa quy định endpoint hoặc một thuật toán cụ thể. Mỗi yêu cầu hỗ trợ phải xác định hồ sơ/lượt, module, dữ liệu/phiên bản và phương pháp được phép. Kết quả lưu lần chạy, trạng thái, dữ liệu hoặc tham chiếu đầu vào, đầu ra, căn cứ/cảnh báo và phần thiếu/giới hạn. Đầu ra liên quan có thể phục vụ module sau; dữ liệu thực đo vẫn lấy từ bệnh án.
+### 3.4 Lưu trữ và vận hành
 
-| Module | Dữ liệu sử dụng và đầu ra |
-| --- | --- |
-| Diagnosis | Dữ liệu lâm sàng, tiền sử, thuốc và kết quả đã có theo phạm vi áp dụng; hỗ trợ nhận định/phân loại và các đầu ra được đặc tả. |
-| Lab/Test | Dữ liệu bệnh án và kết quả Diagnosis liên quan; gợi ý xét nghiệm/thăm dò, lý do và ưu tiên. Không tạo chỉ định chính thức hoặc kết quả đo. |
-| Treatment | Bệnh cảnh, dữ liệu thực đo, thuốc/bệnh đồng mắc và đầu ra liên quan; gợi ý phương án, điều kiện cá thể hóa, theo dõi và giới hạn. |
-| MedSafety | Thuốc đang dùng và phương án dự thảo đúng phiên bản cùng dữ liệu an toàn liên quan; cảnh báo, căn cứ và phần chưa kiểm tra được. |
-
-### 3.4 Giao tiếp và lưu trữ
-
-Web/app gọi Backend qua giao diện được kiểm soát; API kiểm tra quyền, dữ liệu và phiên bản. PostgreSQL và kho tệp do Backend/công việc nền có quyền truy cập, không cấp truy cập trực tiếp cho web/app. Nội dung truyền/lưu/log cần bảo vệ theo NFR02. Giao thức và endpoint chi tiết được đặc tả khi thiết kế API; không mặc định có API HIS, SSO hoặc HL7/FHIR trong bản demo.
-
-Bệnh án sản phẩm lưu dữ liệu và quyết định; kết quả/cảnh báo AI lưu riêng theo lần chạy và tham chiếu tới dữ liệu. Lưu nội bộ không tự công bố cho bệnh nhân. Mọi đường dẫn mở nội dung hoặc tải tệp phải kiểm tra quyền hiện hành, kể cả liên kết lấy từ thông báo cũ.
+[init.sql](../../../src/database/init.sql) tạo CSDL mới; tên bảng thực tế gồm patient, visit, visit_value và các bảng lặp, biểu mẫu, tài khoản, workflow mô phỏng, nhật ký. DDL không tự thay mọi kiểm tra quyền, phiên bản hoặc giao dịch trong ứng dụng. Không gọi script khởi tạo là migration.
 
 <a id="chuc-nang"></a>
 
-## 4 Yêu cầu chức năng
+## 4. Yêu cầu chức năng
 
-Bảng có 46 mã FR, giữ cấu trúc truy vết và mức ưu tiên. Nội dung được đồng bộ theo bộ Use Case hiện hành, gồm quyền hỗ trợ nhập/xem, quản lý danh mục và điều kiện hoàn tất điều chỉnh kế hoạch. Tiêu chí cần được kiểm tra bằng ca thử với dữ liệu và kết quả kỳ vọng.
+Có **54 mã FR**: giữ FR01–FR46, bổ sung FR47–FR54 cho luồng hiện tại. Cột phạm vi là bắt buộc khi chọn phần nghiệm thu; P1/P2/P3 không chứng minh đã được làm hoặc phải có trong bản MVP. Tiêu chí đầy đủ, ranh giới hiện thực và liên kết Schema/API xem [RTM](RTM.md).
 
 ### 4.1 Quản lý hồ sơ bệnh án, lượt khám
 
-| Mã | Yêu cầu | Tiêu chí nghiệm thu | Ưu tiên |
-| --- | --- | --- | --- |
-| FR01 | Tra cứu/tạo hồ sơ bệnh án theo người bệnh, cấp mã BN-xxxxx; lưu hành chính, mã nguồn khi có và thời điểm tạo. | Mã duy nhất, ổn định; không buộc có CCCD hoặc dữ liệu khám mới tạo được; cảnh báo trùng định danh. | P1 |
-| FR02 | Liên kết tài khoản bệnh nhân với hồ sơ sau xác minh để xem phần đã công bố. | Không khớp/chưa xác minh chưa cấp quyền; CCCD đơn lẻ không đủ quyền xem. | P3 |
-| FR03 | Quản lý khung giờ, sức chứa và lịch hẹn; tra cứu, cập nhật theo quyền. | Không vượt sức chứa; lịch hẹn chưa tự tạo lượt khám; quản lý nhân viên và kênh bệnh nhân dùng chung dữ liệu. | P1 |
-| FR04 | Mở/liên kết lượt với hồ sơ, thời điểm, mã lượt/mã nguồn; quản lý trạng thái đến hoàn tất. | Đúng người/lượt; xem không tự mở lượt; đủ điều kiện đã quy định mới hoàn tất; có cách liên kết mã nguồn khi cần. | P1 |
-| FR05 | Bác sĩ hoặc nhân viên y tế có quyền nhập, lưu và bổ sung lâm sàng, tiền sử, dị ứng, thuốc và lão khoa phù hợp trên biểu mẫu. | Lưu/mở lại đúng dữ liệu và mẫu; NULL khác 0/Không/rỗng theo kiểu; có nguồn, người và thời điểm. | P1 |
-| FR06 | Ghi chỉ định bác sĩ; nhập/cập nhật kết quả cận lâm sàng vào đúng lượt. | Phân biệt gợi ý, chỉ định và kết quả thực đo; giữ đơn vị, thời điểm, nguồn; không tự tạo kết quả đo. | P1 |
-| FR07 | Tra cứu bệnh án, thuốc và lịch sử khám/điều trị theo lượt, nguồn và phiên bản. | Dữ liệu cũ không hiện như mới; nhận diện rõ bệnh nhân/lượt; nội trú ở mức tóm tắt được cung cấp. | P1 |
+| Mã | Yêu cầu | Tiêu chí nghiệm thu | Ưu tiên | Phạm vi |
+| --- | --- | --- | --- | --- |
+| <a id="fr01"></a>[FR01](RTM.md#fr01) | Tra cứu/tạo hồ sơ bệnh án theo người bệnh, cấp mã BN-xxxxx; lưu hành chính, mã nguồn khi có và thời điểm tạo. | Mã duy nhất, ổn định; không buộc có CCCD hoặc dữ liệu khám mới tạo được; cảnh báo trùng định danh. | P1 | MVP hiện tại |
+| <a id="fr02"></a>[FR02](RTM.md#fr02) | Liên kết tài khoản bệnh nhân với hồ sơ sau xác minh để xem phần đã công bố. | Không khớp/chưa xác minh chưa cấp quyền; CCCD đơn lẻ không đủ quyền xem. | P3 | Giai đoạn mở rộng |
+| <a id="fr03"></a>[FR03](RTM.md#fr03) | Quản lý khung giờ, sức chứa và lịch hẹn; tra cứu, cập nhật theo quyền. | Không vượt sức chứa; lịch hẹn chưa tự tạo lượt khám; quản lý nhân viên và kênh bệnh nhân dùng chung dữ liệu. | P1 | Giai đoạn mở rộng |
+| <a id="fr04"></a>[FR04](RTM.md#fr04) | NVYT mở lượt khám đúng bệnh nhân, gắn phiên bản biểu mẫu và quản lý trạng thái đến khi bác sĩ xác nhận. | Lượt mới ở intake; xác nhận chuyển sang confirmed theo điều kiện dữ liệu, quyền và an toàn. Gửi, rút và nhận lượt được đặc tả riêng ở FR47–FR49. | P1 | MVP hiện tại |
+| <a id="fr05"></a>[FR05](RTM.md#fr05) | NVYT nhập phần tiếp nhận được phép; bác sĩ được phân công nhập và lưu nháp dữ liệu chuyên môn, tiền sử, dị ứng, thuốc và xét nghiệm theo lượt. | Lưu đúng phiên bản biểu mẫu; chưa điền khác Chưa rõ, 0, false và danh sách đã xác nhận rỗng; chặn sửa vượt quyền và xung đột phiên bản. | P1 | MVP hiện tại |
+| <a id="fr06"></a>[FR06](RTM.md#fr06) | Ghi chỉ định bác sĩ; nhập/cập nhật kết quả cận lâm sàng vào đúng lượt. | Phân biệt gợi ý, chỉ định và kết quả thực đo; giữ đơn vị, thời điểm, nguồn; không tự tạo kết quả đo. | P1 | Hiện thực một phần — Hiện có nhập kết quả tại visit_lab_result và gợi ý M2; chưa có y lệnh test_order độc lập. |
+| <a id="fr07"></a>[FR07](RTM.md#fr07) | Tra cứu bệnh án, thuốc và lịch sử khám/điều trị theo lượt, nguồn và phiên bản. | Dữ liệu cũ không hiện như mới; nhận diện rõ bệnh nhân/lượt; nội trú ở mức tóm tắt được cung cấp. | P1 | MVP hiện tại |
+| <a id="fr47"></a>[FR47](RTM.md#fr47) | NVYT gửi lượt tiếp nhận vào hàng chờ. | Chỉ người có quyền trên lượt intake được gửi; sinh hiệu tiếp nhận phải có giá trị hợp lệ hoặc Chưa rõ; chuyển waiting và ghi người/thời điểm. | P1 | MVP hiện tại |
+| <a id="fr48"></a>[FR48](RTM.md#fr48) | NVYT rút lượt đang chờ để bổ sung tiếp nhận. | Chỉ lượt do mình tiếp nhận còn waiting được rút về intake; không rút lượt đã có bác sĩ nhận. | P1 | MVP hiện tại |
+| <a id="fr49"></a>[FR49](RTM.md#fr49) | Bác sĩ xem hàng chờ và nhận lượt khám. | Chỉ một bác sĩ nhận thành công; chuyển in_progress, lưu bác sĩ và thời điểm; bác sĩ khác không được sửa lượt đã nhận. | P1 | MVP hiện tại |
+| <a id="fr50"></a>[FR50](RTM.md#fr50) | Bác sĩ tạo bản điều chỉnh dữ liệu sau xác nhận lượt. | Có lý do, kiểm tra phiên bản; giữ snapshot trước sửa, mở lại in_progress và xác nhận lại sau khi xử lý điều kiện an toàn. | P1 | MVP hiện tại |
 
 ### 4.2 Tiếp nhận và tiền xử lý dữ liệu
 
-| Mã | Yêu cầu | Tiêu chí nghiệm thu | Ưu tiên |
-| --- | --- | --- | --- |
-| FR08 | Nhận file từ HIS qua người có quyền; lưu nguồn, thời điểm và mã lần nhập, báo lỗi đọc. | Đọc tệp đúng mẫu; lỗi chỉ rõ; không tự yêu cầu kết nối hoặc mô phỏng HIS/LIS/PACS. | P1 |
-| FR09 | Cấu hình/áp dụng ánh xạ cột và đối chiếu mã người bệnh, lượt với liên kết đã xác minh. | Mơ hồ/sai mã chưa ghi; không đoán theo tên hay lượt đang mở; cấu hình có phạm vi và phiên bản. | P1 |
-| FR10 | Kiểm tra cấu trúc, kiểu, giá trị, đơn vị và thông tin định danh cần cho lần nhập. | Chỉ rõ dòng/trường lỗi hoặc thiếu; dữ liệu lỗi không được ghi như hợp lệ. | P1 |
-| FR11 | Chuẩn hóa tên/mã/đơn vị/ngày giờ theo quy tắc đã xác định, giữ giá trị gốc và dấu vết. | Truy được quy tắc; phép đổi chưa rõ giữ chờ; NULL không tự thay thành giá trị bình thường. | P1 |
-| FR12 | Kiểm soát dữ liệu trùng, bản sửa và xung đột với dữ liệu hiện có. | Thử lại cùng thao tác không nhân bản; thay đổi mới được đối chiếu, không bỏ qua chỉ vì từng nhập cùng tệp. | P1 |
-| FR13 | Hiển thị xem trước; bác sĩ chọn phần đủ điều kiện và xác nhận ghi vào bệnh án sản phẩm. | Thấy đúng hồ sơ/lượt, giá trị mới/cũ và xung đột; không ghi trước xác nhận; thông báo đúng phần đã lưu. | P1 |
-| FR14 | Tra cứu lần nhập theo mã, nguồn, hồ sơ/lượt, thời gian, trạng thái và lỗi. | Truy được phần đã ghi/chưa ghi; chưa rõ kết quả không báo thành công; giới hạn dữ liệu theo quyền. | P1 |
-| FR15 | Khắc phục và xử lý lại lần nhập lỗi/chờ; kiểm tra trạng thái trước thử lại. | Không ghi trùng hoặc ghi đè dữ liệu đã sửa mà không đối chiếu; giữ lịch sử từng lần xử lý. | P1 |
+| Mã | Yêu cầu | Tiêu chí nghiệm thu | Ưu tiên | Phạm vi |
+| --- | --- | --- | --- | --- |
+| <a id="fr08"></a>[FR08](RTM.md#fr08) | Nhận file từ HIS qua người có quyền; lưu nguồn, thời điểm và mã lần nhập, báo lỗi đọc. | Đọc tệp đúng mẫu; lỗi chỉ rõ; không tự yêu cầu kết nối hoặc mô phỏng HIS/LIS/PACS. | P1 | Giai đoạn mở rộng |
+| <a id="fr09"></a>[FR09](RTM.md#fr09) | Cấu hình/áp dụng ánh xạ cột và đối chiếu mã người bệnh, lượt với liên kết đã xác minh. | Mơ hồ/sai mã chưa ghi; không đoán theo tên hay lượt đang mở; cấu hình có phạm vi và phiên bản. | P1 | Giai đoạn mở rộng |
+| <a id="fr10"></a>[FR10](RTM.md#fr10) | Kiểm tra cấu trúc, kiểu, giá trị, đơn vị và thông tin định danh cần cho lần nhập. | Chỉ rõ dòng/trường lỗi hoặc thiếu; dữ liệu lỗi không được ghi như hợp lệ. | P1 | Giai đoạn mở rộng |
+| <a id="fr11"></a>[FR11](RTM.md#fr11) | Chuẩn hóa tên/mã/đơn vị/ngày giờ theo quy tắc đã xác định, giữ giá trị gốc và dấu vết. | Truy được quy tắc; phép đổi chưa rõ giữ chờ; NULL không tự thay thành giá trị bình thường. | P1 | Giai đoạn mở rộng |
+| <a id="fr12"></a>[FR12](RTM.md#fr12) | Kiểm soát dữ liệu trùng, bản sửa và xung đột với dữ liệu hiện có. | Thử lại cùng thao tác không nhân bản; thay đổi mới được đối chiếu, không bỏ qua chỉ vì từng nhập cùng tệp. | P1 | Giai đoạn mở rộng |
+| <a id="fr13"></a>[FR13](RTM.md#fr13) | Hiển thị xem trước; bác sĩ chọn phần đủ điều kiện và xác nhận ghi vào bệnh án sản phẩm. | Thấy đúng hồ sơ/lượt, giá trị mới/cũ và xung đột; không ghi trước xác nhận; thông báo đúng phần đã lưu. | P1 | Giai đoạn mở rộng |
+| <a id="fr14"></a>[FR14](RTM.md#fr14) | Tra cứu lần nhập theo mã, nguồn, hồ sơ/lượt, thời gian, trạng thái và lỗi. | Truy được phần đã ghi/chưa ghi; chưa rõ kết quả không báo thành công; giới hạn dữ liệu theo quyền. | P1 | Giai đoạn mở rộng |
+| <a id="fr15"></a>[FR15](RTM.md#fr15) | Khắc phục và xử lý lại lần nhập lỗi/chờ; kiểm tra trạng thái trước thử lại. | Không ghi trùng hoặc ghi đè dữ liệu đã sửa mà không đối chiếu; giữ lịch sử từng lần xử lý. | P1 | Giai đoạn mở rộng |
+| <a id="fr54"></a>[FR54](RTM.md#fr54) | Kiểm tra và chuẩn bị dữ liệu nhập tay cho từng thao tác và hợp đồng đầu vào module. | Trả lỗi theo trường, trạng thái đủ/chưa đủ theo đúng mục đích; không bịa giá trị thiếu, không ép đủ cả bốn module để lưu nháp hoặc xác nhận lượt. | P1 | MVP hiện tại — Chuẩn bị/xuất đầu vào phụ thuộc phiên bản hợp đồng; API xuất có điều kiện riêng, không đồng nhất với quyền chạy workflow. |
 
 ### 4.3 Hỗ trợ chuyên môn AI-CDSS
 
-| Mã | Yêu cầu | Tiêu chí nghiệm thu | Ưu tiên |
-| --- | --- | --- | --- |
-| FR16 | Lấy dữ liệu bệnh án, kiểm tra đối tượng và điều kiện đầu vào Diagnosis. | Nêu phần thiếu/ngoài phạm vi; chỉ tạo kết quả được phép theo điều kiện. | P2 |
-| FR17 | Diagnosis cung cấp nhận định/phân loại và các đầu ra đã đặc tả, kèm căn cứ hoặc giới hạn. | Đối chiếu ca kỳ vọng được rà soát; dự báo chỉ bật khi có phương pháp và kiểm định phù hợp. | P2 |
-| FR18 | Lab/Test gợi ý xét nghiệm/thăm dò, lý do và ưu tiên theo dữ liệu, kết quả Diagnosis liên quan. | Gợi ý chưa là chỉ định hoặc kết quả thực đo; có căn cứ và điều kiện áp dụng. | P2 |
-| FR19 | Đánh giá lại hỗ trợ khi có kết quả mới hoặc dữ liệu liên quan thay đổi. | Tạo lần đánh giá mới, giữ bản cũ; xét thời điểm kết quả theo quy tắc đã xác định. | P2 |
-| FR20 | Treatment gợi ý phương án theo bệnh cảnh, dữ liệu thực đo, bệnh đồng mắc và thuốc. | Gợi ý không tự thành kế hoạch/đơn chính thức; không dùng xét nghiệm được đề xuất như kết quả đo. | P2 |
-| FR21 | Nêu điều kiện cá thể hóa, giới hạn và yêu cầu theo dõi đi cùng phương án Treatment. | Gắn đúng phương án; chưa có quyết định bác sĩ không tự tạo lịch hoặc nhắc thuốc chính thức. | P2 |
-| FR22 | MedSafety rà soát tương tác, chống chỉ định, trùng, liều/nguy cơ theo quy tắc và dữ liệu liên quan. | Nêu phần thiếu/chưa kiểm tra được; không kết luận toàn bộ phương án an toàn khi căn cứ chưa đủ. | P2 |
-| FR23 | Hiển thị thuốc/yếu tố liên quan, mức cảnh báo, lý do, căn cứ và gợi ý xử lý khi nguồn có. | Truy được căn cứ; không tự đổi/ngừng thuốc hoặc thay liều. | P2 |
-| FR24 | Liên kết dữ liệu và đầu ra liên quan theo Diagnosis → Lab/Test → Treatment → MedSafety. | Truy được phiên bản đầu vào; không buộc mọi ca chạy đủ bốn module. | P2 |
-| FR25 | Lưu và cho Bác sĩ/nhân viên y tế có quyền xem các lần hỗ trợ, đầu vào/phiên bản, kết quả, căn cứ/cảnh báo và trạng thái cần xem lại. | Đổi dữ liệu không xóa kết quả cũ; nhận biết kết quả còn phù hợp với dữ liệu hiện hành. | P2 |
-| FR26 | Báo lỗi, quá thời gian hoặc chưa hỗ trợ khi không đánh giá được; giữ dữ liệu đã nhập. | Không hiện lỗi như bình thường/an toàn; không mất dữ liệu hoặc dự thảo. | P2 |
+| Mã | Yêu cầu | Tiêu chí nghiệm thu | Ưu tiên | Phạm vi |
+| --- | --- | --- | --- | --- |
+| <a id="fr16"></a>[FR16](RTM.md#fr16) | Lấy dữ liệu bệnh án, kiểm tra đối tượng và điều kiện đầu vào Diagnosis. | Nêu phần thiếu/ngoài phạm vi; chỉ tạo kết quả được phép theo điều kiện. | P2 | Mô phỏng trong bản demo |
+| <a id="fr17"></a>[FR17](RTM.md#fr17) | Diagnosis cung cấp nhận định/phân loại và các đầu ra đã đặc tả, kèm căn cứ hoặc giới hạn. | Đối chiếu ca kỳ vọng được rà soát; dự báo chỉ bật khi có phương pháp và kiểm định phù hợp. | P2 | Mô phỏng trong bản demo |
+| <a id="fr18"></a>[FR18](RTM.md#fr18) | Lab/Test gợi ý xét nghiệm/thăm dò, lý do và ưu tiên theo dữ liệu, kết quả Diagnosis liên quan. | Gợi ý chưa là chỉ định hoặc kết quả thực đo; có căn cứ và điều kiện áp dụng. | P2 | Mô phỏng trong bản demo |
+| <a id="fr19"></a>[FR19](RTM.md#fr19) | Đánh giá lại hỗ trợ khi có kết quả mới hoặc dữ liệu liên quan thay đổi. | Tạo lần đánh giá mới, giữ bản cũ; xét thời điểm kết quả theo quy tắc đã xác định. | P2 | Mô phỏng trong bản demo |
+| <a id="fr20"></a>[FR20](RTM.md#fr20) | Treatment gợi ý phương án theo bệnh cảnh, dữ liệu thực đo, bệnh đồng mắc và thuốc. | Gợi ý không tự thành kế hoạch/đơn chính thức; không dùng xét nghiệm được đề xuất như kết quả đo. | P2 | Mô phỏng trong bản demo |
+| <a id="fr21"></a>[FR21](RTM.md#fr21) | Nêu điều kiện cá thể hóa, giới hạn và yêu cầu theo dõi đi cùng phương án Treatment. | Gắn đúng phương án; chưa có quyết định bác sĩ không tự tạo lịch hoặc nhắc thuốc chính thức. | P2 | Mô phỏng trong bản demo |
+| <a id="fr22"></a>[FR22](RTM.md#fr22) | MedSafety rà soát tương tác, chống chỉ định, trùng, liều/nguy cơ theo quy tắc và dữ liệu liên quan. | Nêu phần thiếu/chưa kiểm tra được; không kết luận toàn bộ phương án an toàn khi căn cứ chưa đủ. | P2 | Mô phỏng trong bản demo |
+| <a id="fr23"></a>[FR23](RTM.md#fr23) | Hiển thị thuốc/yếu tố liên quan, mức cảnh báo, lý do, căn cứ và gợi ý xử lý khi nguồn có. | Truy được căn cứ; không tự đổi/ngừng thuốc hoặc thay liều. | P2 | Mô phỏng trong bản demo |
+| <a id="fr24"></a>[FR24](RTM.md#fr24) | Liên kết dữ liệu và đầu ra liên quan theo Diagnosis → Lab/Test → Treatment → MedSafety. | Truy được phiên bản đầu vào; không buộc mọi ca chạy đủ bốn module. | P2 | Mô phỏng trong bản demo |
+| <a id="fr25"></a>[FR25](RTM.md#fr25) | Lưu và cho Bác sĩ/nhân viên y tế có quyền xem các lần hỗ trợ, đầu vào/phiên bản, kết quả, căn cứ/cảnh báo và trạng thái cần xem lại. | Đổi dữ liệu không xóa kết quả cũ; nhận biết kết quả còn phù hợp với dữ liệu hiện hành. | P2 | Mô phỏng trong bản demo |
+| <a id="fr26"></a>[FR26](RTM.md#fr26) | Báo lỗi, quá thời gian hoặc chưa hỗ trợ khi không đánh giá được; giữ dữ liệu đã nhập. | Không hiện lỗi như bình thường/an toàn; không mất dữ liệu hoặc dự thảo. | P2 | Mô phỏng trong bản demo |
 
 ### 4.4 Quản lý kết luận và kế hoạch điều trị
 
-| Mã | Yêu cầu | Tiêu chí nghiệm thu | Ưu tiên |
-| --- | --- | --- | --- |
-| FR27 | Bác sĩ ghi/xác nhận kết luận hoặc chưa đủ bằng chứng và hướng xử trí trong bệnh án. | Đúng lượt, người và thời điểm; gợi ý không tự thành kết luận chính thức. | P1 |
-| FR28 | Ghi phản hồi chấp nhận, điều chỉnh hoặc từ chối gợi ý liên quan. | Gắn đúng gợi ý/phiên bản; phản hồi chưa tự xác nhận toàn bộ kế hoạch hoặc huấn luyện lại. | P1 |
-| FR29 | Lập/sửa dự thảo; bác sĩ xem xét và xác nhận phiên bản kế hoạch cụ thể. | Kiểm tra quyền và bản hiện hành; phân biệt dự thảo/đã xác nhận; lưu trong bệnh án sản phẩm. | P1 |
-| FR30 | Nhập/sửa phương án thuốc, yêu cầu MedSafety và xem lại khi dữ liệu ảnh hưởng đổi. | Rà soát gắn đúng phương án; không tự sửa thuốc hoặc xác nhận đơn. | P1 |
-| FR31 | Ghi hướng dẫn, nội dung theo dõi và mốc/điều kiện tái khám trong kế hoạch. | Xem lại được; mốc tái khám dự kiến khác lịch hẹn đã xác nhận. | P1 |
-| FR32 | Điều chỉnh kế hoạch đã xác nhận bằng phiên bản mới, có lý do và xác nhận lại. | Giữ bản cũ và lý do; ca điều chỉnh chỉ hoàn tất sau xác nhận lại, bản nháp chưa thay hiệu lực; công bố/nhắc dùng đúng bản hiện hành. | P1 |
-| FR33 | Chọn và công bố phần kết quả, kế hoạch đã xác nhận được phép cho bệnh nhân. | Đúng người/phạm vi; không lộ dự thảo; trạng thái công bố khác xác nhận bác sĩ. | P1 |
-| FR34 | Thay thế hoặc thu hồi nội dung đã công bố, giữ lý do và lịch sử. | Ngừng truy cập bản bị thu hồi; không tự ngừng thuốc do thu hồi hiển thị. | P1 |
+| Mã | Yêu cầu | Tiêu chí nghiệm thu | Ưu tiên | Phạm vi |
+| --- | --- | --- | --- | --- |
+| <a id="fr27"></a>[FR27](RTM.md#fr27) | Bác sĩ ghi/xác nhận kết luận hoặc chưa đủ bằng chứng và hướng xử trí trong bệnh án. | Đúng lượt, người và thời điểm; gợi ý không tự thành kết luận chính thức. | P1 | Hiện thực một phần — Hiện có dữ liệu chẩn đoán/ghi chú và quyết định module; chưa coi đó là đủ quy trình kết luận lâm sàng đã được bệnh viện nghiệm thu. |
+| <a id="fr28"></a>[FR28](RTM.md#fr28) | Ghi phản hồi chấp nhận, điều chỉnh hoặc từ chối gợi ý liên quan. | Gắn đúng gợi ý/phiên bản; phản hồi chưa tự xác nhận toàn bộ kế hoạch hoặc huấn luyện lại. | P1 | Mô phỏng trong bản demo |
+| <a id="fr29"></a>[FR29](RTM.md#fr29) | Lập/sửa dự thảo; bác sĩ xem xét và xác nhận phiên bản kế hoạch cụ thể. | Kiểm tra quyền và bản hiện hành; phân biệt dự thảo/đã xác nhận; lưu trong bệnh án sản phẩm. | P1 | Hiện thực một phần — Hiện có quyết định M3 và dữ liệu lượt; chưa có care_plan_version độc lập hoặc quy trình ký kế hoạch đầy đủ. |
+| <a id="fr30"></a>[FR30](RTM.md#fr30) | Nhập/sửa phương án thuốc, yêu cầu MedSafety và xem lại khi dữ liệu ảnh hưởng đổi. | Rà soát gắn đúng phương án; không tự sửa thuốc hoặc xác nhận đơn. | P1 | Hiện thực một phần — Hiện có dữ liệu nhiều thuốc, phương án mô phỏng M3 và rà soát M4; không phải phần mềm kê đơn đã kiểm định. |
+| <a id="fr31"></a>[FR31](RTM.md#fr31) | Ghi hướng dẫn, nội dung theo dõi và mốc/điều kiện tái khám trong kế hoạch. | Xem lại được; mốc tái khám dự kiến khác lịch hẹn đã xác nhận. | P1 | Hiện thực một phần — Có thể ghi nội dung theo dõi trong dữ liệu/đầu ra; chưa có lịch hẹn hoặc nhắc thuốc hoạt động. |
+| <a id="fr32"></a>[FR32](RTM.md#fr32) | Điều chỉnh kế hoạch đã xác nhận bằng phiên bản mới, có lý do và xác nhận lại. | Giữ bản cũ và lý do; ca điều chỉnh chỉ hoàn tất sau xác nhận lại, bản nháp chưa thay hiệu lực; công bố/nhắc dùng đúng bản hiện hành. | P1 | Giai đoạn mở rộng |
+| <a id="fr33"></a>[FR33](RTM.md#fr33) | Chọn và công bố phần kết quả, kế hoạch đã xác nhận được phép cho bệnh nhân. | Đúng người/phạm vi; không lộ dự thảo; trạng thái công bố khác xác nhận bác sĩ. | P1 | Giai đoạn mở rộng |
+| <a id="fr34"></a>[FR34](RTM.md#fr34) | Thay thế hoặc thu hồi nội dung đã công bố, giữ lý do và lịch sử. | Ngừng truy cập bản bị thu hồi; không tự ngừng thuốc do thu hồi hiển thị. | P1 | Giai đoạn mở rộng |
+| <a id="fr53"></a>[FR53](RTM.md#fr53) | Bác sĩ hoàn tất quy trình bốn module mô phỏng. | Chỉ hoàn tất workflow khi cả bốn quyết định hiện hành đã được chấp nhận và các xác nhận M4 cần thiết đã đủ; không thay thao tác xác nhận lượt khám. | P1 | Mô phỏng trong bản demo |
 
 ### 4.5 Hỗ trợ bệnh nhân ngoại trú
 
-| Mã | Yêu cầu | Tiêu chí nghiệm thu | Ưu tiên |
-| --- | --- | --- | --- |
-| FR35 | Bệnh nhân chọn khám mới/tái khám, thông tin cơ bản và khung giờ còn chỗ; đặt/xem lịch. | Chỉ xem lịch mình; kiểm tra sức chứa khi xác nhận; dùng chung lịch quản lý ở FR03. | P3 |
-| FR36 | Xem kết quả, thuốc, hướng dẫn và kế hoạch theo dõi đã công bố, có thời điểm áp dụng. | Đúng bệnh nhân; không lộ dự thảo hoặc cho sửa lâm sàng; phân biệt bản cũ/hiện hành. | P3 |
-| FR37 | Tạo/hiển thị thông báo theo sự kiện được chọn, quản lý chưa đọc/đã đọc. | Đúng người, tránh trùng; mở nội dung kiểm tra quyền hiện hành; đã đọc không chứng minh đã thực hiện. | P3 |
-| FR38 | Nhắc lịch hẹn đã xác nhận; cập nhật/hủy nhắc tương lai khi lịch đổi. | Nhắc đúng lịch, không dùng lịch đã hủy/đổi; trạng thái gửi phản ánh đúng kênh. | P3 |
-| FR39 | Nhắc thuốc theo kế hoạch hiện hành đã xác nhận, được công bố và đủ thời điểm dùng. | Không suy giờ khi thiếu; đổi/ngừng kế hoạch cập nhật nhắc tương lai; không tự đánh dấu đã uống. | P3 |
+| Mã | Yêu cầu | Tiêu chí nghiệm thu | Ưu tiên | Phạm vi |
+| --- | --- | --- | --- | --- |
+| <a id="fr35"></a>[FR35](RTM.md#fr35) | Bệnh nhân chọn khám mới/tái khám, thông tin cơ bản và khung giờ còn chỗ; đặt/xem lịch. | Chỉ xem lịch mình; kiểm tra sức chứa khi xác nhận; dùng chung lịch quản lý ở FR03. | P3 | Giai đoạn mở rộng |
+| <a id="fr36"></a>[FR36](RTM.md#fr36) | Xem kết quả, thuốc, hướng dẫn và kế hoạch theo dõi đã công bố, có thời điểm áp dụng. | Đúng bệnh nhân; không lộ dự thảo hoặc cho sửa lâm sàng; phân biệt bản cũ/hiện hành. | P3 | Giai đoạn mở rộng |
+| <a id="fr37"></a>[FR37](RTM.md#fr37) | Tạo/hiển thị thông báo theo sự kiện được chọn, quản lý chưa đọc/đã đọc. | Đúng người, tránh trùng; mở nội dung kiểm tra quyền hiện hành; đã đọc không chứng minh đã thực hiện. | P3 | Giai đoạn mở rộng |
+| <a id="fr38"></a>[FR38](RTM.md#fr38) | Nhắc lịch hẹn đã xác nhận; cập nhật/hủy nhắc tương lai khi lịch đổi. | Nhắc đúng lịch, không dùng lịch đã hủy/đổi; trạng thái gửi phản ánh đúng kênh. | P3 | Giai đoạn mở rộng |
+| <a id="fr39"></a>[FR39](RTM.md#fr39) | Nhắc thuốc theo kế hoạch hiện hành đã xác nhận, được công bố và đủ thời điểm dùng. | Không suy giờ khi thiếu; đổi/ngừng kế hoạch cập nhật nhắc tương lai; không tự đánh dấu đã uống. | P3 | Giai đoạn mở rộng |
 
 ### 4.6 Quản trị hệ thống và dữ liệu dùng chung
 
-| Mã | Yêu cầu | Tiêu chí nghiệm thu | Ưu tiên |
-| --- | --- | --- | --- |
-| FR40 | Quản lý tài khoản, đăng nhập/đăng xuất, khóa/mở khóa; dùng một trang đăng nhập theo vai trò. | Admin/Bác sĩ nhận đúng quyền; tài khoản khóa bị chặn; bệnh nhân tự đăng ký ở giai đoạn sau. | P1 |
-| FR41 | Admin quản lý mẫu, trường dữ liệu và danh mục dùng chung: mã, nhãn, kiểu, đơn vị, lựa chọn, trạng thái; có nguồn chuyên môn khi cần. | Bác sĩ không sửa định nghĩa; xem trước/kiểm tra mã và kiểu; danh mục ngừng dùng vẫn đọc được lịch sử; không xóa dữ liệu cũ hoặc tự phê duyệt quy tắc lâm sàng. | P1 |
-| FR42 | Cấp, thay đổi, thu hồi vai trò/quyền theo thao tác và phạm vi hồ sơ. | Kiểm soát cả giao diện và API; quyền Admin không mặc nhiên ghi/xác nhận dữ liệu lâm sàng. | P1 |
-| FR43 | Lưu phiên bản mẫu và gắn mỗi lượt với cấu trúc đã dùng; áp dụng mẫu mới cho lượt mới. | Lượt cũ đọc/nhập đúng mẫu; sửa toàn cục không đổi ngầm cấu trúc lịch sử; chuyển mẫu có kiểm soát nếu triển khai. | P1 |
-| FR44 | Sao lưu và khôi phục dữ liệu ứng dụng cùng mẫu/phiên bản và tham chiếu tệp cần thiết. | Khôi phục thử vào môi trường riêng, đối chiếu hồ sơ/lượt/mẫu; có quyền, nhật ký và kết quả rõ. | P1 |
-| FR45 | Ghi/tra cứu nhật ký theo người, thời gian, thao tác, đối tượng và lần nhập liên quan. | Truy được thay đổi cần kiểm toán; không lộ bí mật hoặc dữ liệu ngoài quyền; bảo vệ lịch sử. | P1 |
-| FR46 | Khôi phục truy cập qua phương thức xác minh hoặc người hỗ trợ có quyền. | Chưa đủ bằng chứng không đổi quyền/liên kết; thao tác hỗ trợ có dấu vết. | P1 |
+| Mã | Yêu cầu | Tiêu chí nghiệm thu | Ưu tiên | Phạm vi |
+| --- | --- | --- | --- | --- |
+| <a id="fr40"></a>[FR40](RTM.md#fr40) | Quản lý tài khoản, đăng nhập/đăng xuất và khóa/mở khóa; một trang đăng nhập cho NVYT, bác sĩ và Admin. | Nhận đúng vai trò nurse/doctor/admin; tài khoản khóa và phiên không hợp lệ bị chặn. Tài khoản bệnh nhân thuộc FR02 và giai đoạn mở rộng. | P1 | MVP hiện tại |
+| <a id="fr41"></a>[FR41](RTM.md#fr41) | Admin quản lý mẫu, trường dữ liệu và danh mục dùng chung: mã, nhãn, kiểu, đơn vị, lựa chọn, trạng thái; có nguồn chuyên môn khi cần. | Bác sĩ không sửa định nghĩa; xem trước/kiểm tra mã và kiểu; danh mục ngừng dùng vẫn đọc được lịch sử; không xóa dữ liệu cũ hoặc tự phê duyệt quy tắc lâm sàng. | P1 | Hiện thực một phần — Có bản nháp/xem trước/phát hành từ cấu trúc hỗ trợ; chưa chứng minh thêm/sửa mọi loại định nghĩa trường hoặc CRUD danh mục tổng quát. |
+| <a id="fr42"></a>[FR42](RTM.md#fr42) | Cấp, thay đổi, thu hồi quyền theo vai trò và phạm vi thao tác; bác sĩ có quyền chuyên môn trên lượt đã nhận. | Kiểm tra tại API, không chỉ ẩn nút; Admin không mặc nhiên nhập hoặc xác nhận lâm sàng. Không suy quyền từ người tạo bệnh nhân hoặc bảng phân công cũ. | P1 | MVP hiện tại — Có ma trận quyền và kiểm tra backend; phải xác minh riêng khả năng truy cập màn hình phân quyền, không suy UI đã đủ từ endpoint. |
+| <a id="fr43"></a>[FR43](RTM.md#fr43) | Lưu phiên bản mẫu và gắn mỗi lượt với cấu trúc đã dùng; áp dụng mẫu mới cho lượt mới. | Lượt cũ đọc/nhập đúng mẫu; sửa toàn cục không đổi ngầm cấu trúc lịch sử; chuyển mẫu có kiểm soát nếu triển khai. | P1 | MVP hiện tại |
+| <a id="fr44"></a>[FR44](RTM.md#fr44) | Sao lưu và khôi phục dữ liệu ứng dụng cùng mẫu/phiên bản và tham chiếu tệp cần thiết. | Khôi phục thử vào môi trường riêng, đối chiếu hồ sơ/lượt/mẫu; có quyền, nhật ký và kết quả rõ. | P1 | Vận hành; chưa nghiệm thu — Yêu cầu vận hành; chưa có API/UI sao lưu và chưa chạy thử khôi phục trong lần cập nhật này. |
+| <a id="fr45"></a>[FR45](RTM.md#fr45) | Ghi/tra cứu nhật ký theo người, thời gian, thao tác, đối tượng và lần nhập liên quan. | Truy được thay đổi cần kiểm toán; không lộ bí mật hoặc dữ liệu ngoài quyền; bảo vệ lịch sử. | P1 | MVP hiện tại |
+| <a id="fr46"></a>[FR46](RTM.md#fr46) | Khôi phục truy cập qua phương thức xác minh hoặc người hỗ trợ có quyền. | Chưa đủ bằng chứng không đổi quyền/liên kết; thao tác hỗ trợ có dấu vết. | P1 | MVP hiện tại |
+| <a id="fr51"></a>[FR51](RTM.md#fr51) | Người dùng y tế có quyền tạo, tra và hủy yêu cầu đổi trạng thái hồ sơ. | Đúng bệnh nhân và quyền; có lý do; chỉ hủy yêu cầu đang chờ; không đổi trạng thái chuyên môn của lượt khám. | P1 | MVP hiện tại |
+| <a id="fr52"></a>[FR52](RTM.md#fr52) | Admin duyệt/từ chối yêu cầu và quản lý trạng thái hồ sơ, kể cả hàng loạt. | Kiểm tra trạng thái hiện hành, lý do và quyền; trả kết quả rõ từng hồ sơ; không cấp quyền sửa lâm sàng cho Admin. | P1 | MVP hiện tại |
 
 <a id="du-lieu"></a>
 
-## 5 Yêu cầu dữ liệu
+## 5. Yêu cầu dữ liệu
 
-### 5.1 Nhóm dữ liệu logic
+### 5.1 Nhóm dữ liệu
 
-Bảng này xác định thông tin và quan hệ cần quản lý, chưa thay ERD hoặc thiết kế bảng vật lý. Tên nhóm không buộc trở thành tên bảng. Trường chuyên môn tiếp tục đối chiếu TL03–TL06, đặc biệt kiểu, đơn vị, đối tượng áp dụng và đầu vào/đầu ra từng module.
+| Cấp dữ liệu | Nội dung và nơi lưu trọng tâm |
+| --- | --- |
+| Bệnh nhân | Định danh/hành chính trong patient; mã BN, ngày sinh, giới tính và thông tin được phép; không tự mở rộng nội trú. |
+| Lượt khám | visit: thời điểm, kiểu lượt, ghi chú, trạng thái, bác sĩ nhận, phiên bản mẫu và row_version. |
+| Giá trị biểu mẫu | visit_value, visit_value_option; trường có mã ổn định/kiểu/đơn vị/lựa chọn và có trong phiên bản lượt dùng. |
+| Dữ liệu lặp | visit_medication, visit_allergy, visit_lab_result, visit_diagnosis, visit_orthostatic_bp; nhiều bản ghi và thời điểm phù hợp. |
+| Phiên bản mẫu | form_template, form_version, form_section, form_field và field_definition/field_option. |
+| Module mô phỏng | ai_workflow, ai_module_run, ai_module_decision, ai_module_confirmation, ai_workflow_request. |
+| Quản trị | app_user, user_session, role_permission, temporary_credential, password_reset_request, patient_record_request và audit_log. |
 
-| Mã | Nhóm dữ liệu | Thông tin và ràng buộc | Liên quan |
-| --- | --- | --- | --- |
-| DT01 | Tài khoản, vai trò và liên kết | Tài khoản, trạng thái/phiên/quyền và liên kết đã xác minh với hồ sơ; không gộp tài khoản với bệnh án. | FR02, FR40, FR42, FR46 |
-| DT02 | Hồ sơ bệnh nhân | Mã BN, thông tin hành chính, CCCD/BHYT khi có, mã nguồn, người/thời điểm tạo và lịch sử thay đổi. | FR01, FR07 |
-| DT03 | Lượt khám | Mã lượt, hồ sơ chủ, thời điểm/mã nguồn, trạng thái và phiên bản mẫu; nội dung khám/ICD thuộc đúng lượt. | FR04–FR07 |
-| DT04 | Mẫu, nhóm và trường | Mã/nhãn, kiểu, đơn vị/lựa chọn, thứ tự/trạng thái, phiên bản và bản đang áp dụng; giữ cấu trúc cũ. | FR41, FR43 |
-| DT05 | Giá trị khám và kết quả | Giá trị lâm sàng, tiền sử/thuốc/dị ứng và kết quả thực đo; đơn vị, nguồn, thời điểm, người ghi, lượt/mẫu. | FR05–FR07 |
-| DT06 | Chỉ định cận lâm sàng | Nội dung Bác sĩ quyết định và thời điểm; khác gợi ý AI, có liên kết kết quả khi được cung cấp. | FR06, FR18 |
-| DT07 | Kết luận và kế hoạch | Kết luận/hướng xử trí, dự thảo, thuốc, hướng dẫn/theo dõi/tái khám, phiên bản, hiệu lực và xác nhận. | FR27–FR32 |
-| DT08 | Nội dung công bố | Đúng phiên bản/phạm vi được chia sẻ, người/thời điểm, trạng thái thay thế/thu hồi; không là bản bệnh án riêng. | FR33, FR34, FR36 |
-| DT09 | Lần hỗ trợ AI | Module, phiên bản đầu vào/phương pháp, kết quả, trạng thái, căn cứ/cảnh báo/giới hạn và phản hồi. | FR16–FR26, FR28 |
-| DT10 | Lần nhập file và cấu hình | Nguồn/file hoặc tham chiếu, ánh xạ/phiên bản, mã lần nhập, xem trước, lỗi/xung đột và phần đã ghi. | FR08–FR15 |
-| DT11 | Khung giờ và lịch hẹn | Đơn vị/thời gian, sức chứa, lịch thuộc đúng người/tài khoản và trạng thái; chưa tự tạo lượt. | FR03, FR35 |
-| DT12 | Thông báo và nhắc | Sự kiện, người nhận, nội dung/tham chiếu, lịch/kế hoạch nguồn, thời điểm, trạng thái tạo/gửi/đọc. | FR37–FR39 |
-| DT13 | Nhật ký và bản sao | Sự kiện thao tác/người/đối tượng/thời gian; thông tin bản sao, thành phần, phiên bản và kiểm tra khôi phục. | FR44, FR45 |
+### 5.2 Trạng thái thiếu và tính bắt buộc
 
-### 5.2 Trạng thái dữ liệu và tính bắt buộc
+- Chưa điền có thể chưa có bản ghi câu trả lời; Chưa rõ là trạng thái người nhập chọn; đã trả lời có thể chứa 0/false hợp lệ. Không suy một trạng thái từ trạng thái khác.
+- Bắt buộc phụ thuộc thao tác: tạo hồ sơ, lưu nháp, gửi hàng chờ, xác nhận lượt và chạy/xuất đầu vào module có điều kiện riêng.
+- Bản gửi hàng chờ kiểm tra sinh hiệu theo hợp đồng; Chưa rõ được phép ở những trường quy tắc hiện hành chấp nhận, không thay bằng số 0.
+- Số 0 từ tệp nguồn dùng đối chiếu phải được rà soát trước khi sử dụng như dữ liệu đã xác nhận; số 0 người dùng xác nhận có thể hợp lệ theo trường. Bản hiện tại không tự áp dụng hàng loạt dữ liệu từ file.
+- Không tự đưa kết quả xét nghiệm, đơn vị đổi hoặc giá trị suy luận vào mục thực đo. Giá trị tính toán phải phân biệt với dữ liệu nhập và có cách truy vết căn cứ.
 
-Mỗi trường phải có định nghĩa rõ kiểu, ý nghĩa, đơn vị/lựa chọn, cách ghi thiếu/không áp dụng và điều kiện bắt buộc theo thao tác. Không yêu cầu đầy đủ mọi dữ liệu y khoa để tạo hồ sơ hoặc lưu nháp. Kết quả do module sinh không mặc nhiên trở thành trường Bác sĩ phải nhập; các module dùng chung dữ liệu đã có, tránh nhập lại cùng một chỉ số.
+### 5.3 Vòng đời và nguồn
 
-Khi có ngày sinh, cách tính tuổi phải gắn mốc thời gian phù hợp với lần khám; khi chưa có ngày sinh mà ghi tuổi thì giữ nguồn và thời điểm, không suy ra ngày sinh giả. Thuốc đã dùng/đang dùng, phương án dự thảo và kế hoạch đã xác nhận cần phân biệt; không sao chép thuốc cũ như quyết định mới mà chưa được xem xét.
-
-### 5.3 Nguồn gốc và vòng đời dữ liệu
-
-Hệ thống phải truy được dữ liệu đến từ nhập tay, file hoặc đầu ra module; có người/thời điểm và liên hệ với hồ sơ/lượt, mẫu và phiên bản liên quan. Bản sửa giữ lịch sử, không xóa dấu vết đã dùng để đánh giá/xác nhận. Chính sách giữ file gốc, thời gian lưu, ngừng dùng/xóa và quyền tải tệp được xác định trước khi dùng dữ liệu thật; chưa tự đặt một thời hạn khi chưa thống nhất.
+Lưu đúng bệnh nhân/lượt, phiên bản mẫu, người/thời điểm và nguồn phù hợp. Kết quả theo thời điểm không bị ghi thành kết quả mới chỉ vì mở lại lượt. Bản đã xác nhận giữ snapshot; chỉnh sửa qua luồng có lý do. Kết quả module gắn input_hash, snapshot, rules_version và contract_version theo schema; đổi đầu vào phải rà hiệu lực của kết quả và quyết định liên quan.
 
 <a id="quy-tac"></a>
 
-## 6 Quy tắc nghiệp vụ và trạng thái
+## 6. Quy tắc nghiệp vụ và trạng thái
 
-| Mã | Quy tắc phải bảo đảm | Truy vết |
+| Mã | Quy tắc | FR liên quan |
 | --- | --- | --- |
-| BR01 | Mã BN duy nhất và ổn định, mỗi lượt có mã riêng; CCCD hoặc tên đơn lẻ không đủ để tự gộp hồ sơ/cấp quyền. | FR01, FR02, FR04 |
-| BR02 | Mở xem hồ sơ/lịch không tự bắt đầu lượt; hoàn tất một lượt không đóng toàn bộ lịch sử bệnh nhân. | FR04, FR07 |
-| BR03 | Admin quản trị mẫu/cấu hình/danh mục theo quyền; Bác sĩ hoặc nhân viên y tế có quyền ghi dữ liệu theo phân công; chỉ Bác sĩ xác nhận kết luận và kế hoạch. | FR05, FR13, FR27–FR34, FR41–FR42 |
-| BR04 | NULL khác 0/Không/rỗng/không áp dụng theo kiểu trường; thiếu dữ liệu không tự suy thành bình thường hoặc an toàn. | FR05, FR10–FR11, FR16, FR22 |
-| BR05 | Mẫu đã gắn với lượt giữ ý nghĩa cũ; thay mẫu mặc định không tự chuyển các lượt cũ. | FR41, FR43 |
-| BR06 | Tải file/xem trước chỉ tạo lần nhập; ghi vào bệnh án phải có Bác sĩ chọn/xác nhận đúng đích và phiên bản. | FR08–FR13 |
-| BR07 | Dữ liệu lỗi/mơ hồ hoặc thiếu quy tắc không được ghi như hợp lệ; NULL từ file không tự xóa giá trị đang có. | FR09–FR13 |
-| BR08 | Thử lại cùng thao tác không nhân bản; lần nhập mới với đích đã đổi phải được đối chiếu lại. | FR12–FR15 |
-| BR09 | Sửa đồng thời hoặc dữ liệu đổi sau xem trước phải được phát hiện, không ghi đè âm thầm. | FR05, FR12–FR13, FR29, NFR03 |
-| BR10 | Bốn module dùng đầu ra liên quan và dữ liệu bệnh án; không ép mọi ca chạy đủ chuỗi hoặc tạo kết quả đo giả. | FR17–FR24 |
-| BR11 | Thiếu điều kiện/module lỗi phải nêu chưa đánh giá; không dùng nhãn bình thường/an toàn thay cho lỗi. | FR16, FR22–FR26 |
-| BR12 | Gợi ý không tự thành kết luận/đơn chính thức, chỉ định hay hành động đổi/ngừng thuốc; Bác sĩ quyết định cuối. | FR18, FR20–FR23, FR27–FR30 |
-| BR13 | Lập/sửa thuốc dự thảo trước rà soát; kết quả MedSafety gắn đúng phiên bản thuốc và dữ liệu ảnh hưởng. | FR22–FR23, FR30 |
-| BR14 | Điều chỉnh kế hoạch đã xác nhận giữ bản cũ và tạo phiên bản mới; luồng thành công bắt buộc xác nhận lại qua UC4.06. Lưu nháp/hủy chưa hoàn tất điều chỉnh hoặc đổi hiệu lực. | FR29, FR32 |
-| BR15 | Xác nhận nhập, phản hồi gợi ý, xác nhận chuyên môn, hoàn tất lượt và công bố có ý nghĩa riêng. | FR04, FR13, FR28–FR34 |
-| BR16 | Bệnh nhân chỉ xem phần công bố của mình sau xác minh liên kết; mở từ liên kết cũ vẫn kiểm tra quyền. | FR02, FR33–FR36 |
-| BR17 | Lịch hẹn dùng sức chứa chung; tái khám dự kiến không là lịch đã xác nhận. Nhắc theo lịch/kế hoạch hiện hành, không tự ghi đã uống. | FR03, FR31, FR35–FR39 |
-| BR18 | Sao lưu/khôi phục có quyền kỹ thuật, phạm vi và nhật ký; bản sao chỉ được coi khôi phục được sau kiểm tra thích hợp. | FR44–FR45, NFR09 |
+| <a id="br01"></a>BR01 | Mỗi bệnh nhân có mã BN ổn định; mỗi lượt có mã riêng. Không gộp hoặc cấp quyền chỉ vì trùng tên/CCCD. | [FR01](RTM.md#fr01), [FR02](RTM.md#fr02), [FR04](RTM.md#fr04) |
+| <a id="br02"></a>BR02 | Xem hồ sơ không tự mở lượt, nhận khám hay xác nhận dữ liệu. | [FR04](RTM.md#fr04), [FR07](RTM.md#fr07) |
+| <a id="br03"></a>BR03 | Ba vai trò nurse/doctor/admin. NVYT nhập tiếp nhận theo quyền; bác sĩ quyết định chuyên môn trên lượt được phép; Admin không mặc nhiên sửa/xác nhận lâm sàng. | [FR05](RTM.md#fr05), [FR40](RTM.md#fr40), [FR42](RTM.md#fr42), [FR49](RTM.md#fr49) |
+| <a id="br04"></a>BR04 | Chưa điền, Chưa rõ, 0, false và danh sách đã xác nhận rỗng mang ý nghĩa riêng. Không tự suy dữ liệu bình thường/an toàn. | [FR05](RTM.md#fr05), [FR54](RTM.md#fr54) |
+| <a id="br05"></a>BR05 | Lượt giữ phiên bản biểu mẫu đã gắn. Phiên bản published/đã dùng không sửa trực tiếp; mẫu mới không chuyển ngầm lượt cũ. | [FR41](RTM.md#fr41), [FR43](RTM.md#fr43) |
+| <a id="br06"></a>BR06 | Nhập file là mở rộng; nếu triển khai, chỉ áp dụng dữ liệu sau đối chiếu và xác nhận đúng đích. | [FR08](RTM.md#fr08), [FR09](RTM.md#fr09), [FR13](RTM.md#fr13) |
+| <a id="br07"></a>BR07 | Dữ liệu file mơ hồ, thiếu quy tắc hoặc giá trị 0 cần rà soát không được tự áp dụng như kết quả đã được bác sĩ xác nhận. | [FR10](RTM.md#fr10), [FR11](RTM.md#fr11), [FR13](RTM.md#fr13) |
+| <a id="br08"></a>BR08 | Chống lặp áp dụng theo cơ chế của từng endpoint; không mặc định mọi API đều hỗ trợ Idempotency-Key. Nhập file mới sau khi đích đổi phải đối chiếu lại. | [FR12](RTM.md#fr12), [FR15](RTM.md#fr15), [FR53](RTM.md#fr53) |
+| <a id="br09"></a>BR09 | Phát hiện xung đột phiên bản khi sửa/xác nhận theo hợp đồng; không ghi đè âm thầm. | [FR05](RTM.md#fr05), [FR43](RTM.md#fr43), [FR50](RTM.md#fr50) |
+| <a id="br10"></a>BR10 | Module sau dùng dữ liệu/quyết định hiện hành theo hợp đồng. Xác nhận lượt không bắt buộc hoàn tất cả bốn module; hoàn tất workflow bốn module có điều kiện riêng. | [FR24](RTM.md#fr24), [FR53](RTM.md#fr53), [FR04](RTM.md#fr04) |
+| <a id="br11"></a>BR11 | Thiếu điều kiện, lỗi hoặc kết quả lỗi thời phải hiển thị rõ; không coi là bình thường/an toàn. | [FR16](RTM.md#fr16), [FR19](RTM.md#fr19), [FR22](RTM.md#fr22), [FR26](RTM.md#fr26) |
+| <a id="br12"></a>BR12 | Bản demo dùng quy tắc mô phỏng; kết quả không tự thành kết luận, y lệnh, đơn thuốc hoặc quyết định đổi/ngừng thuốc. | [FR17](RTM.md#fr17), [FR18](RTM.md#fr18), [FR20](RTM.md#fr20), [FR22](RTM.md#fr22), [FR27](RTM.md#fr27), [FR28](RTM.md#fr28) |
+| <a id="br13"></a>BR13 | Rà soát thuốc gắn đúng dữ liệu/phương án hiện hành; xử lý xác nhận M4 cần thiết trước hành động bị ràng buộc. | [FR22](RTM.md#fr22), [FR23](RTM.md#fr23), [FR30](RTM.md#fr30), [FR53](RTM.md#fr53) |
+| <a id="br14"></a>BR14 | Điều chỉnh kế hoạch đầy đủ giữ bản và xác nhận lại ở giai đoạn mở rộng. Bản sửa lượt hiện tại là UC1.16, không thay bằng UC4.07. | [FR32](RTM.md#fr32), [FR50](RTM.md#fr50) |
+| <a id="br15"></a>BR15 | Lưu nháp, chấp nhận kết quả module, xác nhận lượt, hoàn tất workflow và công bố cho bệnh nhân là các thao tác riêng. | [FR04](RTM.md#fr04), [FR28](RTM.md#fr28), [FR33](RTM.md#fr33), [FR53](RTM.md#fr53) |
+| <a id="br16"></a>BR16 | Tài khoản bệnh nhân và xem nội dung công bố thuộc mở rộng; chỉ cấp quyền sau xác minh và đúng phạm vi. | [FR02](RTM.md#fr02), [FR33](RTM.md#fr33), [FR36](RTM.md#fr36) |
+| <a id="br17"></a>BR17 | Lịch hẹn, sức chứa, nhắc khám/thuốc thuộc mở rộng; mốc tái khám chưa là lịch đã xác nhận, đã đọc chưa là đã uống thuốc. | [FR03](RTM.md#fr03), [FR31](RTM.md#fr31), [FR35](RTM.md#fr35), [FR38](RTM.md#fr38), [FR39](RTM.md#fr39) |
+| <a id="br18"></a>BR18 | Sao lưu/khôi phục là yêu cầu vận hành; không coi init.sql hoặc một bản sao là bằng chứng đã thử khôi phục. | [FR44](RTM.md#fr44) |
+| <a id="br19"></a>BR19 | Chỉ nhận lượt còn waiting; cập nhật nhận/rút phải xử lý tranh chấp, không gán hai bác sĩ cùng nhận thành công một lượt. | [FR47](RTM.md#fr47), [FR48](RTM.md#fr48), [FR49](RTM.md#fr49) |
+| <a id="br20"></a>BR20 | Lượt confirmed không ghi đè trực tiếp. Tạo snapshot/lý do, mở in_progress rồi kiểm tra và xác nhận lại. | [FR50](RTM.md#fr50) |
+| <a id="br21"></a>BR21 | Trạng thái hồ sơ, trạng thái yêu cầu, trạng thái lượt và trạng thái module là bốn miền riêng; đổi trạng thái hồ sơ không xóa lịch sử lâm sàng. | [FR51](RTM.md#fr51), [FR52](RTM.md#fr52) |
+| <a id="br22"></a>BR22 | Đổi đầu vào làm kết quả/quyết định bị ảnh hưởng cần xem lại; giữ lịch sử và không tự chấp nhận lại. | [FR19](RTM.md#fr19), [FR25](RTM.md#fr25), [FR54](RTM.md#fr54) |
 
-### 6.1 Phân biệt trạng thái
+### 6.1 Trạng thái lượt
 
-Bảng mô tả ý nghĩa nghiệp vụ cần phân biệt, chưa chốt mã trạng thái hay máy trạng thái vật lý. Trạng thái sức khỏe chưa biết được giữ theo định nghĩa trường; không dùng NULL để thay thông báo thất bại hoặc chưa rõ kết quả của một thao tác lưu.
+```mermaid
+stateDiagram-v2
+    [*] --> intake: NVYT mở lượt
+    intake --> waiting: Gửi đủ điều kiện
+    waiting --> intake: NVYT rút trước khi bác sĩ nhận
+    waiting --> in_progress: Bác sĩ nhận lượt
+    in_progress --> confirmed: Xem lại và xác nhận
+    confirmed --> in_progress: Tạo bản sửa có lý do và snapshot
+```
 
-| Đối tượng | Ý nghĩa cần phân biệt |
+Trạng thái legacy draft còn trong một số hợp đồng để tương thích dữ liệu cũ; không là điểm bắt đầu của luồng tiếp nhận mới. Hành vi trên CSDL cũ phải được kiểm tra khi có migration.
+
+### 6.2 Các trạng thái phải phân biệt
+
+| Đối tượng | Nguyên tắc |
 | --- | --- |
-| Lượt khám | Chờ xử lý, đang xử lý, hoàn tất theo thao tác/quyền; xem hồ sơ không đổi trạng thái. |
-| Nhập file | Đang đọc/xem trước; chờ đối chiếu hoặc xử lý lỗi; phần đủ điều kiện; phần đã ghi/chưa ghi; chưa rõ kết quả nếu chưa có bằng chứng lưu. |
-| Hỗ trợ AI | Có kết quả trong phạm vi, đánh giá có giới hạn, chưa đánh giá/lỗi và cần xem lại khi dữ liệu đổi. |
-| Kế hoạch | Dự thảo, bản đã được bác sĩ xác nhận và bản/hiệu lực hiện hành; bản điều chỉnh còn nháp chưa thay bản cũ. |
-| Công bố và nhắc | Được công bố/thay thế/thu hồi; nhắc được tạo, gửi, nhận/đọc nếu kênh chứng minh được. Đã đọc không phải đã uống thuốc. |
+| Hồ sơ | active/locked/archived theo quy trình hành chính và quyền. |
+| Yêu cầu đổi trạng thái | pending và kết quả xử lý/hủy; không là trạng thái khám. |
+| Lượt | intake/waiting/in_progress/confirmed; khóa và mở lại theo quy tắc. |
+| Câu trả lời | Chưa điền/unknown/answered; 0 và false hợp lệ không là thiếu. |
+| Module | Lần chạy/kết quả/quyết định hiện hành hoặc cần xem lại; không xóa lịch sử để che stale. |
+| Workflow | Hoàn tất khi bốn quyết định hiện hành đáp ứng điều kiện và M4 đủ xác nhận. |
+| Kế hoạch/công bố/nhắc | Trạng thái nghiệp vụ mở rộng; không suy từ confirmed hoặc workflow completed. |
 
 <a id="phi-chuc-nang"></a>
 
-## 7 Yêu cầu phi chức năng
+## 7. Yêu cầu phi chức năng
 
-Giữ 13 mã NFR đã có. Mỗi tiêu chí được kiểm tra bằng ca chức năng, phép đo hoặc biên bản rà soát tương ứng. Các ngưỡng chưa chốt được ghi ở mục 11; chưa được báo đạt NFR chỉ từ một mô tả định tính.
-
-| Mã | Yêu cầu và tiêu chí | Ưu tiên |
+| Mã | Yêu cầu | Ưu tiên / phạm vi |
 | --- | --- | --- |
-| NFR01 | Kiểm soát tài khoản, phiên và quyền; từ chối truy cập ngoài vai trò/phạm vi, kể cả gọi API trực tiếp. | P1 |
-| NFR02 | Bảo vệ dữ liệu và bí mật khi truyền/lưu/ghi log; không lộ mật khẩu, khóa hoặc bệnh án ngoài quyền; dữ liệu thử tách biệt. | P1 |
-| NFR03 | Lưu đúng bệnh nhân/lượt, nhất quán và kiểm soát sửa đồng thời; lỗi lưu không để trạng thái dở dang hoặc ghi đè âm thầm. | P1 |
-| NFR04 | Thử lại cùng thao tác không tạo trùng; lần nhập mới sau khi dữ liệu đích đổi phải được đối chiếu lại. Nhắc không trùng khi triển khai nhánh 5. | P1 |
-| NFR05 | Truy được nguồn, người, thời điểm và phiên bản; bảo vệ nhật ký và cấu trúc mẫu lịch sử khỏi thay đổi ngầm. | P1 |
-| NFR06 | AI tuân thủ điều kiện áp dụng, bác sĩ quyết định cuối; thiếu dữ liệu/lỗi không được hiển thị như bình thường hoặc an toàn. | P2 |
-| NFR07 | Quy tắc/mô hình có nguồn, phiên bản và bộ ca rà soát; chỉ dùng bản được phép, không tự học lại từ phản hồi. | P2 |
-| NFR08 | Đo thời gian phản hồi và tỷ lệ lỗi của lưu/tra cứu/nhập tệp theo cấu hình, dung lượng và tải xác định; chốt ngưỡng trước nghiệm thu. | P1 |
-| NFR09 | Sao lưu có thể khôi phục; thử trên môi trường riêng và đối chiếu dữ liệu, mẫu/phiên bản, quyền và tệp cần thiết. | P1 |
-| NFR10 | Giao diện tiếng Việt rõ, nhận diện đúng người/lượt; cuộn được đến mọi điều khiển, dùng được khi phóng to 200%, cảnh báo không chỉ bằng màu. | P1 |
-| NFR11 | Kiểm tra luồng nền tảng trên Chrome/Edge ở phiên bản ghi trong bộ thử; kiểm tra nền tảng app khi triển khai nhánh 5. | P1 |
-| NFR12 | Nhập file theo đặc tả có phiên bản; quy tắc cột/mã/đơn vị truy vết được, tách khỏi nghiệp vụ để thay mẫu nguồn có kiểm soát. | P1 |
-| NFR13 | Cài đặt lại được từ hướng dẫn và môi trường phụ thuộc xác định; FR/NFR được liên kết với ca thử và bằng chứng đúng phiên bản. | P1 |
+| <a id="nfr01"></a>[NFR01](RTM.md#nfr01) | Kiểm soát tài khoản, phiên và quyền; từ chối truy cập ngoài vai trò/phạm vi, kể cả gọi API trực tiếp. | P1; áp dụng phần chức năng được chọn |
+| <a id="nfr02"></a>[NFR02](RTM.md#nfr02) | Bảo vệ dữ liệu và bí mật khi truyền/lưu/ghi log; không lộ mật khẩu, khóa hoặc bệnh án ngoài quyền; dữ liệu thử tách biệt. | P1; áp dụng phần chức năng được chọn |
+| <a id="nfr03"></a>[NFR03](RTM.md#nfr03) | Lưu đúng bệnh nhân/lượt, nhất quán và kiểm soát sửa đồng thời; lỗi lưu không để trạng thái dở dang hoặc ghi đè âm thầm. | P1; áp dụng phần chức năng được chọn |
+| <a id="nfr04"></a>[NFR04](RTM.md#nfr04) | Chống lặp theo hợp đồng của từng thao tác; không tạo hai kết quả thành công mâu thuẫn khi nhận/rút lượt. Nhập file và nhắc chống trùng được nghiệm thu khi mở rộng. | P1; áp dụng phần chức năng được chọn |
+| <a id="nfr05"></a>[NFR05](RTM.md#nfr05) | Truy được nguồn, người, thời điểm và phiên bản; bảo vệ nhật ký và cấu trúc mẫu lịch sử khỏi thay đổi ngầm. | P1; áp dụng phần chức năng được chọn |
+| <a id="nfr06"></a>[NFR06](RTM.md#nfr06) | AI tuân thủ điều kiện áp dụng, bác sĩ quyết định cuối; thiếu dữ liệu/lỗi không được hiển thị như bình thường hoặc an toàn. | P2; áp dụng phần chức năng được chọn |
+| <a id="nfr07"></a>[NFR07](RTM.md#nfr07) | Quy tắc/mô hình có nguồn, phiên bản và bộ ca rà soát; chỉ dùng bản được phép, không tự học lại từ phản hồi. | P2; áp dụng phần chức năng được chọn |
+| <a id="nfr08"></a>[NFR08](RTM.md#nfr08) | Đo phản hồi và tỷ lệ lỗi cho tra cứu, lưu, gửi/nhận lượt theo dữ liệu/tải và cấu hình xác định; chốt ngưỡng trước nghiệm thu. Nhập file đo ở giai đoạn mở rộng. | P1; áp dụng phần chức năng được chọn |
+| <a id="nfr09"></a>[NFR09](RTM.md#nfr09) | Sao lưu có thể khôi phục; thử trên môi trường riêng và đối chiếu dữ liệu, mẫu/phiên bản, quyền và tệp cần thiết. | P1; vận hành cần kiểm chứng |
+| <a id="nfr10"></a>[NFR10](RTM.md#nfr10) | Giao diện tiếng Việt rõ, nhận diện đúng người/lượt; cuộn được đến mọi điều khiển, dùng được khi phóng to 200%, cảnh báo không chỉ bằng màu. | P1; áp dụng phần chức năng được chọn |
+| <a id="nfr11"></a>[NFR11](RTM.md#nfr11) | Kiểm tra luồng nền tảng trên Chrome/Edge ở phiên bản ghi trong bộ thử; kiểm tra nền tảng app khi triển khai nhánh 5. | P1; áp dụng phần chức năng được chọn |
+| <a id="nfr12"></a>[NFR12](RTM.md#nfr12) | Nhập file theo đặc tả có phiên bản; quy tắc cột/mã/đơn vị truy vết được, tách khỏi nghiệp vụ để thay mẫu nguồn có kiểm soát. | P1; mở rộng nhập file |
+| <a id="nfr13"></a>[NFR13](RTM.md#nfr13) | Cài đặt lại được từ hướng dẫn và môi trường phụ thuộc xác định; FR/NFR được liên kết với ca thử và bằng chứng đúng phiên bản. | P1; áp dụng phần chức năng được chọn |
 
 ### 7.1 Điều kiện đo và bằng chứng
 
-Khi đo NFR08, phải ghi phiên bản mã, máy/môi trường, cấu hình, dung lượng/số dòng file, số hồ sơ và mức tải đồng thời; đo riêng tra cứu, lưu và nhập file. Thống nhất cách tổng hợp thời gian, tỷ lệ lỗi và ngưỡng chấp nhận trước nghiệm thu. Không tự gán các con số hiệu năng vào SRS này khi chưa có cơ sở.
-
-NFR09 cần khôi phục thử vào môi trường riêng và đối chiếu cả dữ liệu/mẫu/quyền/tệp. NFR10 kiểm tra được cuộn tới mọi điều khiển, hiển thị tiếng Việt, nhận diện người/lượt và phóng to 200%; NFR11 ghi rõ phiên bản Chrome/Edge. NFR13 cần thử cài lại từ hướng dẫn và lưu bằng chứng đúng phiên bản.
+Hiệu năng cần ghi cấu hình, dữ liệu, tải, phiên bản và ngưỡng chấp nhận được thống nhất trước khi đo. UI cần kiểm tra trình duyệt/viewport, cuộn, phóng to và thao tác. Sao lưu phải thử phục hồi vào môi trường riêng. Sự tồn tại của mã hoặc một ca test không chứng minh các NFR đã đạt.
 
 <a id="use-case-story"></a>
 
-## 8 Use Case và User Story
+## 8. Use Case và User Story
 
 <a id="uc-tong-quan"></a>
 
-### 8.1 Use Case tổng quan
+### 8.1 Tổng quan
 
-Danh mục bên dưới phân rã sáu nhóm chức năng của hệ thống. Phần nhập liệu và quyết định chuyên môn do người dùng có quyền thực hiện. AI là thành phần trong hệ thống. HIS/EMR cung cấp dữ liệu qua file do Bác sĩ đưa vào sản phẩm; không biểu diễn kết nối API hoặc ghi trả viện.
-
-Luồng của 54 ca được trình bày trong [Đặc tả Use Case đầy đủ](<Đặc tả usecase đầy đủ.md>). Mỗi mã ở danh mục 8.3 dẫn trực tiếp đến bảng sáu trường tương ứng.
+[Đặc tả Use Case v0.5](<Đặc tả usecase đầy đủ.md>) gồm **62 ca**; [User Story v1.1](User-Stories.md) gồm **41 Story và 65 BDD**. AI là thành phần nội bộ trong bản mô phỏng; không là người xác nhận chuyên môn. HIS là nguồn tham khảo/tích hợp mở rộng, không là kết nối API trực tiếp đang hoạt động.
 
 <a id="uc-chi-tiet"></a>
 
-### 8.2 Use Case chi tiết theo sáu nhóm
+### 8.2 Sáu nhóm và phạm vi
 
-#### Nhóm 1 Quản lý hồ sơ bệnh án, lượt khám
-
-Nhóm 1 có 12 ca được đặc tả tại mục 8.3 và tài liệu v0.4. Các chức năng phát triển sau vẫn được thể hiện trong phạm vi toàn sản phẩm; chưa được xem là đã hiện thực.
-
-#### Nhóm 2 Tiếp nhận và tiền xử lý dữ liệu
-
-Nhóm 2 có 9 ca được đặc tả tại mục 8.3 và tài liệu v0.4. Các chức năng phát triển sau vẫn được thể hiện trong phạm vi toàn sản phẩm; chưa được xem là đã hiện thực.
-
-#### Nhóm 3 Hỗ trợ chuyên môn AI-CDSS
-
-Nhóm 3 có 8 ca được đặc tả tại mục 8.3 và tài liệu v0.4. Các chức năng phát triển sau vẫn được thể hiện trong phạm vi toàn sản phẩm; chưa được xem là đã hiện thực.
-
-#### Nhóm 4 Quản lý kết luận và kế hoạch điều trị
-
-Nhóm 4 có 9 ca được đặc tả tại mục 8.3 và tài liệu v0.4. Các chức năng phát triển sau vẫn được thể hiện trong phạm vi toàn sản phẩm; chưa được xem là đã hiện thực.
-
-#### Nhóm 5 Hỗ trợ bệnh nhân ngoại trú
-
-Nhóm 5 có 6 ca được đặc tả tại mục 8.3 và tài liệu v0.4. Các chức năng phát triển sau vẫn được thể hiện trong phạm vi toàn sản phẩm; chưa được xem là đã hiện thực.
-
-#### Nhóm 6 Quản trị hệ thống và dữ liệu dùng chung
-
-Nhóm 6 có 10 ca được đặc tả tại mục 8.3 và tài liệu v0.4. Các chức năng phát triển sau vẫn được thể hiện trong phạm vi toàn sản phẩm; chưa được xem là đã hiện thực.
-
-### 8.3 Danh mục và liên kết đặc tả Use Case
-
-Danh mục 54 ca theo sáu hình chi tiết, phân bố 12/9/8/9/6/10. Mã được giữ ổn định; các mã đã gộp có liên kết chuyển tiếp trong file đặc tả, không tính là ca độc lập. Tên nghiệp vụ “hồ sơ bệnh án” bao gồm thông tin người bệnh và dữ liệu các lượt; màn hình có thể đặt nhãn “Hồ sơ bệnh nhân”.
-
-#### Nhóm 1 Quản lý hồ sơ bệnh án, lượt khám
-
-| Mã | Ca sử dụng | Tác nhân |
+| Nhóm | Số ca | Đặc tả |
 | --- | --- | --- |
-| [UC1.01](<Đặc tả usecase đầy đủ.md#uc1-01>) | Tra cứu hồ sơ bệnh án | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.02](<Đặc tả usecase đầy đủ.md#uc1-02>) | Tạo hồ sơ bệnh án | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.03](<Đặc tả usecase đầy đủ.md#uc1-03>) | Cập nhật thông tin hành chính | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.04](<Đặc tả usecase đầy đủ.md#uc1-04>) | Liên kết tài khoản bệnh nhân với bệnh án | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.05](<Đặc tả usecase đầy đủ.md#uc1-05>) | Quản lý khung giờ khám | Nhân viên y tế (theo quyền) |
-| [UC1.06](<Đặc tả usecase đầy đủ.md#uc1-06>) | Quản lý lịch hẹn tại quầy | Nhân viên y tế (theo quyền) |
-| [UC1.07](<Đặc tả usecase đầy đủ.md#uc1-07>) | Tiếp nhận và mở lượt khám | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.08](<Đặc tả usecase đầy đủ.md#uc1-08>) | Cập nhật dữ liệu lâm sàng | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.09](<Đặc tả usecase đầy đủ.md#uc1-09>) | Ghi nhận chỉ định cận lâm sàng | Bác sĩ |
-| [UC1.10](<Đặc tả usecase đầy đủ.md#uc1-10>) | Ghi nhận kết quả cận lâm sàng | Bác sĩ |
-| [UC1.11](<Đặc tả usecase đầy đủ.md#uc1-11>) | Tra cứu lịch sử khám và điều trị | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC1.12](<Đặc tả usecase đầy đủ.md#uc1-12>) | Hoàn tất lượt khám | Bác sĩ |
+| 1. Quản lý hồ sơ bệnh án, lượt khám | 16 | [Nhóm 1](<Đặc tả usecase đầy đủ.md#nhom-1>) |
+| 2. Tiếp nhận và tiền xử lý dữ liệu | 10 | [Nhóm 2](<Đặc tả usecase đầy đủ.md#nhom-2>) |
+| 3. Hỗ trợ chuyên môn AI-CDSS | 8 | [Nhóm 3](<Đặc tả usecase đầy đủ.md#nhom-3>) |
+| 4. Quản lý kết luận và kế hoạch điều trị | 10 | [Nhóm 4](<Đặc tả usecase đầy đủ.md#nhom-4>) |
+| 5. Hỗ trợ bệnh nhân ngoại trú | 6 | [Nhóm 5](<Đặc tả usecase đầy đủ.md#nhom-5>) |
+| 6. Quản trị hệ thống và dữ liệu dùng chung | 12 | [Nhóm 6](<Đặc tả usecase đầy đủ.md#nhom-6>) |
 
-#### Nhóm 2 Tiếp nhận và tiền xử lý dữ liệu
+### 8.3 Danh mục liên kết đặc tả
 
-| Mã | Ca sử dụng | Tác nhân |
+| Mã | Use Case | Phạm vi |
 | --- | --- | --- |
-| [UC2.01](<Đặc tả usecase đầy đủ.md#uc2-01>) | Tiếp nhận dữ liệu viện vào hồ sơ bệnh án | Bác sĩ, HIS/EMR nguồn file |
-| [UC2.02](<Đặc tả usecase đầy đủ.md#uc2-02>) | Đối chiếu hồ sơ và lượt khám | Qua ca gọi, không khởi tạo độc lập |
-| [UC2.03](<Đặc tả usecase đầy đủ.md#uc2-03>) | Kiểm tra dữ liệu hợp lệ và dữ liệu thiếu | Qua ca gọi, không khởi tạo độc lập |
-| [UC2.04](<Đặc tả usecase đầy đủ.md#uc2-04>) | Chuẩn hóa dữ liệu | Qua ca gọi, không khởi tạo độc lập |
-| [UC2.05](<Đặc tả usecase đầy đủ.md#uc2-05>) | Kiểm soát dữ liệu trùng và bản sửa | Qua ca gọi, không khởi tạo độc lập |
-| [UC2.07](<Đặc tả usecase đầy đủ.md#uc2-07>) | Tra cứu lịch sử nhận dữ liệu | Bác sĩ |
-| [UC2.09](<Đặc tả usecase đầy đủ.md#uc2-09>) | Xử lý lại lần nhập dữ liệu bị lỗi | Bác sĩ |
-| [UC2.11](<Đặc tả usecase đầy đủ.md#uc2-11>) | Quản lý cấu hình dữ liệu | Admin, HIS/EMR nguồn file |
-| [UC2.12](<Đặc tả usecase đầy đủ.md#uc2-12>) | Kiểm tra kết quả nhập dữ liệu | Bác sĩ |
+| <a id="uc1-01"></a>[UC1.01](<Đặc tả usecase đầy đủ.md#uc1-01>) | Tra cứu hồ sơ bệnh án | MVP hiện tại |
+| <a id="uc1-02"></a>[UC1.02](<Đặc tả usecase đầy đủ.md#uc1-02>) | Tạo hồ sơ bệnh án | MVP hiện tại |
+| <a id="uc1-03"></a>[UC1.03](<Đặc tả usecase đầy đủ.md#uc1-03>) | Cập nhật thông tin hành chính | MVP hiện tại |
+| <a id="uc1-04"></a>[UC1.04](<Đặc tả usecase đầy đủ.md#uc1-04>) | Liên kết tài khoản bệnh nhân với bệnh án | Giai đoạn mở rộng |
+| <a id="uc1-05"></a>[UC1.05](<Đặc tả usecase đầy đủ.md#uc1-05>) | Quản lý khung giờ khám | Giai đoạn mở rộng |
+| <a id="uc1-06"></a>[UC1.06](<Đặc tả usecase đầy đủ.md#uc1-06>) | Quản lý lịch hẹn tại quầy | Giai đoạn mở rộng |
+| <a id="uc1-07"></a>[UC1.07](<Đặc tả usecase đầy đủ.md#uc1-07>) | Tiếp nhận và mở lượt khám | MVP hiện tại |
+| <a id="uc1-08"></a>[UC1.08](<Đặc tả usecase đầy đủ.md#uc1-08>) | Cập nhật dữ liệu lâm sàng | MVP hiện tại |
+| <a id="uc1-09"></a>[UC1.09](<Đặc tả usecase đầy đủ.md#uc1-09>) | Ghi nhận chỉ định cận lâm sàng | Giai đoạn mở rộng |
+| <a id="uc1-10"></a>[UC1.10](<Đặc tả usecase đầy đủ.md#uc1-10>) | Ghi nhận kết quả cận lâm sàng | Hiện thực một phần |
+| <a id="uc1-11"></a>[UC1.11](<Đặc tả usecase đầy đủ.md#uc1-11>) | Tra cứu lịch sử khám và điều trị | MVP hiện tại |
+| <a id="uc1-12"></a>[UC1.12](<Đặc tả usecase đầy đủ.md#uc1-12>) | Hoàn tất lượt khám | MVP hiện tại |
+| <a id="uc1-13"></a>[UC1.13](<Đặc tả usecase đầy đủ.md#uc1-13>) | Gửi lượt khám vào hàng chờ | MVP hiện tại |
+| <a id="uc1-14"></a>[UC1.14](<Đặc tả usecase đầy đủ.md#uc1-14>) | Rút lượt khỏi hàng chờ | MVP hiện tại |
+| <a id="uc1-15"></a>[UC1.15](<Đặc tả usecase đầy đủ.md#uc1-15>) | Bác sĩ nhận lượt khám | MVP hiện tại |
+| <a id="uc1-16"></a>[UC1.16](<Đặc tả usecase đầy đủ.md#uc1-16>) | Điều chỉnh dữ liệu lượt đã xác nhận | MVP hiện tại |
+| <a id="uc2-01"></a>[UC2.01](<Đặc tả usecase đầy đủ.md#uc2-01>) | Tiếp nhận dữ liệu viện vào hồ sơ bệnh án | Giai đoạn mở rộng |
+| <a id="uc2-02"></a>[UC2.02](<Đặc tả usecase đầy đủ.md#uc2-02>) | Đối chiếu hồ sơ và lượt khám | Giai đoạn mở rộng |
+| <a id="uc2-03"></a>[UC2.03](<Đặc tả usecase đầy đủ.md#uc2-03>) | Kiểm tra dữ liệu hợp lệ và dữ liệu thiếu | Giai đoạn mở rộng |
+| <a id="uc2-04"></a>[UC2.04](<Đặc tả usecase đầy đủ.md#uc2-04>) | Chuẩn hóa dữ liệu | Giai đoạn mở rộng |
+| <a id="uc2-05"></a>[UC2.05](<Đặc tả usecase đầy đủ.md#uc2-05>) | Kiểm soát dữ liệu trùng và bản sửa | Giai đoạn mở rộng |
+| <a id="uc2-07"></a>[UC2.07](<Đặc tả usecase đầy đủ.md#uc2-07>) | Tra cứu lịch sử nhận dữ liệu | Giai đoạn mở rộng |
+| <a id="uc2-09"></a>[UC2.09](<Đặc tả usecase đầy đủ.md#uc2-09>) | Xử lý lại lần nhập dữ liệu bị lỗi | Giai đoạn mở rộng |
+| <a id="uc2-11"></a>[UC2.11](<Đặc tả usecase đầy đủ.md#uc2-11>) | Quản lý cấu hình dữ liệu | Giai đoạn mở rộng |
+| <a id="uc2-12"></a>[UC2.12](<Đặc tả usecase đầy đủ.md#uc2-12>) | Kiểm tra kết quả nhập dữ liệu | Giai đoạn mở rộng |
+| <a id="uc2-13"></a>[UC2.13](<Đặc tả usecase đầy đủ.md#uc2-13>) | Kiểm tra và chuẩn bị dữ liệu nhập tay | MVP hiện tại |
+| <a id="uc3-01"></a>[UC3.01](<Đặc tả usecase đầy đủ.md#uc3-01>) | Hỗ trợ chẩn đoán (Diagnosis) | Mô phỏng trong bản demo |
+| <a id="uc3-02"></a>[UC3.02](<Đặc tả usecase đầy đủ.md#uc3-02>) | Gợi ý cận lâm sàng (Lab/Test) | Mô phỏng trong bản demo |
+| <a id="uc3-03"></a>[UC3.03](<Đặc tả usecase đầy đủ.md#uc3-03>) | Đề xuất phương án điều trị (Treatment) | Mô phỏng trong bản demo |
+| <a id="uc3-04"></a>[UC3.04](<Đặc tả usecase đầy đủ.md#uc3-04>) | Rà soát an toàn thuốc (MedSafety) | Mô phỏng trong bản demo |
+| <a id="uc3-05"></a>[UC3.05](<Đặc tả usecase đầy đủ.md#uc3-05>) | Kiểm tra đầu vào và điều kiện áp dụng | Mô phỏng trong bản demo |
+| <a id="uc3-06"></a>[UC3.06](<Đặc tả usecase đầy đủ.md#uc3-06>) | Xem kết quả, căn cứ và cảnh báo | Mô phỏng trong bản demo |
+| <a id="uc3-07"></a>[UC3.07](<Đặc tả usecase đầy đủ.md#uc3-07>) | Xem lại các lần hỗ trợ, gợi ý | Mô phỏng trong bản demo |
+| <a id="uc3-08"></a>[UC3.08](<Đặc tả usecase đầy đủ.md#uc3-08>) | Yêu cầu đánh giá lại | Mô phỏng trong bản demo |
+| <a id="uc4-01"></a>[UC4.01](<Đặc tả usecase đầy đủ.md#uc4-01>) | Ghi, xác nhận kết luận và hướng xử trí | Hiện thực một phần |
+| <a id="uc4-02"></a>[UC4.02](<Đặc tả usecase đầy đủ.md#uc4-02>) | Xem xét và phản hồi gợi ý hỗ trợ | Mô phỏng trong bản demo |
+| <a id="uc4-03"></a>[UC4.03](<Đặc tả usecase đầy đủ.md#uc4-03>) | Lập, sửa dự thảo kế hoạch điều trị | Hiện thực một phần |
+| <a id="uc4-04"></a>[UC4.04](<Đặc tả usecase đầy đủ.md#uc4-04>) | Lập phương án thuốc và yêu cầu rà soát | Hiện thực một phần |
+| <a id="uc4-05"></a>[UC4.05](<Đặc tả usecase đầy đủ.md#uc4-05>) | Lập kế hoạch theo dõi và tái khám | Hiện thực một phần |
+| <a id="uc4-06"></a>[UC4.06](<Đặc tả usecase đầy đủ.md#uc4-06>) | Xác nhận kế hoạch điều trị | Hiện thực một phần |
+| <a id="uc4-07"></a>[UC4.07](<Đặc tả usecase đầy đủ.md#uc4-07>) | Điều chỉnh kế hoạch đã xác nhận | Giai đoạn mở rộng |
+| <a id="uc4-08"></a>[UC4.08](<Đặc tả usecase đầy đủ.md#uc4-08>) | Công bố kết quả và kế hoạch điều trị | Giai đoạn mở rộng |
+| <a id="uc4-09"></a>[UC4.09](<Đặc tả usecase đầy đủ.md#uc4-09>) | Cập nhật hoặc thu hồi nội dung đã công bố | Giai đoạn mở rộng |
+| <a id="uc4-10"></a>[UC4.10](<Đặc tả usecase đầy đủ.md#uc4-10>) | Hoàn tất quy trình bốn module mô phỏng | Mô phỏng trong bản demo |
+| <a id="uc5-01"></a>[UC5.01](<Đặc tả usecase đầy đủ.md#uc5-01>) | Đặt lịch khám | Giai đoạn mở rộng |
+| <a id="uc5-02"></a>[UC5.02](<Đặc tả usecase đầy đủ.md#uc5-02>) | Xem lịch khám và trạng thái | Giai đoạn mở rộng |
+| <a id="uc5-03"></a>[UC5.03](<Đặc tả usecase đầy đủ.md#uc5-03>) | Xem kết quả và kế hoạch đã công bố | Giai đoạn mở rộng |
+| <a id="uc5-04"></a>[UC5.04](<Đặc tả usecase đầy đủ.md#uc5-04>) | Nhận và xem thông báo | Giai đoạn mở rộng |
+| <a id="uc5-05"></a>[UC5.05](<Đặc tả usecase đầy đủ.md#uc5-05>) | Nhận nhắc lịch khám | Giai đoạn mở rộng |
+| <a id="uc5-06"></a>[UC5.06](<Đặc tả usecase đầy đủ.md#uc5-06>) | Nhận nhắc thuốc theo kế hoạch | Giai đoạn mở rộng |
+| <a id="uc6-01"></a>[UC6.01](<Đặc tả usecase đầy đủ.md#uc6-01>) | Đăng ký tài khoản bệnh nhân | Giai đoạn mở rộng |
+| <a id="uc6-02"></a>[UC6.02](<Đặc tả usecase đầy đủ.md#uc6-02>) | Đăng nhập, đăng xuất | MVP hiện tại |
+| <a id="uc6-03"></a>[UC6.03](<Đặc tả usecase đầy đủ.md#uc6-03>) | Cập nhật thông tin tài khoản | MVP hiện tại |
+| <a id="uc6-04"></a>[UC6.04](<Đặc tả usecase đầy đủ.md#uc6-04>) | Khôi phục truy cập tài khoản | MVP hiện tại |
+| <a id="uc6-05"></a>[UC6.05](<Đặc tả usecase đầy đủ.md#uc6-05>) | Quản lý tài khoản người dùng | MVP hiện tại |
+| <a id="uc6-06"></a>[UC6.06](<Đặc tả usecase đầy đủ.md#uc6-06>) | Quản lý vai trò và quyền truy cập | MVP hiện tại |
+| <a id="uc6-07"></a>[UC6.07](<Đặc tả usecase đầy đủ.md#uc6-07>) | Quản lý danh mục dùng chung | Hiện thực một phần |
+| <a id="uc6-08"></a>[UC6.08](<Đặc tả usecase đầy đủ.md#uc6-08>) | Quản lý phiên bản biểu mẫu và trường dữ liệu | MVP hiện tại |
+| <a id="uc6-09"></a>[UC6.09](<Đặc tả usecase đầy đủ.md#uc6-09>) | Tra cứu nhật ký hệ thống | MVP hiện tại |
+| <a id="uc6-12"></a>[UC6.12](<Đặc tả usecase đầy đủ.md#uc6-12>) | Sao lưu và khôi phục dữ liệu | Vận hành; chưa nghiệm thu |
+| <a id="uc6-13"></a>[UC6.13](<Đặc tả usecase đầy đủ.md#uc6-13>) | Yêu cầu đổi trạng thái hồ sơ bệnh nhân | MVP hiện tại |
+| <a id="uc6-14"></a>[UC6.14](<Đặc tả usecase đầy đủ.md#uc6-14>) | Quản lý trạng thái hồ sơ và duyệt yêu cầu | MVP hiện tại |
 
-#### Nhóm 3 Hỗ trợ chuyên môn AI-CDSS
+### 8.4 Quan hệ và User Story
 
-| Mã | Ca sử dụng | Tác nhân |
-| --- | --- | --- |
-| [UC3.01](<Đặc tả usecase đầy đủ.md#uc3-01>) | Hỗ trợ chẩn đoán (Diagnosis) | Bác sĩ |
-| [UC3.02](<Đặc tả usecase đầy đủ.md#uc3-02>) | Gợi ý cận lâm sàng (Lab/Test) | Bác sĩ |
-| [UC3.03](<Đặc tả usecase đầy đủ.md#uc3-03>) | Đề xuất phương án điều trị (Treatment) | Bác sĩ |
-| [UC3.04](<Đặc tả usecase đầy đủ.md#uc3-04>) | Rà soát an toàn thuốc (MedSafety) | Bác sĩ |
-| [UC3.05](<Đặc tả usecase đầy đủ.md#uc3-05>) | Kiểm tra đầu vào và điều kiện áp dụng | Qua ca gọi, không khởi tạo độc lập |
-| [UC3.06](<Đặc tả usecase đầy đủ.md#uc3-06>) | Xem kết quả, căn cứ và cảnh báo | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC3.07](<Đặc tả usecase đầy đủ.md#uc3-07>) | Xem lại các lần hỗ trợ, gợi ý | Bác sĩ, Nhân viên y tế (theo quyền) |
-| [UC3.08](<Đặc tả usecase đầy đủ.md#uc3-08>) | Yêu cầu đánh giá lại | Bác sĩ |
-
-#### Nhóm 4 Quản lý kết luận và kế hoạch điều trị
-
-| Mã | Ca sử dụng | Tác nhân |
-| --- | --- | --- |
-| [UC4.01](<Đặc tả usecase đầy đủ.md#uc4-01>) | Ghi, xác nhận kết luận và hướng xử trí | Bác sĩ |
-| [UC4.02](<Đặc tả usecase đầy đủ.md#uc4-02>) | Xem xét và phản hồi gợi ý hỗ trợ | Bác sĩ |
-| [UC4.03](<Đặc tả usecase đầy đủ.md#uc4-03>) | Lập, sửa dự thảo kế hoạch điều trị | Bác sĩ |
-| [UC4.04](<Đặc tả usecase đầy đủ.md#uc4-04>) | Lập phương án thuốc và yêu cầu rà soát | Bác sĩ |
-| [UC4.05](<Đặc tả usecase đầy đủ.md#uc4-05>) | Lập kế hoạch theo dõi và tái khám | Bác sĩ |
-| [UC4.06](<Đặc tả usecase đầy đủ.md#uc4-06>) | Xác nhận kế hoạch điều trị | Bác sĩ |
-| [UC4.07](<Đặc tả usecase đầy đủ.md#uc4-07>) | Điều chỉnh kế hoạch đã xác nhận | Bác sĩ |
-| [UC4.08](<Đặc tả usecase đầy đủ.md#uc4-08>) | Công bố kết quả và kế hoạch điều trị | Bác sĩ |
-| [UC4.09](<Đặc tả usecase đầy đủ.md#uc4-09>) | Cập nhật hoặc thu hồi nội dung đã công bố | Bác sĩ |
-
-#### Nhóm 5 Hỗ trợ bệnh nhân ngoại trú
-
-| Mã | Ca sử dụng | Tác nhân |
-| --- | --- | --- |
-| [UC5.01](<Đặc tả usecase đầy đủ.md#uc5-01>) | Đặt lịch khám | Bệnh nhân |
-| [UC5.02](<Đặc tả usecase đầy đủ.md#uc5-02>) | Xem lịch khám và trạng thái | Bệnh nhân |
-| [UC5.03](<Đặc tả usecase đầy đủ.md#uc5-03>) | Xem kết quả và kế hoạch đã công bố | Bệnh nhân |
-| [UC5.04](<Đặc tả usecase đầy đủ.md#uc5-04>) | Nhận và xem thông báo | Bệnh nhân |
-| [UC5.05](<Đặc tả usecase đầy đủ.md#uc5-05>) | Nhận nhắc lịch khám | Bệnh nhân |
-| [UC5.06](<Đặc tả usecase đầy đủ.md#uc5-06>) | Nhận nhắc thuốc theo kế hoạch | Bệnh nhân |
-
-#### Nhóm 6 Quản trị hệ thống và dữ liệu dùng chung
-
-| Mã | Ca sử dụng | Tác nhân |
-| --- | --- | --- |
-| [UC6.01](<Đặc tả usecase đầy đủ.md#uc6-01>) | Đăng ký tài khoản bệnh nhân | Bệnh nhân |
-| [UC6.02](<Đặc tả usecase đầy đủ.md#uc6-02>) | Đăng nhập, đăng xuất | Bác sĩ, Nhân viên y tế (theo quyền), Admin, Bệnh nhân |
-| [UC6.03](<Đặc tả usecase đầy đủ.md#uc6-03>) | Cập nhật thông tin tài khoản | Bác sĩ, Nhân viên y tế (theo quyền), Admin, Bệnh nhân |
-| [UC6.04](<Đặc tả usecase đầy đủ.md#uc6-04>) | Khôi phục truy cập tài khoản | Bác sĩ, Nhân viên y tế (theo quyền), Admin, Bệnh nhân |
-| [UC6.05](<Đặc tả usecase đầy đủ.md#uc6-05>) | Quản lý tài khoản người dùng | Admin |
-| [UC6.06](<Đặc tả usecase đầy đủ.md#uc6-06>) | Quản lý vai trò và quyền truy cập | Admin |
-| [UC6.07](<Đặc tả usecase đầy đủ.md#uc6-07>) | Quản lý danh mục dùng chung | Admin |
-| [UC6.08](<Đặc tả usecase đầy đủ.md#uc6-08>) | Quản lý phiên bản biểu mẫu và trường dữ liệu | Admin |
-| [UC6.09](<Đặc tả usecase đầy đủ.md#uc6-09>) | Tra cứu nhật ký hệ thống | Admin |
-| [UC6.12](<Đặc tả usecase đầy đủ.md#uc6-12>) | Sao lưu và khôi phục dữ liệu | Admin |
-
-### 8.4 Quy ước tác nhân và quan hệ Use Case
-
-Nhân viên y tế theo quyền là tác nhân nghiệp vụ hỗ trợ ở nhóm 1 và được xem kết quả/lịch sử hỗ trợ ở nhóm 3. Cùng một người có thể thực hiện vai trò Bác sĩ và công việc hỗ trợ khi được cấp quyền; quyền Admin không tự là quyền lâm sàng. Tác nhân nội bộ chưa ghi nhãn ở hình nhóm 6 được diễn giải là người dùng nội bộ thực hiện đăng nhập, cập nhật và khôi phục tài khoản cá nhân.
-
-Nhóm 2: Tiếp nhận dữ liệu viện vào hồ sơ bệnh án bao gồm đối chiếu, kiểm tra dữ liệu, chuẩn hóa và kiểm soát trùng/bản sửa. Xem trước, Bác sĩ xác nhận ghi và báo kết quả là các bước trong cùng ca UC2.01. UC2.07 tra lịch sử; UC2.12 kiểm tra kết quả cụ thể. HIS/EMR cung cấp file/quy ước nguồn cho Admin cấu hình, không quản trị sản phẩm hoặc xác nhận dữ liệu thay Bác sĩ.
-
-Nhóm 3: cả bốn ca hỗ trợ đều include kiểm tra đầu vào và điều kiện áp dụng UC3.05. Nhóm 4: Điều chỉnh kế hoạch đã xác nhận UC4.07 include Xác nhận kế hoạch điều trị UC4.06; chỉ sau xác nhận thành công mới hoàn tất điều chỉnh. Lưu nháp/hủy/thất bại giữ bản hiện hành. Nhóm 6: UC6.08 quản lý chung phiên bản biểu mẫu và trường dữ liệu; UC6.12 có hai nhánh sao lưu và khôi phục.
-
-### 8.5 User Story và kiểm tra INVEST
-
-Danh mục đầy đủ **33 User Story** và bảng kiểm sáu tiêu chí INVEST được quản lý tại [User Story INVEST và BDD](User-Stories.md#user-stories). [Bảng kiểm INVEST](User-Stories.md#invest) ghi rõ các phần cần làm rõ hoặc chia nhỏ trước Sprint; không coi dấu kiểm là kết quả nghiệm thu.
-
-Mã US và ưu tiên được giữ để truy vết. Quan hệ từng Story với tiêu chí nghiệm thu xem tại [bảng Story và BDD](User-Stories.md#story-bdd); FR/UC/C2 liên quan được liên kết trong RTM của SRS. Chi tiết Story chỉ duy trì ở file riêng để tránh hai danh sách khác nhau.
+Giữ include kiểm tra đầu vào của các module; các quan hệ nhập file/điều chỉnh kế hoạch đầy đủ thuộc phạm vi tương ứng. Không dùng include để biểu diễn mọi mũi tên trạng thái hoặc phụ thuộc dữ liệu. Story và bảng kiểm INVEST được quản lý tại [User-Stories.md](User-Stories.md#invest); dấu kiểm là đánh giá cách viết, không là kết quả triển khai.
 
 <a id="nghiem-thu"></a>
 
-## 9 Tiêu chí nghiệm thu
+## 9. Tiêu chí nghiệm thu
 
-### 9.1 Điều kiện nghiệm thu theo giai đoạn
+### 9.1 Phạm vi cần chạy
 
-| Phần nghiệm thu | Bằng chứng cần có |
-| --- | --- |
-| Nền tảng nhập tay | Bác sĩ tạo/chọn đúng hồ sơ/lượt, nhập–lưu–mở lại theo mẫu; phân biệt NULL; kiểm tra quyền Admin/Bác sĩ, nguồn/thời điểm và phiên bản. |
-| Nhập file | Có tệp mẫu đúng/sai/thiếu/xung đột, đích rõ; xem trước chưa ghi, xác nhận đúng phần; thử lại và nhập lại sau sửa đích không trùng/ghi đè ngầm. |
-| Quản trị và dữ liệu | Admin chỉnh mẫu/cấu hình theo quyền, lượt cũ giữ bản; tra được nhật ký; sao lưu và khôi phục thử có kết quả đối chiếu. |
-| AI và kế hoạch | Có hợp đồng đầu vào/đầu ra, nguồn/phiên bản, điều kiện áp dụng và bộ ca được chuyên môn rà soát; lỗi/thiếu không thành nhãn an toàn; quyết định bác sĩ được lưu đúng bản. |
-| Bệnh nhân | Có tài khoản liên kết xác minh, nội dung công bố đúng người và hiệu lực; lịch/nhắc không trùng, không dùng bản cũ hoặc tự ghi đã uống. |
+1. Ba tài khoản đăng nhập đúng quyền; tài khoản khóa/phiên không hợp lệ bị chặn cả khi gọi API trực tiếp.
+2. NVYT tạo hồ sơ, mở lượt, lưu tiếp nhận, gửi hàng chờ và rút khi chưa được nhận; trường thiếu/lỗi được chỉ rõ.
+3. Bác sĩ nhận lượt, nhiều bác sĩ nhận đồng thời chỉ một người thành công; bác sĩ khác không sửa ngoài quyền.
+4. Nhập tay theo nhóm, giữ giá trị thiếu/Chưa rõ/0/false, nhiều thuốc/dị ứng/xét nghiệm, đúng đơn vị và thời điểm.
+5. Xem lại/xác nhận đúng điều kiện; dữ liệu confirmed không sửa trực tiếp; bản điều chỉnh có lý do và giữ lịch sử.
+6. Phát hành mẫu mới không đổi lượt cũ; bản published/đã dùng không sửa trực tiếp.
+7. M1–M4 chạy kịch bản mô phỏng, giữ lịch sử và xử lý stale; quyết định/phản hồi và xác nhận M4 được kiểm soát.
+8. Xác nhận lượt không bị đồng nhất với hoàn tất bốn module; finish workflow có điều kiện riêng.
+9. Quản trị tài khoản, trạng thái hồ sơ/yêu cầu, quyền và nhật ký đúng phạm vi; khả năng màn hình cần kiểm tra riêng.
+10. Cài mới/khôi phục thử và NFR được nghiệm thu bằng bằng chứng trên môi trường riêng.
 
-Một chức năng chỉ được ghi đạt khi các yêu cầu trong phạm vi đã chốt có kết quả kiểm tra và các lỗi chặn liên quan đã được xử lý. Chức năng chưa đến giai đoạn không bị mô tả như đã chạy. Điều kiện chuyên môn chưa chốt phải được ghi rõ và không nghiệm thu phần phụ thuộc như đã hoàn tất.
+### 9.2 BDD và kết quả
 
-### 9.2 Kịch bản BDD dự kiến
-
-Bộ **50 Scenario Gherkin BDD** được trình bày tại [Kịch bản BDD](User-Stories.md#bdd), có mã BDD và tag Story. Giữ nguyên BDD01–BDD45; BDD46–BDD50 bổ sung tiêu chí trực tiếp cho đăng ký, đăng nhập và cập nhật/quản lý tài khoản đã thuộc phạm vi yêu cầu.
-
-Các Scenario là tiêu chí hành vi dự kiến, chưa được ghi nhận là đã chạy đạt. Khi hiện thực bộ thử, bổ sung dữ liệu cụ thể, step definitions và kết quả thực thi; không dùng số Scenario để khẳng định đã phủ mọi ngoại lệ hoặc đạt NFR. Mỗi Story có đường dẫn tới các tiêu chí tại [bảng Story và BDD](User-Stories.md#story-bdd).
+Xem toàn bộ [65 BDD](User-Stories.md#bdd). Các ca trọng tâm: [BDD51](User-Stories.md#bdd51) gửi chờ, [BDD55](User-Stories.md#bdd55) nhận đồng thời, [BDD57](User-Stories.md#bdd57) bản sửa, [BDD61](User-Stories.md#bdd61) xác nhận không cần đủ bốn module, [BDD64](User-Stories.md#bdd64) mẫu bất biến và [BDD65](User-Stories.md#bdd65) kết quả lỗi thời. Chưa có kết quả chạy lại các ca này trong lần sửa tài liệu.
 
 <a id="truy-vet"></a>
 
-## 10 Ma trận truy vết yêu cầu
+## 10. Ma trận truy vết yêu cầu
 
-### 10.1 Truy vết yêu cầu chức năng
+Bản đầy đủ tại [RTM.md](RTM.md) liên kết 54 FR và 13 NFR tới Story, Use Case, bảng/cột, API, BDD và mã test liên quan. Dòng mở rộng ghi chưa có schema/API được chọn; không bịa endpoint hoặc coi thiết kế dự kiến là đã chạy.
 
-Mỗi dòng liên kết FR với ca sử dụng, mục tiêu người dùng, Scenario dự kiến và Container C2 liên quan. UC6.07 được liên kết với FR41 trong phạm vi danh mục/lựa chọn dùng chung của mẫu; không tự thêm chức năng quản trị tri thức y khoa hoặc một cơ sở tương tác thuốc đã kiểm định.
+Ví dụ: FR04 → US-004 → UC1.07/UC1.12 → patient/visit/form_version/visit_revision → API mở/xác nhận lượt; FR49 → US-039 → UC1.15 → visit.assigned_doctor_id/status → POST /visits/{visitId}/claim; FR43 → US-030 → UC6.08 → form_version/form_field/visit.form_version_id → phát hành biểu mẫu.
 
-Ký hiệu: WEB giao diện web; API Backend; DB PostgreSQL; FILE kho tệp; APP app bệnh nhân; WORKER công việc theo lịch. Các mã chỉ nơi hiện thực dự kiến, không chứng minh đang có đủ thành phần chạy. RTM này là liên kết thiết kế, chưa có cột kết quả kiểm thử.
-
-| FR | Use Case | User Story | BDD dự kiến | C2 |
-| --- | --- | --- | --- | --- |
-| FR01 | UC1.01, UC1.02, UC1.03 | US-001 | BDD01, BDD40 | WEB, API, DB |
-| FR02 | UC1.04 | US-002 | BDD14, BDD20 | WEB, API, DB, APP |
-| FR03 | UC1.05, UC1.06 | US-003, US-023 | BDD10, BDD39 | WEB, API, DB |
-| FR04 | UC1.07, UC1.12 | US-004 | BDD17 | WEB, API, DB |
-| FR05 | UC1.08 | US-005 | BDD02, BDD08, BDD09, BDD43 | WEB, API, DB |
-| FR06 | UC1.09, UC1.10 | US-006 | BDD18, BDD21 | WEB, API, DB |
-| FR07 | UC1.11 | US-007 | BDD18 | WEB, API, DB |
-| FR08 | UC2.01 | US-008 | BDD15 | WEB, API, DB, FILE |
-| FR09 | UC2.02, UC2.11 | US-008, US-031 | BDD03, BDD36 | WEB, API, DB |
-| FR10 | UC2.03 | US-008 | BDD04, BDD15 | WEB, API, DB |
-| FR11 | UC2.04 | US-008 | BDD16 | API, DB |
-| FR12 | UC2.05 | US-036 | BDD05, BDD06, BDD09 | API, DB |
-| FR13 | UC2.01 | US-036 | BDD03, BDD04, BDD06, BDD41 | WEB, API, DB |
-| FR14 | UC2.07, UC2.12 | US-009 | BDD05, BDD34, BDD44 | WEB, API, DB |
-| FR15 | UC2.09 | US-011 | BDD05, BDD06, BDD41 | WEB, API, DB |
-| FR16 | UC3.05 | US-012 | BDD12, BDD38 | API, DB |
-| FR17 | UC3.01 | US-012 | BDD12, BDD38 | WEB, API, DB |
-| FR18 | UC3.02 | US-013 | BDD21 | WEB, API, DB |
-| FR19 | UC3.08 | US-016 | BDD24 | WEB, API, DB |
-| FR20 | UC3.03 | US-014 | BDD22 | WEB, API, DB |
-| FR21 | UC3.03 | US-014 | BDD22, BDD26 | WEB, API, DB |
-| FR22 | UC3.04 | US-015 | BDD23 | WEB, API, DB |
-| FR23 | UC3.06 | US-015 | BDD23 | WEB, API, DB |
-| FR24 | UC3.01, UC3.02, UC3.03, UC3.04, UC3.05 | US-016 | BDD22, BDD24 | API, DB |
-| FR25 | UC3.06, UC3.07 | US-016 | BDD24, BDD38, BDD45 | WEB, API, DB |
-| FR26 | UC3.05, UC3.06 | US-016 | BDD12 | WEB, API, DB |
-| FR27 | UC4.01 | US-017 | BDD25 | WEB, API, DB |
-| FR28 | UC4.02 | US-017 | BDD25 | WEB, API, DB |
-| FR29 | UC4.03, UC4.06 | US-019, US-018 | BDD13, BDD26, BDD41, BDD42 | WEB, API, DB |
-| FR30 | UC4.04, UC3.04 | US-018 | BDD23, BDD26 | WEB, API, DB |
-| FR31 | UC4.05 | US-018 | BDD26 | WEB, API, DB |
-| FR32 | UC4.07, UC4.06 | US-020 | BDD13, BDD27, BDD42 | WEB, API, DB |
-| FR33 | UC4.08 | US-021 | BDD14, BDD28 | WEB, API, DB, APP |
-| FR34 | UC4.09 | US-022 | BDD14, BDD29 | WEB, API, DB, APP |
-| FR35 | UC5.01, UC5.02 | US-023 | BDD10, BDD39 | APP, API, DB |
-| FR36 | UC5.03 | US-024 | BDD14, BDD20 | APP, API, DB |
-| FR37 | UC5.04 | US-025 | BDD30 | APP, API, DB, WORKER |
-| FR38 | UC5.05 | US-025 | BDD31 | APP, API, DB, WORKER |
-| FR39 | UC5.06 | US-025 | BDD32 | APP, API, DB, WORKER |
-| FR40 | UC6.01, UC6.02, UC6.03, UC6.05 | US-027, US-026, US-029 | BDD19, BDD20, BDD46, BDD47, BDD48, BDD49, BDD50 | WEB, API, DB, APP |
-| FR41 | UC6.08, UC6.07 | US-030, US-031 | BDD08, BDD35 | WEB, API, DB |
-| FR42 | UC6.06 | US-029 | BDD08, BDD37, BDD43, BDD45 | WEB, API, DB |
-| FR43 | UC6.08 | US-030 | BDD07, BDD35 | WEB, API, DB |
-| FR44 | UC6.12 | US-035 | BDD11 | WEB, API, DB, FILE |
-| FR45 | UC6.09 | US-033 | BDD34 | WEB, API, DB |
-| FR46 | UC6.04 | US-028 | BDD33 | WEB, API, DB, APP |
-
-### 10.2 Truy vết yêu cầu phi chức năng
-
-| NFR | BDD liên quan | Cách kiểm tra bổ sung |
-| --- | --- | --- |
-| NFR01 | BDD08, BDD14, BDD19, BDD20, BDD37, BDD43, BDD45 | Kiểm thử vai trò, phạm vi hồ sơ và truy cập API trực tiếp. |
-| NFR02 | BDD08, BDD14, BDD19, BDD34 | Kiểm tra truyền/lưu/log, bí mật và dữ liệu ngoài quyền trong môi trường thử xác định. |
-| NFR03 | BDD02, BDD03, BDD09, BDD13, BDD41 | Kiểm thử lưu lỗi, xác nhận bản cũ và sửa đồng thời. |
-| NFR04 | BDD05, BDD06, BDD30, BDD31, BDD32 | Kiểm thử thao tác thử lại, lần nhập mới và chống trùng nhắc. |
-| NFR05 | BDD07, BDD18, BDD24, BDD34, BDD36 | Đối chiếu nguồn, thời điểm, phiên bản mẫu và nhật ký. |
-| NFR06 | BDD12, BDD21, BDD22, BDD23, BDD25 | Ca thiếu dữ liệu/lỗi, giới hạn gợi ý và quyền quyết định của bác sĩ. |
-| NFR07 | BDD24, BDD25, BDD38 | Bộ ca chuyên môn, nguồn/phiên bản và kiểm soát phiên bản được phép. |
-| NFR08 |  | Đo phản hồi và lỗi của lưu/tra cứu/nhập file; ghi cấu hình, cỡ file, số bản ghi, tải và ngưỡng đã thống nhất trước nghiệm thu. |
-| NFR09 | BDD11 | Khôi phục thử riêng; đối chiếu bệnh án, mẫu, quyền, tệp và tính đầy đủ. |
-| NFR10 |  | Rà UI tiếng Việt, nhận diện người/lượt, cuộn bàn phím/chuột, phóng to 200% và cảnh báo có chữ. |
-| NFR11 |  | Chạy luồng nền tảng trên Chrome và Edge, ghi phiên bản; bộ thử app bổ sung khi triển khai. |
-| NFR12 | BDD03, BDD15, BDD16, BDD36 | Kiểm tra hợp đồng file, phiên bản ánh xạ, đơn vị và trường thiếu. |
-| NFR13 |  | Thử cài lại từ hướng dẫn; ghi phiên bản mã, dữ liệu, cấu hình, yêu cầu và bằng chứng. |
+Độ phủ truy vết, mức triển khai và tỷ lệ kiểm thử đạt được báo riêng. Có liên kết đầy đủ không chứng minh 100% chức năng đã hoàn thiện.
 
 <a id="van-de-mo"></a>
 
-## 11 Vấn đề còn mở và kiểm soát thay đổi
+## 11. Giới hạn và kiểm soát thay đổi
 
-### 11.1 Danh mục vấn đề còn mở
+### 11.1 Việc chưa được kết luận
 
-Các mục SRS-O dùng riêng cho bản SRS, không thay mã câu hỏi cũ của dự án. Việc để mở một điều kiện không cho phép bỏ kiểm tra; phần phụ thuộc phải được chốt trước khi triển khai/nghiệm thu tương ứng. Có thể tiếp tục công việc không phụ thuộc trong khi chờ dữ liệu hoặc chuyên môn.
+- Chưa chạy lại PostgreSQL/web/E2E/UI/đồng thời trong lần cập nhật tài liệu; trạng thái thực thi xem RTM.
+- Quy tắc mock và giao diện demo không chứng minh độ chính xác, an toàn hoặc hiệu quả AI lâm sàng. Nhóm chuyên môn/AI xác nhận nguồn, dữ liệu bắt buộc, cách biểu diễn và điều kiện module trước tích hợp thực tế.
+- CRUD mọi loại trường/danh mục, y lệnh độc lập, kế hoạch đầy đủ, nhập file, bệnh nhân/lịch hẹn/nhắc và API sao lưu chưa được coi hoàn thiện.
+- API phân quyền có trong hợp đồng; không suy màn hình phân quyền đã sẵn sàng nếu chưa thử.
+- Migration từ demo/CSDL cũ, số liệu hiệu năng và thử khôi phục cần công việc/bằng chứng riêng.
+- Sơ đồ/report Word và tài liệu thiết kế ngoài bộ được cập nhật phải được đối chiếu sau; không dùng bản thiết kế trước như bằng chứng hiện thực.
 
-| Mã | Nội dung cần chốt | Thời điểm cần | Phụ thuộc |
-| --- | --- | --- | --- |
-| SRS-O01 | Tập hành chính tối thiểu, kiểm trùng, liên kết mã nguồn và xác minh tài khoản bệnh nhân. | Trước nghiệm thu tạo/liên kết hồ sơ; phần tài khoản bệnh nhân theo giai đoạn. | FR01–FR02, FR09 |
-| SRS-O02 | Chuyển trạng thái, điều kiện hoàn tất lượt và cách sửa dữ liệu sau hoàn tất. | Trước nghiệm thu quản lý lượt. | FR04, FR07 |
-| SRS-O03 | Đặc tả file, cột/mã hồ sơ/lượt, quy tắc đơn vị/ngày giờ, cấu hình, dung lượng và dữ liệu thử. | Trước nghiệm thu nhập file. | FR08–FR15 |
-| SRS-O04 | Kiểu/lựa chọn/NULL, đơn vị và trường bắt buộc theo thao tác; phiên bản mẫu và danh mục. | Theo gói biểu mẫu trước nghiệm thu dữ liệu tương ứng. | FR05–FR06, FR41, FR43 |
-| SRS-O05 | Đối tượng và đầu vào/đầu ra từng module, phụ thuộc giữa các đầu ra; xử lý thiếu và thời điểm kết quả. | Trước hiện thực/kiểm chứng từng module. | FR16–FR26 |
-| SRS-O06 | Nguồn, phiên bản, quy tắc/thuật toán, dữ liệu và bộ ca kỳ vọng được chuyên môn rà soát; điều kiện bật dự báo. | Trước nghiệm thu hỗ trợ chuyên môn. | FR17–FR26, NFR06–NFR07 |
-| SRS-O07 | Điều kiện xác nhận/hiệu lực và điều chỉnh kế hoạch; phạm vi công bố, thay thế/thu hồi, quyền bệnh nhân. | Trước nghiệm thu nhóm 4 và phần xem kết quả. | FR27–FR36 |
-| SRS-O08 | Cấu hình tải, dữ liệu, cách đo và ngưỡng thời gian/tỷ lệ lỗi chấp nhận. | Trước nghiệm thu hiệu năng. | NFR08 |
-| SRS-O09 | Phạm vi bản sao, nơi/thời gian lưu, độ mất dữ liệu/thời gian khôi phục cho phép và phép đối chiếu. | Trước nghiệm thu sao lưu/khôi phục. | FR44, NFR09 |
-| SRS-O10 | Chính sách lịch, sức chứa/xác nhận, sự kiện/kênh nhắc và cách chứng minh trạng thái gửi khi app đóng. | Trước nghiệm thu lịch/nhắc theo giai đoạn. | FR03, FR35, FR37–FR39 |
-| SRS-O11 | Ma trận phạm vi hồ sơ, vòng đời phiên, chính sách xác thực/khôi phục và bảo vệ file/log/dữ liệu thật. | Theo chức năng được nghiệm thu; trước dùng dữ liệu thật. | FR40, FR42, FR45–FR46, NFR01–NFR02 |
+### 11.2 Quy tắc cập nhật
 
-### 11.2 Quản lý thay đổi và phiên bản
-
-Khi có yêu cầu mới, ghi vấn đề/đề xuất và lý do; xác định FR/NFR/UC/US/BDD, dữ liệu, quyền, sơ đồ và kiểm tra bị ảnh hưởng. Trưởng nhóm trao đổi với giảng viên hoặc chuyên môn khi cần rồi chốt phạm vi thay đổi. Sau khi chốt, cập nhật cùng phiên bản các tài liệu liên quan và giữ lịch sử; không ghi đè quyết định cũ hoặc tự thay nguồn chuyên môn.
-
-Bằng chứng kiểm thử ghi phiên bản mã, cấu hình, dữ liệu, ngày chạy, kết quả và lỗi. SRS 1.0 và đặc tả Use Case 0.4 dùng cùng danh mục 54 ca; bản đặc tả đi kèm và thư mục architecture giữ cùng SRS để các liên kết hoạt động. Cập nhật tài liệu không tự chứng minh web đã thay đổi hoặc được bệnh viện chấp thuận.
+Giữ mã FR/UC/US/BDD khi mục tiêu còn giữ; cấp mã mới cho luồng mới. Mỗi thay đổi phạm vi phải đồng bộ SRS, Use Case, Story/BDD, RTM và thiết kế/kiểm thử liên quan. Yêu cầu còn thiếu trong code phải ghi là khoảng trống, không sửa thành điều đã có chỉ để đạt tỷ lệ.
 
 <a id="tham-chieu"></a>
 
-## 12 Tài liệu tham chiếu và phụ lục
+## 12. Tài liệu tham chiếu và phụ lục
 
-### 12.1 Nguồn sản phẩm
+### 12.1 Nguồn đầu vào chuyên môn
 
-| Mã | Tài liệu | Cách sử dụng |
+| Mã | Tài liệu do nhóm cung cấp | Vai trò |
 | --- | --- | --- |
-| TL01 | 01.Suy tim_Huong_dan_ chẩn đoán và điều trị | Hướng dẫn chuyên môn chung; bản DOCX cập nhật đã đối chiếu với PDF được cung cấp. Không tự coi tài liệu có trong dự án là đã xác nhận phiên bản triển khai tại viện. Nền chuyên môn, quy tắc và bộ ca khi được rà soát. |
-| TL02 | Quy trình chẩn đoán và điều trị bệnh SUY TIM Ở NGƯỜI CAO TUỔI_BỆNH VIỆN HỮU NGHỊ | Nguồn về suy tim và đánh giá lão khoa do trưởng nhóm cung cấp; trạng thái SOP vận hành chính thức còn cần xác nhận. Đối tượng/điều kiện lão khoa, không giới hạn toàn hệ thống theo tuổi. |
-| TL03 | SUY TIM (2).docx | Mô tả đầu vào/đầu ra Diagnosis, Lab/Test, Treatment, MedSafety. Định hướng hợp đồng module; chưa đủ để xác nhận mô hình/thuật toán đã kiểm định. |
-| TL04 | Schema_Toi_Thieu_AI_CDSS_5_Mat_Benh (1).docx | Schema lõi và phần suy tim trong bộ năm bệnh. Tham khảo liên kết/kiểu dữ liệu; không mở rộng đồ án thành năm bệnh. |
-| TL05 | bang_bien_bac_si_ai_cdss_5_mat_benh (1).xlsx | Bảng biến và nội dung hỗ trợ chuyên môn/hiển thị. Ngưỡng, liều và cơ chế khóa phải được rà soát, không tự biến thành quy tắc đã duyệt. |
-| TL06 | DATA_DICTIONARY_SUY_TIM_AI_CDSS- sửa (2).xlsx | Từ điển trường, lựa chọn, nguồn và chiều dữ liệu được cập nhật trong dự án. Căn cứ biểu mẫu/ánh xạ; điều kiện bắt buộc và khả năng từng trường phải đối chiếu khi triển khai. |
-| TK01 | Phân cấp chức năng 28/10, DFD, bộ ảnh Use Case do trưởng nhóm cung cấp, C1/C2 31/10 | Giữ sáu nhóm chức năng, nguồn dữ liệu qua file và kế hoạch theo giai đoạn. |
-| TK02 | Đặc tả Use Case đầy đủ v0.4 ngày 31/10 | 54 bảng sáu trường theo bộ ảnh; mã ca đã gộp có liên kết chuyển tiếp. |
-| TK03 | Report (6) do trưởng nhóm gửi ngày 31/10/2026 | Nguồn rà soát report; phần Use Case trong SRS được đồng bộ theo bộ bảy ảnh trưởng nhóm chọn và đặc tả v0.4. |
-| TK04 | C1 và C2 v0.1 được trưởng nhóm thống nhất ngày 31/10/2026 | Mục 12.4–12.5 dẫn đến sơ đồ kiến trúc áp dụng cho bản nộp. |
+| TL01 | 01.Suy tim — Hướng dẫn chẩn đoán và điều trị | Nền chuyên môn suy tim; quy tắc triển khai cần rà phiên bản và xác nhận phù hợp. |
+| TL02 | Quy trình chẩn đoán và điều trị suy tim ở người cao tuổi — Bệnh viện Hữu Nghị | Luồng chuyên môn và đánh giá lão khoa; không tự thêm thang chưa được nhóm chốt. |
+| TL03 | SUY TIM | Mô tả đầu vào/đầu ra bốn module; không chứng minh mô hình đã được kiểm định. |
+| TL04 | Schema tối thiểu AI-CDSS 5 mặt bệnh | Tham khảo cấu trúc, chỉ chọn phần suy tim cho sản phẩm. |
+| TL05 | Bảng biến bác sĩ AI-CDSS 5 mặt bệnh | Tham khảo biến/hiển thị; không tự lấy mọi đầu ra AI làm trường bắt buộc nhập. |
+| TL06 | DATA_DICTIONARY_SUY_TIM_AI_CDSS — bản sửa do nhóm cung cấp | Từ điển dữ liệu, kiểu/đơn vị/lựa chọn và nguồn; phiên bản biểu mẫu triển khai phải truy vết riêng. |
 
-### 12.2 Tài liệu phương pháp và quan hệ phụ lục
+Tệp dữ liệu lượt khám mẫu và hai quy trình nhóm đã cung cấp là tài liệu đối chiếu bổ sung. Lần sửa này tập trung đồng bộ nghiệp vụ và truy vết với mã nguồn; chưa tuyên bố đã mở lại/kiểm tra từng dòng của tất cả nguồn lâm sàng hoặc xác nhận lại toàn bộ trường.
 
-Sơ đồ C4, ERD và luồng xử lý được lưu tại [Kiến trúc và sơ đồ](architecture/architecture.md).
+### 12.2 Phương pháp và nguồn kỹ thuật
 
-Cấu trúc tài liệu tham khảo [bài giảng môn học về yêu cầu và thiết kế hệ thống](https://fossbk-spec.github.io/ktpmud-book/ch02_yeu_cau_thiet_ke_c4), tổ chức phần giới thiệu, mô tả tổng quan và yêu cầu cụ thể, kèm kiểm chứng/truy vết. Các nội dung của ví dụ đề tài khác trong bài giảng không được dùng làm yêu cầu của sản phẩm suy tim.
+[Bài giảng môn học — yêu cầu và thiết kế C4](https://fossbk-spec.github.io/ktpmud-book/ch02_yeu_cau_thiet_ke_c4) là nguồn phương pháp. Yêu cầu của đề tài khác trong ví dụ không tự là yêu cầu HFCARE.
 
-[Đặc tả Use Case đầy đủ v0.4](<Đặc tả usecase đầy đủ.md>) trình bày luồng của 54 ca. SRS giữ yêu cầu, dữ liệu, quy tắc và RTM. Phân cấp biểu diễn nhóm chức năng, DFD biểu diễn luồng dữ liệu, C1/C2 biểu diễn cấu trúc; các sơ đồ bổ trợ nhau.
+[README cài đặt](../../../README.md) · [DDL](../../../src/database/init.sql) · [OpenAPI](../../../src/api/openapi.yaml) · [Mã backend](../../../src/src/mvp/) · [Kiểm thử E2E](../../../src/tests/test_mvp_e2e.py)
 
 ### 12.3 Tài liệu đi kèm
 
-[User Story và BDD](User-Stories.md) · [Ma trận truy vết](RTM.md) · [Thiết kế dữ liệu](thiet-ke-du-lieu.md) · [Thiết kế luồng](thiet-ke-UML.md)
+[Đặc tả Use Case](<Đặc tả usecase đầy đủ.md>) · [User Story, INVEST và BDD](User-Stories.md) · [RTM](RTM.md) · [Kiến trúc hiện tại](architecture/architecture.md)
 
 <a id="kien-truc-c1"></a>
 
-### 12.4 C1 Ngữ cảnh hệ thống
+### 12.4 C1 — Ngữ cảnh
 
-HFCARE phục vụ nhân viên y tế tiếp nhận, bác sĩ xử lý lượt khám và quản trị viên quản lý tài khoản, quyền và biểu mẫu. [Sơ đồ C1](architecture/architecture.md#c1-ngữ-cảnh-hệ-thống)
+Ba người dùng nội bộ là NVYT, bác sĩ và Admin tương tác với HFCARE theo quyền. Tác nhân/nguồn ngoài chỉ thuộc tích hợp mở rộng. [C1 hiện tại](architecture/architecture.md#c1-ngữ-cảnh-hệ-thống).
 
 <a id="kien-truc-c2"></a>
 
-### 12.5 C2 Các ứng dụng và kho dữ liệu
+### 12.5 C2 — Container
 
-Web gọi FastAPI qua HTTP/JSON. FastAPI xử lý quyền, lượt khám, biểu mẫu và quy tắc hỗ trợ mô phỏng, rồi lưu trạng thái trong PostgreSQL. [Sơ đồ C2](architecture/architecture.md#c2-container)
+Web SPA gọi API FastAPI; API kiểm tra quyền và nghiệp vụ, dùng PostgreSQL, chạy quy tắc mô phỏng trong backend. Chưa mặc định có app bệnh nhân hoặc worker nhắc. [C2 hiện tại](architecture/architecture.md#c2-container).
+
+**Lịch sử:** Nội dung 1.0 — thiết kế trước. Nội dung 1.1 — 01/12/2026: đồng bộ 54 FR, 62 UC, 41 Story và 65 BDD với ba vai trò, hàng chờ, mô phỏng và phạm vi mở rộng.
