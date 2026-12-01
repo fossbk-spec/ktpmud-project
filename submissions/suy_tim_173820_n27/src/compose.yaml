@@ -38,5 +38,6 @@ services:
       - ./database/migrations/011_v2_runtime_grants.sql:/docker-entrypoint-initdb.d/011.sql:ro
       - ./database/migrations/012_record_and_password_requests.sql:/docker-entrypoint-initdb.d/012.sql:ro
       - ./database/migrations/013_role_permissions_and_workflow.sql:/docker-entrypoint-initdb.d/013.sql:ro
+      - ./database/migrations/014_form_v2_revisions.sql:/docker-entrypoint-initdb.d/014.sql:ro
 volumes:
   hf_data:

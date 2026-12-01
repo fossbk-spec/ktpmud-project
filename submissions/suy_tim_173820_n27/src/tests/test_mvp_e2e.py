@@ -599,6 +599,7 @@ def test_tc06_form_publish_keeps_existing_visit_bound(
     draft_body = {"basedOnVersionId": baseline["id"], "changeNote": "Synthetic draft"}
     draft = _expect(client.post(versions, headers=admin_headers, json=draft_body), 201)
     assert draft["status"] == "draft"
+    assert draft["versionLabel"] == "v2.1"
     assert client.post(versions, headers=admin_headers, json=draft_body).status_code == 409
     draft_path = f"/api/v1/admin/form-versions/{draft['id']}"
     sections = _expect(client.get(draft_path, headers=admin_headers))["sections"]
@@ -619,27 +620,27 @@ def test_tc06_form_publish_keeps_existing_visit_bound(
         json={"changeNote": "Synthetic publication"},
     ))
     assert published["status"] == "published"
+    assert published["versionLabel"] == draft["versionLabel"]
     assert _expect(client.get(old_path, headers=admin_headers))["formVersion"]["status"] == "retired"
     assert _visit_detail(client, nurse, first["id"])["visit"]["formVersionId"] == baseline["id"]
 
     second = _create_visit(client, nurse, patient["id"], "2026-11-21T18:00:00Z")
     assert second["formVersionId"] == published["id"]
-    # The current publish endpoint creates a successor with the legacy BP storage model.
-    # Submit the recorded sitting measurement through the API for that form version.
     intake_values = [
-        {"fieldCode": code, "valueNum": INTAKE_VITALS[code]}
-        for code in ("chieu_cao_cm", "can_nang_kg", "mach")
+        {"fieldCode": code, "valueNum": value} for code, value in INTAKE_VITALS.items()
     ]
-    _expect(_draft(
-        client, nurse, second, values=intake_values,
-        orthostaticBp=[{
-            "position": "sitting", "systolic": 120, "diastolic": 80,
-            "heartRate": 75, "measuredAt": "2026-11-21T18:01:00Z",
-        }],
-    ))
+    intake_values.append({"fieldCode": "ha_tam_thu_dung", "valueNum": 112})
+    _expect(_draft(client, nurse, second, values=intake_values))
+    detail = _visit_detail(client, nurse, second["id"])
+    assert detail["visit"]["formVersionLabel"] == "v2.1"
+    values = {item["fieldCode"]: item["valueNum"] for item in detail["values"]}
+    assert values["huyet_ap_tam_thu"] == 120
+    assert values["huyet_ap_tam_truong"] == 80
+    assert values["ha_tam_thu_dung"] == 112
     second_path = f"/api/v1/visits/{second['id']}"
     _expect(client.post(f"{second_path}/submit", headers=_auth_headers(nurse)))
     second = _expect(client.post(f"{second_path}/claim", headers=_auth_headers(doctor)))
+    _expect(client.get(f"{second_path}/workflow", headers=_auth_headers(doctor)))
     refused = client.post(
         f"/api/v1/visits/{second['id']}/confirm", headers=_auth_headers(doctor, second["rowVersion"]),
         json={"confirmNote": "Synthetic visit with a missing required field"},
@@ -647,6 +648,24 @@ def test_tc06_form_publish_keeps_existing_visit_bound(
     problem = _expect(refused, 422)
     assert problem["code"] == "TIER3_CONFIRM_REQUIREMENTS_UNMET"
     assert any(item["fieldCode"] == required_code for item in problem["errors"])
+
+    answered = _expect(_draft(
+        client, doctor, second, values=[{"fieldCode": required_code, "valueBool": False}],
+    ))["visit"]
+    _expect(client.post(
+        f"{second_path}/confirm", headers=_auth_headers(doctor, answered["rowVersion"]),
+        json={"confirmNote": "Synthetic confirmation on form v2.1"},
+    ))
+    export = _expect(client.get(
+        f"{second_path}/ai-input/hf/2.0",
+        headers=_auth_headers(doctor), params={"diagnostic": True},
+    ))
+    assert export["contractVersion"] == "hf-ai-input/2.0"
+
+    next_draft = _expect(client.post(
+        versions, headers=admin_headers, json={"basedOnVersionId": published["id"]},
+    ), 201)
+    assert next_draft["versionLabel"] == "v2.2"
 
 
 def test_tc07_refresh_and_visit_persist_across_app_restart(temp_pg_dsn: str) -> None:
