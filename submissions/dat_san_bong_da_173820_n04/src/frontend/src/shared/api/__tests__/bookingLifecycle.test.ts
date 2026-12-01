@@ -319,6 +319,19 @@ describe("Booking Lifecycle via localMockAdapter", () => {
       ),
     );
 
+    // Client receives DEPOSIT_CONFIRMED notification
+    const clientNotifs = await localMockAdapter(
+      makeConfig("GET", "/notifications", undefined, clientToken),
+    );
+    expect(
+      clientNotifs.data.content.some(
+        (n: { type: string; targetType: string; targetId: string }) =>
+          n.type === "DEPOSIT_CONFIRMED" &&
+          n.targetType === "BOOKING" &&
+          n.targetId === String(bookingId),
+      ),
+    ).toBe(true);
+
     // 3. Owner settles invoice with add-on service (serviceId 1 = 30,000đ x 2 = 60,000đ) -> COMPLETED
     const settleRes = await localMockAdapter(
       makeConfig(

@@ -58,12 +58,12 @@ export function BookingConfirmModal({
       />
 
       {/* ── sheet / card ── */}
-      <div className="relative z-10 w-full max-w-md rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl dark:bg-slate-900">
+      <div className="relative z-10 w-full max-w-md rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
         {/* header */}
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 dark:border-slate-700">
+        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
           <h2
             id="booking-confirm-title"
-            className="text-base font-semibold text-gray-900 dark:text-slate-100"
+            className="text-base font-semibold text-gray-900"
           >
             Xác nhận đặt sân
           </h2>
@@ -72,7 +72,7 @@ export function BookingConfirmModal({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Đóng modal"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50 dark:hover:bg-slate-800 dark:hover:text-slate-300"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50"
           >
             <X size={18} />
           </button>
@@ -81,19 +81,19 @@ export function BookingConfirmModal({
         {/* body */}
         <div className="space-y-4 px-5 py-5">
           {/* pitch + date info */}
-          <div className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3 space-y-2 dark:border-slate-700 dark:bg-slate-800">
-            <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300">
+          <div className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3 space-y-2">
+            <div className="flex items-center gap-2 text-sm text-gray-700">
               <MapPin size={15} className="shrink-0 text-emerald-500" />
               <span className="font-medium">{pitchName}</span>
             </div>
-            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-slate-400">
+            <div className="flex items-center gap-2 text-sm text-gray-600">
               <CalendarDays size={15} className="shrink-0 text-indigo-400" />
               <span>{formatDate(bookingDate)}</span>
             </div>
           </div>
 
           {recurringSummary && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
               <Repeat size={15} className="shrink-0" />
               <span>{recurringSummary}</span>
             </div>
@@ -101,27 +101,27 @@ export function BookingConfirmModal({
 
           {/* slot list */}
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
               Khung giờ đã chọn ({slots.length})
             </p>
             <ul className="space-y-2">
               {slots.map((item, idx) => (
                 <li
                   key={`${item.slot.startTime}-${item.slot.endTime}-${idx}`}
-                  className="flex items-center justify-between rounded-lg border border-gray-100 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                  className="flex items-center justify-between rounded-lg border border-gray-100 bg-white px-3 py-2 text-sm"
                 >
-                  <div className="flex items-center gap-2 text-gray-700 dark:text-slate-300">
+                  <div className="flex items-center gap-2 text-gray-700">
                     <Clock size={14} className="shrink-0 text-indigo-400" />
                     <span className="font-medium">
                       {item.slot.startTime} – {item.slot.endTime}
                     </span>
                   </div>
                   {item.price != null && item.price > 0 ? (
-                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-xs font-semibold text-emerald-600">
                       {formatPrice(Number(item.price))}
                     </span>
                   ) : (
-                    <span className="text-xs text-gray-400 dark:text-slate-500">
+                    <span className="text-xs text-gray-400">
                       —
                     </span>
                   )}
@@ -131,12 +131,12 @@ export function BookingConfirmModal({
           </div>
 
           {/* total price */}
-          <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 dark:border-emerald-500/30 dark:bg-emerald-500/10">
-            <div className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-slate-300">
+          <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-gray-700">
               <Banknote size={16} className="shrink-0 text-emerald-500" />
               Tổng tiền
             </div>
-            <span className="text-base font-bold text-emerald-700 dark:text-emerald-400">
+            <span className="text-base font-bold text-emerald-700">
               {formatPrice(totalPrice)}
             </span>
           </div>
@@ -145,7 +145,7 @@ export function BookingConfirmModal({
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-400/30 dark:bg-rose-500/10 dark:text-rose-300"
+              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
             >
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <span className="whitespace-pre-line">{error}</span>
@@ -154,12 +154,12 @@ export function BookingConfirmModal({
         </div>
 
         {/* footer actions */}
-        <div className="flex gap-3 border-t border-gray-100 px-5 pb-5 pt-4 dark:border-slate-700">
+        <div className="flex gap-3 border-t border-gray-100 px-5 pb-5 pt-4">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="flex-1 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="flex-1 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Quay lại
           </button>

@@ -37,7 +37,8 @@ interface RegisterFormProps {
   onSubmit?: (payload: RegisterSubmitPayload) => Promise<void> | void;
 }
 
-const EMAIL_OR_PHONE_REGEX = /^(?:\+?\d[\d\s-]{7,}|[^\s@]+@[^\s@]+\.[^\s@]+)$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^\+?\d[\d\s-]{7,14}$/;
 
 export function RegisterForm({ onSubmit }: RegisterFormProps) {
   const navigate = useNavigate();
@@ -82,17 +83,21 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
     const nextErrors: RegisterFormErrors = {};
 
     const normalizedFullName = values.fullName.trim();
-    const normalizedEmailOrPhone = values.emailOrPhone.trim();
+    const normalizedEmail = values.emailOrPhone.trim();
+    const normalizedPhone = values.phone.trim();
 
     if (!normalizedFullName) {
       nextErrors.fullName = "Vui lòng nhập họ tên.";
     }
 
-    if (!normalizedEmailOrPhone) {
+    if (!normalizedEmail) {
       nextErrors.emailOrPhone = "Vui lòng nhập email hoặc số điện thoại.";
-    } else if (!EMAIL_OR_PHONE_REGEX.test(normalizedEmailOrPhone)) {
-      nextErrors.emailOrPhone =
-        "Định dạng email hoặc số điện thoại chưa hợp lệ.";
+    } else if (!EMAIL_REGEX.test(normalizedEmail)) {
+      nextErrors.emailOrPhone = "Định dạng email chưa hợp lệ.";
+    }
+
+    if (normalizedPhone && !PHONE_REGEX.test(normalizedPhone)) {
+      nextErrors.phone = "Định dạng số điện thoại chưa hợp lệ.";
     }
 
     if (!values.password) {

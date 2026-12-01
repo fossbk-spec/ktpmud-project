@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
   clearTokenFromStorage,
@@ -50,6 +50,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(createEmptyUser());
     console.log("Đã đăng xuất");
   }, []);
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      logout();
+    };
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () => {
+      window.removeEventListener("auth:unauthorized", handleUnauthorized);
+    };
+  }, [logout]);
 
   const checkAuth = useCallback(() => {
     const userFromStorage = getUserFromStorage();

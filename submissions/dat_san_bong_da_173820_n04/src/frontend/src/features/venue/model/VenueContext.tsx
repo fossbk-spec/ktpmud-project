@@ -9,6 +9,7 @@ export interface VenueContextValue {
   selectedVenueId: string;
   selectedVenue: Facility | null;
   setSelectedVenueId: (venueId: string) => void;
+  refreshFacilities: (selectVenueId?: string) => Promise<void>;
   isLoadingFacilities: boolean;
   facilityError: string | null;
 }

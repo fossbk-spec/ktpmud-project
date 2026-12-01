@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useVenueContext } from "../../hooks/useVenueContext";
 import { useVenueForm } from "../../hooks/useVenueForm";
 import { usePitchManagementForm } from "../../hooks/usePitchManagementForm";
+import { ALL_FACILITIES_ID } from "../../model/VenueContext";
 import { ServiceManagementPanel } from "./ServiceManagementPanel";
 import { getApiErrorMessage } from "../../../../shared/utils/apiError";
 import { Button } from "../../../../shared/components/Button";
@@ -14,9 +15,8 @@ import {
   deletePitch as deletePitchApi,
   createVenue,
   updateVenue,
-  getFields,
 } from "../../api/venueApi";
-import type { PitchDetailResponse, Facility } from "../../types/venue.types";
+import type { PitchDetailResponse } from "../../types/venue.types";
 import {
   pitchTypeToBackend,
   pitchTypeDisplayLabel,
@@ -26,11 +26,12 @@ const cardClass =
   "rounded-xl border border-green-600 bg-[#005e2e]/80 p-6 shadow-md backdrop-blur-sm";
 const labelClass = "text-sm font-medium text-green-100";
 const fieldClass =
-  "w-full rounded-lg border border-green-500 bg-[#29721d]/40 px-4 py-3 text-sm text-white outline-none transition placeholder:text-green-200 focus:border-transparent focus:ring-2 focus:ring-green-400";
+  "w-full rounded-lg border border-emerald-500/50 bg-[#0f4d2a] px-4 py-3 text-sm text-white outline-none transition placeholder:text-emerald-100/60 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400 [&>option]:bg-white [&>option]:text-slate-900";
 const errorTextClass = "text-sm text-red-300";
 
 export function PitchManagementTab() {
-  const { facilities, selectedVenueId, setSelectedVenueId } = useVenueContext();
+  const { facilities, selectedVenueId, setSelectedVenueId, refreshFacilities } =
+    useVenueContext();
   const [pitches, setPitches] = useState<PitchDetailResponse[]>([]);
   const [isLoadingPitches, setIsLoadingPitches] = useState(false);
 
@@ -44,7 +45,22 @@ export function PitchManagementTab() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
-  const currentVenue = facilities.find((f) => f.id === selectedVenueId) ?? null;
+  const isAllSelected = selectedVenueId === ALL_FACILITIES_ID || selectedVenueId === "all";
+  const effectiveVenueId = useMemo(() => {
+    if (!isAllSelected && selectedVenueId && Number.isFinite(Number(selectedVenueId)) && Number(selectedVenueId) > 0) {
+      return selectedVenueId;
+    }
+    return facilities[0]?.id ?? "";
+  }, [facilities, isAllSelected, selectedVenueId]);
+
+  const numericEffectiveVenueId = Number(effectiveVenueId);
+  const hasValidVenue =
+    Boolean(effectiveVenueId) &&
+    Number.isFinite(numericEffectiveVenueId) &&
+    numericEffectiveVenueId > 0;
+
+  const currentVenue =
+    facilities.find((f) => f.id === effectiveVenueId) ?? null;
 
   const existingVenueForForm = useMemo(() => {
     return currentVenue
@@ -82,16 +98,16 @@ export function PitchManagementTab() {
   }, []);
 
   useEffect(() => {
-    if (!selectedVenueId) {
+    if (!hasValidVenue) {
       setPitches([]);
       setPitchFormMode(null);
       setSelectedPitch(null);
       return;
     }
-    loadPitches(selectedVenueId);
+    void loadPitches(effectiveVenueId);
     setPitchFormMode(null);
     setSelectedPitch(null);
-  }, [selectedVenueId, loadPitches]);
+  }, [effectiveVenueId, hasValidVenue, loadPitches]);
 
   // ─── Venue submit ────────────────────────────────────────────────
   const onVenueSubmit = venueForm.handleSubmit(async (data) => {
@@ -111,31 +127,21 @@ export function PitchManagementTab() {
         formData.append("avatar", data.imageFile);
       }
 
+      let targetSelectId: string | undefined;
       if (venueFormMode === "CREATE") {
-        await createVenue(formData);
+        const created = await createVenue(formData);
+        if (created?.id) {
+          targetSelectId = String(created.id);
+        }
         setSavedMessage("Tạo khu sân thành công!");
       } else if (venueFormMode === "EDIT" && currentVenue) {
         await updateVenue(Number(currentVenue.id), formData);
+        targetSelectId = currentVenue.id;
         setSavedMessage("Cập nhật khu sân thành công!");
       }
 
       setVenueFormMode(null);
-
-      // Refresh danh sách venue — reload từ API
-      try {
-        const fields = await getFields();
-        const formatted: Facility[] = fields.map((f) => ({
-          id: String(f.id),
-          apiFacilityId: String(f.id),
-          name: f.name,
-          address: f.address || "",
-        }));
-        if (formatted.length > 0 && !selectedVenueId) {
-          setSelectedVenueId(formatted[0].id);
-        }
-      } catch {
-        // Không critical nếu refresh fail
-      }
+      await refreshFacilities(targetSelectId);
 
       setTimeout(() => setSavedMessage(null), 3000);
     } catch (error) {
@@ -147,6 +153,11 @@ export function PitchManagementTab() {
 
   // ─── Pitch submit ───────────────────────────────────────────────
   const onPitchSubmit = pitchForm.handleSubmit(async (data) => {
+    if (!hasValidVenue) {
+      setSubmitError("Vui lòng chọn 1 khu sân cụ thể trước khi thao tác sân con.");
+      return;
+    }
+
     try {
       setSubmitError(null);
       setIsSavingPitch(true);
@@ -163,7 +174,7 @@ export function PitchManagementTab() {
       };
 
       if (pitchFormMode === "CREATE") {
-        await createPitch(Number(selectedVenueId), payload);
+        await createPitch(numericEffectiveVenueId, payload);
         setSavedMessage("Thêm sân con thành công!");
       } else if (pitchFormMode === "EDIT" && selectedPitch) {
         await updatePitch(selectedPitch.id, payload);
@@ -172,7 +183,7 @@ export function PitchManagementTab() {
 
       setPitchFormMode(null);
       setSelectedPitch(null);
-      loadPitches(selectedVenueId);
+      await loadPitches(effectiveVenueId);
       setTimeout(() => setSavedMessage(null), 3000);
     } catch (error) {
       setSubmitError(getApiErrorMessage(error));
@@ -183,11 +194,14 @@ export function PitchManagementTab() {
 
   // ─── Delete pitch ───────────────────────────────────────────────
   const handleDeletePitch = async (pitchId: number) => {
+    if (!window.confirm("Bạn có chắc muốn xóa sân con này?")) {
+      return;
+    }
     try {
       setSubmitError(null);
       await deletePitchApi(pitchId);
       setSavedMessage("Xóa sân con thành công!");
-      loadPitches(selectedVenueId);
+      await loadPitches(effectiveVenueId);
       setTimeout(() => setSavedMessage(null), 3000);
     } catch (error) {
       setSubmitError(getApiErrorMessage(error));
@@ -197,36 +211,59 @@ export function PitchManagementTab() {
   // ─── RENDER ─────────────────────────────────────────────────────
   return (
     <div className="space-y-8">
-      <div className="space-y-3">
+      <div className="space-y-2">
         <h3 className="text-xl font-semibold text-white">Quản lý Sân Bóng</h3>
         <p className="text-sm text-green-200">
           Thiết lập khu sân, cấu hình sân con và giá từng ca theo mô hình vận hành SaaS.
         </p>
       </div>
 
+      {savedMessage ? (
+        <div className="rounded-xl border border-emerald-300/40 bg-emerald-500/20 px-4 py-3 text-sm font-medium text-emerald-100">
+          {savedMessage}
+        </div>
+      ) : null}
+
+      {submitError ? (
+        <div className="rounded-xl border border-red-400/50 bg-red-500/15 px-4 py-3 text-sm text-red-200">
+          {submitError}
+        </div>
+      ) : null}
+
       {/* ═══════════ SECTION 1: KHU SÂN (VENUE) ═══════════ */}
-      <section className={`${cardClass} space-y-6`}>
-        <div className="flex items-center justify-between">
-          <div className="space-y-2">
+      <section className={`${cardClass} space-y-5`}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
             <h4 className="text-lg font-semibold text-white">1. Thông tin Khu Sân</h4>
             <p className="text-sm text-green-200">
-              Chọn khu sân có sẵn hoặc tạo mới. Upload ảnh đại diện cho khu sân.
+              Chọn khu sân có sẵn hoặc tạo mới. Ảnh đại diện và mô tả được chỉnh trong hộp thoại riêng.
             </p>
           </div>
-          {venueFormMode === null && (
-            <button
-              type="button"
-              onClick={() => setVenueFormMode("CREATE")}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-all flex items-center gap-2"
-            >
-              <Plus className="h-4 w-4" />
-              Tạo khu sân mới
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              setSubmitError(null);
+              setVenueFormMode("CREATE");
+            }}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+          >
+            <Plus className="h-4 w-4" />
+            Tạo khu sân mới
+          </button>
         </div>
 
-        {/* Venue selector */}
-        {venueFormMode === null && (
+        {isAllSelected && hasValidVenue ? (
+          <div className="rounded-xl border border-amber-300/35 bg-amber-500/15 px-4 py-2.5 text-xs text-amber-100">
+            Bạn đang chọn &ldquo;Tất cả khu sân&rdquo; trên thanh trên cùng. Hệ thống tự động hiển thị{" "}
+            <span className="font-semibold">{currentVenue?.name}</span> để bạn thao tác sân con và dịch vụ.
+          </div>
+        ) : null}
+
+        {facilities.length === 0 ? (
+          <div className="rounded-xl border border-white/15 bg-white/5 px-4 py-5 text-sm text-green-100">
+            Chưa có khu sân nào. Hãy bấm &ldquo;Tạo khu sân mới&rdquo; để bắt đầu.
+          </div>
+        ) : (
           <div className="flex flex-col gap-2">
             <label htmlFor="venue-select" className={labelClass}>
               Chọn Khu Sân
@@ -235,33 +272,155 @@ export function PitchManagementTab() {
               <select
                 id="venue-select"
                 className={`${fieldClass} flex-1`}
-                value={selectedVenueId}
+                value={effectiveVenueId}
                 onChange={(e) => setSelectedVenueId(e.target.value)}
               >
                 {facilities.map((facility) => (
-                  <option key={facility.id} value={facility.id}>
+                  <option key={facility.id} value={facility.id} className="bg-white text-slate-900">
                     {facility.name}
                   </option>
                 ))}
               </select>
-              {currentVenue && (
+              {currentVenue ? (
                 <button
                   type="button"
-                  onClick={() => setVenueFormMode("EDIT")}
-                  className="text-blue-300 hover:text-blue-100 transition p-2"
+                  onClick={() => {
+                    setSubmitError(null);
+                    setVenueFormMode("EDIT");
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky-300/35 bg-sky-500/20 px-3.5 py-2.5 text-xs font-semibold text-sky-100 transition hover:bg-sky-500/30"
                   title="Sửa thông tin khu sân"
                 >
                   <Pencil className="h-4 w-4" />
+                  Sửa khu sân
                 </button>
-              )}
+              ) : null}
             </div>
+            {currentVenue?.address ? (
+              <p className="text-xs text-green-200/90">Địa chỉ: {currentVenue.address}</p>
+            ) : null}
           </div>
         )}
+      </section>
 
-        {/* Venue form (CREATE or EDIT) */}
-        {venueFormMode !== null && (
-          <form onSubmit={onVenueSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      {/* ═══════════ SECTION 2: DANH SÁCH SÂN CON ═══════════ */}
+      {hasValidVenue && (
+        <section className={`${cardClass} space-y-6`}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <h4 className="text-lg font-semibold text-white">2. Danh sách Sân con</h4>
+              <p className="text-sm text-green-200">
+                Quản lý các sân con thuộc khu sân <span className="font-semibold text-white">{currentVenue?.name}</span>.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmitError(null);
+                setSelectedPitch(null);
+                setPitchFormMode("CREATE");
+              }}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+            >
+              <Plus className="h-4 w-4" />
+              Thêm sân con mới
+            </button>
+          </div>
+
+          {isLoadingPitches ? (
+            <div className="py-4 text-sm text-green-200">Đang tải danh sách sân con...</div>
+          ) : pitches.length > 0 ? (
+            <div className="overflow-x-auto rounded-xl border border-green-600 bg-green-900/30">
+              <table className="w-full text-left text-sm text-white">
+                <thead className="bg-[#005e2e]/50 text-xs uppercase text-green-100">
+                  <tr>
+                    <th scope="col" className="px-4 py-3">Tên sân con</th>
+                    <th scope="col" className="px-4 py-3">Loại sân</th>
+                    <th scope="col" className="px-4 py-3">Trạng thái</th>
+                    <th scope="col" className="px-4 py-3 text-right">Hành động</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-green-600/50">
+                  {pitches.map((pitch) => (
+                    <tr key={pitch.id} className="hover:bg-green-800/40">
+                      <td className="px-4 py-3 font-medium">{pitch.name}</td>
+                      <td className="px-4 py-3">{pitchTypeDisplayLabel(pitch.pitchType)}</td>
+                      <td className="px-4 py-3">
+                        {pitch.isActive ? (
+                          <span className="rounded-full border border-green-400/40 bg-green-500/20 px-2.5 py-1 text-xs font-medium text-green-200">
+                            Hoạt động
+                          </span>
+                        ) : (
+                          <span className="rounded-full border border-red-400/40 bg-red-500/20 px-2.5 py-1 text-xs font-medium text-red-200">
+                            Bảo trì
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex items-center justify-end gap-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSubmitError(null);
+                              setSelectedPitch(pitch);
+                              setPitchFormMode("EDIT");
+                            }}
+                            className="text-blue-300 transition hover:text-blue-100"
+                            title="Sửa sân con"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeletePitch(pitch.id)}
+                            className="text-red-300 transition hover:text-red-100"
+                            title="Xóa sân con"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="py-4 text-sm italic text-green-200">
+              Khu sân này chưa có sân con nào. Vui lòng bấm &ldquo;Thêm sân con mới&rdquo;.
+            </div>
+          )}
+        </section>
+      )}
+
+      {hasValidVenue && (
+        <ServiceManagementPanel venueId={numericEffectiveVenueId} />
+      )}
+
+      {/* ═══════════ MODAL: THÊM / SỬA KHU SÂN ═══════════ */}
+      {venueFormMode !== null && (
+        <div className="fixed inset-0 z-[1050] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+          <div className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/20 bg-gradient-to-b from-[#004f27] to-[#00361a] shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/15 bg-[#004f27]/95 px-6 py-4 backdrop-blur-md">
+              <div>
+                <h4 className="text-lg font-bold text-white">
+                  {venueFormMode === "CREATE" ? "Tạo khu sân mới" : "Cập nhật thông tin khu sân"}
+                </h4>
+                <p className="text-xs text-green-200">
+                  Điền đầy đủ tên khu sân, địa chỉ, mô tả và ảnh đại diện.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setVenueFormMode(null)}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 text-white/70 transition hover:bg-white/10 hover:text-white"
+                aria-label="Đóng"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={onVenueSubmit} className="space-y-5 p-6">
               <div className="flex flex-col gap-2">
                 <label htmlFor="venue-name" className={labelClass}>
                   Tên khu sân
@@ -276,6 +435,7 @@ export function PitchManagementTab() {
                   <p className={errorTextClass}>{venueForm.errors.venueName.message}</p>
                 ) : null}
               </div>
+
               <div className="flex flex-col gap-2">
                 <label htmlFor="venue-address" className={labelClass}>
                   Địa chỉ chi tiết
@@ -290,15 +450,28 @@ export function PitchManagementTab() {
                   <p className={errorTextClass}>{venueForm.errors.venueAddress.message}</p>
                 ) : null}
               </div>
-            </div>
 
-            {/* Upload ảnh đại diện */}
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <label htmlFor="venue-description" className={labelClass}>
+                  Mô tả khu sân
+                </label>
+                <textarea
+                  id="venue-description"
+                  rows={4}
+                  {...venueForm.register("venueDescription")}
+                  className={fieldClass}
+                  placeholder="Giới thiệu tiện ích, bãi giữ xe, chất lượng mặt cỏ, đèn chiếu sáng..."
+                />
+                {venueForm.errors.venueDescription ? (
+                  <p className={errorTextClass}>{venueForm.errors.venueDescription.message}</p>
+                ) : null}
+              </div>
+
               <div className="flex flex-col gap-2">
                 <p className={labelClass}>Ảnh đại diện khu sân</p>
                 <label
                   htmlFor="venue-avatar-file"
-                  className={`flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed px-6 py-8 text-center transition ${
+                  className={`flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed px-6 py-7 text-center transition ${
                     venueForm.isDragActive
                       ? "border-green-300 bg-green-800/40"
                       : "border-green-500 bg-green-900/30 hover:bg-green-800/40"
@@ -313,7 +486,7 @@ export function PitchManagementTab() {
                   <UploadCloud className="h-8 w-8 text-green-200" />
                   <div className="space-y-1">
                     <p className="text-sm font-medium text-white">
-                      Kéo thả ảnh vào đây hoặc click để chọn
+                      Kéo thả ảnh vào đây hoặc bấm để chọn
                     </p>
                     <p className="text-xs text-green-200">PNG, JPG, WEBP - tối đa 10MB</p>
                   </div>
@@ -331,8 +504,8 @@ export function PitchManagementTab() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <p className={labelClass}>Image Preview</p>
-                <div className="flex h-[220px] w-full items-center justify-center overflow-hidden rounded-lg border border-green-600 bg-green-900/30">
+                <p className={labelClass}>Xem trước ảnh đại diện</p>
+                <div className="flex h-[200px] w-full items-center justify-center overflow-hidden rounded-lg border border-green-600 bg-green-900/30">
                   {venueForm.previewUrl ? (
                     <img
                       src={venueForm.previewUrl}
@@ -341,143 +514,67 @@ export function PitchManagementTab() {
                     />
                   ) : (
                     <p className="px-6 text-center text-sm text-green-200">
-                      Chưa có ảnh được chọn. Vùng xem trước sẽ hiển thị sau khi upload.
+                      Chưa có ảnh được chọn. Vùng xem trước sẽ hiển thị sau khi tải ảnh lên.
                     </p>
                   )}
                 </div>
                 {venueForm.previewName ? (
-                  <p className="text-xs text-green-100">File: {venueForm.previewName}</p>
+                  <p className="text-xs text-green-100">Tệp: {venueForm.previewName}</p>
                 ) : null}
               </div>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-4">
-              <Button type="submit" loading={isSavingVenue} className="h-[48px] w-full max-w-[220px]">
-                <Save className="h-4 w-4 mr-2" />
-                {venueFormMode === "CREATE" ? "Tạo khu sân" : "Cập nhật khu sân"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setVenueFormMode(null)}
-                className="h-[48px] w-full max-w-[120px]"
-              >
-                <X className="h-4 w-4 mr-2" />
-                Hủy
-              </Button>
-            </div>
-          </form>
-        )}
-      </section>
-
-      {/* ═══════════ SECTION 2: DANH SÁCH SÂN CON ═══════════ */}
-      {selectedVenueId && venueFormMode === null && (
-        <section className={`${cardClass} space-y-6`}>
-          <div className="flex items-center justify-between">
-            <div className="space-y-2">
-              <h4 className="text-lg font-semibold text-white">2. Danh sách Sân con</h4>
-              <p className="text-sm text-green-200">
-                Quản lý các sân con thuộc khu sân đã chọn.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setPitchFormMode("CREATE");
-                setSelectedPitch(null);
-              }}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-all flex items-center gap-2"
-            >
-              <Plus className="h-4 w-4" />
-              Thêm sân con mới
-            </button>
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-white/15 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setVenueFormMode(null)}
+                  className="h-[46px] w-full max-w-[120px]"
+                >
+                  <X className="mr-1.5 h-4 w-4" />
+                  Hủy
+                </Button>
+                <Button type="submit" loading={isSavingVenue} className="h-[46px] w-full max-w-[220px]">
+                  <Save className="mr-1.5 h-4 w-4" />
+                  {venueFormMode === "CREATE" ? "Tạo khu sân" : "Cập nhật khu sân"}
+                </Button>
+              </div>
+            </form>
           </div>
-
-          {isLoadingPitches ? (
-            <div className="text-sm text-green-200 py-4">Đang tải danh sách sân con...</div>
-          ) : pitches.length > 0 ? (
-            <div className="overflow-hidden rounded-xl border border-green-600 bg-green-900/30">
-              <table className="w-full text-left text-sm text-white">
-                <thead className="bg-[#005e2e]/50 text-xs uppercase text-green-100">
-                  <tr>
-                    <th scope="col" className="px-4 py-3">Tên sân con</th>
-                    <th scope="col" className="px-4 py-3">Loại sân</th>
-                    <th scope="col" className="px-4 py-3">Trạng thái</th>
-                    <th scope="col" className="px-4 py-3 text-right">Hành động</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-green-600/50">
-                  {pitches.map((pitch) => (
-                    <tr key={pitch.id} className="hover:bg-green-800/40">
-                      <td className="px-4 py-3 font-medium">{pitch.name}</td>
-                      <td className="px-4 py-3">{pitchTypeDisplayLabel(pitch.pitchType)}</td>
-                      <td className="px-4 py-3">
-                        {pitch.isActive ? (
-                          <span className="rounded-full bg-green-500/20 px-2.5 py-1 text-xs text-green-300 border border-green-500/30">
-                            Hoạt động
-                          </span>
-                        ) : (
-                          <span className="rounded-full bg-red-500/20 px-2.5 py-1 text-xs text-red-300 border border-red-500/30">
-                            Bảo trì
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-3">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedPitch(pitch);
-                              setPitchFormMode("EDIT");
-                            }}
-                            className="text-blue-300 hover:text-blue-100 transition"
-                            title="Sửa"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeletePitch(pitch.id)}
-                            className="text-red-300 hover:text-red-100 transition"
-                            title="Xóa"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="text-sm text-green-200 py-4 italic">
-              Khu sân này chưa có sân con nào. Vui lòng bấm Thêm sân con mới.
-            </div>
-          )}
-        </section>
+        </div>
       )}
 
-      {selectedVenueId && Number.isFinite(Number(selectedVenueId)) && venueFormMode === null && pitchFormMode === null && (
-        <ServiceManagementPanel venueId={Number(selectedVenueId)} />
-      )}
-
-      {/* ═══════════ SECTION 3: FORM SÂN CON ═══════════ */}
-      {pitchFormMode !== null && venueFormMode === null && (
-        <form onSubmit={onPitchSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Left: Thông tin sân con */}
-            <section className={`${cardClass} space-y-6`}>
-              <div className="space-y-2">
-                <h4 className="text-lg font-semibold text-white">
+      {/* ═══════════ MODAL: THÊM / SỬA SÂN CON ═══════════ */}
+      {pitchFormMode !== null && (
+        <div className="fixed inset-0 z-[1050] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+          <div className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/20 bg-gradient-to-b from-[#004f27] to-[#00361a] shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/15 bg-[#004f27]/95 px-6 py-4 backdrop-blur-md">
+              <div>
+                <h4 className="text-lg font-bold text-white">
                   {pitchFormMode === "CREATE" ? "Thêm Sân Con Mới" : "Cập nhật Sân Con"}
                 </h4>
-                <p className="text-sm text-green-200">Khai báo tên sân con và loại sân.</p>
+                <p className="text-xs text-green-200">
+                  Khai báo tên sân con, loại sân và cấu hình bảng giá 6 khung giờ chuẩn (06:00–22:00).
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPitchFormMode(null);
+                  setSelectedPitch(null);
+                }}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 text-white/70 transition hover:bg-white/10 hover:text-white"
+                aria-label="Đóng"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <form onSubmit={onPitchSubmit} className="space-y-6 p-6">
+              <div className="space-y-4">
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="pitch-name" className={labelClass}>Tên sân con</label>
+                  <label htmlFor="pitch-name" className={labelClass}>
+                    Tên sân con
+                  </label>
                   <input
                     id="pitch-name"
                     {...pitchForm.register("pitchName")}
@@ -490,167 +587,146 @@ export function PitchManagementTab() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="pitch-type" className={labelClass}>Loại sân</label>
+                  <label htmlFor="pitch-type" className={labelClass}>
+                    Loại sân
+                  </label>
                   <select
                     id="pitch-type"
                     {...pitchForm.register("pitchType")}
                     className={fieldClass}
                   >
-                    <option value="5vs5">5 vs 5</option>
-                    <option value="7vs7">7 vs 7</option>
-                    <option value="11vs11">11 vs 11</option>
+                    <option value="5vs5" className="bg-white text-slate-900">5 vs 5</option>
+                    <option value="7vs7" className="bg-white text-slate-900">7 vs 7</option>
+                    <option value="11vs11" className="bg-white text-slate-900">11 vs 11</option>
                   </select>
                   {pitchForm.errors.pitchType ? (
                     <p className={errorTextClass}>{pitchForm.errors.pitchType.message}</p>
                   ) : null}
                 </div>
               </div>
-            </section>
 
-            {/* Right: Bảng giá 11 ca */}
-            <section className={`${cardClass} space-y-6`}>
-              <div className="space-y-2">
-                <h4 className="text-lg font-semibold text-white">3. Cấu hình Giá theo Ca 90 Phút</h4>
-                <p className="text-sm text-green-200">
-                  Áp giá mặc định cho tất cả ca hoặc override từng ca cho giờ vàng.
-                </p>
+              <div className="space-y-4 border-t border-white/15 pt-5">
+                <div className="space-y-1">
+                  <h5 className="text-base font-semibold text-white">
+                    Bảng giá theo Ca 90 Phút (6 khung giờ chuẩn 06:00–22:00)
+                  </h5>
+                  <p className="text-xs text-green-200">
+                    Áp giá mặc định cho tất cả ca hoặc điều chỉnh từng ca giờ vàng.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="default-slot-price" className={labelClass}>
+                      Giá mặc định cho tất cả các ca (VNĐ)
+                    </label>
+                    <input
+                      id="default-slot-price"
+                      type="number"
+                      min="0"
+                      value={pitchForm.defaultPriceInput}
+                      onChange={(event) => pitchForm.setDefaultPriceInput(event.target.value)}
+                      className={fieldClass}
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    onClick={pitchForm.handleApplyDefaultPrice}
+                    className="h-[46px] w-full sm:w-[160px]"
+                  >
+                    Áp dụng
+                  </Button>
+                </div>
+
+                {pitchForm.applyPriceError ? (
+                  <p className={errorTextClass}>{pitchForm.applyPriceError}</p>
+                ) : null}
+
+                <div className="overflow-x-auto rounded-xl border border-green-600 bg-green-900/30">
+                  <table className="w-full text-left text-sm text-white">
+                    <thead className="bg-[#005e2e]/60 text-xs uppercase text-green-100">
+                      <tr>
+                        <th scope="col" className="px-4 py-3">Ca (90 phút)</th>
+                        <th scope="col" className="px-4 py-3">Giá ngày thường (VNĐ)</th>
+                        <th scope="col" className="px-4 py-3">Giá cuối tuần (VNĐ)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-green-600/50">
+                      {pitchForm.timeSlots.map((slot, index) => (
+                        <tr key={slot} className="hover:bg-green-800/40">
+                          <td className="whitespace-nowrap px-4 py-3 font-medium">
+                            Ca {slot}
+                            <input
+                              type="hidden"
+                              {...pitchForm.register(`slotPrices.${index}.slotLabel` as const)}
+                            />
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <div className="flex flex-col gap-1">
+                              <input
+                                type="number"
+                                min="0"
+                                {...pitchForm.register(
+                                  `slotPrices.${index}.weekdayPrice` as const,
+                                  { valueAsNumber: true },
+                                )}
+                                className={`${fieldClass} px-3 py-2`}
+                              />
+                              {pitchForm.errors.slotPrices?.[index]?.weekdayPrice ? (
+                                <p className={errorTextClass}>
+                                  {pitchForm.errors.slotPrices[index]?.weekdayPrice?.message}
+                                </p>
+                              ) : null}
+                            </div>
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <div className="flex flex-col gap-1">
+                              <input
+                                type="number"
+                                min="0"
+                                {...pitchForm.register(
+                                  `slotPrices.${index}.weekendPrice` as const,
+                                  { valueAsNumber: true },
+                                )}
+                                className={`${fieldClass} px-3 py-2`}
+                              />
+                              {pitchForm.errors.slotPrices?.[index]?.weekendPrice ? (
+                                <p className={errorTextClass}>
+                                  {pitchForm.errors.slotPrices[index]?.weekendPrice?.message}
+                                </p>
+                              ) : null}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto] md:items-end">
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="default-slot-price" className={labelClass}>
-                    Giá mặc định cho tất cả các ca (VNĐ)
-                  </label>
-                  <input
-                    id="default-slot-price"
-                    type="number"
-                    min="0"
-                    value={pitchForm.defaultPriceInput}
-                    onChange={(event) => pitchForm.setDefaultPriceInput(event.target.value)}
-                    className={fieldClass}
-                  />
-                </div>
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-white/15 pt-4">
                 <Button
                   type="button"
-                  onClick={pitchForm.handleApplyDefaultPrice}
-                  className="h-[52px] w-full md:w-[180px]"
+                  variant="outline"
+                  onClick={() => {
+                    setPitchFormMode(null);
+                    setSelectedPitch(null);
+                  }}
+                  className="h-[46px] w-full max-w-[130px]"
                 >
-                  Áp dụng
+                  Hủy
+                </Button>
+                <Button
+                  type="submit"
+                  loading={isSavingPitch}
+                  className="h-[46px] w-full max-w-[240px]"
+                >
+                  <Save className="mr-1.5 h-4 w-4" />
+                  Lưu cấu hình sân con
                 </Button>
               </div>
-
-              {pitchForm.applyPriceError ? (
-                <p className={errorTextClass}>{pitchForm.applyPriceError}</p>
-              ) : null}
-
-              <div className="overflow-hidden rounded-xl border border-green-600 bg-green-900/30">
-                <table className="w-full text-left text-sm text-white">
-                  <thead className="bg-[#005e2e]/50 text-xs uppercase text-green-100">
-                    <tr>
-                      <th scope="col" className="px-4 py-3">Ca (90p)</th>
-                      <th scope="col" className="px-4 py-3">Giá ngày thường</th>
-                      <th scope="col" className="px-4 py-3">Giá cuối tuần</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-green-600/50">
-                    {pitchForm.timeSlots.map((slot, index) => (
-                      <tr key={slot} className="hover:bg-green-800/40">
-                        <td className="px-4 py-3 font-medium whitespace-nowrap">
-                          Ca {slot}
-                          <input
-                            type="hidden"
-                            {...pitchForm.register(`slotPrices.${index}.slotLabel` as const)}
-                          />
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex flex-col gap-1">
-                            <input
-                              type="number"
-                              min="0"
-                              {...pitchForm.register(
-                                `slotPrices.${index}.weekdayPrice` as const,
-                                { valueAsNumber: true },
-                              )}
-                              className={`${fieldClass} px-2 py-1.5`}
-                            />
-                            {pitchForm.errors.slotPrices?.[index]?.weekdayPrice ? (
-                              <p className={errorTextClass}>
-                                {pitchForm.errors.slotPrices[index]?.weekdayPrice?.message}
-                              </p>
-                            ) : null}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex flex-col gap-1">
-                            <input
-                              type="number"
-                              min="0"
-                              {...pitchForm.register(
-                                `slotPrices.${index}.weekendPrice` as const,
-                                { valueAsNumber: true },
-                              )}
-                              className={`${fieldClass} px-2 py-1.5`}
-                            />
-                            {pitchForm.errors.slotPrices?.[index]?.weekendPrice ? (
-                              <p className={errorTextClass}>
-                                {pitchForm.errors.slotPrices[index]?.weekendPrice?.message}
-                              </p>
-                            ) : null}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
+            </form>
           </div>
-
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center gap-4">
-              <Button
-                type="submit"
-                loading={isSavingPitch}
-                className="h-[52px] w-full max-w-[280px] text-base"
-              >
-                Lưu cấu hình sân con
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setPitchFormMode(null);
-                  setSelectedPitch(null);
-                }}
-                className="h-[52px] w-full max-w-[150px] text-base"
-              >
-                Hủy
-              </Button>
-              {savedMessage ? (
-                <p className="text-sm font-medium text-emerald-200">{savedMessage}</p>
-              ) : null}
-            </div>
-
-            {submitError ? (
-              <div className="rounded-lg border border-red-500/50 bg-red-500/10 p-4">
-                <p className="text-sm text-red-300">{submitError}</p>
-              </div>
-            ) : null}
-          </div>
-        </form>
-      )}
-
-      {/* Placeholder khi chưa chọn action */}
-      {pitchFormMode === null && venueFormMode === null && selectedVenueId && !isLoadingPitches && (
-        <div className="flex flex-col gap-4">
-          {savedMessage ? (
-            <p className="text-sm font-medium text-emerald-200">{savedMessage}</p>
-          ) : null}
-          {submitError ? (
-            <div className="rounded-lg border border-red-500/50 bg-red-500/10 p-4">
-              <p className="text-sm text-red-300">{submitError}</p>
-            </div>
-          ) : null}
         </div>
       )}
     </div>

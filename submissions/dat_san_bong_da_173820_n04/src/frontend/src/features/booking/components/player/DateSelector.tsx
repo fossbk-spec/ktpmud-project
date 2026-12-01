@@ -10,12 +10,18 @@ interface DateSelectorProps {
   maxDate?: Date;
 }
 
+const startOfDay = (date: Date): Date =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
 export function DateSelector({
   selectedDate,
   onChange,
   minDate,
   maxDate,
 }: DateSelectorProps) {
+  const normalizedMinDate = minDate ? startOfDay(minDate) : undefined;
+  const normalizedMaxDate = maxDate ? startOfDay(maxDate) : undefined;
+
   const handleChange = (value: Date | Date[] | null) => {
     if (!value) return;
 
@@ -30,15 +36,16 @@ export function DateSelector({
       <Calendar
         value={selectedDate}
         onChange={handleChange as (value: unknown) => void}
-        minDate={minDate}
-        maxDate={maxDate}
+        minDate={normalizedMinDate}
+        maxDate={normalizedMaxDate}
         prev2Label={null}
         next2Label={null}
         prevLabel={<ChevronLeft size={18} className="mx-auto text-slate-600 hover:text-slate-900" />}
         nextLabel={<ChevronRight size={18} className="mx-auto text-slate-600 hover:text-slate-900" />}
         tileDisabled={({ date }) => {
-          if (minDate && date < minDate) return true;
-          if (maxDate && date > maxDate) return true;
+          const day = startOfDay(date);
+          if (normalizedMinDate && day < normalizedMinDate) return true;
+          if (normalizedMaxDate && day > normalizedMaxDate) return true;
           return false;
         }}
       />

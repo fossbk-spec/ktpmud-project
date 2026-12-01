@@ -110,7 +110,7 @@ export const BookingSlotsTable = memo(function BookingSlotsTable({
                       key={`${range.startTime}-${range.endTime}`}
                       className="p-3 text-center border-r border-b border-white/10 last:border-r-0"
                     >
-                      <div className="flex h-14 w-full flex-col justify-center rounded-md bg-white/5 border border-dashed border-white/10 text-white/30 text-left p-3 select-none cursor-not-allowed">
+                      <div className="flex h-14 w-full flex-col justify-center rounded-md bg-white/5 border border-dashed border-white/10 text-white/60 text-left p-3 select-none cursor-not-allowed">
                         <span className="font-bold text-xs">Đã đặt</span>
                         <span className="text-[10px] opacity-70 mt-0.5">-</span>
                       </div>
@@ -124,7 +124,7 @@ export const BookingSlotsTable = memo(function BookingSlotsTable({
                       key={`${range.startTime}-${range.endTime}`}
                       className="p-3 text-center border-r border-b border-white/10 last:border-r-0"
                     >
-                      <div className="flex h-14 w-full flex-col justify-center rounded-md bg-white/5 border border-dashed border-white/10 text-white/30 text-left p-3 select-none cursor-not-allowed">
+                      <div className="flex h-14 w-full flex-col justify-center rounded-md bg-white/5 border border-dashed border-white/10 text-white/60 text-left p-3 select-none cursor-not-allowed">
                         <span className="font-bold text-xs">Không khả dụng</span>
                         <span className="text-[10px] opacity-70 mt-0.5">-</span>
                       </div>

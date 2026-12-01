@@ -17,11 +17,14 @@ import {
   reschedulePlayerBooking,
 } from "@/features/booking/api/bookingApi";
 import { getApiErrorMessage, logApiError } from "@/shared/utils/apiError";
+import apiClient from "@/shared/api/apiClient";
 import { toast } from "../../shared/utils/toast";
-import { Loader2 } from "lucide-react";
+import { KeyRound, Loader2 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuthContext } from "../../features/auth/hooks/useAuthContext";
 import { saveTokenToStorage, getUserFromStorage } from "@/shared/utils/tokenStorage";
+
+const PHONE_REGEX = /^(?:\+?84|0)\d{8,10}$/;
 
 const formatCurrency = (amount: number): string =>
   `${Math.round(amount || 0).toLocaleString("vi-VN")}đ`;
@@ -33,15 +36,18 @@ export function ProfilePage() {
   const { userInfo, loadingUser, userError } = usePlayerProfile();
   const location = useLocation();
   const [isEditing, setIsEditing] = useState(false);
-  const [activeTab, setActiveTab] = useState<"profile" | "history" | "terms">("profile");
+  const [activeTab, setActiveTab] = useState<"profile" | "history" | "security" | "terms">("profile");
   const [topUpAmount, setTopUpAmount] = useState("100000");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
   // Sync activeTab when navigating via router state (render phase)
   const [prevLocationState, setPrevLocationState] = useState<unknown>(null);
   if (location.state !== prevLocationState) {
     setPrevLocationState(location.state);
     if (location.state && typeof location.state === "object" && "tab" in location.state) {
-      setActiveTab((location.state as { tab: "profile" | "history" | "terms" }).tab);
+      setActiveTab((location.state as { tab: "profile" | "history" | "security" | "terms" }).tab);
     }
   }
 
@@ -182,12 +188,68 @@ export function ProfilePage() {
     },
   });
 
+  const changePasswordMutation = useMutation({
+    mutationFn: () =>
+      apiClient.patch("/users/me/password", {
+        currentPassword,
+        newPassword,
+      }),
+    onSuccess: () => {
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmNewPassword("");
+      toast.success("Đổi mật khẩu thành công!");
+    },
+    onError: (err) => {
+      logApiError("ProfilePage.changePassword", err);
+      toast.error(getApiErrorMessage(err, "Không thể đổi mật khẩu. Vui lòng kiểm tra lại mật khẩu hiện tại."));
+    },
+  });
+
   const toggleEditing = async () => {
     if (isEditing) {
+      const trimmedName = editData.username.trim();
+      const trimmedPhone = editData.phoneNumber.trim();
+      if (!trimmedName) {
+        toast.error("Họ và tên không được để trống.");
+        return;
+      }
+      if (trimmedPhone && !PHONE_REGEX.test(trimmedPhone.replace(/[\s-]/g, ""))) {
+        toast.error("Số điện thoại chưa hợp lệ (ví dụ: 0912345678).");
+        return;
+      }
       updateProfileMutation.mutate();
     } else {
       setIsEditing(true);
     }
+  };
+
+  const handleCancelEditing = () => {
+    if (userInfo) {
+      setEditData({
+        username: userInfo.username,
+        phoneNumber: userInfo.phoneNumber || "",
+        email: userInfo.email,
+      });
+    }
+    setIsEditing(false);
+  };
+
+  const handleChangePassword = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!currentPassword.trim()) {
+      toast.error("Vui lòng nhập mật khẩu hiện tại.");
+      return;
+    }
+    if (newPassword.length < 6) {
+      toast.error("Mật khẩu mới cần ít nhất 6 ký tự.");
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      toast.error("Xác nhận mật khẩu mới không khớp.");
+      return;
+    }
+    changePasswordMutation.mutate();
   };
 
   const updateUserInfo = (field: keyof typeof editData, value: string) => {
@@ -198,6 +260,13 @@ export function ProfilePage() {
     const amount = Number(topUpAmount);
     if (!Number.isFinite(amount) || amount < 1000) {
       toast.error("Số tiền nạp tối thiểu là 1.000đ.");
+      return;
+    }
+    if (
+      typeof window !== "undefined" &&
+      typeof window.confirm === "function" &&
+      !window.confirm(`Xác nhận nạp ${formatCurrency(amount)} vào ví tài khoản?`)
+    ) {
       return;
     }
     topUpWalletMutation.mutate(amount);
@@ -245,6 +314,7 @@ export function ProfilePage() {
                     userInfo={isEditing ? { ...userInfo, ...editData } : userInfo}
                     isEditing={isEditing}
                     onToggleEditing={toggleEditing}
+                    onCancelEditing={handleCancelEditing}
                     onChangeName={(value) => updateUserInfo("username", value)}
                     onChangePhone={(value) => updateUserInfo("phoneNumber", value)}
                     onChangeEmail={(value) => updateUserInfo("email", value)}
@@ -272,6 +342,7 @@ export function ProfilePage() {
                           step={1000}
                           value={topUpAmount}
                           onChange={(event) => setTopUpAmount(event.target.value)}
+                          aria-label="Số tiền nạp vào ví (VNĐ)"
                           className="h-11 flex-1 rounded-lg border border-emerald-200 bg-white px-3 text-sm font-semibold text-slate-800 outline-none focus:border-emerald-500"
                         />
                         <button
@@ -329,6 +400,77 @@ export function ProfilePage() {
                 />
               )}
 
+              {activeTab === "security" && (
+                <div className="max-w-lg">
+                  <div className="mb-6 border-b pb-4">
+                    <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#2E7D1E]">
+                      <KeyRound className="h-5 w-5" />
+                      Đổi mật khẩu
+                    </h2>
+                    <p className="mt-1 text-xs text-gray-500">
+                      Cập nhật mật khẩu định kỳ để bảo vệ tài khoản Soccer Booker của bạn.
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleChangePassword} className="space-y-4">
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-500">
+                        Mật khẩu hiện tại
+                      </span>
+                      <input
+                        type="password"
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        placeholder="Nhập mật khẩu hiện tại"
+                        className="h-11 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 outline-none focus:border-[#2E7D1E]"
+                        required
+                      />
+                    </label>
+
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-500">
+                        Mật khẩu mới
+                      </span>
+                      <input
+                        type="password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder="Tối thiểu 6 ký tự"
+                        className="h-11 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 outline-none focus:border-[#2E7D1E]"
+                        required
+                      />
+                    </label>
+
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-500">
+                        Xác nhận mật khẩu mới
+                      </span>
+                      <input
+                        type="password"
+                        value={confirmNewPassword}
+                        onChange={(e) => setConfirmNewPassword(e.target.value)}
+                        placeholder="Nhập lại mật khẩu mới"
+                        className="h-11 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 outline-none focus:border-[#2E7D1E]"
+                        required
+                      />
+                    </label>
+
+                    <div className="pt-2">
+                      <button
+                        type="submit"
+                        disabled={changePasswordMutation.isPending}
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#2E7D1E] px-6 text-sm font-bold text-white shadow-sm transition hover:bg-[#236117] disabled:cursor-not-allowed disabled:opacity-70"
+                      >
+                        {changePasswordMutation.isPending && (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        )}
+                        Cập nhật mật khẩu
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
               {activeTab === "terms" && (
                 <div className="bg-white p-2 rounded-xl max-h-[650px] overflow-y-auto">
                   <div className="flex items-center justify-between border-b pb-4 mb-5">
@@ -358,7 +500,7 @@ export function ProfilePage() {
                         Người dùng có thể tìm kiếm cụm sân, xem khung giờ trống và tiến hành đặt sân trực tuyến. Thông tin đặt sân phải chính xác, bao gồm họ tên, số điện thoại liên lạc của người nhận sân.
                       </p>
                       <p className="text-sm mt-1">
-                        Each successful field reservation will receive a confirmation email. Users are responsible for arriving at the field on time.
+                        Mỗi đơn đặt sân thành công sẽ nhận được email xác nhận. Người dùng có trách nhiệm đến sân đúng giờ đã đặt.
                       </p>
                     </section>
 

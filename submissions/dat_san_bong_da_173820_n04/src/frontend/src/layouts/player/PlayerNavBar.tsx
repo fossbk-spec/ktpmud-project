@@ -1,16 +1,21 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useContext } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { CircleUserRound, Menu, X } from "lucide-react";
 import logoImage from "../../assets/icons/soccer-booker-logo.svg";
 import { logoutUser } from "../../features/auth/api/authApi";
-import { useAuthContext } from "../../features/auth/hooks/useAuthContext";
+import { AuthContext } from "../../features/auth/model/AuthContext";
 import { LogoutConfirmModal } from "../../shared/components/LogoutConfirmModal";
 import { NotificationDropdown } from "../../shared/components/NotificationDropdown";
 
 export function PlayerNavBar() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated, logout, checkAuth } = useAuthContext(); // GIỮ INCOMING + HOÀN TRỘN checkAuth của HEAD
+  const authContext = useContext(AuthContext);
+  const user = authContext?.user ?? null;
+  const isAuthenticated = authContext?.isAuthenticated ?? false;
+  const logout = authContext?.logout ?? (() => {});
+  const checkAuth = authContext?.checkAuth;
+  const isOwnerOrAdmin = user?.role === "PITCH_OWNER" || user?.role === "ADMIN";
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [prevAvatar, setPrevAvatar] = useState(user?.avatar);
@@ -132,6 +137,18 @@ export function PlayerNavBar() {
                   >
                     Lịch sử đặt sân
                   </button>
+                  {isOwnerOrAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDropdownOpen(false);
+                        navigate("/admin");
+                      }}
+                      className="w-full rounded-md px-4 py-2 text-left text-sm font-semibold text-emerald-300 hover:bg-white/10 transition"
+                    >
+                      Quản lý Chủ sân
+                    </button>
+                  )}
                   <div className="my-1 border-t border-white/10" />
                   <button
                     type="button"
@@ -198,6 +215,18 @@ export function PlayerNavBar() {
                 {item.label}
               </button>
             ))}
+            {isOwnerOrAdmin && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  navigate("/admin");
+                }}
+                className="rounded-lg px-3 py-2 text-left text-base font-semibold text-emerald-300 transition hover:bg-white/10"
+              >
+                Quản lý Chủ sân
+              </button>
+            )}
           </div>
         </nav>
       )}

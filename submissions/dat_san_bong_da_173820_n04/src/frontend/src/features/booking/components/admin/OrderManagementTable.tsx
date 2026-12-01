@@ -1,6 +1,6 @@
 import type { AdminBookingSummaryResponse } from "../../api/bookingApi";
 import { formatCompactPrice } from "../../utils/booking.utils";
-import { Download } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 
 const STATUS_LABELS: Record<string, string> = {
   WAITING_FOR_DEPOSIT: "Chờ cọc (Giữ 4h)",
@@ -18,26 +18,28 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const STATUS_CLASSES: Record<string, string> = {
-  WAITING_FOR_DEPOSIT: "border border-amber-200/80 bg-amber-400/25 text-amber-50",
-  BOOKED: "border border-lime-100/85 bg-lime-300/45 text-[#123915]",
-  RESERVED: "border border-amber-100/75 bg-amber-300/30 text-amber-50",
-  PENDING: "border border-amber-100/75 bg-amber-300/30 text-amber-50",
-  PENDING_PAYMENT: "border border-orange-100/75 bg-orange-300/30 text-orange-50",
-  CONFIRMED: "border border-lime-100/85 bg-lime-300/45 text-[#123915]",
-  PLAYING: "border border-sky-100/75 bg-sky-300/30 text-sky-50",
-  COMPLETED: "border border-blue-100/80 bg-blue-300/30 text-blue-50",
-  CANCELLED: "border border-rose-100/80 bg-rose-400/35 text-rose-50",
-  REJECTED: "border border-rose-200/80 bg-rose-500/35 text-rose-50",
-  EXPIRED: "border border-slate-200/60 bg-slate-400/25 text-slate-100",
-  NO_SHOW: "border border-orange-200/70 bg-orange-500/30 text-orange-50",
+  WAITING_FOR_DEPOSIT: "border border-amber-200/90 bg-amber-400/35 text-amber-50",
+  BOOKED: "border border-lime-200 bg-lime-300 text-[#0c2d10]",
+  RESERVED: "border border-amber-200/85 bg-amber-400/30 text-amber-50",
+  PENDING: "border border-amber-200/85 bg-amber-400/30 text-amber-50",
+  PENDING_PAYMENT: "border border-orange-200/85 bg-orange-400/35 text-orange-50",
+  CONFIRMED: "border border-lime-200 bg-lime-300 text-[#0c2d10]",
+  PLAYING: "border border-sky-200/90 bg-sky-400/35 text-sky-50",
+  COMPLETED: "border border-blue-200/90 bg-blue-500/40 text-blue-50",
+  CANCELLED: "border border-rose-200/90 bg-rose-500/45 text-rose-50",
+  REJECTED: "border border-rose-200/90 bg-rose-600/50 text-rose-50",
+  EXPIRED: "border border-slate-200/75 bg-slate-500/40 text-slate-50",
+  NO_SHOW: "border border-orange-200/85 bg-orange-500/40 text-orange-50",
 };
 
 interface OrderManagementTableProps {
   orders: AdminBookingSummaryResponse[];
   onConfirmDeposit: (id: number) => void;
+  onRejectDeposit?: (order: AdminBookingSummaryResponse) => void;
   onCancelOrder: (id: number) => void;
   onSettleBooking: (order: AdminBookingSummaryResponse) => void;
   onDownloadInvoice: (id: number) => void;
+  onPreviewInvoice?: (order: AdminBookingSummaryResponse) => void;
 }
 
 function formatTime(time: string): string {
@@ -54,9 +56,11 @@ function formatDate(dateStr: string): string {
 export function OrderManagementTable({
   orders,
   onConfirmDeposit,
+  onRejectDeposit,
   onCancelOrder,
   onSettleBooking,
   onDownloadInvoice,
+  onPreviewInvoice,
 }: OrderManagementTableProps) {
   return (
     <table className="min-w-[980px] w-full border-separate [border-spacing:0_8px] text-sm">
@@ -164,15 +168,26 @@ export function OrderManagementTable({
               <td
                 className={`${cellBaseClass} ${rowToneClass} ${rowHoverClass} rounded-r-lg border-r border-white/15`}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {canConfirm ? (
-                    <button
-                      type="button"
-                      onClick={() => onConfirmDeposit(order.id)}
-                      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
-                    >
-                      Xác nhận đơn
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onConfirmDeposit(order.id)}
+                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                      >
+                        Xác nhận đơn
+                      </button>
+                      {onRejectDeposit ? (
+                        <button
+                          type="button"
+                          onClick={() => onRejectDeposit(order)}
+                          className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-700"
+                        >
+                          Từ chối cọc
+                        </button>
+                      ) : null}
+                    </>
                   ) : canSettle ? (
                     <button
                       type="button"
@@ -182,14 +197,25 @@ export function OrderManagementTable({
                       Chốt hoá đơn
                     </button>
                   ) : (
-                    <span className="text-xs text-white/40">-</span>
+                    <span className="text-xs text-white/50">-</span>
                   )}
+
+                  {onPreviewInvoice ? (
+                    <button
+                      type="button"
+                      title="Xem & In hóa đơn"
+                      onClick={() => onPreviewInvoice(order)}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white transition hover:bg-white/25"
+                    >
+                      <Printer size={14} />
+                    </button>
+                  ) : null}
 
                   <button
                     type="button"
                     title="Tải hóa đơn PDF"
                     onClick={() => onDownloadInvoice(order.id)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white transition hover:bg-white/20"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white transition hover:bg-white/25"
                   >
                     <Download size={14} />
                   </button>

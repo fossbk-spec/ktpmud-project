@@ -5,6 +5,7 @@ import { CheckCircle, XCircle, Home, Calendar } from "lucide-react";
 import { Button } from "@/shared/components/Button";
 import { confirmVNPayReturn } from "@/features/payment/api/paymentApi";
 import { cancelUnpaidBooking } from "@/features/booking/api/bookingApi";
+import { PlayerNavBar } from "@/layouts/player/PlayerNavBar";
 
 export const PaymentResultPage = () => {
   const [searchParams] = useSearchParams();
@@ -42,8 +43,10 @@ export const PaymentResultPage = () => {
   }, [isSuccess, returnParams, txnRef, displayTxnRef]);
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center p-4">
-      <div className="bg-white p-8 rounded-xl shadow-lg border border-gray-200 max-w-md w-full text-center">
+    <div className="min-h-screen bg-gradient-to-b from-[#005E2E] to-[#29721D]">
+      <PlayerNavBar />
+      <div className="min-h-[70vh] flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-xl shadow-lg border border-gray-200 max-w-md w-full text-center">
         {isSuccess ? (
           <div className="flex justify-center mb-4">
             <CheckCircle className="w-20 h-20 text-green-500" />
@@ -68,7 +71,7 @@ export const PaymentResultPage = () => {
           <div className="bg-gray-50 rounded-lg p-4 mb-6 text-left space-y-2 text-sm border border-gray-100">
             <div className="flex justify-between">
               <span className="text-gray-500">Mã đơn hàng:</span>
-              <span className="font-medium">{displayTxnRef}</span>
+              <span className="font-medium text-gray-900">{displayTxnRef}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-500">Số tiền:</span>
@@ -85,7 +88,7 @@ export const PaymentResultPage = () => {
 
         <div className="flex flex-col gap-3">
           {isSuccess ? (
-            <Button onClick={() => navigate("/profile")} className="w-full flex items-center justify-center">
+            <Button onClick={() => navigate("/profile", { state: { tab: "history" } })} className="w-full flex items-center justify-center">
               <Calendar className="w-4 h-4 mr-2" />
               Xem lịch sử đặt sân
             </Button>
@@ -104,6 +107,7 @@ export const PaymentResultPage = () => {
           </Link>
         </div>
       </div>
+    </div>
     </div>
   );
 };

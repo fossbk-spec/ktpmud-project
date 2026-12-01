@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
   ALL_FACILITIES_ID,
@@ -20,8 +20,8 @@ export function VenueProvider({ children }: VenueProviderProps) {
   const [isLoadingFacilities, setIsLoadingFacilities] = useState(true);
   const [facilityError, setFacilityError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchFacilities = async () => {
+  const refreshFacilities = useCallback(
+    async (selectVenueId?: string) => {
       setIsLoadingFacilities(true);
       setFacilityError(null);
       try {
@@ -34,8 +34,9 @@ export function VenueProvider({ children }: VenueProviderProps) {
         }));
         setFacilities(formattedFacilities);
 
-        // Auto-select first facility if available and no facility is selected
-        if (
+        if (selectVenueId) {
+          setSelectedVenueId(selectVenueId);
+        } else if (
           formattedFacilities.length > 0 &&
           selectedVenueId === ALL_FACILITIES_ID
         ) {
@@ -44,18 +45,21 @@ export function VenueProvider({ children }: VenueProviderProps) {
       } catch (error) {
         const message = getApiErrorMessage(
           error,
-          "Khong the tai danh sach khu san.",
+          "Không thể tải danh sách khu sân.",
         );
         setFacilities([]);
         setFacilityError(message);
       } finally {
         setIsLoadingFacilities(false);
       }
-    };
-
-    fetchFacilities();
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    [],
+  );
+
+  useEffect(() => {
+    void refreshFacilities();
+  }, [refreshFacilities]);
 
   const value = useMemo<VenueContextValue>(() => {
     const selectedVenue =
@@ -69,10 +73,17 @@ export function VenueProvider({ children }: VenueProviderProps) {
       selectedVenueId,
       selectedVenue,
       setSelectedVenueId,
+      refreshFacilities,
       isLoadingFacilities,
       facilityError,
     };
-  }, [facilities, facilityError, isLoadingFacilities, selectedVenueId]);
+  }, [
+    facilities,
+    facilityError,
+    isLoadingFacilities,
+    refreshFacilities,
+    selectedVenueId,
+  ]);
 
   return (
     <VenueContext.Provider value={value}>{children}</VenueContext.Provider>

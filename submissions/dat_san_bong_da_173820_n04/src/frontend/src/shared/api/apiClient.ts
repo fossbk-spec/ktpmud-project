@@ -40,6 +40,7 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response && error.response.status === 401) {
       clearTokenFromStorage();
+      window.dispatchEvent(new CustomEvent("auth:unauthorized"));
       if (!window.location.hash.includes("/login") && window.location.pathname !== "/login") {
         window.location.hash = "#/login";
       }

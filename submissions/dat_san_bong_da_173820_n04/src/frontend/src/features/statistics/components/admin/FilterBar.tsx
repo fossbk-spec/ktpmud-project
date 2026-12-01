@@ -55,7 +55,7 @@ export function FilterBar({
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="rounded-xl border border-white/10 bg-black/20 px-3 py-1.5 text-xs text-white outline-none transition focus:border-[#005E2E]"
+              className="rounded-xl border border-white/15 bg-black/25 px-3 py-1.5 text-xs text-white outline-none transition focus:border-[#005E2E] [color-scheme:dark]"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -64,7 +64,7 @@ export function FilterBar({
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="rounded-xl border border-white/10 bg-black/20 px-3 py-1.5 text-xs text-white outline-none transition focus:border-[#005E2E]"
+              className="rounded-xl border border-white/15 bg-black/25 px-3 py-1.5 text-xs text-white outline-none transition focus:border-[#005E2E] [color-scheme:dark]"
             />
           </div>
         </div>

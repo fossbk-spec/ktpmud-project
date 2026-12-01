@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
+  AlertTriangle,
   ArrowLeft,
   Building2,
   Check,
@@ -16,6 +17,11 @@ import apiClient from "@/shared/api/apiClient";
 import { Button } from "@/shared/components/Button";
 import { cancelUnpaidBooking } from "@/features/booking/api/bookingApi";
 import { getApiErrorMessage } from "@/shared/utils/apiError";
+import { PlayerNavBar } from "@/layouts/player/PlayerNavBar";
+import { AuthContext } from "@/features/auth/model/AuthContext";
+import { getUserFromStorage } from "@/shared/utils/tokenStorage";
+
+const CHECKOUT_STORAGE_KEY = "sb_last_checkout_booking";
 
 interface CheckoutBookingState {
   bookingId: string;
@@ -61,7 +67,36 @@ function formatCountdown(expiresAt: string | null | undefined, nowMs: number): s
 export const CheckoutPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const bookingData = (location.state?.bookingData as CheckoutBookingState | undefined) ?? null;
+  const authContext = useContext(AuthContext);
+  const currentUser = authContext?.user ?? getUserFromStorage();
+  const isOwnerOrAdmin =
+    currentUser?.role === "PITCH_OWNER" || currentUser?.role === "ADMIN";
+
+  const stateBookingData =
+    (location.state?.bookingData as CheckoutBookingState | undefined) ?? null;
+
+  const bookingData = useMemo<CheckoutBookingState | null>(() => {
+    if (stateBookingData) return stateBookingData;
+    try {
+      const saved = window.sessionStorage.getItem(CHECKOUT_STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as CheckoutBookingState) : null;
+    } catch {
+      return null;
+    }
+  }, [stateBookingData]);
+
+  useEffect(() => {
+    if (stateBookingData) {
+      try {
+        window.sessionStorage.setItem(
+          CHECKOUT_STORAGE_KEY,
+          JSON.stringify(stateBookingData),
+        );
+      } catch {
+        // Ignore sessionStorage quota errors
+      }
+    }
+  }, [stateBookingData]);
 
   const totalPrice = toNumber(bookingData?.totalPrice);
   const depositAmount = useMemo(() => {
@@ -84,11 +119,14 @@ export const CheckoutPage = () => {
 
   if (!bookingData) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
-        <h2 className="text-xl font-bold text-slate-900">
-          Không tìm thấy thông tin giữ chỗ đặt sân
-        </h2>
-        <Button onClick={() => navigate("/booking")}>Quay lại chọn sân</Button>
+      <div className="min-h-screen bg-gradient-to-b from-[#005E2E] to-[#29721D]">
+        <PlayerNavBar />
+        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
+          <h2 className="text-xl font-bold text-white">
+            Không tìm thấy thông tin giữ chỗ đặt sân
+          </h2>
+          <Button onClick={() => navigate("/booking")}>Quay lại chọn sân</Button>
+        </div>
       </div>
     );
   }
@@ -120,6 +158,7 @@ export const CheckoutPage = () => {
         .map((id) => Number.parseInt(id, 10))
         .filter((id) => Number.isFinite(id) && id > 0);
       await Promise.all(ids.map((id) => cancelUnpaidBooking(id)));
+      window.sessionStorage.removeItem(CHECKOUT_STORAGE_KEY);
       toast.success("Đã hủy giữ chỗ đặt sân.");
       navigate("/booking");
     } catch (error) {
@@ -156,6 +195,7 @@ export const CheckoutPage = () => {
         ),
       );
 
+      window.sessionStorage.removeItem(CHECKOUT_STORAGE_KEY);
       toast.success(
         "Đã gửi xác nhận chuyển cọc thành công! Chủ sân sẽ kiểm tra và duyệt đơn của bạn.",
       );
@@ -172,18 +212,35 @@ export const CheckoutPage = () => {
   };
 
   return (
-    <div className="container mx-auto mt-8 max-w-2xl px-4 pb-16">
-      <button
-        type="button"
-        onClick={() => navigate("/profile", { state: { tab: "history" } })}
-        disabled={isSubmitting}
-        className="mb-5 flex items-center text-sm font-medium text-gray-600 transition hover:text-gray-900 disabled:opacity-50"
-      >
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Xem lịch sử đặt sân
-      </button>
+    <div className="min-h-screen bg-gradient-to-b from-[#005E2E] to-[#29721D]">
+      <PlayerNavBar />
+      <div className="container mx-auto mt-8 max-w-2xl px-4 pb-16">
+        <button
+          type="button"
+          onClick={() => navigate("/profile", { state: { tab: "history" } })}
+          disabled={isSubmitting}
+          className="mb-5 flex items-center text-sm font-medium text-white/90 transition hover:text-white disabled:opacity-50"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Xem lịch sử đặt sân
+        </button>
 
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-md">
+        {isOwnerOrAdmin && (
+          <div className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2 font-medium">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+              <span>Bạn đang đăng nhập bằng tài khoản Chủ sân.</span>
+            </div>
+            <a
+              href="/#/admin"
+              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-amber-700"
+            >
+              Về trang Chủ sân
+            </a>
+          </div>
+        )}
+
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-md">
         <div className="mb-5 border-b border-gray-100 pb-4 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700 border border-amber-200">
             <Clock className="h-3.5 w-3.5" />
@@ -369,7 +426,7 @@ export const CheckoutPage = () => {
               className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
             >
               <CreditCard className="h-4 w-4" />
-              Chuyển sau (Giữ 4h)
+              Thanh toán sau (Giữ 4h)
             </button>
             <button
               type="button"
@@ -380,6 +437,7 @@ export const CheckoutPage = () => {
               Hủy giữ chỗ này
             </button>
           </div>
+        </div>
         </div>
       </div>
     </div>

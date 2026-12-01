@@ -177,6 +177,23 @@ export function ResetPasswordPage() {
             >
               Cập nhật mật khẩu
             </Button>
+
+            {!token && (
+              <div className="mt-2 flex flex-col items-center gap-2 text-center text-sm">
+                <Link
+                  to="/forgot-password"
+                  className="font-semibold text-emerald-400 hover:text-emerald-300 transition"
+                >
+                  Yêu cầu lại liên kết đặt lại mật khẩu
+                </Link>
+                <Link
+                  to="/login"
+                  className="font-semibold text-white/80 hover:text-white transition"
+                >
+                  Quay lại trang Đăng nhập
+                </Link>
+              </div>
+            )}
           </form>
         )}
       </div>

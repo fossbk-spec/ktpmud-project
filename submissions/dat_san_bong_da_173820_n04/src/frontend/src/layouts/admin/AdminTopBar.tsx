@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { ChevronDown, Menu, Search, Settings, LogOut, User as UserIcon } from "lucide-react";
+import { ChevronDown, ClipboardList, Menu, Settings, LogOut, User as UserIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { useAuthContext } from "../../features/auth/hooks/useAuthContext";
@@ -153,14 +153,14 @@ export function AdminTopBar({ onMenuToggle }: AdminTopBarProps) {
             </select>
           </label>
 
-          <label className="hidden items-center gap-2 rounded-full border border-white/20 bg-[#005E2E]/45 px-4 py-2 text-admin-text-secondary lg:flex">
-            <Search size={16} />
-            <input
-              type="text"
-              placeholder="Search for something"
-              className="w-52 bg-transparent text-sm text-admin-text-primary outline-none placeholder:text-admin-text-secondary"
-            />
-          </label>
+          <button
+            type="button"
+            onClick={() => navigate("/admin/orders")}
+            className="hidden items-center gap-2 rounded-full border border-white/20 bg-[#005E2E]/45 px-4 py-2 text-sm font-semibold text-admin-text-primary transition hover:bg-white/12 hover:text-white lg:inline-flex"
+          >
+            <ClipboardList size={16} className="text-[#84e30f]" />
+            Đơn đặt sân
+          </button>
 
           <button
             type="button"
@@ -202,7 +202,7 @@ export function AdminTopBar({ onMenuToggle }: AdminTopBarProps) {
                   type="button"
                   onClick={() => {
                     setIsDropdownOpen(false);
-                    navigate("/admin/settings", { state: { tab: "profile" } });
+                    navigate("/admin/settings?tab=profile");
                   }}
                   className="flex w-full items-center gap-2.5 rounded-lg px-4 py-2.5 text-left text-sm font-semibold text-white hover:bg-white/10 transition"
                 >
@@ -213,7 +213,7 @@ export function AdminTopBar({ onMenuToggle }: AdminTopBarProps) {
                   type="button"
                   onClick={() => {
                     setIsDropdownOpen(false);
-                    navigate("/admin/settings", { state: { tab: "pitch-management" } });
+                    navigate("/admin/settings?tab=pitch-management");
                   }}
                   className="flex w-full items-center gap-2.5 rounded-lg px-4 py-2.5 text-left text-sm font-semibold text-white hover:bg-white/10 transition"
                 >

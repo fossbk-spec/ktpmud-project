@@ -201,24 +201,24 @@ export function SettleInvoiceModal({
             <div className="rounded-xl border border-white/10 bg-white/5 p-4">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-100/80">
                     Khách hàng
                   </p>
                   <p className="mt-1 text-sm font-semibold text-white">
                     {detail?.customerName}
                   </p>
-                  <p className="text-xs text-white/60">
+                  <p className="text-xs text-white/80">
                     {detail?.customerPhone}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-100/80">
                     Sân & Ca đá
                   </p>
                   <p className="mt-1 text-sm font-semibold text-white">
                     {detail?.pitchName}
                   </p>
-                  <p className="text-xs text-white/60">
+                  <p className="text-xs text-white/80">
                     {detail
                       ? `${formatTime(detail.startTime)} - ${formatTime(detail.endTime)}, ${formatDate(detail.bookingDate)}`
                       : ""}
@@ -420,14 +420,14 @@ export function SettleInvoiceModal({
 
             {/* Admin Note */}
             <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-white/50">
+              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-emerald-100/80">
                 Ghi chú
               </p>
               <textarea
                 value={adminNote}
                 onChange={(e) => setAdminNote(e.target.value)}
                 placeholder="Ghi chú thêm (tùy chọn)..."
-                className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/30 outline-none focus:border-emerald-400/50"
+                className="w-full rounded-lg border border-emerald-500/40 bg-[#0f4d2a] px-3 py-2 text-sm text-white placeholder:text-emerald-100/60 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400"
                 rows={2}
               />
             </div>

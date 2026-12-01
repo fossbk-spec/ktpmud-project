@@ -1,4 +1,4 @@
-import { Check, Pencil } from "lucide-react";
+import { Check, Pencil, X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PlayerProfileInfo } from "../../types/account.types";
 
@@ -6,6 +6,7 @@ interface PlayerProfileFormProps {
   userInfo: PlayerProfileInfo;
   isEditing: boolean;
   onToggleEditing: () => void;
+  onCancelEditing?: () => void;
   onChangeName: (value: string) => void;
   onChangePhone: (value: string) => void;
   onChangeEmail: (value: string) => void;
@@ -16,6 +17,7 @@ export function PlayerProfileForm({
   userInfo,
   isEditing,
   onToggleEditing,
+  onCancelEditing,
   onChangeName,
   onChangePhone,
   onChangeEmail,
@@ -23,7 +25,7 @@ export function PlayerProfileForm({
 }: PlayerProfileFormProps) {
   return (
     <>
-      <div className="mb-6 flex items-center justify-between border-b pb-4">
+      <div className="mb-6 flex items-center justify-between gap-3 border-b pb-4">
         <div>
           <h2 className="text-xl font-extrabold text-[#2E7D1E]">
             Hồ sơ cá nhân
@@ -32,22 +34,35 @@ export function PlayerProfileForm({
             Quản lý thông tin bảo mật và cấu hình tài khoản
           </p>
         </div>
-        <button
-          onClick={onToggleEditing}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 hover:text-gray-900"
-        >
-          {isEditing ? (
-            <>
-              Lưu thay đổi
-              <Check size={16} className="text-[#2E7D1E]" />
-            </>
-          ) : (
-            <>
-              Chỉnh sửa thông tin
-              <Pencil size={14} />
-            </>
+        <div className="flex items-center gap-2">
+          {isEditing && onCancelEditing && (
+            <button
+              type="button"
+              onClick={onCancelEditing}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-600 shadow-sm transition hover:bg-gray-50 hover:text-gray-900"
+            >
+              <X size={15} />
+              Hủy
+            </button>
           )}
-        </button>
+          <button
+            type="button"
+            onClick={onToggleEditing}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 hover:text-gray-900"
+          >
+            {isEditing ? (
+              <>
+                Lưu thay đổi
+                <Check size={16} className="text-[#2E7D1E]" />
+              </>
+            ) : (
+              <>
+                Chỉnh sửa thông tin
+                <Pencil size={14} />
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {children}
@@ -100,7 +115,9 @@ export function PlayerProfileForm({
             <input
               value={userInfo.email}
               onChange={(event) => onChangeEmail(event.target.value)}
-              className="w-full h-11 rounded-xl border border-[#2E7D1E]/40 bg-slate-50/50 px-4 text-sm text-gray-700 outline-none transition focus:border-[#2E7D1E] focus:ring-1 focus:ring-[#2E7D1E]"
+              disabled
+              title="Email đăng nhập không thể thay đổi"
+              className="w-full h-11 cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-4 text-sm text-slate-500 outline-none"
             />
           ) : (
             <div className="flex h-11 w-full items-center rounded-xl bg-slate-50 px-4 text-sm text-gray-800 border border-slate-100/85">

@@ -1,4 +1,5 @@
 import { Calendar, CheckCircle, Clock, CreditCard, Download, Filter, Loader2, Star } from "lucide-react";
+import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import type { PlayerBookingHistoryItem } from "../../types/account.types";
 import { type FormEvent, useState } from "react";
@@ -30,7 +31,7 @@ const timeSlotOptions = [
   { id: 6, label: "20:30 - 22:00", startTime: "20:30" },
 ];
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
+const todayIso = () => format(new Date(), "yyyy-MM-dd");
 
 export function PlayerBookingHistory({
   showHistory,
@@ -332,7 +333,7 @@ export function PlayerBookingHistory({
                   min={todayIso()}
                   value={rescheduleDate}
                   onChange={(event) => setRescheduleDate(event.target.value)}
-                  className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500"
+                  className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-emerald-500"
                   required
                 />
               </label>
@@ -342,10 +343,10 @@ export function PlayerBookingHistory({
                 <select
                   value={rescheduleTimeSlotId}
                   onChange={(event) => setRescheduleTimeSlotId(Number(event.target.value))}
-                  className="h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500"
+                  className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-emerald-500"
                 >
                   {timeSlotOptions.map((slot) => (
-                    <option key={slot.id} value={slot.id}>
+                    <option key={slot.id} value={slot.id} className="bg-white text-slate-900">
                       {slot.label}
                     </option>
                   ))}

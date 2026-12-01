@@ -18,7 +18,7 @@
 |---|---|
 | ✅ Đã làm | Nhánh 1 (Auth/Profile/Password), Nhánh 2 (Tìm sân Hà Nội, Bản đồ GPS, Đặt sân giữ chỗ 4h, Báo cọc CK, Đánh giá & Bình luận, Hủy/Đổi lịch), Nhánh 4 (Quản lý sân/giá, Duyệt đơn & Chốt hóa đơn, Lịch tuần, Doanh thu, Audit Log), tối ưu code-splitting + deploy thuần GitHub Pages (`HashRouter` + `localMockAdapter`) |
 | ✅ Đã làm (Mở rộng T13) | Module **Ghép kèo kiểu bảng tin Facebook** (`/#/match`), sửa lỗi audit hệ thống và hoàn thành **23 file test / 198 test case pass 100%** + `report/Test_Report_v1.md` |
-| ⬜ Chưa làm | Báo cáo đánh giá bảo mật/hiệu năng tải cao (Tuần 13), Review chéo nhóm bạn (Tuần 14), Slide bản cuối (Tuần 15) |
+| ⬜ Chưa làm | Review chéo nhóm bạn & Video demo 3–5 phút (Tuần 15 — `14/12`), Slide bản cuối `v1.0` (Tuần 16 — `20/12`) |
 | 🚫 Ngoài phạm vi | Nhánh 3 phần Giải đấu & BXH tạm ẩn để tập trung luồng đặt sân + ghép kèo giao hữu nhanh |
 
 ## 3. Kiến trúc & công nghệ
@@ -51,8 +51,10 @@ npm run build
 ```
 
 **Dữ liệu / tài khoản mẫu (100% synthetic):**
-- **Chủ sân (`PITCH_OWNER`):** `owner@soccerbooker.vn` / `Demo@123`
-- **Khách hàng (`CLIENT`):** `client@soccerbooker.vn` / `Demo@123`
+- **Chủ sân 1 (`PITCH_OWNER` — Cụm 1–5):** `owner@soccerbooker.vn` / `Demo@123`
+- **Chủ sân 2 (`PITCH_OWNER` — Cụm 6–10):** `owner2@soccerbooker.vn` / `Demo@123`
+- **Khách hàng 1 (`CLIENT`):** `client@soccerbooker.vn` / `Demo@123`
+- **Khách hàng 2 (`CLIENT`):** `client2@soccerbooker.vn` / `Demo@123`
 
 **Kịch bản sử dụng (≥ 3 kịch bản):**
 1. *Kịch bản 1 — Tìm sân & Bản đồ GPS:* Mở `/#/booking` → gõ từ khóa không dấu (`"bach khoa"`, `"my dinh"`) hoặc chuyển tab Bản đồ → xem marker GPS và bấm *Đặt lịch*.
@@ -66,7 +68,7 @@ npm run build
 |:---:|---|---|---|---|:---:|
 | Tuần 11–12 (PR #1 — `25/11`) | Chốt MVP, GitHub Pages & PR #1 | Triển khai Static SPA GitHub Pages (`HashRouter` + `localMockAdapter`), hoàn thiện `README.md` 6 mục & `submission.json` (`CS-18`) | `202414021`, `20233605`, `202414018` | Demo live chạy ổn định, `validate_submission.py` `[PASSED]` | ✅ |
 | Tuần 13 (`30/11`) | Kiểm thử & tích hợp | Audit toàn diện FE, bổ sung module Ghép kèo (`/#/match`), mở rộng 23 file / 198 tests pass, viết `report/Test_Report_v1.md` | `202414018`, `202414021`, `20233605` | `npm test` (198/198) & `npm run build` pass; có `report/Test_Report_v1.md` | ✅ |
-| Tuần 14 (`07/12`) | Bảo mật & đánh giá AI | Rà soát an toàn dữ liệu Zero PII/PHI, secret scan, tối ưu render & bundle, viết báo cáo bảo mật & đánh giá AI (Ch.9–10) | `202414021`, `20233605` | Đảm bảo 0 PII/secret, nộp báo cáo bảo mật & AI trong `report/` | ⬜ |
+| Tuần 14 (`07/12`) | Bảo mật & đánh giá AI | Tách quyền `ownerUserId` chống IDOR, sửa 13 lỗi UI/UX, quét Zero PII/secret, đo hiệu năng `dist/` & viết `Security_Performance_AI_Report.md` | `202414021`, `20233605`, `202414018` | `24/24` files (`202/202` tests) pass, 0 PII/secret, nộp `report/Security_Performance_AI_Report.md` | ✅ |
 | Tuần 15 (`14/12`) | Review chéo, code freeze & video | Peer review 1 nhóm khác trên `ktpmud-project`, sửa góp ý, quay video demo 3–5 phút, đóng băng code | `20233605`, `202414018` | Hoàn thành comment review + video demo + code freeze | ⬜ |
 | Tuần 16 (`20/12`) | Bản cuối & bảo vệ | Hoàn thiện báo cáo kỹ thuật, slide (`≤ 10MB`), `README.md` bản cuối, gắn tag `v1.0` và bảo vệ trực tiếp | `202414021`, `20233605`, `202414018` | PR cuối xanh (`tag v1.0`) + demo trực tiếp trên GitHub Pages | ⬜ |
 

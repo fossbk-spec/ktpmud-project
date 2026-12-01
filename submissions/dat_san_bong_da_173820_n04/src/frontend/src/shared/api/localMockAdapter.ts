@@ -271,9 +271,16 @@ const VALID_SKILL_LEVELS: MatchPostSkillLevel[] = ["FUN", "AVERAGE", "GOOD", "HA
 const VALID_COST_SPLITS: MatchPostCostSplit[] = ["50_50", "60_40", "70_30", "LOSER_PAYS", "NEGOTIABLE"];
 const VALID_MATCH_STATUSES: MatchPostStatus[] = ["OPEN", "MATCHED", "CLOSED"];
 
+function getLocalTodayStr(date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 function createDefaultMatchPosts(today: string, nowIso: string): StoredMatchPost[] {
-  const tomorrow = new Date(Date.now() + 24 * 3600 * 1000).toISOString().slice(0, 10);
-  const twoDaysLater = new Date(Date.now() + 2 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+  const tomorrow = getLocalTodayStr(new Date(Date.now() + 24 * 3600 * 1000));
+  const twoDaysLater = getLocalTodayStr(new Date(Date.now() + 2 * 24 * 3600 * 1000));
   return [
     {
       id: 1,
@@ -432,7 +439,7 @@ function createDefaultMatchPosts(today: string, nowIso: string): StoredMatchPost
 }
 
 function createInitialDb(): StaticDatabase {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalTodayStr();
   const nowIso = new Date().toISOString();
   const fourHoursLater = new Date(Date.now() + 4 * 3600 * 1000).toISOString();
 
@@ -442,11 +449,11 @@ function createInitialDb(): StaticDatabase {
     { id: 3, ownerUserId: 1, name: "Sân Bóng Thành Phát", address: "Số 2 Hoàng Minh Giám, Trung Hòa, Cầu Giấy, Hà Nội", district: "Cầu Giấy", province: "Hà Nội", description: "Đối diện THPT Hà Nội - Amsterdam, hệ thống đèn LED chống chói.", latitude: 21.0044, longitude: 105.8005, imageUrl: "./Old_Trafford.jpg", openTime: "06:00", closeTime: "22:00", isActive: true },
     { id: 4, ownerUserId: 1, name: "Sân Bóng Đông Đô", address: "Lô D33 Trần Thái Tông, Dịch Vọng Hậu, Cầu Giấy, Hà Nội", district: "Cầu Giấy", province: "Hà Nội", description: "Mặt cỏ mới thay, có căng tin nước giải khát và phòng thay đồ.", latitude: 21.0319, longitude: 105.7889, imageUrl: "./Old_Trafford.jpg", openTime: "06:00", closeTime: "22:00", isActive: true },
     { id: 5, ownerUserId: 1, name: "Sân Bóng Đại học Thủy Lợi", address: "Ngõ 95 phố Chùa Bộc, Trung Liệt, Đống Đa, Hà Nội", district: "Đống Đa", province: "Hà Nội", description: "Sân truyền thống sinh viên Đống Đa, hỗ trợ ghép sân 11v11.", latitude: 21.0074, longitude: 105.8245, imageUrl: "./Old_Trafford.jpg", openTime: "06:00", closeTime: "22:00", isActive: true },
-    { id: 6, ownerUserId: 1, name: "Sân Bóng 69 Hoàng Cầu", address: "Số 69 phố Hoàng Cầu mới, Ô Chợ Dừa, Đống Đa, Hà Nội", district: "Đống Đa", province: "Hà Nội", description: "Ngay cạnh hồ Hoàng Cầu, đi lại thuận tiện từ ga Cát Linh.", latitude: 21.0168, longitude: 105.8233, imageUrl: "./Old_Trafford.jpg", openTime: "06:00", closeTime: "22:00", isActive: true },
-    { id: 7, ownerUserId: 1, name: "Sân Bóng Phòng Không - Không Quân", address: "Số 3 Lê Trọng Tấn, Khương Mai, Thanh Xuân, Hà Nội", district: "Thanh Xuân", province: "Hà Nội", description: "Khu liên hợp thể thao quân đội thoáng mát, thoát nước tốt.", latitude: 20.9965, longitude: 105.8295, imageUrl: "./Old_Trafford.jpg", openTime: "06:00", closeTime: "22:00", isActive: true },
-    { id: 8, ownerUserId: 1, name: "Sân Bóng 99 Định Công Hạ", address: "Ngõ 99 Định Công Hạ, Định Công, Hoàng Mai, Hà Nội", district: "Hoàng Mai", province: "Hà Nội", description: "Giá sinh viên khu vực Hoàng Mai, cỏ êm, lưới cao.", latitude: 20.9802, longitude: 105.8338, imageUrl: "./Old_Trafford.jpg", openTime: "06:00", closeTime: "22:00", isActive: true },
-    { id: 9, ownerUserId: 1, name: "Sân Bóng Phú Viên Long Biên", address: "Số 138 Phú Viên, Bồ Đề, Long Biên, Hà Nội", district: "Long Biên", province: "Hà Nội", description: "Gần cầu Chương Dương, không gian yên tĩnh, rộng rãi.", latitude: 21.0384, longitude: 105.8698, imageUrl: "./Old_Trafford.jpg", openTime: "06:00", closeTime: "22:00", isActive: true },
-    { id: 10, ownerUserId: 1, name: "Sân Bóng C500 - Học viện An Ninh", address: "Đường 19/5, KĐT Văn Quán, Văn Quán, Hà Đông, Hà Nội", district: "Hà Đông", province: "Hà Nội", description: "Sân lớn khu vực Hà Đông, có khán đài và bãi gửi xe.", latitude: 20.9792, longitude: 105.7897, imageUrl: "./Old_Trafford.jpg", openTime: "06:00", closeTime: "22:00", isActive: true },
+    { id: 6, ownerUserId: 3, name: "Sân Bóng 69 Hoàng Cầu", address: "Số 69 phố Hoàng Cầu mới, Ô Chợ Dừa, Đống Đa, Hà Nội", district: "Đống Đa", province: "Hà Nội", description: "Ngay cạnh hồ Hoàng Cầu, đi lại thuận tiện từ ga Cát Linh.", latitude: 21.0168, longitude: 105.8233, imageUrl: "./Old_Trafford.jpg", openTime: "06:00", closeTime: "22:00", isActive: true },
+    { id: 7, ownerUserId: 3, name: "Sân Bóng Phòng Không - Không Quân", address: "Số 3 Lê Trọng Tấn, Khương Mai, Thanh Xuân, Hà Nội", district: "Thanh Xuân", province: "Hà Nội", description: "Khu liên hợp thể thao quân đội thoáng mát, thoát nước tốt.", latitude: 20.9965, longitude: 105.8295, imageUrl: "./Old_Trafford.jpg", openTime: "06:00", closeTime: "22:00", isActive: true },
+    { id: 8, ownerUserId: 3, name: "Sân Bóng 99 Định Công Hạ", address: "Ngõ 99 Định Công Hạ, Định Công, Hoàng Mai, Hà Nội", district: "Hoàng Mai", province: "Hà Nội", description: "Giá sinh viên khu vực Hoàng Mai, cỏ êm, lưới cao.", latitude: 20.9802, longitude: 105.8338, imageUrl: "./Old_Trafford.jpg", openTime: "06:00", closeTime: "22:00", isActive: true },
+    { id: 9, ownerUserId: 3, name: "Sân Bóng Phú Viên Long Biên", address: "Số 138 Phú Viên, Bồ Đề, Long Biên, Hà Nội", district: "Long Biên", province: "Hà Nội", description: "Gần cầu Chương Dương, không gian yên tĩnh, rộng rãi.", latitude: 21.0384, longitude: 105.8698, imageUrl: "./Old_Trafford.jpg", openTime: "06:00", closeTime: "22:00", isActive: true },
+    { id: 10, ownerUserId: 3, name: "Sân Bóng C500 - Học viện An Ninh", address: "Đường 19/5, KĐT Văn Quán, Văn Quán, Hà Đông, Hà Nội", district: "Hà Đông", province: "Hà Nội", description: "Sân lớn khu vực Hà Đông, có khán đài và bãi gửi xe.", latitude: 20.9792, longitude: 105.7897, imageUrl: "./Old_Trafford.jpg", openTime: "06:00", closeTime: "22:00", isActive: true },
   ];
 
   const pitches: StoredPitch[] = [
@@ -469,10 +476,12 @@ function createInitialDb(): StaticDatabase {
 
   return {
     version: DB_VERSION,
-    seq: { user: 3, venue: 11, pitch: 16, booking: 4, review: 3, comment: 3, service: 4, log: 4, notification: 3, matchPost: 7, matchPostComment: 4 },
+    seq: { user: 5, venue: 11, pitch: 16, booking: 4, review: 3, comment: 3, service: 4, log: 4, notification: 3, matchPost: 7, matchPostComment: 4 },
     users: [
       { id: 1, username: "Chủ sân Demo Bách Khoa", email: "owner@soccerbooker.vn", phoneNumber: "0912345678", password: "Demo@123", role: "PITCH_OWNER", createdAt: "2026-10-01T08:00:00.000Z" },
-      { id: 2, username: "Khách hàng Demo", email: "client@soccerbooker.vn", phoneNumber: "0987654321", password: "Demo@123", role: "CLIENT", createdAt: "2026-10-05T09:30:00.000Z" },
+      { id: 2, username: "Khách hàng Demo 1", email: "client@soccerbooker.vn", phoneNumber: "0987654321", password: "Demo@123", role: "CLIENT", createdAt: "2026-10-05T09:30:00.000Z" },
+      { id: 3, username: "Chủ sân Demo Hoàng Mai", email: "owner2@soccerbooker.vn", phoneNumber: "0912345679", password: "Demo@123", role: "PITCH_OWNER", createdAt: "2026-10-02T08:00:00.000Z" },
+      { id: 4, username: "Khách hàng Demo 2", email: "client2@soccerbooker.vn", phoneNumber: "0987654322", password: "Demo@123", role: "CLIENT", createdAt: "2026-10-06T09:30:00.000Z" },
     ],
     timeSlots: DEFAULT_TIME_SLOTS,
     venues,
@@ -687,8 +696,9 @@ function loadDb(): StaticDatabase {
       saveDb(initial);
       return initial;
     }
+    let migrated = false;
     if (!Array.isArray(parsed.matchPosts)) {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getLocalTodayStr();
       const nowIso = new Date().toISOString();
       parsed.matchPosts = createDefaultMatchPosts(today, nowIso);
       parsed.seq = {
@@ -696,6 +706,53 @@ function loadDb(): StaticDatabase {
         matchPost: parsed.seq?.matchPost ?? 7,
         matchPostComment: parsed.seq?.matchPostComment ?? 4,
       };
+      migrated = true;
+    }
+    if (!Array.isArray(parsed.users)) {
+      parsed.users = [];
+    }
+    let owner2 = parsed.users.find((u) => u.email.toLowerCase() === "owner2@soccerbooker.vn");
+    if (!owner2) {
+      const id = parsed.users.some((u) => u.id === 3) ? Math.max(parsed.seq?.user ?? 5, 5) : 3;
+      owner2 = {
+        id,
+        username: "Chủ sân Demo Hoàng Mai",
+        email: "owner2@soccerbooker.vn",
+        phoneNumber: "0912345679",
+        password: "Demo@123",
+        role: "PITCH_OWNER",
+        createdAt: "2026-10-02T08:00:00.000Z",
+      };
+      parsed.users.push(owner2);
+      migrated = true;
+    }
+    for (const v of parsed.venues) {
+      if (v.id >= 6 && v.id <= 10 && v.ownerUserId === 1) {
+        v.ownerUserId = owner2.id;
+        migrated = true;
+      }
+    }
+    if (!parsed.users.some((u) => u.email.toLowerCase() === "client2@soccerbooker.vn")) {
+      const id = parsed.users.some((u) => u.id === 4)
+        ? Math.max(parsed.seq?.user ?? 5, ...parsed.users.map((u) => u.id + 1), 5)
+        : 4;
+      parsed.users.push({
+        id,
+        username: "Khách hàng Demo 2",
+        email: "client2@soccerbooker.vn",
+        phoneNumber: "0987654322",
+        password: "Demo@123",
+        role: "CLIENT",
+        createdAt: "2026-10-06T09:30:00.000Z",
+      });
+      migrated = true;
+    }
+    const maxUserId = parsed.users.reduce((max, u) => Math.max(max, u.id), 0);
+    if ((parsed.seq?.user ?? 0) <= maxUserId) {
+      parsed.seq = { ...parsed.seq, user: maxUserId + 1 };
+      migrated = true;
+    }
+    if (migrated) {
       saveDb(parsed);
     }
     expireHoldsInPlace(parsed);
@@ -730,7 +787,7 @@ function expireHoldsInPlace(db: StaticDatabase): void {
   }
 }
 
-function parseBody(config: InternalAxiosRequestConfig): Record<string, unknown> {
+async function parseBody(config: InternalAxiosRequestConfig): Promise<Record<string, unknown>> {
   if (!config.data) return {};
   if (typeof config.data === "string") {
     try {
@@ -741,7 +798,7 @@ function parseBody(config: InternalAxiosRequestConfig): Record<string, unknown> 
   }
   if (config.data instanceof FormData) {
     const obj: Record<string, unknown> = {};
-    config.data.forEach((value, key) => {
+    for (const [key, value] of config.data.entries()) {
       if (typeof value === "string") {
         if (key === "venue" || key === "data") {
           try {
@@ -752,8 +809,21 @@ function parseBody(config: InternalAxiosRequestConfig): Record<string, unknown> 
         } else {
           obj[key] = value;
         }
+      } else if (value instanceof Blob) {
+        if (key === "venue" || key === "data" || value.type.includes("json")) {
+          try {
+            const text = typeof value.text === "function" ? await value.text() : "";
+            if (text) {
+              Object.assign(obj, JSON.parse(text));
+            }
+          } catch {
+            // ignore invalid JSON blob
+          }
+        } else {
+          obj[key] = value;
+        }
       }
-    });
+    }
     return obj;
   }
   return config.data as Record<string, unknown>;
@@ -814,6 +884,81 @@ export function resetStaticDemoDatabase(): void {
   saveDb(fresh);
 }
 
+function requirePitchOwner(
+  config: InternalAxiosRequestConfig,
+  currentUser: StoredUser | null,
+): StoredUser {
+  if (!currentUser) {
+    makeError(config, 401, "Vui lòng đăng nhập.");
+  }
+  if (currentUser.role !== "PITCH_OWNER") {
+    makeError(config, 403, "Bạn không có quyền Chủ sân để thực hiện thao tác này.");
+  }
+  return currentUser;
+}
+
+function requireVenueOwnership(
+  db: StaticDatabase,
+  config: InternalAxiosRequestConfig,
+  currentUser: StoredUser | null,
+  venueId: number,
+): StoredVenue {
+  const owner = requirePitchOwner(config, currentUser);
+  const venue = db.venues.find((v) => v.id === venueId);
+  if (!venue) {
+    makeError(config, 404, "Không tìm thấy cụm sân.");
+  }
+  if (venue.ownerUserId !== owner.id) {
+    makeError(config, 403, "Bạn không có quyền thao tác trên cụm sân của chủ sân khác.");
+  }
+  return venue;
+}
+
+function requirePitchOwnership(
+  db: StaticDatabase,
+  config: InternalAxiosRequestConfig,
+  currentUser: StoredUser | null,
+  pitchId: number,
+): { pitch: StoredPitch; venue: StoredVenue } {
+  const owner = requirePitchOwner(config, currentUser);
+  const pitch = db.pitches.find((p) => p.id === pitchId);
+  if (!pitch) {
+    makeError(config, 404, "Không tìm thấy sân con.");
+  }
+  const venue = db.venues.find((v) => v.id === pitch.venueId);
+  if (!venue || venue.ownerUserId !== owner.id) {
+    makeError(config, 403, "Bạn không có quyền thao tác trên sân của chủ sân khác.");
+  }
+  return { pitch, venue };
+}
+
+function isBookingInTimeRange(
+  bookingDate: string,
+  timeRange: string | null,
+  startDate: string | null,
+  endDate: string | null,
+): boolean {
+  if (!timeRange || timeRange === "all") return true;
+  const todayStr = getLocalTodayStr();
+  if (timeRange === "today") {
+    return bookingDate === todayStr;
+  }
+  if (timeRange === "7d") {
+    const from = getLocalTodayStr(new Date(Date.now() - 6 * 24 * 3600 * 1000));
+    return bookingDate >= from;
+  }
+  if (timeRange === "30d") {
+    const from = getLocalTodayStr(new Date(Date.now() - 29 * 24 * 3600 * 1000));
+    return bookingDate >= from;
+  }
+  if (timeRange === "custom") {
+    if (startDate && bookingDate < startDate) return false;
+    if (endDate && bookingDate > endDate) return false;
+    return true;
+  }
+  return true;
+}
+
 export const localMockAdapter: AxiosAdapter = async (config) => {
   const db = loadDb();
   const method = (config.method || "get").toUpperCase();
@@ -826,7 +971,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
       if (v !== undefined && v !== null) params.set(k, String(v));
     }
   }
-  const body = parseBody(config);
+  const body = await parseBody(config);
   const currentUser = getCurrentUser(db, config);
 
   // ==================== 1. AUTH ====================
@@ -1000,7 +1145,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
   const availMatch = pathname.match(/^\/player\/venues\/(\d+)\/availability$/);
   if (method === "GET" && availMatch) {
     const venueId = Number(availMatch[1]);
-    const dateStr = params.get("date") || new Date().toISOString().slice(0, 10);
+    const dateStr = params.get("date") || getLocalTodayStr();
     const venue = db.venues.find((v) => v.id === venueId);
     if (!venue) makeError(config, 404, "Không tìm thấy cụm sân.");
 
@@ -1159,6 +1304,11 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     const ts = db.timeSlots.find((s) => s.timeSlotId === timeSlotId);
     if (!ts) makeError(config, 400, "Khung giờ không hợp lệ.");
 
+    const blocked = db.slotBlocks.some(
+      (blk) => blk.pitchId === pitchId && blk.blockDate === bookingDate && blk.timeSlotId === timeSlotId,
+    );
+    if (blocked) makeError(config, 409, "Khung giờ này đang bảo trì.");
+
     const activeStatuses = new Set(["PENDING", "WAITING_FOR_DEPOSIT", "CONFIRMED", "COMPLETED", "NO_SHOW"]);
     const conflict = db.bookings.find(
       (b) =>
@@ -1316,6 +1466,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     if (!booking) makeError(config, 404, "Không tìm thấy đơn.");
     const nextDate = String(body.bookingDate || booking.bookingDate);
     const nextSlotId = Number(body.timeSlotId || booking.timeSlotId);
+
     const activeStatuses = new Set(["PENDING", "WAITING_FOR_DEPOSIT", "CONFIRMED", "COMPLETED", "NO_SHOW"]);
     const conflict = db.bookings.find(
       (b) =>
@@ -1363,9 +1514,11 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     booking.clientMessage = msg;
     booking.updatedAt = new Date().toISOString();
 
+    const pitch = db.pitches.find((p) => p.id === booking.pitchId);
+    const venue = pitch ? db.venues.find((v) => v.id === pitch.venueId) : undefined;
     db.notifications.unshift({
       id: db.seq.notification++,
-      userId: 1,
+      userId: venue?.ownerUserId ?? 1,
       type: "DEPOSIT_REPORTED",
       title: "Khách báo đã chuyển khoản cọc",
       message: `${currentUser.username} vừa báo CK ${amount.toLocaleString("vi-VN")}đ cho đơn ${booking.bookingCode}.`,
@@ -1449,30 +1602,40 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
 
   // ==================== 6. ADMIN / OWNER VENUES & PITCHES ====================
   if (method === "GET" && pathname === "/admin/venues") {
+    if (currentUser && currentUser.role === "CLIENT") {
+      makeError(config, 403, "Bạn không có quyền Chủ sân để thực hiện thao tác này.");
+    }
     const content = db.venues
-      .filter((v) => v.isActive)
+      .filter((v) => v.isActive && (!currentUser || v.ownerUserId === currentUser.id))
       .map((v) => ({
         id: String(v.id),
         name: v.name,
         address: v.address,
-        phone: "0912345678",
-        email: "owner@soccerbooker.vn",
+        description: v.description,
+        imageUrl: v.imageUrl,
+        phone: currentUser?.phoneNumber ?? "0912345678",
+        email: currentUser?.email ?? "owner@soccerbooker.vn",
       }));
     return makeResponse(config, { content, totalPages: 1, totalElements: content.length });
   }
 
   if (method === "POST" && pathname === "/admin/venues") {
+    const owner = currentUser ? requirePitchOwner(config, currentUser) : null;
+    const avatarUrl =
+      body.avatar instanceof Blob && typeof URL !== "undefined" && typeof URL.createObjectURL === "function"
+        ? URL.createObjectURL(body.avatar)
+        : "./Old_Trafford.jpg";
     const created: StoredVenue = {
       id: db.seq.venue++,
-      ownerUserId: currentUser?.id ?? 1,
+      ownerUserId: owner?.id ?? 1,
       name: String(body.name || "Cụm sân mới"),
       address: String(body.address || "Hà Nội"),
-      district: "Hà Nội",
-      province: "Hà Nội",
+      district: String(body.district || "Hà Nội"),
+      province: String(body.province || "Hà Nội"),
       description: String(body.description || ""),
       latitude: 21.0285,
       longitude: 105.8542,
-      imageUrl: "./Old_Trafford.jpg",
+      imageUrl: avatarUrl,
       openTime: "06:00",
       closeTime: "22:00",
       isActive: true,
@@ -1481,7 +1644,15 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     saveDb(db);
     return makeResponse(
       config,
-      { id: created.id, name: created.name, address: created.address, imageUrl: created.imageUrl, revenue: 0, totalPitches: 0 },
+      {
+        id: created.id,
+        name: created.name,
+        address: created.address,
+        description: created.description,
+        imageUrl: created.imageUrl,
+        revenue: 0,
+        totalPitches: 0,
+      },
       201,
     );
   }
@@ -1489,15 +1660,19 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
   const adminVenueUpdateMatch = pathname.match(/^\/admin\/venues\/(\d+)$/);
   if (method === "PUT" && adminVenueUpdateMatch) {
     const venueId = Number(adminVenueUpdateMatch[1]);
-    const venue = db.venues.find((v) => v.id === venueId);
-    if (!venue) makeError(config, 404, "Không tìm thấy cụm sân.");
-    if (body.name) venue.name = String(body.name);
-    if (body.address) venue.address = String(body.address);
+    const venue = requireVenueOwnership(db, config, currentUser, venueId);
+    if (body.name !== undefined && String(body.name).trim()) venue.name = String(body.name);
+    if (body.address !== undefined && String(body.address).trim()) venue.address = String(body.address);
+    if (body.description !== undefined) venue.description = String(body.description);
+    if (body.avatar instanceof Blob && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+      venue.imageUrl = URL.createObjectURL(body.avatar);
+    }
     saveDb(db);
     return makeResponse(config, {
       id: venue.id,
       name: venue.name,
       address: venue.address,
+      description: venue.description,
       imageUrl: venue.imageUrl,
       revenue: 0,
       totalPitches: db.pitches.filter((p) => p.venueId === venue.id && p.isActive).length,
@@ -1506,8 +1681,8 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
 
   if (method === "DELETE" && adminVenueUpdateMatch) {
     const venueId = Number(adminVenueUpdateMatch[1]);
-    const venue = db.venues.find((v) => v.id === venueId);
-    if (venue) venue.isActive = false;
+    const venue = requireVenueOwnership(db, config, currentUser, venueId);
+    venue.isActive = false;
     saveDb(db);
     return makeResponse(config, { success: true });
   }
@@ -1515,7 +1690,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
   const adminVenuePitchesMatch = pathname.match(/^\/admin\/venues\/(\d+)\/pitches$/);
   if (method === "GET" && adminVenuePitchesMatch) {
     const venueId = Number(adminVenuePitchesMatch[1]);
-    const venue = db.venues.find((v) => v.id === venueId);
+    const venue = requireVenueOwnership(db, config, currentUser, venueId);
     const content = db.pitches
       .filter((p) => p.venueId === venueId && p.isActive)
       .map((p) => ({
@@ -1524,7 +1699,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
         pitchType: p.pitchType === "SAN_5" ? "5" : p.pitchType === "SAN_11" ? "11" : "7",
         isActive: p.isActive,
         venueId: p.venueId,
-        venueName: venue?.name ?? "",
+        venueName: venue.name,
         basePrice: p.slotPrices[0]?.weekdayPrice ?? 300000,
         slotPrices: p.slotPrices,
       }));
@@ -1533,7 +1708,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
 
   if (method === "POST" && adminVenuePitchesMatch) {
     const venueId = Number(adminVenuePitchesMatch[1]);
-    const venue = db.venues.find((v) => v.id === venueId);
+    const venue = requireVenueOwnership(db, config, currentUser, venueId);
     const pTypeRaw = String(body.pitchType || "SAN_7");
     const pitchType: "SAN_5" | "SAN_7" | "SAN_11" =
       pTypeRaw.includes("5") ? "SAN_5" : pTypeRaw.includes("11") ? "SAN_11" : "SAN_7";
@@ -1559,7 +1734,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
         pitchType: pitchType === "SAN_5" ? "5" : pitchType === "SAN_11" ? "11" : "7",
         isActive: created.isActive,
         venueId,
-        venueName: venue?.name ?? "",
+        venueName: venue.name,
         basePrice: created.slotPrices[0]?.weekdayPrice ?? 300000,
         slotPrices: created.slotPrices,
       },
@@ -1570,8 +1745,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
   const adminPitchMatch = pathname.match(/^\/admin\/pitches\/(\d+)$/);
   if (method === "PUT" && adminPitchMatch) {
     const pitchId = Number(adminPitchMatch[1]);
-    const pitch = db.pitches.find((p) => p.id === pitchId);
-    if (!pitch) makeError(config, 404, "Không tìm thấy sân con.");
+    const { pitch } = requirePitchOwnership(db, config, currentUser, pitchId);
     if (body.name) pitch.name = String(body.name);
     if (body.pitchType) {
       const t = String(body.pitchType);
@@ -1592,8 +1766,52 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
 
   if (method === "DELETE" && adminPitchMatch) {
     const pitchId = Number(adminPitchMatch[1]);
-    const pitch = db.pitches.find((p) => p.id === pitchId);
-    if (pitch) pitch.isActive = false;
+    const { pitch } = requirePitchOwnership(db, config, currentUser, pitchId);
+    pitch.isActive = false;
+    saveDb(db);
+    return makeResponse(config, { success: true });
+  }
+
+  const adminBlockSlotMatch = pathname.match(/^\/admin\/pitches\/(\d+)\/block-slot$/);
+  if (method === "POST" && adminBlockSlotMatch) {
+    const pitchId = Number(adminBlockSlotMatch[1]);
+    requirePitchOwnership(db, config, currentUser, pitchId);
+    const blockDate = String(body.blockDate || "").trim();
+    const timeSlotId = Number(body.timeSlotId);
+    const reason = String(body.reason || "Bảo trì sân").trim();
+    if (!blockDate || !Number.isFinite(timeSlotId) || timeSlotId <= 0) {
+      makeError(config, 400, "Thiếu thông tin ngày hoặc khung giờ cần khóa.");
+    }
+    const existing = db.slotBlocks.find(
+      (b) => b.pitchId === pitchId && b.blockDate === blockDate && b.timeSlotId === timeSlotId,
+    );
+    if (existing) {
+      existing.reason = reason;
+      saveDb(db);
+      return makeResponse(config, { success: true, data: existing });
+    }
+    const created: StoredSlotBlock = {
+      pitchId,
+      blockDate,
+      timeSlotId,
+      reason,
+    };
+    db.slotBlocks.push(created);
+    saveDb(db);
+    return makeResponse(config, { success: true, data: created }, 201);
+  }
+
+  if (method === "DELETE" && adminBlockSlotMatch) {
+    const pitchId = Number(adminBlockSlotMatch[1]);
+    requirePitchOwnership(db, config, currentUser, pitchId);
+    const blockDate = String(params.get("blockDate") || body.blockDate || "").trim();
+    const timeSlotId = Number(params.get("timeSlotId") ?? body.timeSlotId);
+    if (!blockDate || !Number.isFinite(timeSlotId) || timeSlotId <= 0) {
+      makeError(config, 400, "Thiếu thông tin ngày hoặc khung giờ cần mở khóa.");
+    }
+    db.slotBlocks = db.slotBlocks.filter(
+      (b) => !(b.pitchId === pitchId && b.blockDate === blockDate && b.timeSlotId === timeSlotId),
+    );
     saveDb(db);
     return makeResponse(config, { success: true });
   }
@@ -1601,10 +1819,12 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
   const adminServicesMatch = pathname.match(/^\/admin\/venues\/(\d+)\/services$/);
   if (method === "GET" && adminServicesMatch) {
     const venueId = Number(adminServicesMatch[1]);
+    requireVenueOwnership(db, config, currentUser, venueId);
     return makeResponse(config, db.services.filter((s) => s.venueId === venueId));
   }
   if (method === "POST" && adminServicesMatch) {
     const venueId = Number(adminServicesMatch[1]);
+    requireVenueOwnership(db, config, currentUser, venueId);
     const item: StoredService = {
       id: db.seq.service++,
       venueId,
@@ -1624,6 +1844,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     const serviceId = Number(adminServiceItemMatch[1]);
     const item = db.services.find((s) => s.id === serviceId);
     if (!item) makeError(config, 404, "Không tìm thấy dịch vụ.");
+    requireVenueOwnership(db, config, currentUser, item.venueId);
     if (body.name) item.name = String(body.name);
     if (body.description !== undefined) item.description = body.description ? String(body.description) : null;
     if (body.price !== undefined) item.price = Number(body.price);
@@ -1634,6 +1855,9 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
   }
   if (method === "DELETE" && adminServiceItemMatch) {
     const serviceId = Number(adminServiceItemMatch[1]);
+    const item = db.services.find((s) => s.id === serviceId);
+    if (!item) makeError(config, 404, "Không tìm thấy dịch vụ.");
+    requireVenueOwnership(db, config, currentUser, item.venueId);
     db.services = db.services.filter((s) => s.id !== serviceId);
     saveDb(db);
     return makeResponse(config, { success: true });
@@ -1641,13 +1865,22 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
 
   // ==================== 7. ADMIN BOOKINGS, SCHEDULES & STATS ====================
   if (method === "GET" && pathname === "/admin/bookings") {
+    if (currentUser && currentUser.role === "CLIENT") {
+      makeError(config, 403, "Bạn không có quyền Chủ sân để thực hiện thao tác này.");
+    }
+    const ownedVenueIds = new Set(
+      db.venues
+        .filter((v) => !currentUser || v.ownerUserId === currentUser.id)
+        .map((v) => v.id),
+    );
     const venueIdParam = params.get("venueId");
     const filterVenueId = venueIdParam && venueIdParam !== "all" ? Number(venueIdParam) : null;
     const content = db.bookings
       .filter((b) => {
-        if (!filterVenueId) return true;
         const p = db.pitches.find((x) => x.id === b.pitchId);
-        return p?.venueId === filterVenueId;
+        if (!p || !ownedVenueIds.has(p.venueId)) return false;
+        if (filterVenueId && p.venueId !== filterVenueId) return false;
+        return true;
       })
       .map((b) => {
         const p = db.pitches.find((x) => x.id === b.pitchId);
@@ -1674,13 +1907,21 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
   }
 
   if (method === "GET" && pathname === "/admin/bookings/schedules") {
-    const dateStr = params.get("date") || new Date().toISOString().slice(0, 10);
+    if (currentUser && currentUser.role === "CLIENT") {
+      makeError(config, 403, "Bạn không có quyền Chủ sân để thực hiện thao tác này.");
+    }
+    const ownedVenueIds = new Set(
+      db.venues
+        .filter((v) => !currentUser || v.ownerUserId === currentUser.id)
+        .map((v) => v.id),
+    );
+    const dateStr = params.get("date") || getLocalTodayStr();
     const venueIdParam = params.get("venueId");
     const filterVenueId = venueIdParam && venueIdParam !== "ALL" && venueIdParam !== "all" ? Number(venueIdParam) : null;
     const activeStatuses = new Set(["PENDING", "WAITING_FOR_DEPOSIT", "CONFIRMED", "COMPLETED", "NO_SHOW"]);
 
     const schedules = db.pitches
-      .filter((p) => p.isActive && (!filterVenueId || p.venueId === filterVenueId))
+      .filter((p) => p.isActive && ownedVenueIds.has(p.venueId) && (!filterVenueId || p.venueId === filterVenueId))
       .map((p) => {
         const v = db.venues.find((x) => x.id === p.venueId);
         return {
@@ -1723,6 +1964,9 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     const bookingId = Number(adminStatusMatch[1]);
     const booking = db.bookings.find((b) => b.id === bookingId);
     if (!booking) makeError(config, 404, "Không tìm thấy đơn.");
+    const pitch = db.pitches.find((p) => p.id === booking.pitchId);
+    if (!pitch) makeError(config, 404, "Không tìm thấy sân con của đơn.");
+    requireVenueOwnership(db, config, currentUser, pitch.venueId);
     const raw = String(body.status || "").toUpperCase();
     const oldStatus = booking.status;
     booking.status =
@@ -1738,6 +1982,18 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     if (booking.status === "CONFIRMED") {
       booking.depositReportStatus = "CONFIRMED";
       booking.expiresAt = null;
+      db.notifications.unshift({
+        id: db.seq.notification++,
+        userId: booking.userId,
+        type: "DEPOSIT_CONFIRMED",
+        title: "Chủ sân đã xác nhận cọc",
+        message: `Đơn ${booking.bookingCode} đã được xác nhận cọc.`,
+        targetType: "BOOKING",
+        targetId: String(booking.id),
+        read: false,
+        createdAt: new Date().toISOString(),
+        readAt: null,
+      });
     } else if (booking.status === "REJECTED") {
       booking.depositReportStatus = "REJECTED";
       booking.expiresAt = null;
@@ -1779,13 +2035,14 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     const b = db.bookings.find((x) => x.id === bookingId);
     if (!b) makeError(config, 404, "Không tìm thấy đơn.");
     const p = db.pitches.find((x) => x.id === b.pitchId);
-    const v = p ? db.venues.find((x) => x.id === p.venueId) : undefined;
+    if (!p) makeError(config, 404, "Không tìm thấy sân con của đơn.");
+    const v = requireVenueOwnership(db, config, currentUser, p.venueId);
     const ts = db.timeSlots.find((s) => s.timeSlotId === b.timeSlotId);
     return makeResponse(config, {
       id: b.id,
-      venueId: v?.id ?? 1,
-      venueName: v?.name ?? "",
-      pitchName: p?.name ?? "",
+      venueId: v.id,
+      venueName: v.name,
+      pitchName: p.name,
       bookingDate: b.bookingDate,
       startTime: ts?.startTime ?? "17:30",
       endTime: ts?.endTime ?? "19:00",
@@ -1805,7 +2062,13 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
 
   const availSvcMatch = pathname.match(/^\/admin\/bookings\/(\d+)\/available-services$/);
   if (method === "GET" && availSvcMatch) {
-    return makeResponse(config, db.services.filter((s) => s.status === "ACTIVE"));
+    const bookingId = Number(availSvcMatch[1]);
+    const b = db.bookings.find((x) => x.id === bookingId);
+    if (!b) makeError(config, 404, "Không tìm thấy đơn.");
+    const p = db.pitches.find((x) => x.id === b.pitchId);
+    if (!p) makeError(config, 404, "Không tìm thấy sân con của đơn.");
+    requireVenueOwnership(db, config, currentUser, p.venueId);
+    return makeResponse(config, db.services.filter((s) => s.venueId === p.venueId && s.status === "ACTIVE"));
   }
 
   const settleMatch = pathname.match(/^\/admin\/bookings\/(\d+)\/settle$/);
@@ -1813,6 +2076,9 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     const bookingId = Number(settleMatch[1]);
     const b = db.bookings.find((x) => x.id === bookingId);
     if (!b) makeError(config, 404, "Không tìm thấy đơn.");
+    const p = db.pitches.find((x) => x.id === b.pitchId);
+    if (!p) makeError(config, 404, "Không tìm thấy sân con của đơn.");
+    requireVenueOwnership(db, config, currentUser, p.venueId);
     const addOnTotal = Array.isArray(body.services)
       ? (body.services as Array<{ serviceId: number; quantity: number }>).reduce((sum, item) => {
           const svc = db.services.find((s) => s.id === Number(item.serviceId));
@@ -1855,16 +2121,29 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
   }
 
   if (method === "GET" && pathname === "/admin/dashboard/stats") {
+    if (currentUser && currentUser.role === "CLIENT") {
+      makeError(config, 403, "Bạn không có quyền Chủ sân để thực hiện thao tác này.");
+    }
+    const ownedVenueIds = new Set(
+      db.venues
+        .filter((v) => !currentUser || v.ownerUserId === currentUser.id)
+        .map((v) => v.id),
+    );
     const facilityIdParam = params.get("facilityId");
     const filterVenueId =
       facilityIdParam && facilityIdParam !== "ALL" && facilityIdParam !== "all"
         ? Number(facilityIdParam)
         : null;
+    const timeRange = params.get("timeRange");
+    const startDate = params.get("startDate");
+    const endDate = params.get("endDate");
     const relevantPitches = db.pitches.filter(
-      (p) => p.isActive && (!filterVenueId || p.venueId === filterVenueId),
+      (p) => p.isActive && ownedVenueIds.has(p.venueId) && (!filterVenueId || p.venueId === filterVenueId),
     );
     const pitchIds = new Set(relevantPitches.map((p) => p.id));
-    const relevantBookings = db.bookings.filter((b) => pitchIds.has(b.pitchId));
+    const relevantBookings = db.bookings.filter(
+      (b) => pitchIds.has(b.pitchId) && isBookingInTimeRange(b.bookingDate, timeRange, startDate, endDate),
+    );
     const totalRevenue = relevantBookings
       .filter((b) => b.status === "CONFIRMED" || b.status === "COMPLETED")
       .reduce((s, b) => s + b.totalPrice, 0);
@@ -1900,18 +2179,42 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
   }
 
   if (method === "GET" && pathname === "/admin/dashboard/recent-orders") {
-    const recent = db.bookings.slice(0, 8).map((b) => {
-      const p = db.pitches.find((x) => x.id === b.pitchId);
-      const ts = db.timeSlots.find((s) => s.timeSlotId === b.timeSlotId);
-      return {
-        id: b.bookingCode || `#${b.id}`,
-        customerName: b.customerName,
-        fieldName: p?.name ?? `Sân #${b.pitchId}`,
-        bookingTime: `${b.bookingDate} ${ts?.startTime ?? "17:30"}`,
-        price: b.totalPrice,
-        status: b.status,
-      };
-    });
+    if (currentUser && currentUser.role === "CLIENT") {
+      makeError(config, 403, "Bạn không có quyền Chủ sân để thực hiện thao tác này.");
+    }
+    const ownedVenueIds = new Set(
+      db.venues
+        .filter((v) => !currentUser || v.ownerUserId === currentUser.id)
+        .map((v) => v.id),
+    );
+    const facilityIdParam = params.get("facilityId") || params.get("venueId");
+    const filterVenueId =
+      facilityIdParam && facilityIdParam !== "ALL" && facilityIdParam !== "all"
+        ? Number(facilityIdParam)
+        : null;
+    const timeRange = params.get("timeRange");
+    const startDate = params.get("startDate");
+    const endDate = params.get("endDate");
+    const recent = db.bookings
+      .filter((b) => {
+        const p = db.pitches.find((x) => x.id === b.pitchId);
+        if (!p || !ownedVenueIds.has(p.venueId)) return false;
+        if (filterVenueId && p.venueId !== filterVenueId) return false;
+        return isBookingInTimeRange(b.bookingDate, timeRange, startDate, endDate);
+      })
+      .slice(0, 8)
+      .map((b) => {
+        const p = db.pitches.find((x) => x.id === b.pitchId);
+        const ts = db.timeSlots.find((s) => s.timeSlotId === b.timeSlotId);
+        return {
+          id: b.bookingCode || `#${b.id}`,
+          customerName: b.customerName,
+          fieldName: p?.name ?? `Sân #${b.pitchId}`,
+          bookingTime: `${b.bookingDate} ${ts?.startTime ?? "17:30"}`,
+          price: b.totalPrice,
+          status: b.status,
+        };
+      });
     return makeResponse(config, recent);
   }
 

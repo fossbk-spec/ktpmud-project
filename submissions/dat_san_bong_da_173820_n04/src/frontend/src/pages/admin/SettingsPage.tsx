@@ -1,12 +1,14 @@
 import {
+  ArrowLeft,
   BellRing,
+  ChevronRight,
   ShieldCheck,
   UserRound,
   Volleyball,
   type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 
 import { ProfileTab } from "../../features/account/components/admin/ProfileTab";
 import { NotificationTab } from "../../features/account/components/admin/NotificationTab";
@@ -25,6 +27,18 @@ interface SettingsTabItem {
   label: string;
   icon: LucideIcon;
   helperText: string;
+  accentClass: string;
+}
+
+const VALID_TABS: SettingsTabId[] = [
+  "pitch-management",
+  "profile",
+  "security",
+  "notifications",
+];
+
+function isValidTab(value: string | null): value is SettingsTabId {
+  return value !== null && VALID_TABS.includes(value as SettingsTabId);
 }
 
 const settingsTabs: SettingsTabItem[] = [
@@ -32,45 +46,48 @@ const settingsTabs: SettingsTabItem[] = [
     id: "pitch-management",
     label: "Quản lý Sân bóng",
     icon: Volleyball,
-    helperText: "Thiết lập thông tin sân và giá cơ bản",
+    helperText: "Thiết lập khu sân, sân con, bảng giá theo ca và dịch vụ đi kèm",
+    accentClass: "from-emerald-500/25 to-lime-500/15 text-[#84e30f]",
   },
   {
     id: "profile",
     label: "Thông tin cá nhân",
     icon: UserRound,
-    helperText: "Quản lý hồ sơ tài khoản quản trị",
+    helperText: "Cập nhật hồ sơ chủ sân, số điện thoại và thông tin liên hệ",
+    accentClass: "from-sky-500/25 to-emerald-500/15 text-sky-300",
   },
   {
     id: "security",
     label: "Bảo mật",
     icon: ShieldCheck,
-    helperText: "Đổi mật khẩu và bảo vệ tài khoản",
+    helperText: "Đổi mật khẩu định kỳ và tăng cường bảo vệ tài khoản",
+    accentClass: "from-amber-500/25 to-emerald-500/15 text-amber-300",
   },
   {
     id: "notifications",
     label: "Thông báo",
     icon: BellRing,
-    helperText: "Bật/tắt kênh thông báo hệ thống",
+    helperText: "Bật/tắt kênh thông báo đơn đặt sân và biến động hệ thống",
+    accentClass: "from-purple-500/25 to-emerald-500/15 text-purple-300",
   },
 ];
 
 export function SettingsPage() {
-  const {
-    selectedVenue: selectedFacility,
-  } = useFacilityContext();
+  const { selectedVenue: selectedFacility } = useFacilityContext();
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState<SettingsTabId>(
-    () => (location.state?.tab as SettingsTabId) || "pitch-management"
-  );
-  const [prevLocationKey, setPrevLocationKey] = useState(location.key);
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  if (location.key !== prevLocationKey) {
-    setPrevLocationKey(location.key);
-    if (location.state?.tab) {
-      setActiveTab(location.state.tab as SettingsTabId);
+  const tabParam = searchParams.get("tab");
+  const activeTab: SettingsTabId | null = isValidTab(tabParam) ? tabParam : null;
+
+  useEffect(() => {
+    const stateTab = (location.state as { tab?: string } | null)?.tab ?? null;
+    if (!tabParam && isValidTab(stateTab)) {
+      setSearchParams({ tab: stateTab }, { replace: true });
     }
-  }
+  }, [location.state, tabParam, setSearchParams]);
 
+  const activeTabMeta = settingsTabs.find((t) => t.id === activeTab) ?? null;
 
   const renderActiveTab = () => {
     switch (activeTab) {
@@ -88,63 +105,70 @@ export function SettingsPage() {
   };
 
   return (
-    <section className="space-y-5">
-      <header className="rounded-2xl border border-white/15 bg-[#005E2E]/38 px-5 py-4">
+    <section className="space-y-6">
+      <header className="rounded-2xl border border-white/15 bg-gradient-to-r from-[#0f5d30] to-[#1f7a3d] px-6 py-5 shadow-[0_12px_24px_-16px_rgba(0,0,0,0.55)]">
         <h2 className="text-xl font-semibold text-white">
-          Cài đặt hệ thống - {selectedFacility?.name ?? "Tất cả khu sân"}
+          Cài đặt &amp; Ngân hàng - {selectedFacility?.name ?? "Tất cả khu sân"}
         </h2>
         <p className="mt-1 text-sm text-white/80">
-          Quản lý module vận hành theo khu sân với cấu trúc tab mở rộng.
+          {activeTabMeta
+            ? activeTabMeta.helperText
+            : "Chọn một mục bên dưới để cấu hình khu sân, hồ sơ chủ sân, bảo mật và thông báo."}
         </p>
       </header>
 
-      <div className="grid gap-5 xl:grid-cols-[280px_minmax(0,1fr)]">
-        <aside className="rounded-2xl border border-white/15 bg-[#005E2E]/40 p-3">
-          <nav className="flex gap-2 overflow-x-auto xl:flex-col xl:overflow-visible">
-            {settingsTabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
+      {activeTab === null ? (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {settingsTabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSearchParams({ tab: tab.id })}
+                className="group flex flex-col justify-between rounded-2xl border border-white/15 bg-[#005E2E]/45 p-6 text-left shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:border-[#84e30f]/50 hover:bg-[#005E2E]/65 hover:shadow-[0_14px_30px_-14px_rgba(132,227,15,0.28)]"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <span
+                    className={`inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br ${tab.accentClass} transition-transform duration-200 group-hover:scale-105`}
+                  >
+                    <Icon size={28} />
+                  </span>
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition group-hover:border-[#84e30f]/40 group-hover:bg-[#84e30f]/15 group-hover:text-[#84e30f]">
+                    <ChevronRight size={18} />
+                  </span>
+                </div>
 
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`group min-w-[210px] rounded-xl border px-3 py-3 text-left transition xl:min-w-0 ${
-                    isActive
-                      ? "border-white/30 bg-[#3BA55D]/26 text-white shadow-[0_0_18px_rgba(132,227,15,0.22)]"
-                      : "border-transparent text-white/80 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <span
-                      className={`mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border ${
-                        isActive
-                          ? "border-white/30 bg-white/10"
-                          : "border-white/10 bg-white/5 group-hover:border-white/25"
-                      }`}
-                    >
-                      <Icon size={16} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold leading-tight">
-                        {tab.label}
-                      </span>
-                      <span className="mt-1 block text-xs text-white/70">
-                        {tab.helperText}
-                      </span>
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
-
-        <div className="rounded-2xl border border-white/15 bg-[#005E2E]/35 p-5 lg:p-6">
-          {renderActiveTab()}
+                <div className="mt-5">
+                  <h3 className="text-lg font-bold text-white group-hover:text-[#b7f75e] transition-colors">
+                    {tab.label}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-white/75">
+                    {tab.helperText}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
         </div>
-      </div>
+      ) : (
+        <div className="space-y-4">
+          <div>
+            <button
+              type="button"
+              onClick={() => setSearchParams({})}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-[#005E2E]/50 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-[#84e30f]/50 hover:bg-[#005E2E]/80"
+            >
+              <ArrowLeft size={16} />
+              ← Quay lại Cài đặt &amp; Ngân hàng
+            </button>
+          </div>
+
+          <div className="rounded-2xl border border-white/15 bg-[#005E2E]/40 p-5 lg:p-7 shadow-lg">
+            {renderActiveTab()}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

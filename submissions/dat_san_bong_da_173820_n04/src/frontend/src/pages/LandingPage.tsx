@@ -1,6 +1,8 @@
+import { useContext } from "react";
 import { Link } from "react-router-dom";
 import heroImg from "../assets/images/Old_Trafford.jpg";
 import { PlayerNavBar } from "../layouts/player/PlayerNavBar";
+import { AuthContext } from "../features/auth/model/AuthContext";
 import { 
   Calendar, 
   Users, 
@@ -13,6 +15,12 @@ import {
 } from "lucide-react";
 
 export function LandingPage() {
+  const authContext = useContext(AuthContext);
+  const isAuthenticated = authContext?.isAuthenticated ?? false;
+  const userRole = authContext?.user?.role;
+  const canAccessOwnerPortal =
+    !isAuthenticated || userRole === "PITCH_OWNER" || userRole === "ADMIN";
+
   const stats = [
     { value: "10+", label: "Cụm sân Hà Nội", description: "Bách Khoa, Cầu Giấy, Mỹ Đình, Đống Đa, Hà Đông" },
     { value: "15+", label: "Sân con hoạt động", description: "Đầy đủ loại sân 5v5, 7v7, 11v11" },
@@ -257,18 +265,20 @@ export function LandingPage() {
           <div className="space-y-4">
             <h4 className="text-sm font-bold text-white uppercase tracking-wider">Tính năng chính</h4>
             <ul className="space-y-2 text-xs">
-              <li><Link to="/booking" className="hover:text-emerald-300 transition">Tìm kiếm & Đặt sân GPS</Link></li>
-              <li><Link to="/profile" className="hover:text-emerald-300 transition">Quản lý đơn & Giữ chỗ 4h</Link></li>
-              <li><Link to="/admin" className="hover:text-emerald-300 transition">Cổng quản lý Chủ sân</Link></li>
+              <li><Link to="/booking" className="hover:text-emerald-300 transition">Tìm kiếm &amp; Đặt sân GPS</Link></li>
+              <li><Link to="/profile" state={{ tab: "history" }} className="hover:text-emerald-300 transition">Quản lý đơn &amp; Giữ chỗ 4h</Link></li>
+              {canAccessOwnerPortal && (
+                <li><Link to="/admin" className="hover:text-emerald-300 transition">Cổng quản lý Chủ sân</Link></li>
+              )}
             </ul>
           </div>
 
           <div className="space-y-4">
             <h4 className="text-sm font-bold text-white uppercase tracking-wider">Hỗ trợ khách hàng</h4>
             <ul className="space-y-2 text-xs">
-              <li><Link to="/profile" className="hover:text-emerald-300 transition">Hướng dẫn sử dụng</Link></li>
-              <li><Link to="/profile" className="hover:text-emerald-300 transition">Chính sách đặt cọc 4 giờ</Link></li>
-              <li><Link to="/profile" className="hover:text-emerald-300 transition">Điều khoản dịch vụ</Link></li>
+              <li><Link to="/profile" state={{ tab: "terms" }} className="hover:text-emerald-300 transition">Hướng dẫn sử dụng</Link></li>
+              <li><Link to="/profile" state={{ tab: "terms" }} className="hover:text-emerald-300 transition">Chính sách đặt cọc 4 giờ</Link></li>
+              <li><Link to="/profile" state={{ tab: "terms" }} className="hover:text-emerald-300 transition">Điều khoản dịch vụ</Link></li>
             </ul>
           </div>
 
@@ -291,12 +301,12 @@ export function LandingPage() {
           </div>
         </div>
 
-        <div className="mx-auto max-w-[1280px] mt-12 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/40">
+        <div className="mx-auto max-w-[1280px] mt-12 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/70">
           <p>© 2026 Soccer Booker. Phát triển bởi Nhóm 04 – KTPMUD (ĐHBK Hà Nội).</p>
           <div className="flex gap-4">
-            <a href="#" className="hover:text-white transition">Facebook</a>
-            <a href="#" className="hover:text-white transition">Instagram</a>
-            <a href="#" className="hover:text-white transition">YouTube</a>
+            <span className="cursor-default">Facebook</span>
+            <span className="cursor-default">Instagram</span>
+            <span className="cursor-default">YouTube</span>
           </div>
         </div>
       </footer>

@@ -143,7 +143,7 @@ describe("CheckoutPage and ProfilePage flows", () => {
 
       await user.click(screen.getByRole("button", { name: /Chỉnh sửa thông tin/i }));
 
-      const nameInput = screen.getByDisplayValue("Khách hàng Demo");
+      const nameInput = screen.getByDisplayValue("Khách hàng Demo 1");
       const phoneInput = screen.getByDisplayValue("0987654321");
 
       await user.clear(nameInput);

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
+import { toast } from "react-toastify";
 
 import { Button } from "../../../shared/components/Button";
 import { TextInput } from "../../../shared/components/Input";
@@ -220,20 +221,34 @@ export function LoginForm({ onSubmit, onGoogleSuccess }: LoginFormProps) {
             <span className="font-semibold text-white/90">Tài khoản Demo nhanh:</span>
             <span className="text-[11px] text-white/60">Mật khẩu: Demo@123</span>
           </div>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => fillDemoAccount("owner@soccerbooker.vn", "Demo@123", "ADMIN")}
-              className="flex-1 rounded-lg border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-100 transition hover:bg-emerald-500/25 cursor-pointer"
+              className="rounded-lg border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-100 transition hover:bg-emerald-500/25 cursor-pointer"
             >
               Điền Chủ sân
             </button>
             <button
               type="button"
               onClick={() => fillDemoAccount("client@soccerbooker.vn", "Demo@123", "PLAYER")}
-              className="flex-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-white/20 cursor-pointer"
+              className="rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-white/20 cursor-pointer"
             >
               Điền Khách hàng
+            </button>
+            <button
+              type="button"
+              onClick={() => fillDemoAccount("owner2@soccerbooker.vn", "Demo@123", "ADMIN")}
+              className="rounded-lg border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-200/90 transition hover:bg-emerald-500/20 cursor-pointer"
+            >
+              Chủ sân 2
+            </button>
+            <button
+              type="button"
+              onClick={() => fillDemoAccount("client2@soccerbooker.vn", "Demo@123", "PLAYER")}
+              className="rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-white/85 transition hover:bg-white/15 cursor-pointer"
+            >
+              Khách hàng 2
             </button>
           </div>
         </div>
@@ -247,7 +262,7 @@ export function LoginForm({ onSubmit, onGoogleSuccess }: LoginFormProps) {
         {/* Premium Divider */}
         <div className="relative flex py-1 items-center">
           <div className="flex-grow border-t border-white/10"></div>
-          <span className="flex-shrink mx-3 text-[11px] text-white/40 font-semibold uppercase tracking-wider">Hoặc</span>
+          <span className="flex-shrink mx-3 text-[11px] text-white/70 font-semibold uppercase tracking-wider">Hoặc</span>
           <div className="flex-grow border-t border-white/10"></div>
         </div>
 
@@ -278,7 +293,8 @@ export function LoginForm({ onSubmit, onGoogleSuccess }: LoginFormProps) {
           <button
             type="button"
             aria-label="Đăng nhập với Facebook"
-            className="flex h-10 w-10 items-center justify-center rounded-full overflow-hidden hover:opacity-90 transition duration-200 shadow-md bg-[#1877F2]"
+            onClick={() => toast.info("Đăng nhập Facebook sẽ hỗ trợ ở bản Production.")}
+            className="flex h-10 w-10 items-center justify-center rounded-full overflow-hidden hover:opacity-90 transition duration-200 shadow-md bg-[#1877F2] cursor-pointer"
           >
             <img src={facebookIcon} alt="" className="h-full w-full object-cover" />
           </button>

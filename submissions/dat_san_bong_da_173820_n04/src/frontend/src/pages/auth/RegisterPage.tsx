@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 
 import { AuthLayout } from "../../layouts/AuthLayout";
 import { RegisterForm } from "../../features/auth/components/RegisterForm";
-import { saveTokenToStorage } from "../../shared/utils/tokenStorage";
 import { registerUser } from "../../features/auth/api/authApi";
 
 // Khai báo kiểu dữ liệu payload nhận được từ RegisterForm
@@ -27,17 +26,7 @@ export function RegisterPage() {
       autoVerifyDemo: true,
     };
 
-    const data = await registerUser(registerData);
-
-    if (data.token) {
-      saveTokenToStorage(data.token, {
-        type: data.type || "Bearer",
-        role: data.role || role,
-        email: data.email || payload.emailOrPhone,
-        userId: data.id?.toString(),
-        username: data.username || payload.fullName,
-      });
-    }
+    await registerUser(registerData);
   };
 
   return (

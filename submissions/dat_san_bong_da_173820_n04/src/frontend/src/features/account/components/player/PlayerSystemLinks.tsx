@@ -1,4 +1,5 @@
 import { Terminal } from "lucide-react";
+import { toast } from "@/shared/utils/toast";
 
 interface PlayerSystemLinksProps {
   onViewTerms: () => void;
@@ -10,6 +11,7 @@ export function PlayerSystemLinks({ onViewTerms }: PlayerSystemLinksProps) {
       <p className="mb-2 text-base font-bold text-[#2E7D1E]">Hệ thống</p>
       <div className="flex flex-col gap-3">
         <button
+          type="button"
           onClick={onViewTerms}
           className="flex w-full items-center gap-3 rounded-xl bg-[#D9D9D9] px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-[#ccc]"
         >
@@ -17,8 +19,11 @@ export function PlayerSystemLinks({ onViewTerms }: PlayerSystemLinksProps) {
           Điều khoản và chính sách
         </button>
         <button
+          type="button"
           onClick={() => {
-            // TODO
+            toast.info(
+              "Liên hệ hỗ trợ Soccer Booker: support@soccerbooker.vn • Hotline: +84 912 345 678",
+            );
           }}
           className="flex w-full items-center gap-3 rounded-xl bg-[#D9D9D9] px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-[#ccc]"
         >

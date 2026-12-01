@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { format } from "date-fns";
 
 import { ActivityLogTable } from "../../features/activitylog";
 import {
@@ -16,7 +17,7 @@ export function AdminDashboardPage() {
     selectedVenueId: selectedFacilityId,
   } = useFacilityContext();
 
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = format(new Date(), "yyyy-MM-dd");
   const [timeRange, setTimeRange] = useState("TODAY");
   const [startDate, setStartDate] = useState(todayStr);
   const [endDate, setEndDate] = useState(todayStr);

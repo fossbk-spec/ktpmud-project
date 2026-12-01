@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from "react";
+import { format } from "date-fns";
 import { Search, Map as MapIcon, Grid } from "lucide-react";
 import { VenueCard, VenueSkeleton, useVenueList } from "../../features/venue";
 import { PlayerNavBar } from "../../layouts/player/PlayerNavBar";
@@ -20,7 +21,7 @@ export function BookingPage() {
   const [viewMode, setViewMode] = useState<"grid" | "map">("grid");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedArea, setSelectedArea] = useState("all");
-  const [bookingDate, setBookingDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [bookingDate, setBookingDate] = useState(() => format(new Date(), "yyyy-MM-dd"));
 
   const areaOptions = useMemo(() => {
     const areas = new Set<string>();
@@ -90,19 +91,19 @@ export function BookingPage() {
             onChange={(event) => setSelectedArea(event.target.value)}
             className="h-[42px] rounded-full border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
           >
-            <option className="text-slate-900" value="all">Tất cả khu vực</option>
+            <option className="bg-white text-slate-900" value="all">Tất cả khu vực</option>
             {areaOptions.map((area) => (
-              <option className="text-slate-900" key={area} value={area}>
+              <option className="bg-white text-slate-900" key={area} value={area}>
                 {area}
               </option>
             ))}
           </select>
           <input
             type="date"
-            min={new Date().toISOString().slice(0, 10)}
+            min={format(new Date(), "yyyy-MM-dd")}
             value={bookingDate}
             onChange={(event) => setBookingDate(event.target.value)}
-            className="h-[42px] rounded-full border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
+            className="h-[42px] rounded-full border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white [color-scheme:dark] backdrop-blur transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
             aria-label="Ngày đặt sân"
           />
           <button
@@ -110,7 +111,7 @@ export function BookingPage() {
             onClick={() => {
               setSearchTerm("");
               setSelectedArea("all");
-              setBookingDate(new Date().toISOString().slice(0, 10));
+              setBookingDate(format(new Date(), "yyyy-MM-dd"));
             }}
             className="rounded-full border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
           >
