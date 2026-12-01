@@ -55,7 +55,7 @@
 Cập nhật cột *Trạng thái* (⬜ chưa / 🚧 đang / ✅ xong) vào cuối mỗi tuần.
 
 ## 6. Nhóm & tuân thủ
-- Mã nhóm: (điền) · Thành viên: `MSSV – vai trò`
+- Mã nhóm: n02 · Thành viên: 202414071 – BA, Back-end
 - Zero PII/PHI: (xác nhận toàn bộ dữ liệu là synthetic)
 - Công cụ AI đã dùng & phạm vi: (điền)
 - Dữ liệu lớn (>10MB): (link Drive/Kaggle/HuggingFace nếu có)
