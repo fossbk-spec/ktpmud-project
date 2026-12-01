@@ -256,6 +256,32 @@ def _create_visit(
     ), 201)
 
 
+def test_doctor_can_open_only_their_new_patient_before_intake(
+    client: TestClient, doctor: str, nurse: str,
+) -> None:
+    admin = _login(client, "admin_demo", "Admin@2026!")["accessToken"]
+    other_user = _create_user(client, admin, "synthetic.other.doctor", "doctor")
+    other_password = _temporary_password(client, admin, other_user["id"])
+    other = _login(client, other_user["username"], other_password)["accessToken"]
+    patient = _create_patient(client, doctor, "SYNTHETIC doctor-created patient")
+    path = f"/api/v1/patients/{patient['id']}"
+    params = {"q": patient["patientCode"]}
+    creator_headers = _auth_headers(doctor)
+    other_headers = _auth_headers(other)
+
+    detail = _expect(client.get(path, headers=creator_headers))
+    assert detail["hasVisits"] is False
+    listed = _expect(client.get("/api/v1/patients", headers=creator_headers, params=params))
+    assert [item["patient"]["id"] for item in listed["items"]] == [patient["id"]]
+    _expect(client.get(f"{path}/visits", headers=creator_headers))
+    assert client.get(path, headers=other_headers).status_code == 404
+    assert _expect(client.get("/api/v1/patients", headers=other_headers, params=params))["items"] == []
+
+    _create_visit(client, nurse, patient["id"])
+    assert client.get(path, headers=creator_headers).status_code == 404
+    assert _expect(client.get("/api/v1/patients", headers=creator_headers, params=params))["items"] == []
+
+
 INTAKE_VITALS = {
     "chieu_cao_cm": 160,
     "can_nang_kg": 64,
