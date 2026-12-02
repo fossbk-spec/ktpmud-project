@@ -2,7 +2,7 @@
 
 ## 1. Giới thiệu sản phẩm
 
-HFCARE hỗ trợ nhân viên y tế tiếp nhận và bác sĩ xử lý lượt khám cho người cao tuổi mắc suy tim. Hệ thống lưu hồ sơ, sinh hiệu và dữ liệu khám theo từng lượt. Quản trị viên quản lý tài khoản, quyền, phiên bản biểu mẫu và nhật ký. [Báo cáo nhóm](report/BaoCao_N27.docx) · [Slide](slides/HUST_PPT_template_2022_RED_4x3.pptx)
+HFCARE hỗ trợ nhân viên y tế tiếp nhận và bác sĩ xử lý lượt khám cho người cao tuổi mắc suy tim. Hệ thống lưu hồ sơ, sinh hiệu và dữ liệu khám theo từng lượt. Quản trị viên quản lý tài khoản, quyền, phiên bản biểu mẫu và nhật ký. [Báo cáo nhóm](<report/N27-27-Trần-Nguyễn-Hoàng-Hải-35-Phạm-Huy-Đức-38-Đào-Việt-Đức.docx>) · [Slide](<Slide/N27 - 27 Trần Nguyễn Hoàng Hải - 35 Phạm Huy Đức - 38 Đào Việt Đức (6).pptx>)
 
 - [Demo chính](https://hfcare.up.railway.app/) chạy từ nhánh `demo/web`.
 - [Demo đối chiếu](https://hfcarewf.up.railway.app/) là môi trường riêng của bản thử nghiệm luồng khám.
