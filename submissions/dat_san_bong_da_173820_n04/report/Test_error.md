@@ -236,9 +236,13 @@
 
 ---
 
-## Trạng thái xử lý các lỗi (`Cập nhật 01/12/2026`)
+## Trạng thái xử lý các lỗi (`Cập nhật 02/12/2026`)
 - ✅ **Toàn bộ 13 mục lỗi & yêu cầu UX ở trên (#1 → #13) đã được khắc phục đồng bộ** (kèm bổ sung thông báo `DEPOSIT_CONFIRMED` cho Khách hàng, chuẩn hóa ngày địa phương `yyyy-MM-dd`, và đồng bộ `auth:unauthorized` giữa `apiClient` & `AuthProvider`).
-- ✅ **Kiểm chứng sau khi sửa:** `tsc --noEmit` (`0` lỗi), `Vitest` (**24/24 files, 202/202 tests PASS**), `npm run build` (**2.17 MB** `dist/`).
+- ✅ **Mục #14 (Phát hiện & đã khắc phục `01/12/2026`):**
+  - **Cô lập phiên đăng nhập theo từng Tab (`tokenStorage.ts`, `AuthProvider.tsx`, `localMockAdapter.ts`):** Chuyển token/role/email/avatar từ `localStorage` sang `sessionStorage` để mở song song Tab Khách & Tab Chủ sân không bị đè phiên đăng nhập của nhau (trong khi vẫn dùng chung `localStorage` `soccer_booker_static_db_v1`).
+  - **Reset `VenueProvider.tsx` khi đổi Chủ sân:** Lắng nghe `currentUserId`/`currentToken` để tự reset `selectedVenueId` và tải lại cụm sân của chủ mới, tránh lỗi `403` do giữ `venueId` của chủ cũ.
+  - **Sửa nút Back ở `BookingField.tsx`:** Đổi `navigate(-1)` sang `navigate("/booking")` để không lùi nhầm về `/#/admin`.
+- ✅ **Kiểm chứng sau khi sửa:** `tsc --noEmit` (`0` lỗi), `Vitest` (**24/24 files, 202/202 tests PASS**), `npm run build` (**`18.77s`**).
 
 
 

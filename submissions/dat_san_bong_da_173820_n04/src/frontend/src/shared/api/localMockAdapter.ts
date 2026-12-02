@@ -863,7 +863,7 @@ function getCurrentUser(db: StaticDatabase, config: InternalAxiosRequestConfig):
     const id = Number(match[1]);
     return db.users.find((u) => u.id === id) ?? null;
   }
-  const email = window.localStorage.getItem("userEmail");
+  const email = window.sessionStorage.getItem("userEmail");
   if (email) {
     return db.users.find((u) => u.email.toLowerCase() === email.toLowerCase()) ?? null;
   }

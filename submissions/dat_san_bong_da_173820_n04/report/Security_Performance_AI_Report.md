@@ -1,7 +1,7 @@
 # Báo Cáo Bảo Mật, Hiệu Năng & Đánh Giá AI — Soccer Booker (`CS-18`, Nhóm `173820_n04`)
 
 > **Mốc nộp:** Tuần 14 (`07/12/2026 23:59`) — Chương 9, 10, 11  
-> **Ngày lập:** `2026-12-01`  
+> **Ngày cập nhật mới nhất:** `2026-12-02`  
 > **Thành viên thực hiện (MSSV):** `202414021`, `20233605`, `202414018` (tuân thủ Zero PII/PHI)
 
 ---
@@ -18,6 +18,7 @@ Hệ thống tách rõ 2 vai trò `CLIENT` (Khách đặt sân) và `PITCH_OWNER
 | **Client Booking Anti-IDOR** | `PATCH /player/bookings/:id/cancel`, `POST /bookings/:id/deposit-reports` (`localMockAdapter.ts:1440, 1508`) | Kiểm tra `booking.userId === currentUser.id`; từ chối `403` nếu thao tác đơn của người chơi khác. |
 | **MatchPost Author Check** | `PATCH /match-posts/:id/status`, `DELETE /match-posts/:id` (`localMockAdapter.ts:2336, 2410`) | Chỉ tác giả bài đăng (`post.authorUserId === currentUser.id`) mới được đổi trạng thái (`OPEN`/`MATCHED`/`CLOSED`) hoặc xóa bài (`403` với user khác). |
 | **Đồng bộ phiên 401** | `apiClient.ts` + `AuthProvider.tsx` | Khi gặp `401`, xóa storage và phát sự kiện `auth:unauthorized` để `AuthProvider` gọi `logout()` đồng bộ React state ngay lập tức. |
+| **Cô lập phiên theo Tab & Reset Context Chủ sân** | `tokenStorage.ts` (`sessionStorage`) + `VenueProvider.tsx` + `BookingField.tsx` | Lưu phiên đăng nhập riêng từng tab bằng `sessionStorage` (không bị tab Khách/Chủ sân đè nhau), `VenueProvider` tự reset `selectedVenueId` theo `currentUserId` khi đổi chủ (tránh `403` sân chủ cũ), và nút Back ở `BookingField` trỏ thẳng `/booking` (tránh lùi nhầm `/admin`). |
 
 *Kiểm chứng tự động:* `src/shared/api/__tests__/ownerIsolationAndVenues.test.ts` (4/4 test pass) xác nhận các kịch bản `403` giữa `CLIENT`, Chủ sân 1 và Chủ sân 2.
 
@@ -44,18 +45,18 @@ Hệ thống tách rõ 2 vai trò `CLIENT` (Khách đặt sân) và `PITCH_OWNER
 3. **Tìm kiếm không dấu phía Client (`normalizeSearchText`):** Lọc ngay trên dữ liệu đã tải với `useMemo`, không gây giật lag hay spam request khi gõ từ khóa.
 4. **Chuẩn hóa ngày địa phương (`yyyy-MM-dd`):** Sửa lỗi lệch ngày UTC trong khung `00:00–06:59` sáng Việt Nam ở cả `localMockAdapter` và 4 màn hình UI.
 
-### 2.2. Số liệu đo thực tế (`2026-12-01`)
+### 2.2. Số liệu đo thực tế (`2026-12-02`)
 - **TypeScript (`npx tsc --noEmit`):** ✅ `0` lỗi.
 - **Kiểm thử tự động (`npx vitest run --maxWorkers=2 --testTimeout=15000`):** ✅ **24/24 file test — 202/202 test case PASS (100%)**.
 - **Production Build (`VITE_USE_MOCK_DB=true npm run build`):**
-  - Thời gian build: **`20.71s`** (`2965` modules transformed).
-  - Tổng dung lượng toàn bộ `dist/`: **`2.17 MB`** (`2,272,152 bytes`, `91` file).
+  - Thời gian build: **`18.77s`** (`2965` modules transformed).
+  - Tổng dung lượng toàn bộ `dist/`: **`~2.17 MB`** (`91` file).
   - Kích thước các chunk trọng yếu:
-    - Main entry (`index-pPltc2Ch.js`): **`195.86 kB`** (`62.23 kB` gzip)
+    - Main entry (`index-CIhjW5WF.js`): **`195.90 kB`** (`62.24 kB` gzip)
     - Main CSS (`index-BMFWCW8R.css`): **`136.00 kB`** (`19.92 kB` gzip)
     - Leaflet Map chunk (`MapSearch-BWJsiVpZ.js` — lazy-loaded): **`161.08 kB`** (`51.05 kB` gzip)
-    - `apiClient` + `localMockAdapter` (`apiClient-B5DcNjeB.js`): **`96.19 kB`** (`29.93 kB` gzip)
-    - Booking bundle (`booking-D4hBxPu9.js`): **`67.09 kB`** (`19.73 kB` gzip)
+    - `apiClient` + `localMockAdapter` (`apiClient-DV88IqR3.js`): **`96.19 kB`** (`29.94 kB` gzip)
+    - Booking bundle (`booking-x2LB5dmJ.js`): **`67.09 kB`** (`19.73 kB` gzip)
 
 ---
 

@@ -80,9 +80,9 @@ export function BookingField() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/10 pb-6">
           <div className="flex items-center gap-4">
             <button
-              onClick={() => navigate(-1)}
+              onClick={() => navigate("/booking")}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20 hover:scale-[1.05] active:scale-[0.95]"
-              title="Quay lại"
+              title="Quay lại danh sách sân"
             >
               <ArrowLeft size={18} />
             </button>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
   ALL_FACILITIES_ID,
@@ -8,12 +8,16 @@ import {
 import { getFields } from "../api/venueApi";
 import type { Facility } from "../types/venue.types";
 import { getApiErrorMessage } from "@/shared/utils/apiError";
+import { AuthContext } from "@/features/auth/model/AuthContext";
 
 interface VenueProviderProps {
   children: ReactNode;
 }
 
 export function VenueProvider({ children }: VenueProviderProps) {
+  const authContext = useContext(AuthContext);
+  const currentUserId = authContext?.user?.userId ?? null;
+  const currentToken = authContext?.user?.token ?? null;
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [selectedVenueId, setSelectedVenueId] =
     useState<string>(ALL_FACILITIES_ID);
@@ -36,11 +40,14 @@ export function VenueProvider({ children }: VenueProviderProps) {
 
         if (selectVenueId) {
           setSelectedVenueId(selectVenueId);
-        } else if (
-          formattedFacilities.length > 0 &&
-          selectedVenueId === ALL_FACILITIES_ID
-        ) {
-          setSelectedVenueId(formattedFacilities[0].id);
+        } else {
+          setSelectedVenueId((prev) => {
+            if (formattedFacilities.length === 0) return ALL_FACILITIES_ID;
+            const stillOwned = formattedFacilities.some((f) => f.id === prev);
+            return prev !== ALL_FACILITIES_ID && stillOwned
+              ? prev
+              : formattedFacilities[0].id;
+          });
         }
       } catch (error) {
         const message = getApiErrorMessage(
@@ -48,18 +55,24 @@ export function VenueProvider({ children }: VenueProviderProps) {
           "Không thể tải danh sách khu sân.",
         );
         setFacilities([]);
+        setSelectedVenueId(ALL_FACILITIES_ID);
         setFacilityError(message);
       } finally {
         setIsLoadingFacilities(false);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 
   useEffect(() => {
+    setSelectedVenueId(ALL_FACILITIES_ID);
+    if (authContext && !currentToken) {
+      setFacilities([]);
+      setIsLoadingFacilities(false);
+      return;
+    }
     void refreshFacilities();
-  }, [refreshFacilities]);
+  }, [authContext, currentToken, currentUserId, refreshFacilities]);
 
   const value = useMemo<VenueContextValue>(() => {
     const selectedVenue =
