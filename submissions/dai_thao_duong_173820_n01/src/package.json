@@ -1,0 +1,17 @@
+{
+  "name": "antam",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node scripts/run.mjs start",
+    "start:lan": "node scripts/run.mjs lan",
+    "dev": "node scripts/run.mjs dev",
+    "build": "node scripts/run.mjs build",
+    "setup": "npm --prefix backend install && npm --prefix frontend install",
+    "test": "npm --prefix frontend test && npm --prefix backend test"
+  }
+}
