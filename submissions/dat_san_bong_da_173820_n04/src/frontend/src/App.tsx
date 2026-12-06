@@ -22,6 +22,7 @@ const PaymentResultPage = lazy(() =>
   import("./pages/player/PaymentResultPage.tsx").then((m) => ({ default: m.PaymentResultPage })),
 );
 const ForbiddenPage = lazy(() => import("./pages/ForbiddenPage").then((m) => ({ default: m.ForbiddenPage })));
+const SurveyPage = lazy(() => import("./pages/player/SurveyPage").then((m) => ({ default: m.SurveyPage })));
 
 const AdminLayout = lazy(() => import("./layouts/admin/AdminLayout.tsx").then((m) => ({ default: m.AdminLayout })));
 const AdminDashboardPage = lazy(() =>
@@ -61,6 +62,7 @@ function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/403" element={<ForbiddenPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/survey" element={<SurveyPage />} />
           <Route path="/payment/vnpay-return" element={<PaymentResultPage />} />
           <Route
             path="/admin"

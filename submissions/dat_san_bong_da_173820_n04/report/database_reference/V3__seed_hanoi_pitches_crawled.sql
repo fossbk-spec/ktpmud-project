@@ -188,7 +188,7 @@ SELECT
     250000,
     'MB Bank',
     '0912345678999',
-    'CHU SAN DEMO SOCCER BOOKER',
+    'VO TAN DAT',
     'Chuyển khoản cọc kèm nội dung: SB-DEMO-HOLD-01',
     'Đặt giữ chỗ khung giờ vàng sân Thành Phát',
     CURRENT_TIMESTAMP + INTERVAL '4 hours'

@@ -70,9 +70,9 @@ export function LandingPage() {
   ];
 
   const devTeam = [
-    { name: "Thành viên 202414021", mssv: "202414021", role: "Nhóm trưởng · Kiến trúc & Storage Engine", initials: "TĐ" },
-    { name: "Thành viên 20233605", mssv: "20233605", role: "Frontend React/Vite & Bản đồ GPS", initials: "MQ" },
-    { name: "Thành viên 202414018", mssv: "202414018", role: "Business Analyst · SQA & Kiểm thử", initials: "TĐ" },
+    { name: "Võ Tấn Đạt", mssv: "202414021", role: "Nhóm trưởng · Kiến trúc & Storage Engine", initials: "TĐ" },
+    { name: "Nguyễn Minh Quang", mssv: "20233605", role: "Frontend React/Vite & Bản đồ GPS", initials: "MQ" },
+    { name: "Bùi Tiến Đạt", mssv: "202414018", role: "Business Analyst · SQA & Kiểm thử", initials: "TĐ" },
   ];
 
   return (

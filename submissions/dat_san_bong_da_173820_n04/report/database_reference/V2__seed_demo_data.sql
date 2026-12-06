@@ -8,8 +8,8 @@ BEGIN;
 -- 1. Tài khoản Demo (mật khẩu mẫu dạng BCrypt của "Demo@123")
 INSERT INTO users (full_name, email, phone, password_hash, status, email_verified_at)
 VALUES
-    ('Chủ sân Demo Bách Khoa', 'owner@soccerbooker.vn', '0912345678', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'ACTIVE', CURRENT_TIMESTAMP),
-    ('Khách hàng Demo', 'client@soccerbooker.vn', '0987654321', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'ACTIVE', CURRENT_TIMESTAMP)
+    ('Võ Tấn Đạt (Chủ sân Bách Khoa)', 'owner@soccerbooker.vn', '0912345678', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'ACTIVE', CURRENT_TIMESTAMP),
+    ('Nguyễn Minh Quang (Khách đặt sân)', 'client@soccerbooker.vn', '0987654321', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'ACTIVE', CURRENT_TIMESTAMP)
 ON CONFLICT (email) DO NOTHING;
 
 -- Gán quyền: Owner có cả CLIENT và PITCH_OWNER; Client chỉ có CLIENT
@@ -30,7 +30,7 @@ FROM users WHERE email = 'owner@soccerbooker.vn'
 ON CONFLICT (user_id) DO NOTHING;
 
 INSERT INTO owner_bank_accounts (owner_user_id, bank_name, account_number, account_holder, transfer_instruction, is_default)
-SELECT user_id, 'MB Bank', '0912345678999', 'CHU SAN DEMO SOCCER BOOKER', 'Chuyển khoản cọc kèm nội dung: <Ma_Booking>', TRUE
+SELECT user_id, 'MB Bank', '0912345678999', 'VO TAN DAT', 'Chuyển khoản cọc kèm nội dung: <Ma_Booking>', TRUE
 FROM users WHERE email = 'owner@soccerbooker.vn';
 
 -- 2. Cụm sân bóng tại Hà Nội (kèm tọa độ GPS)
