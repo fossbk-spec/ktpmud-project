@@ -438,4 +438,95 @@ describe("Booking Lifecycle via localMockAdapter", () => {
       ),
     ).toBe(true);
   });
+
+  it("tracks pre-booked services, deposit notes, settle add-ons, and separate revenue analytics", async () => {
+    const clientToken = await loginAs("PLAYER");
+    const ownerToken = await loginAs("ADMIN");
+
+    // Pre-book pitch 1 (2026-12-24 slot 4 = 750,000đ) + serviceId 1 x2 (60,000đ)
+    const bookingRes = await localMockAdapter(
+      makeConfig(
+        "POST",
+        "/player/bookings",
+        {
+          pitchId: 1,
+          bookingDate: "2026-12-24",
+          timeSlotId: 4,
+          services: [{ serviceId: 1, quantity: 2 }],
+        },
+        clientToken,
+      ),
+    );
+    expect(bookingRes.status).toBe(201);
+    expect(bookingRes.data.pitchPrice).toBe(750000);
+    expect(bookingRes.data.serviceTotal).toBe(60000);
+    expect(bookingRes.data.totalPrice).toBe(810000);
+    expect(bookingRes.data.addOns).toHaveLength(1);
+
+    const bookingId = bookingRes.data.id as number;
+    await localMockAdapter(
+      makeConfig(
+        "POST",
+        `/bookings/${bookingId}/deposit-reports`,
+        { reportedAmount: bookingRes.data.depositAmount, clientMessage: "TCB FT123456" },
+        clientToken,
+      ),
+    );
+
+    const listRes = await localMockAdapter(
+      makeConfig("GET", "/admin/bookings", undefined, ownerToken),
+    );
+    const listed = listRes.data.content.find((b: { id: number }) => b.id === bookingId);
+    expect(listed.depositNote).toBe("TCB FT123456");
+    expect(listed.serviceTotal).toBe(60000);
+    expect(listed.addOns[0].serviceName).toBe("Nước suối / Trà đá (Bình)");
+
+    const detailRes = await localMockAdapter(
+      makeConfig("GET", `/admin/bookings/${bookingId}`, undefined, ownerToken),
+    );
+    expect(detailRes.data.pitchPrice).toBe(750000);
+    expect(detailRes.data.serviceTotal).toBe(60000);
+    expect(detailRes.data.depositNote).toBe("TCB FT123456");
+    expect(detailRes.data.addOns).toHaveLength(1);
+
+    await localMockAdapter(
+      makeConfig(
+        "PATCH",
+        `/admin/bookings/${bookingId}/status`,
+        { status: "BOOKED", adminNote: "OK" },
+        ownerToken,
+      ),
+    );
+
+    const settleRes = await localMockAdapter(
+      makeConfig(
+        "POST",
+        `/admin/bookings/${bookingId}/settle`,
+        {
+          services: [{ serviceId: 2, quantity: 1 }],
+          paymentMethod: "CASH",
+          adminNote: "Đã thanh toán",
+        },
+        ownerToken,
+      ),
+    );
+    expect(settleRes.data.pitchPrice).toBe(750000);
+    expect(settleRes.data.serviceTotal).toBe(110000);
+    expect(settleRes.data.totalPrice).toBe(860000);
+    expect(settleRes.data.addOns).toHaveLength(2);
+
+    const statsRes = await localMockAdapter(
+      makeConfig("GET", "/admin/dashboard/stats", undefined, ownerToken),
+    );
+    expect(statsRes.data.serviceRevenue).toBeGreaterThanOrEqual(110000);
+    expect(statsRes.data.pitchRevenue + statsRes.data.serviceRevenue).toBe(
+      statsRes.data.totalRevenue,
+    );
+    expect(statsRes.data.serviceBreakdown.length).toBeGreaterThanOrEqual(2);
+    expect(
+      statsRes.data.monthlyRevenue.some(
+        (m: { month: string }) => m.month === "2026-12",
+      ),
+    ).toBe(true);
+  });
 });

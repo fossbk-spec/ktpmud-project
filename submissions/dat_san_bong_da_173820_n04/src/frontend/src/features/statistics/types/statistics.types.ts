@@ -4,16 +4,40 @@ export interface PitchPerformanceDto {
   pitchId: number;
   pitchName: string;
   bookingCount: number;
+  pitchRevenue?: number;
+  serviceRevenue?: number;
   revenue: number;
+}
+
+export interface ServiceRevenueBreakdownDto {
+  serviceId: number;
+  serviceName: string;
+  unit: string;
+  quantitySold: number;
+  revenue: number;
+}
+
+export interface MonthlyRevenueDto {
+  month: string;
+  label: string;
+  pitchRevenue: number;
+  serviceRevenue: number;
+  totalRevenue: number;
+  bookingCount: number;
 }
 
 export interface DashboardStatsResponse {
   totalRevenue: number;
+  pitchRevenue?: number;
+  serviceRevenue?: number;
   totalBookings: number;
   canceledBookings: number;
   uniqueCustomers: number;
   occupancyRate: number;
+  actualUsedHours?: number;
   pitchPerformances: PitchPerformanceDto[];
+  serviceBreakdown?: ServiceRevenueBreakdownDto[];
+  monthlyRevenue?: MonthlyRevenueDto[];
 }
 
 export interface RecentOrderDto {

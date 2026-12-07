@@ -284,6 +284,13 @@ export function OrdersPage() {
                     </div>
                   </div>
 
+                  {(previewDetail.depositNote || previewDetail.clientNote) ? (
+                    <div className="rounded-lg border border-amber-300/30 bg-amber-500/15 px-3 py-2 text-xs text-amber-100">
+                      <span className="font-semibold">Ghi chú khách hàng / chuyển cọc:</span>{" "}
+                      {previewDetail.depositNote || previewDetail.clientNote}
+                    </div>
+                  ) : null}
+
                   {previewDetail.addOns && previewDetail.addOns.length > 0 ? (
                     <div className="space-y-2 border-b border-white/10 pb-4">
                       <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200/80">
@@ -292,15 +299,48 @@ export function OrdersPage() {
                       {previewDetail.addOns.map((addon, idx) => (
                         <div key={idx} className="flex justify-between text-white/90">
                           <span>
-                            {addon.serviceName} × {addon.quantity}
+                            {addon.serviceName || addon.name} × {addon.quantity}
+                            {addon.unit ? ` (${addon.unit})` : ""}
                           </span>
-                          <span>{formatCompactPrice(addon.price * addon.quantity)}</span>
+                          <span>
+                            {formatCompactPrice(addon.totalPrice ?? addon.price * addon.quantity)}
+                          </span>
                         </div>
                       ))}
                     </div>
                   ) : null}
 
                   <div className="space-y-2">
+                    <div className="flex justify-between text-white/80">
+                      <span>Tiền sân</span>
+                      <span className="font-medium">
+                        {formatCompactPrice(
+                          previewDetail.pitchPrice ??
+                            Math.max(
+                              0,
+                              previewDetail.totalPrice -
+                                (previewDetail.addOns?.reduce(
+                                  (sum, a) => sum + (a.totalPrice ?? a.price * a.quantity),
+                                  0,
+                                ) ?? 0),
+                            ),
+                        )}
+                      </span>
+                    </div>
+                    {previewDetail.addOns && previewDetail.addOns.length > 0 ? (
+                      <div className="flex justify-between text-white/80">
+                        <span>Tổng dịch vụ đi kèm</span>
+                        <span className="font-medium">
+                          {formatCompactPrice(
+                            previewDetail.serviceTotal ??
+                              previewDetail.addOns.reduce(
+                                (sum, a) => sum + (a.totalPrice ?? a.price * a.quantity),
+                                0,
+                              ),
+                          )}
+                        </span>
+                      </div>
+                    ) : null}
                     <div className="flex justify-between text-white/85">
                       <span>Tổng giá trị đơn</span>
                       <span className="font-semibold">

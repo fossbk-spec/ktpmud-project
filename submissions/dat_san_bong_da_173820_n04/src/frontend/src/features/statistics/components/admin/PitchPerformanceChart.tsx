@@ -104,7 +104,7 @@ export function PitchPerformanceChart({
             >
               {/* Tooltip */}
               {isHovered && (
-                <div className="absolute -top-10 z-10 rounded-lg bg-zinc-900 border border-white/10 px-3 py-1 text-center shadow-lg animate-fadeIn">
+                <div className="absolute -top-14 z-10 min-w-[140px] rounded-lg bg-zinc-900 border border-white/10 px-3 py-1.5 text-center shadow-lg animate-fadeIn">
                   <p className="text-[10px] font-medium text-white/50">
                     {item.pitchName}
                   </p>
@@ -113,6 +113,12 @@ export function PitchPerformanceChart({
                       ? `${item.bookingCount} lượt đặt`
                       : formatCurrency(item.revenue)}
                   </p>
+                  {metric === "revenue" && item.pitchRevenue != null ? (
+                    <p className="text-[10px] text-emerald-300">
+                      Sân: {formatCurrency(item.pitchRevenue)} · DV:{" "}
+                      {formatCurrency(item.serviceRevenue ?? 0)}
+                    </p>
+                  ) : null}
                 </div>
               )}
 

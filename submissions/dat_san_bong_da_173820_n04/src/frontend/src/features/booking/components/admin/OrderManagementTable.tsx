@@ -144,12 +144,27 @@ export function OrderManagementTable({
                   {order.pitchName} — {order.venueName}
                 </p>
                 <p className="mt-0.5 text-xs text-white/75">{shiftLabel}</p>
+                {order.addOns && order.addOns.length > 0 ? (
+                  <p className="mt-1 text-[11px] text-emerald-200">
+                    Dịch vụ:{" "}
+                    {order.addOns
+                      .map((a) => `${a.serviceName || a.name} ×${a.quantity}`)
+                      .join(", ")}
+                  </p>
+                ) : null}
               </td>
               <td
                 className={`${cellBaseClass} ${rowToneClass} ${rowHoverClass} font-medium text-lime-100`}
               >
-                {formatCompactPrice(order.depositAmount)} /{" "}
-                {formatCompactPrice(order.totalPrice)}
+                <div>
+                  {formatCompactPrice(order.depositAmount)} /{" "}
+                  {formatCompactPrice(order.totalPrice)}
+                </div>
+                {order.serviceTotal && order.serviceTotal > 0 ? (
+                  <p className="mt-0.5 text-[11px] font-normal text-emerald-200/90">
+                    Gồm DV: {formatCompactPrice(order.serviceTotal)}
+                  </p>
+                ) : null}
               </td>
               <td
                 className={`${cellBaseClass} ${rowToneClass} ${rowHoverClass}`}
@@ -162,6 +177,14 @@ export function OrderManagementTable({
                 {order.reportedAmount ? (
                   <p className="mt-1 text-[11px] text-amber-200">
                     Khách báo CK: {formatCompactPrice(order.reportedAmount)}
+                  </p>
+                ) : null}
+                {(order.depositNote || order.clientNote) ? (
+                  <p
+                    className="mt-1 max-w-[230px] rounded-md border border-emerald-300/30 bg-emerald-950/50 px-2 py-1 text-[11px] text-emerald-100"
+                    title={order.depositNote || order.clientNote || undefined}
+                  >
+                    Ghi chú: {order.depositNote || order.clientNote}
                   </p>
                 ) : null}
               </td>

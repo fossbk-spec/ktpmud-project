@@ -353,6 +353,22 @@ export function useBookingFieldFlow(venueId: number, initialDate?: Date) {
           return;
         }
 
+        const selectedAddOns = selectedServicePayload
+          .map((item) => {
+            const svc = availableServices.find((s) => s.id === item.serviceId);
+            if (!svc) return null;
+            const unitPrice = toNumber(svc.price);
+            return {
+              serviceId: svc.id,
+              serviceName: svc.name,
+              unit: svc.unit,
+              price: unitPrice,
+              quantity: item.quantity,
+              totalPrice: unitPrice * item.quantity,
+            };
+          })
+          .filter((item): item is NonNullable<typeof item> => item !== null);
+
         const bookingIdsConcat = createdBookings.map(b => b.id).join("-");
         const pitchNameDisplay = selectedSlots.length > 1
           ? `${selectedSlots[0].pitchName} và ${selectedSlots.length - 1} sân khác`
@@ -379,6 +395,9 @@ export function useBookingFieldFlow(venueId: number, initialDate?: Date) {
               bookingDate: pendingBooking.bookingDate,
               startTime: selectedSlots[0].startTime,
               endTime: selectedSlots[selectedSlots.length - 1].endTime,
+              pitchPrice: Math.max(0, totalCreatedPrice - serviceTotal),
+              serviceTotal,
+              addOns: selectedAddOns,
               totalPrice: totalCreatedPrice,
               recurringSummary: pendingBooking.recurringSummary,
               recurringWarning,
@@ -417,7 +436,24 @@ export function useBookingFieldFlow(venueId: number, initialDate?: Date) {
       const bDate = pendingBooking.bookingDate;
       const sTime = sortedSlots[0].startTime;
       const eTime = sortedSlots[sortedSlots.length - 1].endTime;
+      const selectedAddOns = selectedServicePayload
+        .map((item) => {
+          const svc = availableServices.find((s) => s.id === item.serviceId);
+          if (!svc) return null;
+          const unitPrice = toNumber(svc.price);
+          return {
+            serviceId: svc.id,
+            serviceName: svc.name,
+            unit: svc.unit,
+            price: unitPrice,
+            quantity: item.quantity,
+            totalPrice: unitPrice * item.quantity,
+          };
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null);
       const tPrice = pendingBooking.totalPrice;
+      const checkoutFieldTotal = fieldTotal;
+      const checkoutServiceTotal = serviceTotal;
 
       setShowConfirmModal(false);
       setPendingBooking(null);
@@ -435,6 +471,9 @@ export function useBookingFieldFlow(venueId: number, initialDate?: Date) {
             bookingDate: bDate,
             startTime: sTime,
             endTime: eTime,
+            pitchPrice: checkoutFieldTotal,
+            serviceTotal: checkoutServiceTotal,
+            addOns: selectedAddOns,
             totalPrice: tPrice,
             depositAmount: totalDepositAmount > 0 ? totalDepositAmount : Math.round(tPrice * 0.5),
             expiresAt: primaryBooking?.expiresAt ?? null,

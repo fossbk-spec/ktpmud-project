@@ -149,19 +149,23 @@ export function SettleInvoiceModal({
 
   if (!detail && !isLoading) return null;
 
-  const fieldPrice = detail?.totalPrice ?? 0;
   const existingServicesTotal =
     detail?.addOns?.reduce(
-      (sum, addon) => sum + addon.price * addon.quantity,
+      (sum, addon) => sum + Number(addon.totalPrice ?? addon.price * addon.quantity),
       0,
     ) ?? 0;
+  const pitchPrice =
+    detail?.pitchPrice != null
+      ? Number(detail.pitchPrice)
+      : Math.max(0, (detail?.totalPrice ?? 0) - existingServicesTotal);
   const newServicesTotal = selectedServices.reduce(
     (sum, s) => sum + s.price * s.quantity,
     0,
   );
-  const totalBill = fieldPrice + newServicesTotal;
+  const totalBill = pitchPrice + existingServicesTotal + newServicesTotal;
   const depositPaid = detail?.depositAmount ?? 0;
   const remainingBalance = Math.max(0, totalBill - depositPaid);
+  const clientNoteDisplay = detail?.depositNote || detail?.clientNote;
 
   return (
     <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
@@ -225,6 +229,12 @@ export function SettleInvoiceModal({
                   </p>
                 </div>
               </div>
+              {clientNoteDisplay ? (
+                <div className="mt-3 rounded-lg border border-amber-300/30 bg-amber-500/15 px-3 py-2 text-xs text-amber-100">
+                  <span className="font-semibold">Ghi chú chuyển cọc / khách hàng:</span>{" "}
+                  {clientNoteDisplay}
+                </div>
+              ) : null}
             </div>
 
             {/* Existing Services */}
@@ -240,10 +250,11 @@ export function SettleInvoiceModal({
                       className="flex items-center justify-between text-sm text-white/80"
                     >
                       <span>
-                        {addon.serviceName} ×{addon.quantity}
+                        {addon.serviceName || addon.name} ×{addon.quantity}
+                        {addon.unit ? ` (${addon.unit})` : ""}
                       </span>
                       <span className="font-medium text-white">
-                        {formatCompactPrice(addon.price * addon.quantity)}
+                        {formatCompactPrice(addon.totalPrice ?? addon.price * addon.quantity)}
                       </span>
                     </div>
                   ))}
@@ -337,11 +348,19 @@ export function SettleInvoiceModal({
               </p>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between text-white/80">
-                  <span>Tiền sân gốc{existingServicesTotal > 0 ? " + dịch vụ ban đầu" : ""}</span>
+                  <span>Tiền sân</span>
                   <span className="font-medium text-white">
-                    {formatCompactPrice(fieldPrice)}
+                    {formatCompactPrice(pitchPrice)}
                   </span>
                 </div>
+                {existingServicesTotal > 0 ? (
+                  <div className="flex justify-between text-white/80">
+                    <span>Dịch vụ đã đặt trước</span>
+                    <span className="font-medium text-emerald-200">
+                      +{formatCompactPrice(existingServicesTotal)}
+                    </span>
+                  </div>
+                ) : null}
                 {newServicesTotal > 0 ? (
                   <div className="flex justify-between text-white/80">
                     <span>Dịch vụ phát sinh</span>

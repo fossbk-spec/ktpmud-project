@@ -23,6 +23,15 @@ import { getUserFromStorage } from "@/shared/utils/tokenStorage";
 
 const CHECKOUT_STORAGE_KEY = "sb_last_checkout_booking";
 
+interface CheckoutAddOnItem {
+  serviceId?: number;
+  serviceName: string;
+  unit?: string | null;
+  price: number;
+  quantity: number;
+  totalPrice?: number;
+}
+
 interface CheckoutBookingState {
   bookingId: string;
   bookingCode?: string;
@@ -31,6 +40,9 @@ interface CheckoutBookingState {
   bookingDate: string;
   startTime: string;
   endTime: string;
+  pitchPrice?: number | string;
+  serviceTotal?: number | string;
+  addOns?: CheckoutAddOnItem[];
   totalPrice: number | string;
   depositAmount?: number | string;
   expiresAt?: string | null;
@@ -279,8 +291,40 @@ export const CheckoutPage = () => {
               {bookingData.endTime}
             </span>
           </div>
+          {bookingData.addOns && bookingData.addOns.length > 0 ? (
+            <div className="space-y-1.5 border-t border-gray-200 pt-2">
+              <div className="flex justify-between gap-4">
+                <span className="text-gray-600">Tiền thuê sân:</span>
+                <span className="font-medium text-gray-900">
+                  {formatCurrency(
+                    bookingData.pitchPrice != null
+                      ? toNumber(bookingData.pitchPrice)
+                      : Math.max(0, totalPrice - toNumber(bookingData.serviceTotal)),
+                  )}
+                </span>
+              </div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                Dịch vụ đi kèm:
+              </div>
+              {bookingData.addOns.map((addon, idx) => (
+                <div key={idx} className="flex justify-between gap-4 text-xs text-gray-700">
+                  <span>
+                    • {addon.serviceName} × {addon.quantity}
+                    {addon.unit ? ` (${addon.unit})` : ""}
+                  </span>
+                  <span className="font-medium">
+                    {formatCurrency(addon.totalPrice ?? addon.price * addon.quantity)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
           <div className="flex justify-between gap-4 border-t border-gray-200 pt-2">
-            <span className="text-gray-600">Tổng giá thuê sân:</span>
+            <span className="text-gray-600">
+              {bookingData.addOns && bookingData.addOns.length > 0
+                ? "Tổng giá trị đơn (sân + dịch vụ):"
+                : "Tổng giá thuê sân:"}
+            </span>
             <span className="font-semibold text-gray-900">
               {formatCurrency(totalPrice)}
             </span>

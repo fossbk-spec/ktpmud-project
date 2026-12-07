@@ -13,6 +13,8 @@ interface DateSelectorProps {
 const startOfDay = (date: Date): Date =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
+const WEEKDAY_SHORT_LABELS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"] as const;
+
 export function DateSelector({
   selectedDate,
   onChange,
@@ -34,6 +36,9 @@ export function DateSelector({
   return (
     <div className="react-calendar-wrapper w-full">
       <Calendar
+        locale="vi-VN"
+        calendarType="iso8601"
+        formatShortWeekday={(_locale, date) => WEEKDAY_SHORT_LABELS[date.getDay()]}
         value={selectedDate}
         onChange={handleChange as (value: unknown) => void}
         minDate={normalizedMinDate}

@@ -6,6 +6,7 @@ import { VenueProvider } from "@/features/venue/model/VenueProvider";
 import apiClient from "@/shared/api/apiClient";
 import { localMockAdapter, resetStaticDemoDatabase } from "@/shared/api/localMockAdapter";
 import { saveTokenToStorage } from "@/shared/utils/tokenStorage";
+import { AdminDashboardPage } from "../AdminDashboardPage";
 import { FieldSchedulePage } from "../FieldSchedulePage";
 import { OrdersPage } from "../OrdersPage";
 
@@ -114,6 +115,40 @@ describe("Admin OrdersPage and FieldSchedulePage flows", () => {
         },
         { timeout: 3000 },
       );
+    });
+
+    it("shows client deposit notes in OrdersPage and renders separate revenue panels in AdminDashboardPage", async () => {
+      const user = userEvent.setup();
+
+      render(
+        <VenueProvider>
+          <VenueSwitcherToolbar />
+          <OrdersPage />
+          <AdminDashboardPage />
+        </VenueProvider>,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText(/SB-DEMO-0001/)).toBeInTheDocument();
+      });
+      expect(
+        screen.getByText(/Ghi chú: Đã chuyển khoản cọc qua Vietcombank/i),
+      ).toBeInTheDocument();
+
+      // Switch to all facilities to verify SB-DEMO-0002 deposit note too
+      const facilitySelect = screen.getByLabelText("Chọn cụm sân");
+      await user.selectOptions(facilitySelect, "all");
+
+      await waitFor(() => {
+        expect(
+          screen.getByText(/Ghi chú: Đã chuyển khoản giữ ca 19:00/i),
+        ).toBeInTheDocument();
+      });
+
+      expect(screen.getByText("Doanh thu tiền sân")).toBeInTheDocument();
+      expect(screen.getByText("Doanh thu dịch vụ đi kèm")).toBeInTheDocument();
+      expect(screen.getByText("Thống kê doanh thu theo dịch vụ")).toBeInTheDocument();
+      expect(screen.getByText("Tổng doanh thu khu sân qua các tháng")).toBeInTheDocument();
     });
   });
 

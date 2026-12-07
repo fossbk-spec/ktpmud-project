@@ -8,6 +8,17 @@ import type {
   RecurringBookingResponse,
 } from "@/features/booking/types/booking.types";
 
+export interface BookingAddOnItem {
+  id?: number;
+  serviceId?: number;
+  serviceName: string;
+  name?: string;
+  unit?: string | null;
+  quantity: number;
+  price: number;
+  totalPrice?: number;
+}
+
 export interface AdminBookingSummaryResponse {
   id: number;
   bookingCode?: string;
@@ -18,11 +29,16 @@ export interface AdminBookingSummaryResponse {
   bookingDate: string; // "2026-04-18"
   startTime: string; // "17:00:00"
   endTime: string; // "18:30:00"
+  pitchPrice?: number;
+  serviceTotal?: number;
   totalPrice: number;
   depositAmount: number;
   status: string; // "WAITING_FOR_DEPOSIT" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | ...
   depositReportStatus?: string | null;
   reportedAmount?: number | null;
+  depositNote?: string | null;
+  clientNote?: string | null;
+  addOns?: BookingAddOnItem[];
 }
 
 /**
@@ -109,6 +125,7 @@ export const reschedulePlayerBooking = async (
 
 export interface AdminBookingDetailResponse {
   id: number;
+  bookingCode?: string;
   venueId: number;
   venueName: string;
   pitchName: string;
@@ -119,17 +136,19 @@ export interface AdminBookingDetailResponse {
   customerName: string;
   customerPhone: string;
   customerEmail: string;
+  pitchPrice?: number;
+  serviceTotal?: number;
   totalPrice: number;
   depositAmount: number;
   paymentStatus: string;
+  reportedAmount?: number | null;
+  depositReportStatus?: string | null;
+  depositNote?: string | null;
+  clientNote?: string | null;
   adminNote: string | null;
   createdAt: string;
   updatedAt: string;
-  addOns: Array<{
-    serviceName: string;
-    quantity: number;
-    price: number;
-  }>;
+  addOns: BookingAddOnItem[];
 }
 
 export interface VenueServiceItem {

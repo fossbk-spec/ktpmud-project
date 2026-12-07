@@ -111,7 +111,7 @@ export function BookingField() {
               {showDatePicker && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowDatePicker(false)} />
-                  <div className="absolute right-0 top-full mt-2 z-50 bg-white rounded-xl shadow-2xl p-4 border border-slate-100 text-slate-800 w-[330px]">
+                  <div className="absolute right-0 top-full mt-2 z-50 bg-white rounded-xl shadow-2xl p-4 border border-slate-100 text-slate-800 w-[330px] max-w-[calc(100vw-2rem)]">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-3">
                       <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Chọn ngày đặt</span>
                       <button

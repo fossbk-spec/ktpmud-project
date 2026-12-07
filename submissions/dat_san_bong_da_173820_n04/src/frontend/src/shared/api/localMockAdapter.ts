@@ -60,6 +60,17 @@ interface StoredTimeSlot {
   endTime: string;
 }
 
+interface StoredBookingAddOn {
+  id: number;
+  serviceId: number;
+  serviceName: string;
+  name: string;
+  unit: string;
+  price: number;
+  quantity: number;
+  totalPrice: number;
+}
+
 interface StoredBooking {
   id: number;
   bookingCode: string;
@@ -70,6 +81,8 @@ interface StoredBooking {
   pitchId: number;
   bookingDate: string;
   timeSlotId: number;
+  pitchPrice?: number;
+  addOns?: StoredBookingAddOn[];
   totalPrice: number;
   depositAmount: number;
   status: string;
@@ -932,6 +945,62 @@ function requirePitchOwnership(
   return { pitch, venue };
 }
 
+function formatMonthLabel(monthKey: string): string {
+  const [year, month] = monthKey.split("-");
+  if (!year || !month) return monthKey;
+  return `T${Number(month)}/${year}`;
+}
+
+function buildAddOnsFromInput(
+  db: StaticDatabase,
+  servicesInput: unknown,
+): { addOns: StoredBookingAddOn[]; serviceTotal: number } {
+  if (!Array.isArray(servicesInput)) {
+    return { addOns: [], serviceTotal: 0 };
+  }
+  const addOns: StoredBookingAddOn[] = [];
+  let serviceTotal = 0;
+  for (const item of servicesInput as Array<{ serviceId?: number; quantity?: number }>) {
+    const serviceId = Number(item?.serviceId);
+    const quantity = Number(item?.quantity || 0);
+    if (!serviceId || quantity <= 0) continue;
+    const svc = db.services.find((s) => s.id === serviceId);
+    if (!svc) continue;
+    const totalPrice = svc.price * quantity;
+    serviceTotal += totalPrice;
+    addOns.push({
+      id: addOns.length + 1,
+      serviceId: svc.id,
+      serviceName: svc.name,
+      name: svc.name,
+      unit: svc.unit,
+      price: svc.price,
+      quantity,
+      totalPrice,
+    });
+  }
+  return { addOns, serviceTotal };
+}
+
+function getBookingBreakdown(b: StoredBooking): {
+  pitchPrice: number;
+  serviceTotal: number;
+  addOns: StoredBookingAddOn[];
+} {
+  const addOns = Array.isArray(b.addOns) ? b.addOns : [];
+  const serviceTotal = addOns.reduce((sum, a) => sum + Number(a.totalPrice || a.price * a.quantity), 0);
+  const pitchPrice = b.pitchPrice !== undefined ? b.pitchPrice : Math.max(0, b.totalPrice - serviceTotal);
+  return { pitchPrice, serviceTotal, addOns };
+}
+
+function parseSlotHours(ts: StoredTimeSlot | undefined): number {
+  if (!ts) return 1.5;
+  const [sh, sm] = ts.startTime.split(":").map(Number);
+  const [eh, em] = ts.endTime.split(":").map(Number);
+  const diff = ((eh * 60 + em) - (sh * 60 + sm)) / 60;
+  return diff > 0 ? diff : 1.5;
+}
+
 function isBookingInTimeRange(
   bookingDate: string,
   timeRange: string | null,
@@ -1319,14 +1388,9 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     );
     if (conflict) makeError(config, 409, "Khung giờ này vừa có người khác đặt giữ chỗ.");
 
-    const servicesTotal = Array.isArray(body.services)
-      ? (body.services as Array<{ serviceId: number; quantity: number }>).reduce((sum, item) => {
-          const svc = db.services.find((s) => s.id === Number(item.serviceId));
-          return sum + (svc ? svc.price * Number(item.quantity || 0) : 0);
-        }, 0)
-      : 0;
+    const { addOns: reqAddOns, serviceTotal: reqServiceTotal } = buildAddOnsFromInput(db, body.services);
     const basePrice = getSlotPriceForDate(pitch, ts.slotNumber, bookingDate);
-    const totalPrice = basePrice + servicesTotal;
+    const totalPrice = basePrice + reqServiceTotal;
     const depositAmount = Math.min(pitch.depositAmount || Math.round(basePrice * 0.5), totalPrice);
     const id = db.seq.booking++;
     const bookingCode = `SB-${bookingDate.replace(/-/g, "")}-${String(id).padStart(4, "0")}`;
@@ -1343,6 +1407,8 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
       pitchId,
       bookingDate,
       timeSlotId,
+      pitchPrice: basePrice,
+      addOns: reqAddOns,
       totalPrice,
       depositAmount,
       status: "WAITING_FOR_DEPOSIT",
@@ -1386,8 +1452,11 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
         bookingDate,
         startTime: ts.startTime,
         endTime: ts.endTime,
+        pitchPrice: basePrice,
+        serviceTotal: reqServiceTotal,
         totalPrice,
         depositAmount,
+        addOns: reqAddOns,
         status: created.status,
         expiresAt,
         bankName: created.bankName,
@@ -1886,6 +1955,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
         const p = db.pitches.find((x) => x.id === b.pitchId);
         const v = p ? db.venues.find((x) => x.id === p.venueId) : undefined;
         const ts = db.timeSlots.find((s) => s.timeSlotId === b.timeSlotId);
+        const { pitchPrice, serviceTotal, addOns } = getBookingBreakdown(b);
         return {
           id: b.id,
           bookingCode: b.bookingCode,
@@ -1896,11 +1966,16 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
           bookingDate: b.bookingDate,
           startTime: ts?.startTime ?? "17:30",
           endTime: ts?.endTime ?? "19:00",
-          totalPrice: b.totalPrice,
+          pitchPrice,
+          serviceTotal,
+          totalPrice: pitchPrice + serviceTotal,
           depositAmount: b.depositAmount,
           status: b.status,
           depositReportStatus: b.depositReportStatus,
           reportedAmount: b.reportedAmount,
+          depositNote: b.clientMessage || null,
+          clientNote: b.clientMessage || null,
+          addOns,
         };
       });
     return makeResponse(config, { content, totalPages: 1, totalElements: content.length });
@@ -2038,8 +2113,10 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     if (!p) makeError(config, 404, "Không tìm thấy sân con của đơn.");
     const v = requireVenueOwnership(db, config, currentUser, p.venueId);
     const ts = db.timeSlots.find((s) => s.timeSlotId === b.timeSlotId);
+    const { pitchPrice, serviceTotal, addOns } = getBookingBreakdown(b);
     return makeResponse(config, {
       id: b.id,
+      bookingCode: b.bookingCode,
       venueId: v.id,
       venueName: v.name,
       pitchName: p.name,
@@ -2050,13 +2127,19 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
       customerName: b.customerName,
       customerPhone: b.customerPhone,
       customerEmail: b.customerEmail,
-      totalPrice: b.totalPrice,
+      pitchPrice,
+      serviceTotal,
+      totalPrice: pitchPrice + serviceTotal,
       depositAmount: b.depositAmount,
       paymentStatus: b.depositReportStatus ?? "PENDING",
+      reportedAmount: b.reportedAmount,
+      depositReportStatus: b.depositReportStatus,
+      depositNote: b.clientMessage || null,
+      clientNote: b.clientMessage || null,
       adminNote: b.adminNote,
       createdAt: b.createdAt,
       updatedAt: b.updatedAt,
-      addOns: [],
+      addOns,
     });
   }
 
@@ -2078,15 +2161,19 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     if (!b) makeError(config, 404, "Không tìm thấy đơn.");
     const p = db.pitches.find((x) => x.id === b.pitchId);
     if (!p) makeError(config, 404, "Không tìm thấy sân con của đơn.");
-    requireVenueOwnership(db, config, currentUser, p.venueId);
-    const addOnTotal = Array.isArray(body.services)
-      ? (body.services as Array<{ serviceId: number; quantity: number }>).reduce((sum, item) => {
-          const svc = db.services.find((s) => s.id === Number(item.serviceId));
-          return sum + (svc ? svc.price * Number(item.quantity || 0) : 0);
-        }, 0)
-      : 0;
+    const v = requireVenueOwnership(db, config, currentUser, p.venueId);
+    const ts = db.timeSlots.find((s) => s.timeSlotId === b.timeSlotId);
+    const { pitchPrice, addOns: existingAddOns } = getBookingBreakdown(b);
+    const { addOns: newAddOns } = buildAddOnsFromInput(db, body.services);
+    const mergedAddOns: StoredBookingAddOn[] = [
+      ...existingAddOns,
+      ...newAddOns.map((a, idx) => ({ ...a, id: existingAddOns.length + idx + 1 })),
+    ];
+    const totalServiceAmount = mergedAddOns.reduce((sum, a) => sum + a.totalPrice, 0);
     const oldStatus = b.status;
-    b.totalPrice += addOnTotal;
+    b.pitchPrice = pitchPrice;
+    b.addOns = mergedAddOns;
+    b.totalPrice = pitchPrice + totalServiceAmount;
     b.status = "COMPLETED";
     b.adminNote = String(body.adminNote || "Đã chốt hóa đơn hoàn tất");
     b.updatedAt = new Date().toISOString();
@@ -2105,10 +2192,28 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     saveDb(db);
     return makeResponse(config, {
       id: b.id,
+      bookingCode: b.bookingCode,
+      venueId: v.id,
+      venueName: v.name,
+      pitchName: p.name,
+      bookingDate: b.bookingDate,
+      startTime: ts?.startTime ?? "17:30",
+      endTime: ts?.endTime ?? "19:00",
       status: b.status,
+      customerName: b.customerName,
+      customerPhone: b.customerPhone,
+      customerEmail: b.customerEmail,
+      pitchPrice,
+      serviceTotal: totalServiceAmount,
       totalPrice: b.totalPrice,
       depositAmount: b.depositAmount,
+      paymentStatus: "PAID",
+      depositNote: b.clientMessage || null,
+      clientNote: b.clientMessage || null,
       adminNote: b.adminNote,
+      createdAt: b.createdAt,
+      updatedAt: b.updatedAt,
+      addOns: mergedAddOns,
     });
   }
 
@@ -2141,12 +2246,45 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
       (p) => p.isActive && ownedVenueIds.has(p.venueId) && (!filterVenueId || p.venueId === filterVenueId),
     );
     const pitchIds = new Set(relevantPitches.map((p) => p.id));
-    const relevantBookings = db.bookings.filter(
-      (b) => pitchIds.has(b.pitchId) && isBookingInTimeRange(b.bookingDate, timeRange, startDate, endDate),
+    const allFacilityBookings = db.bookings.filter((b) => pitchIds.has(b.pitchId));
+    const relevantBookings = allFacilityBookings.filter((b) =>
+      isBookingInTimeRange(b.bookingDate, timeRange, startDate, endDate),
     );
-    const totalRevenue = relevantBookings
-      .filter((b) => b.status === "CONFIRMED" || b.status === "COMPLETED")
-      .reduce((s, b) => s + b.totalPrice, 0);
+    const paidBookings = relevantBookings.filter(
+      (b) => b.status === "CONFIRMED" || b.status === "COMPLETED",
+    );
+    let pitchRevenue = 0;
+    let serviceRevenue = 0;
+    let actualUsedHours = 0;
+    const serviceMap = new Map<
+      number,
+      { serviceId: number; serviceName: string; unit: string; quantitySold: number; revenue: number }
+    >();
+
+    for (const b of paidBookings) {
+      const { pitchPrice, serviceTotal, addOns } = getBookingBreakdown(b);
+      pitchRevenue += pitchPrice;
+      serviceRevenue += serviceTotal;
+      const ts = db.timeSlots.find((s) => s.timeSlotId === b.timeSlotId);
+      actualUsedHours += parseSlotHours(ts);
+      for (const a of addOns) {
+        const existing = serviceMap.get(a.serviceId);
+        if (existing) {
+          existing.quantitySold += a.quantity;
+          existing.revenue += a.totalPrice;
+        } else {
+          serviceMap.set(a.serviceId, {
+            serviceId: a.serviceId,
+            serviceName: a.serviceName,
+            unit: a.unit,
+            quantitySold: a.quantity,
+            revenue: a.totalPrice,
+          });
+        }
+      }
+    }
+
+    const totalRevenue = pitchRevenue + serviceRevenue;
     const canceledBookings = relevantBookings.filter((b) =>
       ["CANCELLED", "REJECTED", "EXPIRED"].includes(b.status),
     ).length;
@@ -2157,24 +2295,66 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     const pitchPerformances = relevantPitches
       .map((p) => {
         const list = relevantBookings.filter((b) => b.pitchId === p.id);
+        const paidList = list.filter((b) => b.status === "CONFIRMED" || b.status === "COMPLETED");
+        let pPitchRev = 0;
+        let pSvcRev = 0;
+        for (const b of paidList) {
+          const { pitchPrice, serviceTotal } = getBookingBreakdown(b);
+          pPitchRev += pitchPrice;
+          pSvcRev += serviceTotal;
+        }
         return {
           pitchId: p.id,
           pitchName: p.name,
           bookingCount: list.filter((b) => ["CONFIRMED", "COMPLETED", "WAITING_FOR_DEPOSIT"].includes(b.status)).length,
-          revenue: list
-            .filter((b) => b.status === "CONFIRMED" || b.status === "COMPLETED")
-            .reduce((s, b) => s + b.totalPrice, 0),
+          pitchRevenue: pPitchRev,
+          serviceRevenue: pSvcRev,
+          revenue: pPitchRev + pSvcRev,
         };
       })
       .sort((a, b) => b.bookingCount - a.bookingCount);
 
+    const serviceBreakdown = Array.from(serviceMap.values()).sort(
+      (a, b) => b.revenue - a.revenue || b.quantitySold - a.quantitySold || a.serviceId - b.serviceId,
+    );
+
+    const monthMap = new Map<
+      string,
+      { month: string; label: string; pitchRevenue: number; serviceRevenue: number; totalRevenue: number; bookingCount: number }
+    >();
+    for (const b of allFacilityBookings) {
+      if (b.status !== "CONFIRMED" && b.status !== "COMPLETED") continue;
+      const month = b.bookingDate.slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(month)) continue;
+      const { pitchPrice, serviceTotal } = getBookingBreakdown(b);
+      const entry = monthMap.get(month) ?? {
+        month,
+        label: formatMonthLabel(month),
+        pitchRevenue: 0,
+        serviceRevenue: 0,
+        totalRevenue: 0,
+        bookingCount: 0,
+      };
+      entry.pitchRevenue += pitchPrice;
+      entry.serviceRevenue += serviceTotal;
+      entry.totalRevenue += pitchPrice + serviceTotal;
+      entry.bookingCount += 1;
+      monthMap.set(month, entry);
+    }
+    const monthlyRevenue = Array.from(monthMap.values()).sort((a, b) => a.month.localeCompare(b.month));
+
     return makeResponse(config, {
       totalRevenue,
+      pitchRevenue,
+      serviceRevenue,
       totalBookings: relevantBookings.length,
       canceledBookings,
       uniqueCustomers,
       occupancyRate,
+      actualUsedHours: Number(actualUsedHours.toFixed(1)),
       pitchPerformances,
+      serviceBreakdown,
+      monthlyRevenue,
     });
   }
 

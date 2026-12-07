@@ -14,6 +14,7 @@ const createBookingSchema = z.object({
 const depositReportSchema = z.object({
   reportedAmount: z.number().min(0),
   clientMessage: z.string().trim().max(500).optional(),
+  note: z.string().trim().max(500).optional(),
 });
 
 const cancelSchema = z.object({
@@ -197,12 +198,22 @@ export function createBookingsRouter(pool) {
           throw new AppError(400, "INVALID_STATUS", "Trạng thái đơn hiện tại không thể gửi báo cọc");
         }
 
+        const message = body.clientMessage || body.note || null;
         const { rows } = await client.query(
           `INSERT INTO booking_deposit_reports (booking_id, reported_by, reported_amount, client_message)
            VALUES ($1, $2, $3, $4)
            RETURNING *`,
-          [bookingId, req.user.userId, body.reportedAmount, body.clientMessage || null]
+          [bookingId, req.user.userId, body.reportedAmount, message]
         );
+        if (message) {
+          await client.query(
+            `UPDATE bookings
+             SET client_note = CASE WHEN client_note IS NULL OR BTRIM(client_note) = '' THEN $1 ELSE client_note END,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE booking_id = $2`,
+            [message, bookingId]
+          );
+        }
         return rows[0];
       });
 

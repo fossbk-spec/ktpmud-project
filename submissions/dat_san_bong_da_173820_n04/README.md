@@ -12,7 +12,7 @@
   - **Khảo sát người dùng (Google Form):** https://docs.google.com/forms/d/e/1FAIpQLSdLfcBChaw678zjKpSEjtpaHi8TDD0rldwikwtzFKQyCy4i1g/viewform
   - **Video Demo hệ thống (5 phút 21 giây — Live DB Vercel + Neon):** `https://drive.google.com/drive/folders/1CNjH0hA3zIGN702AUMsHAH8pNq6qsxrR` *(cập nhật link file video trực tiếp sau khi upload lên Drive/YouTube)* — trình diễn đầy đủ: Trang chủ, Hồ sơ/Ví khách hàng, Tìm sân & Bản đồ GPS, Đặt sân giữ chỗ 4h chống trùng real-time giữa 2 tài khoản, Chủ sân duyệt cọc & chốt hóa đơn kèm dịch vụ phát sinh, Lịch sân, CRUD Khu sân/Sân con/Dịch vụ và Ghép kèo giao hữu.
   - **Slide thuyết trình & Báo cáo cuối kỳ `.docx` (Google Drive):** https://drive.google.com/drive/folders/1CNjH0hA3zIGN702AUMsHAH8pNq6qsxrR *(báo cáo cuối kỳ `.docx` 12.29 MB vượt ngưỡng 10 MB nên lưu trên Drive theo quy định `CONTRIBUTING.md`)*
-  - **Slide thuyết trình (bản nộp tĩnh ≤ 10 MB):** `slides/Soccer_Booker_N04_LaTeX_HUST.pdf` (`6.66 MB`) và `slides/Soccer_Booker_N04_LaTeX_HUST.pptx` (`9.21 MB`)
+  - **Slide thuyết trình (bản nộp tĩnh ≤ 10 MB):** `slides/Soccer_Booker_N04_LaTeX_HUST.pdf` (`6.66 MB`) và `slides/Soccer_Booker_N04_LaTeX_HUST.pptx` (`9.48 MB`)
 - **Tính năng chính của MVP (5 tính năng cốt lõi):**
   1. Xác thực & phân quyền (`CLIENT` / `PITCH_OWNER`): đăng ký, đăng nhập (có nút điền nhanh tài khoản Demo), quản lý hồ sơ, đổi mật khẩu và cách ly phiên làm việc theo tab.
   2. Tra cứu 10 cụm sân Hà Nội (15 sân con 5v5 / 7v7 / 11v11) theo từ khóa không dấu, quận/huyện và bản đồ GPS OpenStreetMap (Leaflet).
@@ -23,7 +23,7 @@
 ## 2. Phạm vi MVP
 | Trạng thái | Nội dung |
 |---|---|
-| ✅ Đã làm | Nhánh 1 (Auth/Profile/Password/Ví), Nhánh 2 (Tìm sân Hà Nội, Bản đồ GPS, Đặt sân giữ chỗ 4h chống trùng real-time, Báo cọc CK, Đánh giá & Bình luận, Hủy/Đổi lịch), Nhánh 4 (Cổng Chủ sân: quản lý sân/giá/dịch vụ, duyệt đơn & chốt hóa đơn kèm dịch vụ phát sinh, lịch tuần, doanh thu, chống IDOR `ownerUserId`), Module Ghép kèo (`/#/match`), Triển khai Live DB (`Vercel + Neon PostgreSQL V1–V9`), Quay **Video demo 5m21s**, Kiểm thử (`202/202` FE + `4/4` BE), Báo cáo Kiểm thử v1, Báo cáo Bảo mật–Hiệu năng–AI, Báo cáo cuối kỳ (Drive) & Slide thuyết trình |
+| ✅ Đã làm | Nhánh 1 (Auth/Profile/Password/Ví), Nhánh 2 (Tìm sân Hà Nội, Bản đồ GPS, Đặt sân giữ chỗ 4h chống trùng real-time, Lịch đầy đủ 7 ngày T2–CN, Báo cọc CK kèm ghi chú, Đánh giá & Bình luận, Hủy/Đổi lịch), Nhánh 4 (Cổng Chủ sân: quản lý sân/giá/dịch vụ, khóa ca bảo trì, duyệt đơn & xem ghi chú cọc, chốt hóa đơn kèm dịch vụ đặt trước & phát sinh, lịch tuần, thống kê tách riêng doanh thu sân/dịch vụ/từng dịch vụ & doanh thu theo tháng, chống IDOR `ownerUserId`), Module Ghép kèo (`/#/match`), Triển khai Live DB (`Vercel + Neon PostgreSQL V1–V9`), Quay **Video demo 5m21s**, Kiểm thử (`205/205` FE + `5/5` BE), Báo cáo Kiểm thử v1, Báo cáo Bảo mật–Hiệu năng–AI, Báo cáo cuối kỳ (Drive) & Slide thuyết trình |
 | 🚧 Đang làm | Gắn link trực tiếp Video demo 5m21s sau khi upload lên Drive/YouTube và hoàn tất Review chéo nhóm bạn |
 | ⬜ Chưa làm | Review chéo nhóm bạn trên `fossbk-spec/ktpmud-project` và đóng băng code gắn tag `v1.0` (Tuần 15–16) |
 | 🚫 Ngoài phạm vi | Thanh toán tự động qua cổng ngân hàng/VNPay thật (dùng mô phỏng đối soát cọc chuyển khoản thủ công) và module Giải đấu/BXH |
@@ -43,8 +43,8 @@ flowchart LR
   - **Chế độ Live DB (`VITE_USE_MOCK_DB=false` trên Vercel + Neon):** `src/demo_backend/` kết nối trực tiếp PostgreSQL 16 trên Neon (region Singapore) với đầy đủ schema `V1`–`V9` (bao gồm `match_posts`, `owner_bk`, dịch vụ sân & `booking_services`), JWT thực thụ và đồng bộ dữ liệu đa thiết bị theo thời gian thực.
   - **Chế độ Static SPA (`VITE_USE_MOCK_DB=true` trên GitHub Pages):** `src/frontend/src/shared/api/localMockAdapter.ts` nạp sẵn dữ liệu synthetic (10 cụm sân Hà Nội, 15 sân con, 6 ca chuẩn, tài khoản demo, đơn mẫu) vào `localStorage` để chạy 24/7 không cần backend.
 - **Cấu trúc thư mục bài nộp:**
-  - `src/frontend/` — mã nguồn React/Vite & bộ unit/integration tests (`24` file, `202` test cases)
-  - `src/demo_backend/` — mã nguồn Express + `pg` Serverless API (`4` test tích hợp Vitest + Supertest) và bộ migration `sql/V1`–`V9`
+  - `src/frontend/` — mã nguồn React/Vite & bộ unit/integration tests (`25` file, `205` test cases)
+  - `src/demo_backend/` — mã nguồn Express + `pg` Serverless API (`5` test tích hợp Vitest + Supertest) và bộ migration `sql/V1`–`V9`
   - `report/` — thiết kế kỹ thuật (`demo_technical_design.md`), kế hoạch & báo cáo kiểm thử (`test_plan.md`, `Test_Report_v1.md`), báo cáo bảo mật–hiệu năng–AI (`Security_Performance_AI_Report.md`) và hướng dẫn triển khai CSDL (`DATABASE_DEPLOY_GUIDE.md`)
   - `slides/` — Slide thuyết trình (`Soccer_Booker_N04_LaTeX_HUST.pdf`, `Soccer_Booker_N04_LaTeX_HUST.pptx`)
 
@@ -103,4 +103,4 @@ npm run build
 
 - **Zero PII/PHI:** Xác nhận 100% tài khoản, số điện thoại, số tài khoản ngân hàng, đánh giá và đơn đặt sân trong hệ thống là **dữ liệu synthetic/mô phỏng**. Không commit file `.env`, khóa API hay dữ liệu cá nhân thật.
 - **Công cụ AI đã dùng & phạm vi:** Sử dụng trợ lý AI hỗ trợ tối ưu code-splitting, viết test case tự động, rà soát bảo mật/hiệu năng và định dạng tài liệu; toàn bộ mã nguồn, kết quả kiểm thử và số liệu báo cáo đều được các thành viên tự chạy xác minh.
-- **Dữ liệu lớn (>10MB):** Không có file vượt quá 10 MB trong thư mục bài nộp (slide PDF `6.66 MB`, PPTX `9.21 MB`; báo cáo `.docx` `12.29 MB` lưu trên Google Drive theo đúng quy định).
+- **Dữ liệu lớn (>10MB):** Không có file vượt quá 10 MB trong thư mục bài nộp (slide PDF `6.66 MB`, PPTX `9.48 MB`; báo cáo `.docx` `12.29 MB` lưu trên Google Drive theo đúng quy định).

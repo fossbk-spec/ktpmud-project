@@ -3,8 +3,11 @@ import { format } from "date-fns";
 
 import {
   FilterBar,
+  MonthlyRevenueChart,
   PitchPerformanceChart,
   RecentOrderList,
+  RevenueBreakdownCards,
+  ServiceBreakdownPanel,
   StatCard,
   useDashboardStats,
 } from "../../features/statistics";
@@ -104,13 +107,26 @@ export function AdminDashboardPage() {
         )}
       </div>
 
-      {/* Pitch Performance Chart */}
-      <div className="grid gap-6">
+      {/* Revenue Breakdown (Pitch vs Services) */}
+      <RevenueBreakdownCards stats={dashboardStats} isLoading={isLoading} />
+
+      {/* Pitch Performance Chart & Service Revenue Breakdown */}
+      <div className="grid gap-6 lg:grid-cols-2">
         <PitchPerformanceChart
           pitchPerformances={dashboardStats?.pitchPerformances ?? []}
           isLoading={isLoading}
         />
+        <ServiceBreakdownPanel
+          serviceBreakdown={dashboardStats?.serviceBreakdown ?? []}
+          isLoading={isLoading}
+        />
       </div>
+
+      {/* Monthly Complex Revenue Comparison */}
+      <MonthlyRevenueChart
+        monthlyRevenue={dashboardStats?.monthlyRevenue ?? []}
+        isLoading={isLoading}
+      />
 
       {/* Recent Orders List */}
       <div className="rounded-2xl border border-white/15 bg-[#005E2E]/45 p-6 shadow-[0_12px_28px_-16px_rgba(0,0,0,0.55)]">
