@@ -159,9 +159,99 @@ export function createCompatRouter(pool) {
     }
   });
 
-  // GET /api/v1/player/venues/:venueId/services (empty for Branches 1/2/4 scope)
-  router.get("/player/venues/:venueId/services", (_req, res) => {
-    return res.json([]);
+  // GET /api/v1/player/venues/:venueId/services -> real DB venue_services
+  router.get("/player/venues/:venueId/services", async (req, res, next) => {
+    try {
+      const venueId = Number(req.params.venueId);
+      const { rows } = await pool.query(
+        `SELECT service_id AS id, complex_id AS "venueId", name, description, price, unit, status
+         FROM venue_services
+         WHERE complex_id = $1 AND status = 'ACTIVE'
+         ORDER BY service_id ASC`,
+        [venueId]
+      );
+      return res.json(rows.map((r) => ({ ...r, id: Number(r.id), venueId: Number(r.venueId), price: Number(r.price) })));
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  router.get("/admin/venues/:venueId/services", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
+    try {
+      const venueId = Number(req.params.venueId);
+      const { rows } = await pool.query(
+        `SELECT vs.service_id AS id, vs.complex_id AS "venueId", vs.name, vs.description, vs.price, vs.unit, vs.status
+         FROM venue_services vs
+         JOIN pitch_complexes pc ON pc.complex_id = vs.complex_id
+         WHERE vs.complex_id = $1 AND pc.owner_user_id = $2 AND vs.status = 'ACTIVE'
+         ORDER BY vs.service_id ASC`,
+        [venueId, req.user.userId]
+      );
+      return res.json(rows.map((r) => ({ ...r, id: Number(r.id), venueId: Number(r.venueId), price: Number(r.price) })));
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  router.post("/admin/venues/:venueId/services", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
+    try {
+      const venueId = Number(req.params.venueId);
+      const { rows: owned } = await pool.query(
+        `SELECT complex_id FROM pitch_complexes WHERE complex_id = $1 AND owner_user_id = $2`,
+        [venueId, req.user.userId]
+      );
+      if (owned.length === 0) throw new AppError(403, "FORBIDDEN", "Không có quyền trên cụm sân này");
+      const { name, description, price, unit } = req.body || {};
+      const { rows } = await pool.query(
+        `INSERT INTO venue_services (complex_id, name, description, price, unit, status)
+         VALUES ($1, $2, $3, $4, $5, 'ACTIVE')
+         RETURNING service_id AS id, complex_id AS "venueId", name, description, price, unit, status`,
+        [venueId, String(name || "Dịch vụ"), description || null, Number(price || 0), String(unit || "lượt")]
+      );
+      const r = rows[0];
+      return res.status(201).json({ ...r, id: Number(r.id), venueId: Number(r.venueId), price: Number(r.price) });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  router.put("/admin/services/:serviceId", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
+    try {
+      const serviceId = Number(req.params.serviceId);
+      const { name, description, price, unit } = req.body || {};
+      const { rows } = await pool.query(
+        `UPDATE venue_services vs
+         SET name = COALESCE($1, vs.name),
+             description = COALESCE($2, vs.description),
+             price = COALESCE($3, vs.price),
+             unit = COALESCE($4, vs.unit)
+         FROM pitch_complexes pc
+         WHERE vs.service_id = $5 AND pc.complex_id = vs.complex_id AND pc.owner_user_id = $6
+         RETURNING vs.service_id AS id, vs.complex_id AS "venueId", vs.name, vs.description, vs.price, vs.unit, vs.status`,
+        [name || null, description ?? null, price !== undefined ? Number(price) : null, unit || null, serviceId, req.user.userId]
+      );
+      if (rows.length === 0) throw new AppError(404, "SERVICE_NOT_FOUND", "Không tìm thấy dịch vụ");
+      const r = rows[0];
+      return res.json({ ...r, id: Number(r.id), venueId: Number(r.venueId), price: Number(r.price) });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  router.delete("/admin/services/:serviceId", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
+    try {
+      const serviceId = Number(req.params.serviceId);
+      const { rowCount } = await pool.query(
+        `UPDATE venue_services vs SET status = 'INACTIVE'
+         FROM pitch_complexes pc
+         WHERE vs.service_id = $1 AND pc.complex_id = vs.complex_id AND pc.owner_user_id = $2`,
+        [serviceId, req.user.userId]
+      );
+      if (rowCount === 0) throw new AppError(404, "SERVICE_NOT_FOUND", "Không tìm thấy dịch vụ");
+      return res.status(204).send();
+    } catch (err) {
+      return next(err);
+    }
   });
 
   // =========================================================================
@@ -292,7 +382,7 @@ export function createCompatRouter(pool) {
                 b.booking_date::text AS "bookingDate",
                 ts.start_time::text AS "startTime",
                 ts.end_time::text AS "endTime",
-                b.pitch_price::float AS "totalPrice",
+                (b.pitch_price + COALESCE((SELECT SUM(bs.total_price) FROM booking_services bs WHERE bs.booking_id = b.booking_id), 0))::float AS "totalPrice",
                 b.deposit_amount::float AS "depositAmount",
                 b.status,
                 b.expires_at AS "expiresAt",
@@ -612,7 +702,7 @@ export function createCompatRouter(pool) {
                 b.booking_date::text AS "bookingDate",
                 ts.start_time::text AS "startTime",
                 ts.end_time::text AS "endTime",
-                b.pitch_price::float AS "totalPrice",
+                (b.pitch_price + COALESCE((SELECT SUM(bs.total_price) FROM booking_services bs WHERE bs.booking_id = b.booking_id), 0))::float AS "totalPrice",
                 b.deposit_amount::float AS "depositAmount",
                 b.status,
                 b.expires_at AS "expiresAt",
@@ -719,6 +809,23 @@ export function createCompatRouter(pool) {
       );
       if (rows.length === 0) throw new AppError(404, "NOT_FOUND", "Không tìm thấy đơn đặt sân");
       const b = rows[0];
+      const { rows: addonRows } = await pool.query(
+        `SELECT booking_service_id AS id, service_id AS "serviceId", service_name AS name,
+                unit, unit_price AS price, quantity, total_price AS "totalPrice"
+         FROM booking_services
+         WHERE booking_id = $1
+         ORDER BY booking_service_id ASC`,
+        [Number(b.booking_id)]
+      );
+      const addOns = addonRows.map((a) => ({
+        id: Number(a.id),
+        serviceId: Number(a.serviceId),
+        name: a.name,
+        unit: a.unit,
+        price: Number(a.price),
+        quantity: Number(a.quantity),
+        totalPrice: Number(a.totalPrice),
+      }));
       return res.json({
         id: Number(b.booking_id),
         venueId: Number(b.complex_id),
@@ -737,7 +844,7 @@ export function createCompatRouter(pool) {
         adminNote: b.owner_note,
         createdAt: b.created_at,
         updatedAt: b.updated_at,
-        addOns: [],
+        addOns,
       });
     } catch (err) {
       return next(err);
@@ -809,6 +916,172 @@ export function createCompatRouter(pool) {
     }
   });
 
+  // GET /api/v1/admin/bookings/:bookingId/available-services
+  router.get("/admin/bookings/:bookingId/available-services", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
+    try {
+      const bookingId = Number(req.params.bookingId);
+      const { rows: bRows } = await pool.query(
+        `SELECT pc.complex_id, pc.owner_user_id
+         FROM bookings b
+         JOIN pitches p ON p.pitch_id = b.pitch_id
+         JOIN pitch_complexes pc ON pc.complex_id = p.complex_id
+         WHERE b.booking_id = $1`,
+        [bookingId]
+      );
+      if (bRows.length === 0) throw new AppError(404, "NOT_FOUND", "Không tìm thấy đơn đặt sân");
+      if (Number(bRows[0].owner_user_id) !== req.user.userId) {
+        throw new AppError(403, "FORBIDDEN", "Không có quyền truy cập đơn đặt sân này");
+      }
+      const { rows } = await pool.query(
+        `SELECT service_id AS id, complex_id AS "venueId", name, description, price, unit, status
+         FROM venue_services
+         WHERE complex_id = $1 AND status = 'ACTIVE'
+         ORDER BY service_id ASC`,
+        [Number(bRows[0].complex_id)]
+      );
+      return res.json(rows.map((r) => ({ ...r, id: Number(r.id), venueId: Number(r.venueId), price: Number(r.price) })));
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  // POST /api/v1/admin/bookings/:bookingId/settle (Cộng bill dịch vụ & chốt hóa đơn)
+  router.post("/admin/bookings/:bookingId/settle", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
+    try {
+      const bookingId = Number(req.params.bookingId);
+      const servicesInput = Array.isArray(req.body?.services) ? req.body.services : [];
+      const paymentMethod = String(req.body?.paymentMethod || "CASH");
+      const adminNote = req.body?.adminNote ? String(req.body.adminNote) : null;
+
+      const settledDetail = await withTransaction(pool, async (client) => {
+        const { rows } = await client.query(
+          `SELECT b.*, p.pitch_name, pc.complex_id, pc.complex_name, pc.owner_user_id,
+                  ts.start_time, ts.end_time,
+                  u.full_name AS customer_name, u.phone AS customer_phone, u.email AS customer_email
+           FROM bookings b
+           JOIN pitches p ON p.pitch_id = b.pitch_id
+           JOIN pitch_complexes pc ON pc.complex_id = p.complex_id
+           JOIN time_slots ts ON ts.time_slot_id = b.time_slot_id
+           JOIN users u ON u.user_id = b.client_user_id
+           WHERE b.booking_id = $1`,
+          [bookingId]
+        );
+        if (rows.length === 0) throw new AppError(404, "NOT_FOUND", "Không tìm thấy đơn đặt sân");
+        const b = rows[0];
+        if (Number(b.owner_user_id) !== req.user.userId) {
+          throw new AppError(403, "FORBIDDEN", "Không có quyền chốt hóa đơn sân của chủ sân khác");
+        }
+        if (b.status === "CANCELLED" || b.status === "EXPIRED" || b.status === "REJECTED") {
+          throw new AppError(409, "INVALID_STATUS", "Không thể chốt hóa đơn cho đơn đã hủy hoặc hết hạn");
+        }
+
+        let newServicesTotal = 0;
+        for (const item of servicesInput) {
+          const serviceId = Number(item?.serviceId);
+          const qty = Number(item?.quantity || 0);
+          if (!serviceId || qty <= 0) continue;
+
+          const { rows: svcRows } = await client.query(
+            `SELECT service_id, name, unit, price FROM venue_services
+             WHERE service_id = $1 AND complex_id = $2 AND status = 'ACTIVE'`,
+            [serviceId, Number(b.complex_id)]
+          );
+          if (svcRows.length === 0) {
+            throw new AppError(400, "INVALID_SERVICE", `Dịch vụ #${serviceId} không hợp lệ cho cụm sân này`);
+          }
+          const svc = svcRows[0];
+          const unitPrice = Number(svc.price);
+          const lineTotal = unitPrice * qty;
+          newServicesTotal += lineTotal;
+
+          await client.query(
+            `INSERT INTO booking_services (booking_id, service_id, service_name, unit, unit_price, quantity, total_price)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [bookingId, serviceId, svc.name, svc.unit, unitPrice, qty, lineTotal]
+          );
+        }
+
+        const depositPaid = b.status === "CONFIRMED" || b.status === "COMPLETED" ? Number(b.deposit_amount || 0) : 0;
+        const remainingPitchAmount = Math.max(0, Number(b.pitch_price) - depositPaid);
+        const settleAmount = remainingPitchAmount + newServicesTotal;
+
+        if (settleAmount > 0) {
+          await client.query(
+            `INSERT INTO financial_entries (owner_user_id, booking_id, entry_type, amount, description, recorded_by)
+             VALUES ($1, $2, 'RECEIVED', $3, $4, $1)`,
+            [
+              req.user.userId,
+              bookingId,
+              settleAmount,
+              `Chốt hóa đơn ${b.booking_code} (${paymentMethod}${newServicesTotal > 0 ? `, dịch vụ ${newServicesTotal.toLocaleString("vi-VN")}đ` : ""})`,
+            ]
+          );
+        }
+
+        await client.query(
+          `UPDATE bookings
+           SET status = 'COMPLETED'::booking_status,
+               completed_at = COALESCE(completed_at, CURRENT_TIMESTAMP),
+               owner_note = COALESCE($1, owner_note),
+               updated_at = CURRENT_TIMESTAMP
+           WHERE booking_id = $2`,
+          [adminNote, bookingId]
+        );
+
+        await client.query(
+          `INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, reason)
+           VALUES ($1, 'SETTLE_BOOKING', 'BOOKING', $2, $3)`,
+          [req.user.userId, bookingId, adminNote || `Chốt hóa đơn (${paymentMethod})`]
+        );
+
+        const { rows: addonRows } = await client.query(
+          `SELECT booking_service_id AS id, service_id AS "serviceId", service_name AS name,
+                  unit, unit_price AS price, quantity, total_price AS "totalPrice"
+           FROM booking_services
+           WHERE booking_id = $1
+           ORDER BY booking_service_id ASC`,
+          [bookingId]
+        );
+
+        const addOns = addonRows.map((a) => ({
+          id: Number(a.id),
+          serviceId: Number(a.serviceId),
+          name: a.name,
+          unit: a.unit,
+          price: Number(a.price),
+          quantity: Number(a.quantity),
+          totalPrice: Number(a.totalPrice),
+        }));
+        const totalAddOns = addOns.reduce((sum, a) => sum + a.totalPrice, 0);
+
+        return {
+          id: Number(b.booking_id),
+          venueId: Number(b.complex_id),
+          venueName: b.complex_name,
+          pitchName: b.pitch_name,
+          bookingDate: b.booking_date,
+          startTime: String(b.start_time).slice(0, 5),
+          endTime: String(b.end_time).slice(0, 5),
+          status: "COMPLETED",
+          customerName: b.customer_name,
+          customerPhone: b.customer_phone,
+          customerEmail: b.customer_email,
+          totalPrice: Number(b.pitch_price) + totalAddOns,
+          depositAmount: Number(b.deposit_amount),
+          paymentStatus: "PAID",
+          adminNote: adminNote ?? b.owner_note,
+          createdAt: b.created_at,
+          updatedAt: new Date().toISOString(),
+          addOns,
+        };
+      });
+
+      return res.json(settledDetail);
+    } catch (err) {
+      return next(err);
+    }
+  });
+
   router.get("/admin/dashboard/stats", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
       const facilityId = req.query.facilityId && req.query.facilityId !== "ALL" ? Number(req.query.facilityId) : null;
@@ -862,7 +1135,7 @@ export function createCompatRouter(pool) {
       const { rows } = await pool.query(
         `SELECT b.booking_id AS id, u.full_name AS "customerName", p.pitch_name AS "fieldName",
                 CONCAT(ts.start_time::text, ' - ', b.booking_date::text) AS "bookingTime",
-                b.pitch_price::float AS price, b.status
+                (b.pitch_price + COALESCE((SELECT SUM(bs.total_price) FROM booking_services bs WHERE bs.booking_id = b.booking_id), 0))::float AS price, b.status
          FROM bookings b
          JOIN pitches p ON p.pitch_id = b.pitch_id
          JOIN pitch_complexes pc ON pc.complex_id = p.complex_id
@@ -878,16 +1151,33 @@ export function createCompatRouter(pool) {
     }
   });
 
-  router.get("/admin/activity-logs", requireAuth, requireRole("PITCH_OWNER"), async (_req, res, next) => {
+  router.get("/admin/activity-logs", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
       const { rows } = await pool.query(
-        `SELECT al.audit_log_id AS id, u.full_name AS "actorName", al.action,
-                al.entity_type AS "entityType", al.reason AS description, al.created_at AS "createdAt"
+        `SELECT al.audit_log_id AS id,
+                COALESCE(u.full_name, 'Hệ thống') AS "userName",
+                COALESCE(u.full_name, 'Hệ thống') AS "actorName",
+                al.action AS "actionType",
+                al.entity_type AS "targetType",
+                al.entity_type AS "entityType",
+                al.entity_id AS "targetId",
+                al.reason AS description,
+                al.created_at AS "createdAt"
          FROM audit_logs al
          LEFT JOIN users u ON u.user_id = al.actor_user_id
-         ORDER BY al.created_at DESC LIMIT 20`
+         WHERE al.actor_user_id = $1
+         ORDER BY al.created_at DESC LIMIT 20`,
+        [req.user.userId]
       );
-      return res.json({ content: rows, totalPages: 1, totalElements: rows.length });
+      return res.json({
+        content: rows.map((r) => ({
+          ...r,
+          id: Number(r.id),
+          targetId: r.targetId !== null && r.targetId !== undefined ? Number(r.targetId) : null,
+        })),
+        totalPages: 1,
+        totalElements: rows.length,
+      });
     } catch (err) {
       return next(err);
     }

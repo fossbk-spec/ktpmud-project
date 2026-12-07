@@ -1,7 +1,7 @@
 import { useActivityLogs } from "../../hooks/useActivityLogs";
 
-function getActionBadgeClass(actionType: string) {
-  const normalized = actionType.toUpperCase();
+function getActionBadgeClass(actionType?: string | null) {
+  const normalized = (actionType ?? "").toUpperCase();
   if (normalized.includes("CREATE") || normalized.includes("CONFIRM")) {
     return "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
   }
@@ -88,16 +88,16 @@ export function ActivityLogTable() {
                       {formattedTime}
                     </td>
                     <td className="py-3 px-4 font-semibold text-white/90">
-                      {log.userName}
+                      {log.userName || "Hệ thống"}
                     </td>
                     <td className="py-3 px-4">
                       <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${getActionBadgeClass(log.actionType)}`}>
-                        {log.actionType}
+                        {log.actionType || "SYSTEM"}
                       </span>
                     </td>
                     <td className="py-3 px-4">
                       <span className="rounded bg-black/20 px-1.5 py-0.5 text-[10px] border border-white/5 font-mono text-white/60">
-                        {log.targetType} #{log.targetId}
+                        {log.targetType || "SYSTEM"}{log.targetId ? ` #${log.targetId}` : ""}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-white/80 max-w-xs truncate" title={log.description || ""}>

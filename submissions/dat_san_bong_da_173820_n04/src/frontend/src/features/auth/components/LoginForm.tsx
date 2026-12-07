@@ -250,6 +250,13 @@ export function LoginForm({ onSubmit, onGoogleSuccess }: LoginFormProps) {
             >
               Khách hàng 2
             </button>
+            <button
+              type="button"
+              onClick={() => fillDemoAccount("owner_bk@soccerbooker.vn", "Demo@123", "ADMIN")}
+              className="col-span-2 rounded-lg border border-amber-400/35 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-amber-100 transition hover:bg-amber-500/25 cursor-pointer"
+            >
+              Chủ sân Bách Khoa (chỉ quản lý Sân Bách Khoa)
+            </button>
           </div>
         </div>
 
