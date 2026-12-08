@@ -12,7 +12,7 @@
   - **Khảo sát người dùng (Google Form):** https://docs.google.com/forms/d/e/1FAIpQLSdLfcBChaw678zjKpSEjtpaHi8TDD0rldwikwtzFKQyCy4i1g/viewform
   - **Video Demo hệ thống (5 phút 21 giây — Live DB Vercel + Neon):** `https://drive.google.com/drive/folders/1CNjH0hA3zIGN702AUMsHAH8pNq6qsxrR` *(cập nhật link file video trực tiếp sau khi upload lên Drive/YouTube)* — trình diễn đầy đủ: Trang chủ, Hồ sơ/Ví khách hàng, Tìm sân & Bản đồ GPS, Đặt sân giữ chỗ 4h chống trùng real-time giữa 2 tài khoản, Chủ sân duyệt cọc & chốt hóa đơn kèm dịch vụ phát sinh, Lịch sân, CRUD Khu sân/Sân con/Dịch vụ và Ghép kèo giao hữu.
   - **Slide thuyết trình & Báo cáo cuối kỳ `.docx` (Google Drive):** https://drive.google.com/drive/folders/1CNjH0hA3zIGN702AUMsHAH8pNq6qsxrR *(báo cáo cuối kỳ `.docx` 12.29 MB vượt ngưỡng 10 MB nên lưu trên Drive theo quy định `CONTRIBUTING.md`)*
-  - **Slide thuyết trình (bản nộp tĩnh ≤ 10 MB):** `slides/Soccer_Booker_N04_LaTeX_HUST.pdf` (`6.66 MB`) và `slides/Soccer_Booker_N04_LaTeX_HUST.pptx` (`9.48 MB`)
+  - **Slide thuyết trình (bản nộp tĩnh ≤ 10 MB):** `slides/Soccer_Booker_N04_LaTeX_HUST.pdf` (`4.56 MB`) và `slides/Soccer_Booker_N04_LaTeX_HUST.pptx` (`9.07 MB`)
 - **Tính năng chính của MVP (5 tính năng cốt lõi):**
   1. Xác thực & phân quyền (`CLIENT` / `PITCH_OWNER`): đăng ký, đăng nhập (có nút điền nhanh tài khoản Demo), quản lý hồ sơ, đổi mật khẩu và cách ly phiên làm việc theo tab.
   2. Tra cứu 10 cụm sân Hà Nội (15 sân con 5v5 / 7v7 / 11v11) theo từ khóa không dấu, quận/huyện và bản đồ GPS OpenStreetMap (Leaflet).
@@ -103,4 +103,4 @@ npm run build
 
 - **Zero PII/PHI:** Xác nhận 100% tài khoản, số điện thoại, số tài khoản ngân hàng, đánh giá và đơn đặt sân trong hệ thống là **dữ liệu synthetic/mô phỏng**. Không commit file `.env`, khóa API hay dữ liệu cá nhân thật.
 - **Công cụ AI đã dùng & phạm vi:** Sử dụng trợ lý AI hỗ trợ tối ưu code-splitting, viết test case tự động, rà soát bảo mật/hiệu năng và định dạng tài liệu; toàn bộ mã nguồn, kết quả kiểm thử và số liệu báo cáo đều được các thành viên tự chạy xác minh.
-- **Dữ liệu lớn (>10MB):** Không có file vượt quá 10 MB trong thư mục bài nộp (slide PDF `6.66 MB`, PPTX `9.48 MB`; báo cáo `.docx` `12.29 MB` lưu trên Google Drive theo đúng quy định).
+- **Dữ liệu lớn (>10MB):** Không có file vượt quá 10 MB trong thư mục bài nộp (slide PDF `4.56 MB`, PPTX `9.07 MB`; báo cáo `.docx` `12.29 MB` lưu trên Google Drive theo đúng quy định).
