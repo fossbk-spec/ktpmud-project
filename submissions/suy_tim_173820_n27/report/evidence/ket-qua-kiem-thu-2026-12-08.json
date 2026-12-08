@@ -1,0 +1,2695 @@
+{
+  "date": "2026-12-08",
+  "source_commit": "7581fef7bcf12ac61a3b373d87554657558a15fa",
+  "scope": "Reports only; application source unchanged.",
+  "environment": {
+    "os": "Windows",
+    "python": "3.12.16",
+    "postgresql": "16.15",
+    "packages": {
+      "fastapi": "0.141.1",
+      "starlette": "1.9.0",
+      "PyYAML": "6.0.3",
+      "pydantic": "2.14.1",
+      "psycopg": "3.3.6",
+      "pytest": "9.1.1",
+      "jsonschema": "4.26.0"
+    },
+    "tools": {
+      "coverage": "7.18.0",
+      "bandit": "1.9.4",
+      "pip-audit": "2.10.1"
+    }
+  },
+  "schema": {
+    "fresh_database": true,
+    "public_base_tables": 31,
+    "on_error_stop": true,
+    "exit_code": 0,
+    "note": "Disposable QA template; all E2E copies dropped; QA PostgreSQL stopped after testing."
+  },
+  "pytest": {
+    "counts": {
+      "total": 20,
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    "duration_s": 103.76,
+    "warning": "Starlette/httpx TestClient deprecation; does not invalidate test assertions.",
+    "cases": [
+      {
+        "id": "PY01",
+        "name": "test_shared_web_entry_point",
+        "source": "test_forms_login_pages",
+        "status": "Đạt",
+        "duration_s": 2.347
+      },
+      {
+        "id": "PY02",
+        "name": "test_web_entry_point_loads_the_shipped_assets[case-2]",
+        "source": "test_forms_login_pages",
+        "status": "Đạt",
+        "duration_s": 2.114
+      },
+      {
+        "id": "PY03",
+        "name": "test_web_entry_point_loads_the_shipped_assets[case-3]",
+        "source": "test_forms_login_pages",
+        "status": "Đạt",
+        "duration_s": 2.033
+      },
+      {
+        "id": "PY04",
+        "name": "test_web_entry_point_loads_the_shipped_assets[case-4]",
+        "source": "test_forms_login_pages",
+        "status": "Đạt",
+        "duration_s": 2.295
+      },
+      {
+        "id": "PY05",
+        "name": "test_web_entry_point_loads_the_shipped_assets[case-5]",
+        "source": "test_forms_login_pages",
+        "status": "Đạt",
+        "duration_s": 1.977
+      },
+      {
+        "id": "PY06",
+        "name": "test_health_reports_database_unavailable",
+        "source": "test_gateway",
+        "status": "Đạt",
+        "duration_s": 1.76
+      },
+      {
+        "id": "PY07",
+        "name": "test_documented_origin_and_explicit_dev_server_cors_preflight",
+        "source": "test_gateway",
+        "status": "Đạt",
+        "duration_s": 2.187
+      },
+      {
+        "id": "PY08",
+        "name": "test_contract_and_sql",
+        "source": "test_gateway",
+        "status": "Đạt",
+        "duration_s": 11.024
+      },
+      {
+        "id": "PY09",
+        "name": "test_d1_auth_lifecycle_problem_details_and_web_mount",
+        "source": "test_mvp_e2e",
+        "status": "Đạt",
+        "duration_s": 5.182
+      },
+      {
+        "id": "PY10",
+        "name": "test_change_own_password_keeps_current_session[case-10]",
+        "source": "test_mvp_e2e",
+        "status": "Đạt",
+        "duration_s": 5.349
+      },
+      {
+        "id": "PY11",
+        "name": "test_change_own_password_keeps_current_session[case-11]",
+        "source": "test_mvp_e2e",
+        "status": "Đạt",
+        "duration_s": 5.069
+      },
+      {
+        "id": "PY12",
+        "name": "test_doctor_can_open_only_their_new_patient_before_intake",
+        "source": "test_mvp_e2e",
+        "status": "Đạt",
+        "duration_s": 5.534
+      },
+      {
+        "id": "PY13",
+        "name": "test_tc01_patients_and_two_isolated_visits",
+        "source": "test_mvp_e2e",
+        "status": "Đạt",
+        "duration_s": 5.228
+      },
+      {
+        "id": "PY14",
+        "name": "test_tc02_three_state_draft_validation_and_concurrency",
+        "source": "test_mvp_e2e",
+        "status": "Đạt",
+        "duration_s": 5.458
+      },
+      {
+        "id": "PY15",
+        "name": "test_tc03_repeating_records_units_and_role_separation",
+        "source": "test_mvp_e2e",
+        "status": "Đạt",
+        "duration_s": 5.73
+      },
+      {
+        "id": "PY16",
+        "name": "test_tc04_review_confirm_lock_revision_and_v2_export",
+        "source": "test_mvp_e2e",
+        "status": "Đạt",
+        "duration_s": 6.262
+      },
+      {
+        "id": "PY17",
+        "name": "test_tc05_role_boundaries_temporary_password_and_audit",
+        "source": "test_mvp_e2e",
+        "status": "Đạt",
+        "duration_s": 5.926
+      },
+      {
+        "id": "PY18",
+        "name": "test_tc06_form_publish_keeps_existing_visit_bound",
+        "source": "test_mvp_e2e",
+        "status": "Đạt",
+        "duration_s": 8.111
+      },
+      {
+        "id": "PY19",
+        "name": "test_custom_form_label_keeps_v2_data_contract",
+        "source": "test_mvp_e2e",
+        "status": "Đạt",
+        "duration_s": 7.926
+      },
+      {
+        "id": "PY20",
+        "name": "test_tc07_refresh_and_visit_persist_across_app_restart",
+        "source": "test_mvp_e2e",
+        "status": "Đạt",
+        "duration_s": 7.811
+      }
+    ]
+  },
+  "focused": {
+    "date": "2026-12-08",
+    "source_commit": "7581fef7bcf12ac61a3b373d87554657558a15fa",
+    "source_hashes_sha256": {
+      "compose.yaml": "48cc5f00859b4858276f11af894c176c14f48d349c26c00f8a7d2fde9162dd67",
+      "requirements-dev.txt": "1fdcc71f6edd130d200d3b177fa1943bb9b7dab5e1da3ec95fd3368b1f2445e9",
+      "requirements.txt": "f6d46e3431df351574eaf5e1c54a4d5dbbe0fe1866390ebdf1ac080b379f2e04",
+      "api/hf-code-catalog-0.1.json": "5144a1631e89797bb100912ff5760f42c9ff9fc147da2d13e2ca7ea2d943bcfc",
+      "api/hf-map-2.0.json": "0aff38b8b92d8e59a29fbd33ce90a2ed8a4edf0324c809027cefc3513e038574",
+      "api/openapi.yaml": "04997d61b54101e7e76acaa1b9b75c7435b533f469055dadddec19031d3f6d5b",
+      "database/init.sql": "916e6a884fce025a6d00b730bafca02a84a1e26666b1a48f46f81b6f6a534b88",
+      "scripts/build_pages.py": "73e0a3d6d0d05bcb33c862905e356abf2f4e5905cb723f22b57f6454284aef77",
+      "scripts/run_mvp.py": "98c4bbe51a697b33e7ee1da97ef3f0e8462f5ee8aae3fed1863b12820e50e289",
+      "src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_forms_login_pages.py": "681333436e2896ea93d2a1ba4063962226052357591d38c34e1378e5d3b414c6",
+      "tests/test_gateway.py": "3b67eb61de2b0bae67e26b3f5619b78be522969848a3d76e5f38d19015614f61",
+      "tests/test_mvp_e2e.py": "e4b12b7a7bc5316374dcb37ca9244256f9a22da566c305d01d13230d85b79b08",
+      "tests/web_mvp_numeric_input_regression.cjs": "99e1462d5dff1dc2b5a293d3f9a28a406f979bd1b9a09d61fe011ac0c1df81f1",
+      "web/api-client.js": "aab8e8306d645c3df9c23c45578e3e9217a404076e4d760a38ae820d0ac152e6",
+      "web/app.js": "ba0dc5fb42968814518992bcdca309a6842a94b79a58b49eef7d4eab61683778",
+      "web/catalog-seed.json": "2288409fd00feeceaa6d6fe6c1baf54f1f23e9a0ef18cc9d761ae20587a16a35",
+      "web/config.js": "45182bd85b4118ee0d3df69d3b450c7decc8bbfc40ba3b827d35f28a734edc6c",
+      "web/index.html": "51b63e895241c7d323089b52fa5024baaa7d16a2ca3ec9e555e42cdbd73740b8",
+      "web/static-runtime.js": "5819620c30ef8ae42ce098c5e22a974e55be34498680e890525404c00136c04e",
+      "web/styles.css": "28907dcb0117ff94752070f7d8e4055b37ee093192e56f07512f3f7a5df3ed78",
+      "api/schemas/hf-ai-input-1.0.schema.json": "8aa9c5fd1bc5fdb1aa61cf1bf1ee57993eb6edd6993705aeacfbb5be376e3b34",
+      "api/schemas/hf-ai-input-1.1.schema.json": "7dca28dddc9a4fc7661126f5ce3a5e3d4b7413f0dc972d7529481624779d76ea",
+      "api/schemas/hf-ai-input-2.0.schema.json": "532f4f617123309c2307b1d00b9909f74e6549e47adc260b55cd70bb7110e99d",
+      "api/schemas/hf-workflow-1.0.schema.json": "72caf80d7b11b09280be39778bb897409299c922b95de06b4b2ed41523c3db21",
+      "src/mvp/admin.py": "6da3af68b407af77e25a7d1db486f7d146de5939f21a61129ba0fee4e4110713",
+      "src/mvp/app.py": "16ef9a04fcf2d98e9c147c579fcc662f929ac829199e55f7d4de919e691a2e1a",
+      "src/mvp/audit.py": "023b5a55c76a0c0dcebd8812a6d484e9f6bbc0c99e7ce811036fceb127a45661",
+      "src/mvp/auth.py": "ac3f5baa48b636951ab9e40c10f2ada1cf41e51a1fd0a1be2784a945afd5b7d5",
+      "src/mvp/care.py": "6be3165a79673192eea93d5a2538af88b8febc725f442c1ecfbd728b5a18b2ad",
+      "src/mvp/db.py": "92be56d723f2a2aac5cb13633069a60ae5a9468f20106c77174eb8cd19182ca2",
+      "src/mvp/form_versions.py": "7a1e3ddf9a3fffecf5c82df79158303c056436c09b9eef40cafd0eaad255777d",
+      "src/mvp/hf_ai.py": "3c9239f4017d8de02b13c59e34bb135867a857029c7725491c6b93bf6892eedc",
+      "src/mvp/hf_form.py": "53949e74751c06acef685a3020bd7fbb3dff21997cde3e19319eabd4c688a271",
+      "src/mvp/hf_registry.py": "4c8f71c4e55838328dc2f3be3dfeb4c441ec48224252889d71a194ca9b86b085",
+      "src/mvp/hf_schema.py": "48707774ccf8f2cdf4527a57da6175453fa5d1cbb9333a8cc2b8908089f06465",
+      "src/mvp/models.py": "2af74bb55bbabe10360d2d621fd126ac9d6966c67f8aab67643ca1aef02e6234",
+      "src/mvp/patients.py": "2b678be1ab6686b09cd0a19ff2b40712da311bfa3bcb8e398455031a39b29b18",
+      "src/mvp/permissions.py": "dec5ef9d94cbf1123740f2471e596175aec5b1b778ddd251ef659afdab6e856a",
+      "src/mvp/temporary_credentials.py": "97bf661a5b25c8b953e5cf3ae35d107b05c71d0ce128ed8888f72812385fa465",
+      "src/mvp/visits.py": "fe44ffe0e55c3d8504cc5c6db79e3292f70af8eb0f94b2b2d542c5f143f614fd",
+      "src/mvp/workflow.py": "eb06c7d3660bfddfab594e476e3439f79458a415c918f8d46ae87a60014f9098",
+      "src/mvp/workflow_mock.py": "38214f36ed0cfef94de720c64c75be03d90ae234e286b0de7296c6541a11d272",
+      "src/mvp/workflow_schema.py": "84d30db112f6dc5375a93b90d0fe607141873f3ea83a8e8e84474483480dae68",
+      "src/mvp/__init__.py": "ef90c52a0e564c232eb0f13d9cbb1c9725b73da82e052086dd473f27b0dbe326",
+      "src/mvp/assets/mock_ai_rules.json": "6d443a32dbfb7c2f3fe443815303159eb58e53f8122f10dce0b10d28e0e6afdf",
+      "src/mvp/his_v2/calculations.py": "5c950f3ed041b0ec6412fa0a2d4cbde13ee30499095c457dd9ab8be3618091dc",
+      "src/mvp/his_v2/catalog.py": "e218e22a8348217c911dfe49bcc6faa41eaecd33dda2b007c1b60458f852c9b9",
+      "src/mvp/his_v2/drug-inventory.json": "bc1c2c0c2d17e6a21a09097429fec10f7d1eeb7ab00dd16f2640940ae33d4f33",
+      "src/mvp/his_v2/importer.py": "a839511278946c137b6f0148cbb41a3069db563c24e0fbc8c29ef820fc81067f",
+      "src/mvp/his_v2/medications.py": "2a970ed1d0769c4272614c0464d9c4386c3a9583cf7f6d889831360244a13a55",
+      "src/mvp/his_v2/rules.py": "18f43290fbffdc4a6efddf63d5ff71035b63a9fd3213295d850f566304451246",
+      "src/mvp/his_v2/runtime.py": "f1a0b10923a09da3937069d0f766442c0c4f31aa9b2bdd7672c4cd6b40ff4e01",
+      "src/mvp/his_v2/__init__.py": "8778df1b57cd348ac9bf707625e21ef6e8cda1b8eddceaa7abe861455f766519"
+    },
+    "environment": {
+      "python": "3.12.16",
+      "fastapi": "0.141.1",
+      "psycopg": "3.3.6"
+    },
+    "scope": "Local synthetic security/AI regression and TestClient checks; no deployed web or database.",
+    "results": [
+      {
+        "id": "SEC01",
+        "category": "Bảo mật",
+        "description": "Xác minh mật khẩu đúng/sai",
+        "status": "Đạt",
+        "actual": "scrypt: đúng được nhận, sai bị từ chối; không trả mật khẩu thô",
+        "duration_ms": 315.547
+      },
+      {
+        "id": "SEC02",
+        "category": "Bảo mật",
+        "description": "Salt khác nhau cho cùng mật khẩu",
+        "status": "Đạt",
+        "actual": null,
+        "duration_ms": 152.077
+      },
+      {
+        "id": "SEC03",
+        "category": "Bảo mật",
+        "description": "Từ chối hash không đúng định dạng",
+        "status": "Đạt",
+        "actual": null,
+        "duration_ms": 0.003
+      },
+      {
+        "id": "SEC04",
+        "category": "Bảo mật",
+        "description": "JWT hợp lệ được xác minh",
+        "status": "Đạt",
+        "actual": null,
+        "duration_ms": 0.064
+      },
+      {
+        "id": "SEC05",
+        "category": "Bảo mật",
+        "description": "Từ chối đổi vai trò trong payload JWT",
+        "status": "Đạt",
+        "actual": {
+          "http_status": 401,
+          "error_code": "AUTH_INVALID_TOKEN"
+        },
+        "duration_ms": 0.06
+      },
+      {
+        "id": "SEC06",
+        "category": "Bảo mật",
+        "description": "Từ chối JWT ký bằng khóa khác",
+        "status": "Đạt",
+        "actual": {
+          "http_status": 401,
+          "error_code": "AUTH_INVALID_TOKEN"
+        },
+        "duration_ms": 0.017
+      },
+      {
+        "id": "SEC07",
+        "category": "Bảo mật",
+        "description": "Từ chối token hết hạn",
+        "status": "Đạt",
+        "actual": {
+          "http_status": 401,
+          "error_code": "AUTH_TOKEN_EXPIRED"
+        },
+        "duration_ms": 0.017
+      },
+      {
+        "id": "SEC08",
+        "category": "Bảo mật",
+        "description": "Từ chối token sai định dạng",
+        "status": "Đạt",
+        "actual": {
+          "http_status": 401,
+          "error_code": "AUTH_INVALID_TOKEN"
+        },
+        "duration_ms": 0.003
+      },
+      {
+        "id": "SEC09",
+        "category": "Bảo mật",
+        "description": "Refresh token được chuyển thành digest",
+        "status": "Đạt",
+        "actual": null,
+        "duration_ms": 0.004
+      },
+      {
+        "id": "SEC10",
+        "category": "Bảo mật",
+        "description": "CORS không chấp nhận origin ngoài danh sách",
+        "status": "Đạt",
+        "actual": {
+          "status": 400
+        },
+        "duration_ms": 27.002
+      },
+      {
+        "id": "SEC11",
+        "category": "Bảo mật",
+        "description": "API hồ sơ từ chối khi không có token",
+        "status": "Đạt",
+        "actual": {
+          "status": 401,
+          "code": "AUTH_UNAUTHORIZED"
+        },
+        "duration_ms": 23.984
+      },
+      {
+        "id": "SEC12",
+        "category": "Bảo mật",
+        "description": "Lỗi validation đăng nhập không trả lại dữ liệu mật khẩu",
+        "status": "Đạt",
+        "actual": {
+          "status": 422,
+          "secret_echoed": false
+        },
+        "duration_ms": 4.574
+      },
+      {
+        "id": "INT01",
+        "category": "Tích hợp",
+        "description": "Dev origin gọi workflow với Idempotency-Key",
+        "status": "Lỗi",
+        "actual": "AssertionError: Preflight returned 400: Disallowed CORS headers",
+        "duration_ms": 2.582
+      },
+      {
+        "id": "AI01",
+        "category": "AI mô phỏng",
+        "description": "Nhận diện đúng cơ chế mô phỏng",
+        "status": "Đạt",
+        "actual": {
+          "engine": "mock-rules",
+          "syntheticOnly": true,
+          "rulesVersion": "mock-1.1",
+          "rules": 27
+        },
+        "duration_ms": 0.002
+      },
+      {
+        "id": "AI02",
+        "category": "AI mô phỏng",
+        "description": "Phân biệt trạng thái thiếu với số 0/false",
+        "status": "Đạt",
+        "actual": "Phân biệt chưa điền, chưa rõ, số 0 và false ở hàm đọc giá trị",
+        "duration_ms": 0.005
+      },
+      {
+        "id": "AI03",
+        "category": "AI mô phỏng",
+        "description": "Null không thỏa điều kiện ngưỡng số",
+        "status": "Đạt",
+        "actual": null,
+        "duration_ms": 0.004
+      },
+      {
+        "id": "AI04",
+        "category": "AI mô phỏng",
+        "description": "M1: trả đầu ra đúng schema và báo thiếu dữ liệu với snapshot rỗng",
+        "status": "Đạt",
+        "actual": {
+          "dataGapCount": 33,
+          "matchedRuleCount": 1,
+          "schemaValidation": "completed inside run_module"
+        },
+        "duration_ms": 1.857
+      },
+      {
+        "id": "AI05",
+        "category": "AI mô phỏng",
+        "description": "M2: trả đầu ra đúng schema và báo thiếu dữ liệu với snapshot rỗng",
+        "status": "Đạt",
+        "actual": {
+          "dataGapCount": 44,
+          "matchedRuleCount": 5,
+          "schemaValidation": "completed inside run_module"
+        },
+        "duration_ms": 2.216
+      },
+      {
+        "id": "AI06",
+        "category": "AI mô phỏng",
+        "description": "M3: trả đầu ra đúng schema và báo thiếu dữ liệu với snapshot rỗng",
+        "status": "Đạt",
+        "actual": {
+          "dataGapCount": 3,
+          "matchedRuleCount": 1,
+          "schemaValidation": "completed inside run_module"
+        },
+        "duration_ms": 1.83
+      },
+      {
+        "id": "AI07",
+        "category": "AI mô phỏng",
+        "description": "M4: trả đầu ra đúng schema và báo thiếu dữ liệu với snapshot rỗng",
+        "status": "Đạt",
+        "actual": {
+          "dataGapCount": 1,
+          "matchedRuleCount": 0,
+          "schemaValidation": "completed inside run_module"
+        },
+        "duration_ms": 1.278
+      },
+      {
+        "id": "AI08",
+        "category": "AI mô phỏng",
+        "description": "Tính xác định của M1 và không sửa snapshot đầu vào",
+        "status": "Đạt",
+        "actual": "Hai lần chạy M1 giống nhau; không thay snapshot của bên gọi",
+        "duration_ms": 3.297
+      },
+      {
+        "id": "AI09",
+        "category": "AI mô phỏng",
+        "description": "Kịch bản synthetic stage C và NSAID tạo cảnh báo 4.3 gắn đúng thuốc",
+        "status": "Đạt",
+        "actual": {
+          "alerts": [
+            {
+              "id": "4.3",
+              "muc_do": "Quan trọng",
+              "severity": null
+            }
+          ],
+          "matchedRules": [
+            "M4-N0",
+            "4.3"
+          ]
+        },
+        "duration_ms": 1.646
+      },
+      {
+        "id": "AI10",
+        "category": "AI mô phỏng",
+        "description": "M1 có triệu chứng: stage C tạm thời",
+        "status": "Đạt",
+        "actual": {
+          "stage": "C",
+          "phenotype": "Chưa phân loại – chờ cận lâm sàng",
+          "matchedRules": [
+            "M1-clinical-C",
+            "M1-F9"
+          ],
+          "warningIds": [],
+          "dataGapCount": 32
+        },
+        "duration_ms": 1.853,
+        "module": "M1",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "kho_tho_khi_gang_suc": {
+              "value_state": "answered",
+              "value": true
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "stage": "C",
+          "stageProvisional": true,
+          "xac_suat_suy_tim.xac_suat": null
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI11",
+        "category": "AI mô phỏng",
+        "description": "M1 NYHA IV và kháng trị khi nghỉ: stage D mô phỏng",
+        "status": "Đạt",
+        "actual": {
+          "stage": "D",
+          "phenotype": "Chưa phân loại – chờ cận lâm sàng",
+          "matchedRules": [
+            "M1-clinical-D",
+            "M1-F9"
+          ],
+          "warningIds": [],
+          "dataGapCount": 30
+        },
+        "duration_ms": 1.769,
+        "module": "M1",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "kho_tho_khi_gang_suc": {
+              "value_state": "answered",
+              "value": true
+            },
+            "nyha_hien_tai": {
+              "value_state": "answered",
+              "value": "nyha_iv"
+            },
+            "trieu_chung_khang_tri_khi_nghi": {
+              "value_state": "answered",
+              "value": true
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "stage": "D"
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI12",
+        "category": "AI mô phỏng",
+        "description": "M1 triệu chứng âm tính đã xác nhận, có nguy cơ",
+        "status": "Đạt",
+        "actual": {
+          "stage": "A",
+          "phenotype": "Chưa phân loại – chờ cận lâm sàng",
+          "matchedRules": [
+            "M1-clinical-A",
+            "M1-F9"
+          ],
+          "warningIds": [],
+          "dataGapCount": 25
+        },
+        "duration_ms": 1.599,
+        "module": "M1",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "kho_tho_khi_gang_suc": {
+              "value_state": "answered",
+              "value": false
+            },
+            "kho_tho_khi_nam": {
+              "value_state": "answered",
+              "value": false
+            },
+            "kho_tho_kich_phat_ve_dem": {
+              "value_state": "answered",
+              "value": false
+            },
+            "met_moi": {
+              "value_state": "answered",
+              "value": false
+            },
+            "phu_hai_chi_duoi": {
+              "value_state": "answered",
+              "value": false
+            },
+            "tinh_mach_co_noi": {
+              "value_state": "answered",
+              "value": false
+            },
+            "ran_am_phoi": {
+              "value_state": "answered",
+              "value": false
+            },
+            "tang_huyet_ap": {
+              "value_state": "answered",
+              "value": true
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "stage": "A"
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI13",
+        "category": "AI mô phỏng",
+        "description": "M1 cấp và SpO2 89: cảnh báo theo ngưỡng mô phỏng",
+        "status": "Đạt",
+        "actual": {
+          "stage": null,
+          "phenotype": "Chưa phân loại – chờ cận lâm sàng",
+          "matchedRules": [
+            "1.8",
+            "1.9",
+            "M1-F9"
+          ],
+          "warningIds": [],
+          "dataGapCount": 32
+        },
+        "duration_ms": 2.294,
+        "module": "M1",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "dien_bien_cap": {
+              "value_state": "answered",
+              "value": true
+            },
+            "spo2": {
+              "value_state": "answered",
+              "value": 89
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "requiredRules": [
+            "1.9"
+          ],
+          "canh_bao_cap_cuu": [
+            "Giảm SpO₂"
+          ]
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI14",
+        "category": "AI mô phỏng",
+        "description": "M1 cấp và SpO2 90: đúng biên ngưỡng mô phỏng",
+        "status": "Đạt",
+        "actual": {
+          "stage": null,
+          "phenotype": "Chưa phân loại – chờ cận lâm sàng",
+          "matchedRules": [
+            "1.8",
+            "M1-F9"
+          ],
+          "warningIds": [],
+          "dataGapCount": 31
+        },
+        "duration_ms": 1.697,
+        "module": "M1",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "dien_bien_cap": {
+              "value_state": "answered",
+              "value": true
+            },
+            "spo2": {
+              "value_state": "answered",
+              "value": 90
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "forbiddenRules": [
+            "1.9"
+          ],
+          "canh_bao_cap_cuu": []
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI15",
+        "category": "AI mô phỏng",
+        "description": "M2 EF 40%: phân nhóm theo quy ước đang triển khai",
+        "status": "Đạt",
+        "actual": {
+          "stage": "C",
+          "phenotype": "HFrEF",
+          "matchedRules": [
+            "1.3",
+            "1.5",
+            "M2-L9",
+            "M2-T121",
+            "M2-T122",
+            "M2-T123",
+            "M2-T124",
+            "2.1",
+            "2.2"
+          ],
+          "warningIds": [],
+          "dataGapCount": 42
+        },
+        "duration_ms": 1.851,
+        "module": "M2",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "kho_tho_khi_gang_suc": {
+              "value_state": "answered",
+              "value": true
+            },
+            "cls_lvef": {
+              "value_state": "answered",
+              "value": 40
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "stage": "C",
+          "kieu_hinh_ef": "HFrEF"
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI16",
+        "category": "AI mô phỏng",
+        "description": "M2 EF 41%: phân nhóm theo quy ước đang triển khai",
+        "status": "Đạt",
+        "actual": {
+          "stage": "C",
+          "phenotype": "HFmrEF",
+          "matchedRules": [
+            "1.3",
+            "1.6",
+            "M2-L9",
+            "M2-T121",
+            "M2-T122",
+            "M2-T123",
+            "M2-T124",
+            "2.1",
+            "2.2"
+          ],
+          "warningIds": [],
+          "dataGapCount": 42
+        },
+        "duration_ms": 1.843,
+        "module": "M2",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "kho_tho_khi_gang_suc": {
+              "value_state": "answered",
+              "value": true
+            },
+            "cls_lvef": {
+              "value_state": "answered",
+              "value": 41
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "stage": "C",
+          "kieu_hinh_ef": "HFmrEF"
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI17",
+        "category": "AI mô phỏng",
+        "description": "M2 EF 49%: phân nhóm theo quy ước đang triển khai",
+        "status": "Đạt",
+        "actual": {
+          "stage": "C",
+          "phenotype": "HFmrEF",
+          "matchedRules": [
+            "1.3",
+            "1.6",
+            "M2-L9",
+            "M2-T121",
+            "M2-T122",
+            "M2-T123",
+            "M2-T124",
+            "2.1",
+            "2.2"
+          ],
+          "warningIds": [],
+          "dataGapCount": 42
+        },
+        "duration_ms": 1.734,
+        "module": "M2",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "kho_tho_khi_gang_suc": {
+              "value_state": "answered",
+              "value": true
+            },
+            "cls_lvef": {
+              "value_state": "answered",
+              "value": 49
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "stage": "C",
+          "kieu_hinh_ef": "HFmrEF"
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI18",
+        "category": "AI mô phỏng",
+        "description": "M2 EF 50% và rối loạn tâm trương",
+        "status": "Đạt",
+        "actual": {
+          "stage": "C",
+          "phenotype": "HFpEF",
+          "matchedRules": [
+            "1.3",
+            "1.7",
+            "M2-L9",
+            "M2-T121",
+            "M2-T122",
+            "M2-T123",
+            "M2-T124",
+            "2.1",
+            "2.2"
+          ],
+          "warningIds": [],
+          "dataGapCount": 41
+        },
+        "duration_ms": 1.665,
+        "module": "M2",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "kho_tho_khi_gang_suc": {
+              "value_state": "answered",
+              "value": true
+            },
+            "cls_lvef": {
+              "value_state": "answered",
+              "value": 50
+            },
+            "roi_loan_tam_truong": {
+              "value_state": "answered",
+              "value": true
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "stage": "C",
+          "kieu_hinh_ef": "HFpEF"
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI19",
+        "category": "AI mô phỏng",
+        "description": "M2 không triệu chứng, EF giảm: stage B mô phỏng",
+        "status": "Đạt",
+        "actual": {
+          "stage": "B",
+          "phenotype": "Không áp dụng",
+          "matchedRules": [
+            "1.2",
+            "M2-L9",
+            "M2-T121",
+            "M2-T122",
+            "M2-T123",
+            "M2-T124"
+          ],
+          "warningIds": [],
+          "dataGapCount": 36
+        },
+        "duration_ms": 1.644,
+        "module": "M2",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "kho_tho_khi_gang_suc": {
+              "value_state": "answered",
+              "value": false
+            },
+            "kho_tho_khi_nam": {
+              "value_state": "answered",
+              "value": false
+            },
+            "kho_tho_kich_phat_ve_dem": {
+              "value_state": "answered",
+              "value": false
+            },
+            "met_moi": {
+              "value_state": "answered",
+              "value": false
+            },
+            "phu_hai_chi_duoi": {
+              "value_state": "answered",
+              "value": false
+            },
+            "tinh_mach_co_noi": {
+              "value_state": "answered",
+              "value": false
+            },
+            "ran_am_phoi": {
+              "value_state": "answered",
+              "value": false
+            },
+            "cls_lvef": {
+              "value_state": "answered",
+              "value": 35
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "stage": "B",
+          "kieu_hinh_ef": "Không áp dụng"
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI20",
+        "category": "AI mô phỏng",
+        "description": "M2 thiếu EF: không tự gán kiểu hình",
+        "status": "Đạt",
+        "actual": {
+          "stage": "C",
+          "phenotype": "Chưa phân loại – chờ cận lâm sàng",
+          "matchedRules": [
+            "1.3",
+            "M2-L9",
+            "M2-T121",
+            "M2-T122",
+            "M2-T123",
+            "M2-T124",
+            "2.1",
+            "2.2"
+          ],
+          "warningIds": [],
+          "dataGapCount": 42
+        },
+        "duration_ms": 1.728,
+        "module": "M2",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "kho_tho_khi_gang_suc": {
+              "value_state": "answered",
+              "value": true
+            },
+            "cls_bnp": {
+              "value_state": "answered",
+              "value": 35
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "stage": "C",
+          "kieu_hinh_ef": "Chưa phân loại – chờ cận lâm sàng"
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI21",
+        "category": "AI mô phỏng",
+        "description": "M2 ngữ cảnh M1 stage C: gợi ý các xét nghiệm đã cấu hình",
+        "status": "Đạt",
+        "actual": {
+          "stage": null,
+          "phenotype": "Chưa phân loại – chờ cận lâm sàng",
+          "matchedRules": [
+            "M2-L9",
+            "M2-T121",
+            "M2-T122",
+            "M2-T123",
+            "M2-T124",
+            "2.1",
+            "2.2"
+          ],
+          "warningIds": [],
+          "dataGapCount": 44
+        },
+        "duration_ms": 1.694,
+        "module": "M2",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {},
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": [],
+          "effective_m1": {
+            "stage": "C"
+          }
+        },
+        "expected": {
+          "suggestedTests": [
+            "bnp_ntprobnp",
+            "ecg",
+            "sieu_am_tim",
+            "xquang"
+          ]
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI22",
+        "category": "AI mô phỏng",
+        "description": "M3 đủ dấu hiệu ổn định và dữ liệu thận/điện giải theo luật",
+        "status": "Đạt",
+        "actual": {
+          "stage": "C",
+          "phenotype": "HFrEF",
+          "matchedRules": [
+            "M3-C0",
+            "3.1"
+          ],
+          "warningIds": [],
+          "dataGapCount": 2
+        },
+        "duration_ms": 2.102,
+        "module": "M3",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "dien_bien_cap": {
+              "value_state": "answered",
+              "value": false
+            },
+            "huyet_ap_tam_thu": {
+              "value_state": "answered",
+              "value": 120
+            },
+            "mach": {
+              "value_state": "answered",
+              "value": 75
+            },
+            "nhip_tho": {
+              "value_state": "answered",
+              "value": 18
+            },
+            "spo2": {
+              "value_state": "answered",
+              "value": 97
+            },
+            "cls_kali": {
+              "value_state": "answered",
+              "value": 4.3
+            },
+            "cls_creatinin": {
+              "value_state": "answered",
+              "value": 95
+            },
+            "egfr_ckd_epi": {
+              "value_state": "answered",
+              "value": 65
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": [],
+          "effective_m1": {
+            "stage": "C",
+            "kieu_hinh_ef": "HFrEF"
+          }
+        },
+        "expected": {
+          "requiredRules": [
+            "3.1"
+          ],
+          "pillars": [
+            "ARNI_ACEI_ARB",
+            "beta_blocker",
+            "MRA",
+            "SGLT2i"
+          ]
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI23",
+        "category": "AI mô phỏng",
+        "description": "M3 thiếu kali: không coi là không chống chỉ định",
+        "status": "Đạt",
+        "actual": {
+          "stage": "C",
+          "phenotype": "HFrEF",
+          "matchedRules": [
+            "M3-C0"
+          ],
+          "warningIds": [],
+          "dataGapCount": 3
+        },
+        "duration_ms": 1.798,
+        "module": "M3",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "dien_bien_cap": {
+              "value_state": "answered",
+              "value": false
+            },
+            "huyet_ap_tam_thu": {
+              "value_state": "answered",
+              "value": 120
+            },
+            "mach": {
+              "value_state": "answered",
+              "value": 75
+            },
+            "nhip_tho": {
+              "value_state": "answered",
+              "value": 18
+            },
+            "spo2": {
+              "value_state": "answered",
+              "value": 97
+            },
+            "cls_creatinin": {
+              "value_state": "answered",
+              "value": 95
+            },
+            "egfr_ckd_epi": {
+              "value_state": "answered",
+              "value": 65
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": [],
+          "effective_m1": {
+            "stage": "C",
+            "kieu_hinh_ef": "HFrEF"
+          }
+        },
+        "expected": {
+          "forbiddenRules": [
+            "3.1"
+          ],
+          "gapContains": "Chưa đủ bằng chứng"
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI24",
+        "category": "AI mô phỏng",
+        "description": "M3 huyết áp 89: không áp dụng nhánh ổn định",
+        "status": "Đạt",
+        "actual": {
+          "stage": "C",
+          "phenotype": "HFrEF",
+          "matchedRules": [
+            "M3-C0"
+          ],
+          "warningIds": [],
+          "dataGapCount": 3
+        },
+        "duration_ms": 1.593,
+        "module": "M3",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "dien_bien_cap": {
+              "value_state": "answered",
+              "value": false
+            },
+            "huyet_ap_tam_thu": {
+              "value_state": "answered",
+              "value": 89
+            },
+            "mach": {
+              "value_state": "answered",
+              "value": 75
+            },
+            "nhip_tho": {
+              "value_state": "answered",
+              "value": 18
+            },
+            "spo2": {
+              "value_state": "answered",
+              "value": 97
+            },
+            "cls_kali": {
+              "value_state": "answered",
+              "value": 4.3
+            },
+            "cls_creatinin": {
+              "value_state": "answered",
+              "value": 95
+            },
+            "egfr_ckd_epi": {
+              "value_state": "answered",
+              "value": 65
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": [],
+          "effective_m1": {
+            "stage": "C",
+            "kieu_hinh_ef": "HFrEF"
+          }
+        },
+        "expected": {
+          "forbiddenRules": [
+            "3.1"
+          ]
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI25",
+        "category": "AI mô phỏng",
+        "description": "M3 kiểu hình HFmrEF: nhánh gợi ý đã cấu hình",
+        "status": "Đạt",
+        "actual": {
+          "stage": "C",
+          "phenotype": "HFmrEF",
+          "matchedRules": [
+            "M3-Z9",
+            "3.3"
+          ],
+          "warningIds": [],
+          "dataGapCount": 3
+        },
+        "duration_ms": 1.809,
+        "module": "M3",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {},
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": [],
+          "effective_m1": {
+            "stage": "C",
+            "kieu_hinh_ef": "HFmrEF"
+          }
+        },
+        "expected": {
+          "requiredRules": [
+            "3.3"
+          ],
+          "pillars": [
+            "SGLT2i"
+          ]
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI26",
+        "category": "AI mô phỏng",
+        "description": "M3 kiểu hình HFpEF: nhánh gợi ý đã cấu hình",
+        "status": "Đạt",
+        "actual": {
+          "stage": "C",
+          "phenotype": "HFpEF",
+          "matchedRules": [
+            "M3-P0",
+            "3.4"
+          ],
+          "warningIds": [],
+          "dataGapCount": 3
+        },
+        "duration_ms": 1.45,
+        "module": "M3",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {},
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": [],
+          "effective_m1": {
+            "stage": "C",
+            "kieu_hinh_ef": "HFpEF"
+          }
+        },
+        "expected": {
+          "requiredRules": [
+            "3.4"
+          ],
+          "pillars": [
+            "SGLT2i"
+          ]
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI27",
+        "category": "AI mô phỏng",
+        "description": "M3 HFrEF và sung huyết: nhánh 3.2",
+        "status": "Đạt",
+        "actual": {
+          "stage": "C",
+          "phenotype": "HFrEF",
+          "matchedRules": [
+            "M3-C0",
+            "3.2"
+          ],
+          "warningIds": [],
+          "dataGapCount": 3
+        },
+        "duration_ms": 1.382,
+        "module": "M3",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "ran_am_phoi": {
+              "value_state": "answered",
+              "value": true
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": [],
+          "effective_m1": {
+            "stage": "C",
+            "kieu_hinh_ef": "HFrEF"
+          }
+        },
+        "expected": {
+          "requiredRules": [
+            "3.2"
+          ],
+          "pillars": [
+            "loop_diuretic"
+          ]
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI28",
+        "category": "AI mô phỏng",
+        "description": "M4 ACEI và ARNI: cảnh báo gắn thuốc",
+        "status": "Đạt",
+        "actual": {
+          "stage": null,
+          "phenotype": null,
+          "matchedRules": [
+            "4.1"
+          ],
+          "warningIds": [
+            "4.1"
+          ],
+          "dataGapCount": 1
+        },
+        "duration_ms": 1.266,
+        "module": "M4",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "medications": {
+              "value_state": "answered",
+              "value": [
+                {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "class": "ACEI"
+                },
+                {
+                  "id": "00000000-0000-4000-8000-000000000002",
+                  "class": "ARNI"
+                }
+              ]
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "warningIds": [
+            "4.1"
+          ],
+          "auto_change_medication": false
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI29",
+        "category": "AI mô phỏng",
+        "description": "M4 MRA và kali 5.1: nhánh nguy cơ đã cấu hình",
+        "status": "Đạt",
+        "actual": {
+          "stage": null,
+          "phenotype": null,
+          "matchedRules": [
+            "M4-K0",
+            "4.2"
+          ],
+          "warningIds": [
+            "4.2"
+          ],
+          "dataGapCount": 1
+        },
+        "duration_ms": 1.178,
+        "module": "M4",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "medications": {
+              "value_state": "answered",
+              "value": [
+                {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "class": "MRA"
+                }
+              ]
+            },
+            "cls_kali": {
+              "value_state": "answered",
+              "value": 5.1
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "warningIds": [
+            "4.2"
+          ],
+          "auto_change_medication": false
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI30",
+        "category": "AI mô phỏng",
+        "description": "M4 MRA và kali 5.0: đúng biên ngưỡng, không tự cảnh báo 4.2",
+        "status": "Đạt",
+        "actual": {
+          "stage": null,
+          "phenotype": null,
+          "matchedRules": [],
+          "warningIds": [],
+          "dataGapCount": 1
+        },
+        "duration_ms": 1.132,
+        "module": "M4",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "medications": {
+              "value_state": "answered",
+              "value": [
+                {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "class": "MRA"
+                }
+              ]
+            },
+            "cls_kali": {
+              "value_state": "answered",
+              "value": 5.0
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "forbiddenRules": [
+            "4.2"
+          ]
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI31",
+        "category": "AI mô phỏng",
+        "description": "M4 ARB và eGFR 29: nhánh nguy cơ đã cấu hình",
+        "status": "Đạt",
+        "actual": {
+          "stage": null,
+          "phenotype": null,
+          "matchedRules": [
+            "4.2"
+          ],
+          "warningIds": [
+            "4.2"
+          ],
+          "dataGapCount": 1
+        },
+        "duration_ms": 1.156,
+        "module": "M4",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "medications": {
+              "value_state": "answered",
+              "value": [
+                {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "class": "ARB"
+                }
+              ]
+            },
+            "egfr_ckd_epi": {
+              "value_state": "answered",
+              "value": 29
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "warningIds": [
+            "4.2"
+          ]
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI32",
+        "category": "AI mô phỏng",
+        "description": "M4 thuốc chưa ánh xạ: giữ cảnh báo giới hạn bao phủ",
+        "status": "Đạt",
+        "actual": {
+          "stage": null,
+          "phenotype": null,
+          "matchedRules": [],
+          "warningIds": [],
+          "dataGapCount": 1
+        },
+        "duration_ms": 1.207,
+        "module": "M4",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "medications": {
+              "value_state": "answered",
+              "value": [
+                {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "class": "UNMAPPED_SYNTHETIC"
+                }
+              ]
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "coverage": "incomplete",
+          "gapContains": "chưa bao phủ toàn bộ",
+          "auto_change_medication": false
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI33",
+        "category": "AI mô phỏng",
+        "description": "M4 đa thuốc, suy giảm nhận thức và giảm HA tư thế",
+        "status": "Đạt",
+        "actual": {
+          "stage": null,
+          "phenotype": null,
+          "matchedRules": [
+            "4.4"
+          ],
+          "warningIds": [
+            "4.4"
+          ],
+          "dataGapCount": 1
+        },
+        "duration_ms": 1.829,
+        "module": "M4",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "medications": {
+              "value_state": "answered",
+              "value": [
+                {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "class": "ARB"
+                },
+                {
+                  "id": "00000000-0000-4000-8000-000000000002",
+                  "class": "MRA"
+                },
+                {
+                  "id": "00000000-0000-4000-8000-000000000003",
+                  "class": "SGLT2i"
+                },
+                {
+                  "id": "00000000-0000-4000-8000-000000000004",
+                  "class": "beta_blocker"
+                },
+                {
+                  "id": "00000000-0000-4000-8000-000000000005",
+                  "class": "loop_diuretic"
+                }
+              ]
+            },
+            "suy_giam_nhan_thuc": {
+              "value_state": "answered",
+              "value": true
+            },
+            "giam_ha_tu_the": {
+              "value_state": "answered",
+              "value": 20
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "warningIds": [
+            "4.4"
+          ]
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      },
+      {
+        "id": "AI34",
+        "category": "AI mô phỏng",
+        "description": "M4 không tự suy frailty từ điểm CFS chưa chốt ngưỡng",
+        "status": "Đạt",
+        "actual": {
+          "stage": null,
+          "phenotype": null,
+          "matchedRules": [],
+          "warningIds": [],
+          "dataGapCount": 2
+        },
+        "duration_ms": 1.377,
+        "module": "M4",
+        "input": {
+          "mappingVersion": "hf-map/2.0",
+          "formVersionLabel": "v2.1",
+          "fields": {
+            "danh_gia_suy_yeu_frailty": {
+              "value_state": "answered",
+              "value": 5
+            }
+          },
+          "visitTime": "2026-12-08T09:00:00+07:00",
+          "observations": []
+        },
+        "expected": {
+          "forbiddenRules": [
+            "4.4"
+          ],
+          "gapContains": "chưa quy định ngưỡng CFS"
+        },
+        "oracle": "Technical regression against mock-2.0 conventions; not an independently labelled clinical gold case."
+      }
+    ],
+    "benchmark": [
+      {
+        "module": "M1",
+        "scenario": "empty v2 synthetic snapshot; schema validation included",
+        "samples": 30,
+        "concurrency": 1,
+        "p50_ms": 1.42,
+        "p95_ms": 1.901,
+        "max_ms": 2.053,
+        "method": "30 sequential in-process calls after 1 warmup; excludes HTTP, DB and browser"
+      },
+      {
+        "module": "M2",
+        "scenario": "empty v2 synthetic snapshot; schema validation included",
+        "samples": 30,
+        "concurrency": 1,
+        "p50_ms": 1.711,
+        "p95_ms": 2.647,
+        "max_ms": 3.442,
+        "method": "30 sequential in-process calls after 1 warmup; excludes HTTP, DB and browser"
+      },
+      {
+        "module": "M3",
+        "scenario": "empty v2 synthetic snapshot; schema validation included",
+        "samples": 30,
+        "concurrency": 1,
+        "p50_ms": 1.466,
+        "p95_ms": 1.859,
+        "max_ms": 2.361,
+        "method": "30 sequential in-process calls after 1 warmup; excludes HTTP, DB and browser"
+      },
+      {
+        "module": "M4",
+        "scenario": "empty v2 synthetic snapshot; schema validation included",
+        "samples": 30,
+        "concurrency": 1,
+        "p50_ms": 1.269,
+        "p95_ms": 1.845,
+        "max_ms": 2.774,
+        "method": "30 sequential in-process calls after 1 warmup; excludes HTTP, DB and browser"
+      }
+    ]
+  },
+  "coverage": {
+    "pytest_only": {
+      "covered_lines": 3667,
+      "num_statements": 6154,
+      "percent_covered": 53.227326266195526,
+      "percent_covered_display": "53",
+      "missing_lines": 2487,
+      "excluded_lines": 0,
+      "percent_statements_covered": 59.587260318492035,
+      "percent_statements_covered_display": "60",
+      "num_branches": 2336,
+      "num_partial_branches": 390,
+      "covered_branches": 852,
+      "missing_branches": 1484,
+      "percent_branches_covered": 36.47260273972603,
+      "percent_branches_covered_display": "36"
+    },
+    "combined": {
+      "covered_lines": 3914,
+      "num_statements": 6154,
+      "percent_covered": 57.85630153121319,
+      "percent_covered_display": "58",
+      "missing_lines": 2240,
+      "excluded_lines": 0,
+      "percent_statements_covered": 63.600909977250566,
+      "percent_statements_covered_display": "64",
+      "num_branches": 2336,
+      "num_partial_branches": 410,
+      "covered_branches": 998,
+      "missing_branches": 1338,
+      "percent_branches_covered": 42.72260273972603,
+      "percent_branches_covered_display": "43"
+    },
+    "modules": {
+      "__init__.py": {
+        "covered_lines": 3,
+        "num_statements": 3,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100",
+        "missing_lines": 0,
+        "excluded_lines": 0,
+        "percent_statements_covered": 100.0,
+        "percent_statements_covered_display": "100",
+        "num_branches": 0,
+        "num_partial_branches": 0,
+        "covered_branches": 0,
+        "missing_branches": 0,
+        "percent_branches_covered": 100.0,
+        "percent_branches_covered_display": "100"
+      },
+      "admin.py": {
+        "covered_lines": 385,
+        "num_statements": 866,
+        "percent_covered": 41.326530612244895,
+        "percent_covered_display": "41",
+        "missing_lines": 481,
+        "excluded_lines": 0,
+        "percent_statements_covered": 44.45727482678984,
+        "percent_statements_covered_display": "44",
+        "num_branches": 310,
+        "num_partial_branches": 59,
+        "covered_branches": 101,
+        "missing_branches": 209,
+        "percent_branches_covered": 32.58064516129032,
+        "percent_branches_covered_display": "33"
+      },
+      "app.py": {
+        "covered_lines": 121,
+        "num_statements": 146,
+        "percent_covered": 75.84269662921348,
+        "percent_covered_display": "76",
+        "missing_lines": 25,
+        "excluded_lines": 0,
+        "percent_statements_covered": 82.87671232876713,
+        "percent_statements_covered_display": "83",
+        "num_branches": 32,
+        "num_partial_branches": 6,
+        "covered_branches": 14,
+        "missing_branches": 18,
+        "percent_branches_covered": 43.75,
+        "percent_branches_covered_display": "44"
+      },
+      "audit.py": {
+        "covered_lines": 26,
+        "num_statements": 28,
+        "percent_covered": 90.0,
+        "percent_covered_display": "90",
+        "missing_lines": 2,
+        "excluded_lines": 0,
+        "percent_statements_covered": 92.85714285714286,
+        "percent_statements_covered_display": "93",
+        "num_branches": 12,
+        "num_partial_branches": 2,
+        "covered_branches": 10,
+        "missing_branches": 2,
+        "percent_branches_covered": 83.33333333333333,
+        "percent_branches_covered_display": "83"
+      },
+      "auth.py": {
+        "covered_lines": 249,
+        "num_statements": 325,
+        "percent_covered": 72.37163814180929,
+        "percent_covered_display": "72",
+        "missing_lines": 76,
+        "excluded_lines": 0,
+        "percent_statements_covered": 76.61538461538461,
+        "percent_statements_covered_display": "77",
+        "num_branches": 84,
+        "num_partial_branches": 19,
+        "covered_branches": 47,
+        "missing_branches": 37,
+        "percent_branches_covered": 55.95238095238095,
+        "percent_branches_covered_display": "56"
+      },
+      "care.py": {
+        "covered_lines": 112,
+        "num_statements": 175,
+        "percent_covered": 58.68544600938967,
+        "percent_covered_display": "59",
+        "missing_lines": 63,
+        "excluded_lines": 0,
+        "percent_statements_covered": 64.0,
+        "percent_statements_covered_display": "64",
+        "num_branches": 38,
+        "num_partial_branches": 5,
+        "covered_branches": 13,
+        "missing_branches": 25,
+        "percent_branches_covered": 34.21052631578947,
+        "percent_branches_covered_display": "34"
+      },
+      "db.py": {
+        "covered_lines": 67,
+        "num_statements": 83,
+        "percent_covered": 76.99115044247787,
+        "percent_covered_display": "77",
+        "missing_lines": 16,
+        "excluded_lines": 0,
+        "percent_statements_covered": 80.72289156626506,
+        "percent_statements_covered_display": "81",
+        "num_branches": 30,
+        "num_partial_branches": 10,
+        "covered_branches": 20,
+        "missing_branches": 10,
+        "percent_branches_covered": 66.66666666666667,
+        "percent_branches_covered_display": "67"
+      },
+      "form_versions.py": {
+        "covered_lines": 15,
+        "num_statements": 20,
+        "percent_covered": 61.53846153846154,
+        "percent_covered_display": "62",
+        "missing_lines": 5,
+        "excluded_lines": 0,
+        "percent_statements_covered": 75.0,
+        "percent_statements_covered_display": "75",
+        "num_branches": 6,
+        "num_partial_branches": 1,
+        "covered_branches": 1,
+        "missing_branches": 5,
+        "percent_branches_covered": 16.666666666666668,
+        "percent_branches_covered_display": "17"
+      },
+      "hf_ai.py": {
+        "covered_lines": 140,
+        "num_statements": 224,
+        "percent_covered": 57.57575757575758,
+        "percent_covered_display": "58",
+        "missing_lines": 84,
+        "excluded_lines": 0,
+        "percent_statements_covered": 62.5,
+        "percent_statements_covered_display": "62",
+        "num_branches": 106,
+        "num_partial_branches": 12,
+        "covered_branches": 50,
+        "missing_branches": 56,
+        "percent_branches_covered": 47.16981132075472,
+        "percent_branches_covered_display": "47"
+      },
+      "hf_form.py": {
+        "covered_lines": 41,
+        "num_statements": 57,
+        "percent_covered": 63.73626373626374,
+        "percent_covered_display": "64",
+        "missing_lines": 16,
+        "excluded_lines": 0,
+        "percent_statements_covered": 71.9298245614035,
+        "percent_statements_covered_display": "72",
+        "num_branches": 34,
+        "num_partial_branches": 9,
+        "covered_branches": 17,
+        "missing_branches": 17,
+        "percent_branches_covered": 50.0,
+        "percent_branches_covered_display": "50"
+      },
+      "hf_registry.py": {
+        "covered_lines": 30,
+        "num_statements": 30,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100",
+        "missing_lines": 0,
+        "excluded_lines": 0,
+        "percent_statements_covered": 100.0,
+        "percent_statements_covered_display": "100",
+        "num_branches": 8,
+        "num_partial_branches": 0,
+        "covered_branches": 8,
+        "missing_branches": 0,
+        "percent_branches_covered": 100.0,
+        "percent_branches_covered_display": "100"
+      },
+      "hf_schema.py": {
+        "covered_lines": 21,
+        "num_statements": 48,
+        "percent_covered": 30.612244897959183,
+        "percent_covered_display": "31",
+        "missing_lines": 27,
+        "excluded_lines": 0,
+        "percent_statements_covered": 43.75,
+        "percent_statements_covered_display": "44",
+        "num_branches": 50,
+        "num_partial_branches": 5,
+        "covered_branches": 9,
+        "missing_branches": 41,
+        "percent_branches_covered": 18.0,
+        "percent_branches_covered_display": "18"
+      },
+      "his_v2/__init__.py": {
+        "covered_lines": 0,
+        "num_statements": 0,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100",
+        "missing_lines": 0,
+        "excluded_lines": 0,
+        "percent_statements_covered": 100.0,
+        "percent_statements_covered_display": "100",
+        "num_branches": 0,
+        "num_partial_branches": 0,
+        "covered_branches": 0,
+        "missing_branches": 0,
+        "percent_branches_covered": 100.0,
+        "percent_branches_covered_display": "100"
+      },
+      "his_v2/calculations.py": {
+        "covered_lines": 44,
+        "num_statements": 54,
+        "percent_covered": 71.42857142857143,
+        "percent_covered_display": "71",
+        "missing_lines": 10,
+        "excluded_lines": 0,
+        "percent_statements_covered": 81.48148148148148,
+        "percent_statements_covered_display": "81",
+        "num_branches": 16,
+        "num_partial_branches": 2,
+        "covered_branches": 6,
+        "missing_branches": 10,
+        "percent_branches_covered": 37.5,
+        "percent_branches_covered_display": "38"
+      },
+      "his_v2/catalog.py": {
+        "covered_lines": 19,
+        "num_statements": 19,
+        "percent_covered": 100.0,
+        "percent_covered_display": "100",
+        "missing_lines": 0,
+        "excluded_lines": 0,
+        "percent_statements_covered": 100.0,
+        "percent_statements_covered_display": "100",
+        "num_branches": 2,
+        "num_partial_branches": 0,
+        "covered_branches": 2,
+        "missing_branches": 0,
+        "percent_branches_covered": 100.0,
+        "percent_branches_covered_display": "100"
+      },
+      "his_v2/importer.py": {
+        "covered_lines": 0,
+        "num_statements": 150,
+        "percent_covered": 0.0,
+        "percent_covered_display": "0",
+        "missing_lines": 150,
+        "excluded_lines": 0,
+        "percent_statements_covered": 0.0,
+        "percent_statements_covered_display": "0",
+        "num_branches": 78,
+        "num_partial_branches": 0,
+        "covered_branches": 0,
+        "missing_branches": 78,
+        "percent_branches_covered": 0.0,
+        "percent_branches_covered_display": "0"
+      },
+      "his_v2/medications.py": {
+        "covered_lines": 43,
+        "num_statements": 78,
+        "percent_covered": 46.42857142857143,
+        "percent_covered_display": "46",
+        "missing_lines": 35,
+        "excluded_lines": 0,
+        "percent_statements_covered": 55.12820512820513,
+        "percent_statements_covered_display": "55",
+        "num_branches": 34,
+        "num_partial_branches": 3,
+        "covered_branches": 9,
+        "missing_branches": 25,
+        "percent_branches_covered": 26.470588235294116,
+        "percent_branches_covered_display": "26"
+      },
+      "his_v2/rules.py": {
+        "covered_lines": 158,
+        "num_statements": 181,
+        "percent_covered": 83.52059925093633,
+        "percent_covered_display": "84",
+        "missing_lines": 23,
+        "excluded_lines": 0,
+        "percent_statements_covered": 87.29281767955801,
+        "percent_statements_covered_display": "87",
+        "num_branches": 86,
+        "num_partial_branches": 11,
+        "covered_branches": 65,
+        "missing_branches": 21,
+        "percent_branches_covered": 75.5813953488372,
+        "percent_branches_covered_display": "76"
+      },
+      "his_v2/runtime.py": {
+        "covered_lines": 36,
+        "num_statements": 95,
+        "percent_covered": 33.9622641509434,
+        "percent_covered_display": "34",
+        "missing_lines": 59,
+        "excluded_lines": 0,
+        "percent_statements_covered": 37.89473684210526,
+        "percent_statements_covered_display": "38",
+        "num_branches": 64,
+        "num_partial_branches": 8,
+        "covered_branches": 18,
+        "missing_branches": 46,
+        "percent_branches_covered": 28.125,
+        "percent_branches_covered_display": "28"
+      },
+      "models.py": {
+        "covered_lines": 838,
+        "num_statements": 847,
+        "percent_covered": 98.82766705744432,
+        "percent_covered_display": "99",
+        "missing_lines": 9,
+        "excluded_lines": 0,
+        "percent_statements_covered": 98.93742621015349,
+        "percent_statements_covered_display": "99",
+        "num_branches": 6,
+        "num_partial_branches": 1,
+        "covered_branches": 5,
+        "missing_branches": 1,
+        "percent_branches_covered": 83.33333333333333,
+        "percent_branches_covered_display": "83"
+      },
+      "patients.py": {
+        "covered_lines": 271,
+        "num_statements": 391,
+        "percent_covered": 63.42857142857143,
+        "percent_covered_display": "63",
+        "missing_lines": 120,
+        "excluded_lines": 0,
+        "percent_statements_covered": 69.30946291560102,
+        "percent_statements_covered_display": "69",
+        "num_branches": 134,
+        "num_partial_branches": 40,
+        "covered_branches": 62,
+        "missing_branches": 72,
+        "percent_branches_covered": 46.26865671641791,
+        "percent_branches_covered_display": "46"
+      },
+      "permissions.py": {
+        "covered_lines": 23,
+        "num_statements": 37,
+        "percent_covered": 50.943396226415096,
+        "percent_covered_display": "51",
+        "missing_lines": 14,
+        "excluded_lines": 0,
+        "percent_statements_covered": 62.16216216216216,
+        "percent_statements_covered_display": "62",
+        "num_branches": 16,
+        "num_partial_branches": 2,
+        "covered_branches": 4,
+        "missing_branches": 12,
+        "percent_branches_covered": 25.0,
+        "percent_branches_covered_display": "25"
+      },
+      "temporary_credentials.py": {
+        "covered_lines": 22,
+        "num_statements": 39,
+        "percent_covered": 50.943396226415096,
+        "percent_covered_display": "51",
+        "missing_lines": 17,
+        "excluded_lines": 0,
+        "percent_statements_covered": 56.41025641025641,
+        "percent_statements_covered_display": "56",
+        "num_branches": 14,
+        "num_partial_branches": 5,
+        "covered_branches": 5,
+        "missing_branches": 9,
+        "percent_branches_covered": 35.714285714285715,
+        "percent_branches_covered_display": "36"
+      },
+      "visits.py": {
+        "covered_lines": 678,
+        "num_statements": 1075,
+        "percent_covered": 59.30304915992533,
+        "percent_covered_display": "59",
+        "missing_lines": 397,
+        "excluded_lines": 0,
+        "percent_statements_covered": 63.06976744186046,
+        "percent_statements_covered_display": "63",
+        "num_branches": 532,
+        "num_partial_branches": 127,
+        "covered_branches": 275,
+        "missing_branches": 257,
+        "percent_branches_covered": 51.69172932330827,
+        "percent_branches_covered_display": "52"
+      },
+      "workflow.py": {
+        "covered_lines": 361,
+        "num_statements": 913,
+        "percent_covered": 34.9890430971512,
+        "percent_covered_display": "35",
+        "missing_lines": 552,
+        "excluded_lines": 0,
+        "percent_statements_covered": 39.539978094194964,
+        "percent_statements_covered_display": "40",
+        "num_branches": 456,
+        "num_partial_branches": 50,
+        "covered_branches": 118,
+        "missing_branches": 338,
+        "percent_branches_covered": 25.87719298245614,
+        "percent_branches_covered_display": "26"
+      },
+      "workflow_mock.py": {
+        "covered_lines": 125,
+        "num_statements": 164,
+        "percent_covered": 74.07407407407408,
+        "percent_covered_display": "74",
+        "missing_lines": 39,
+        "excluded_lines": 0,
+        "percent_statements_covered": 76.21951219512195,
+        "percent_statements_covered_display": "76",
+        "num_branches": 106,
+        "num_partial_branches": 15,
+        "covered_branches": 75,
+        "missing_branches": 31,
+        "percent_branches_covered": 70.75471698113208,
+        "percent_branches_covered_display": "71"
+      },
+      "workflow_schema.py": {
+        "covered_lines": 86,
+        "num_statements": 106,
+        "percent_covered": 79.7872340425532,
+        "percent_covered_display": "80",
+        "missing_lines": 20,
+        "excluded_lines": 0,
+        "percent_statements_covered": 81.13207547169812,
+        "percent_statements_covered_display": "81",
+        "num_branches": 82,
+        "num_partial_branches": 18,
+        "covered_branches": 64,
+        "missing_branches": 18,
+        "percent_branches_covered": 78.04878048780488,
+        "percent_branches_covered_display": "78"
+      }
+    },
+    "scope": "src.mvp application package; DTO/model declarations included; Python only; not frontend coverage."
+  },
+  "sast": {
+    "tool": "Bandit 1.9.4",
+    "exit_code": 1,
+    "raw_totals": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 4,
+      "CONFIDENCE.MEDIUM": 24,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 1,
+      "SEVERITY.MEDIUM": 27,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 11492,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "findings": [
+      {
+        "file": "src/src/mvp/admin.py",
+        "line": 240,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/admin.py",
+        "line": 246,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/admin.py",
+        "line": 687,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/admin.py",
+        "line": 942,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/admin.py",
+        "line": 1656,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/admin.py",
+        "line": 1667,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/admin.py",
+        "line": 2229,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "LOW",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/admin.py",
+        "line": 2235,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/admin.py",
+        "line": 2242,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/auth.py",
+        "line": 797,
+        "test_id": "B105",
+        "scanner_severity": "LOW",
+        "scanner_confidence": "MEDIUM",
+        "status": "Dương tính giả sau rà mã",
+        "reason": "Hằng chuỗi PASSWORD_RESET_GENERIC_MESSAGE là thông báo tiếng Việt, không phải mật khẩu hay khóa."
+      },
+      {
+        "file": "src/src/mvp/care.py",
+        "line": 28,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "LOW",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/care.py",
+        "line": 65,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "LOW",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/care.py",
+        "line": 75,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/care.py",
+        "line": 84,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/care.py",
+        "line": 289,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/care.py",
+        "line": 290,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/patients.py",
+        "line": 440,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "LOW",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/patients.py",
+        "line": 599,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/patients.py",
+        "line": 779,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/patients.py",
+        "line": 786,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/patients.py",
+        "line": 846,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/visits.py",
+        "line": 170,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/visits.py",
+        "line": 171,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/visits.py",
+        "line": 191,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/visits.py",
+        "line": 192,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/visits.py",
+        "line": 342,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/workflow.py",
+        "line": 257,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      },
+      {
+        "file": "src/src/mvp/workflow.py",
+        "line": 1051,
+        "test_id": "B608",
+        "scanner_severity": "MEDIUM",
+        "scanner_confidence": "MEDIUM",
+        "status": "Chưa xác nhận lỗ hổng sau rà mã",
+        "reason": "Phần SQL nội suy là mảnh hằng/whitelist hoặc trạng thái schema; dữ liệu được truyền qua tham số %s. Đã rà các nguồn tạo mảnh SQL trong phạm vi này; chưa kiểm thử tấn công mọi endpoint."
+      }
+    ],
+    "note": "Scanner warnings are not automatically proven vulnerabilities."
+  },
+  "sca": {
+    "tool": "pip-audit 2.10.1",
+    "runtime": {
+      "dependencies": [
+        {
+          "name": "fastapi",
+          "version": "0.141.1",
+          "vulns": []
+        },
+        {
+          "name": "uvicorn",
+          "version": "0.54.0",
+          "vulns": []
+        },
+        {
+          "name": "pyyaml",
+          "version": "6.0.3",
+          "vulns": []
+        },
+        {
+          "name": "psycopg",
+          "version": "3.3.6",
+          "vulns": []
+        },
+        {
+          "name": "openpyxl",
+          "version": "3.1.5",
+          "vulns": []
+        },
+        {
+          "name": "psycopg-binary",
+          "version": "3.3.6",
+          "vulns": []
+        },
+        {
+          "name": "annotated-doc",
+          "version": "0.0.5",
+          "vulns": []
+        },
+        {
+          "name": "click",
+          "version": "8.5.0",
+          "vulns": []
+        },
+        {
+          "name": "h11",
+          "version": "0.16.0",
+          "vulns": []
+        },
+        {
+          "name": "pydantic",
+          "version": "2.14.1",
+          "vulns": []
+        },
+        {
+          "name": "pydantic-core",
+          "version": "2.50.1",
+          "vulns": []
+        },
+        {
+          "name": "annotated-types",
+          "version": "0.8.0",
+          "vulns": []
+        },
+        {
+          "name": "starlette",
+          "version": "1.9.0",
+          "vulns": []
+        },
+        {
+          "name": "anyio",
+          "version": "4.15.1",
+          "vulns": []
+        },
+        {
+          "name": "typing-inspection",
+          "version": "0.4.4",
+          "vulns": []
+        },
+        {
+          "name": "et-xmlfile",
+          "version": "2.0.0",
+          "vulns": []
+        },
+        {
+          "name": "psycopg-pool",
+          "version": "3.3.3",
+          "vulns": []
+        },
+        {
+          "name": "tzdata",
+          "version": "2026.5",
+          "vulns": []
+        }
+      ],
+      "fixes": []
+    },
+    "resolved_requirements": {
+      "dependencies": [
+        {
+          "name": "fastapi",
+          "version": "0.141.1",
+          "vulns": []
+        },
+        {
+          "name": "uvicorn",
+          "version": "0.54.0",
+          "vulns": []
+        },
+        {
+          "name": "pyyaml",
+          "version": "6.0.3",
+          "vulns": []
+        },
+        {
+          "name": "psycopg",
+          "version": "3.3.6",
+          "vulns": []
+        },
+        {
+          "name": "openpyxl",
+          "version": "3.1.5",
+          "vulns": []
+        },
+        {
+          "name": "psycopg-binary",
+          "version": "3.3.6",
+          "vulns": []
+        },
+        {
+          "name": "annotated-doc",
+          "version": "0.0.7",
+          "vulns": []
+        },
+        {
+          "name": "click",
+          "version": "8.5.1",
+          "vulns": []
+        },
+        {
+          "name": "h11",
+          "version": "0.16.0",
+          "vulns": []
+        },
+        {
+          "name": "pydantic",
+          "version": "2.14.4",
+          "vulns": []
+        },
+        {
+          "name": "pydantic-core",
+          "version": "2.50.5",
+          "vulns": []
+        },
+        {
+          "name": "annotated-types",
+          "version": "0.8.0",
+          "vulns": []
+        },
+        {
+          "name": "starlette",
+          "version": "1.10.0",
+          "vulns": []
+        },
+        {
+          "name": "anyio",
+          "version": "4.16.0",
+          "vulns": []
+        },
+        {
+          "name": "typing-inspection",
+          "version": "0.4.5",
+          "vulns": []
+        },
+        {
+          "name": "et-xmlfile",
+          "version": "2.0.0",
+          "vulns": []
+        },
+        {
+          "name": "psycopg-pool",
+          "version": "3.3.4",
+          "vulns": []
+        },
+        {
+          "name": "tzdata",
+          "version": "2026.6",
+          "vulns": []
+        }
+      ],
+      "fixes": []
+    },
+    "note": "Both scopes returned exit code 0 and no known vulnerabilities; runtime scope uses 18 pinned installed distributions; no OS/container/PostgreSQL audit."
+  },
+  "known_issues": [
+    {
+      "id": "BUG-01",
+      "status": "Open",
+      "description": "CORS preflight with Idempotency-Key from allowed dev origin returns 400."
+    },
+    {
+      "id": "DOC-01",
+      "status": "Open, static review",
+      "description": "README and Compose omit HF_AI_HMAC_SECRET and HF_AI_KEY_VERSION required by export code."
+    },
+    {
+      "id": "SEC-01",
+      "status": "Open, document review",
+      "description": "Public report Word includes demo passwords; current deployed credential validity not tested."
+    }
+  ],
+  "excluded": [
+    "deployed Railway environment",
+    "full browser usability/accessibility",
+    "full workflow HTTP E2E for all four modules",
+    "clinical gold labels",
+    "load/concurrency performance test",
+    "backup/restore",
+    "full Git history secret scan"
+  ]
+}
