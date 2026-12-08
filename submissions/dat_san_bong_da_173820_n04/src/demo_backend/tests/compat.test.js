@@ -13,6 +13,8 @@ function createCompatMockPool() {
       bookingServices: 1,
       reports: 1,
       fin: 1,
+      reviews: 1,
+      comments: 1,
     },
     users: [],
     roles: [
@@ -34,6 +36,8 @@ function createCompatMockPool() {
     bookingServices: [],
     depositReports: [],
     financialEntries: [],
+    reviews: [],
+    comments: [],
   };
 
   async function query(sql, params = []) {
@@ -88,6 +92,7 @@ function createCompatMockPool() {
 
     // Complexes, pitches, services
     if (s.startsWith("INSERT INTO pitch_complexes")) {
+      const hasMedia = s.includes("description, image_url");
       const c = {
         complex_id: state.seq.complexes++,
         owner_user_id: params[0],
@@ -95,10 +100,155 @@ function createCompatMockPool() {
         address_line: params[2],
         district: params[3],
         province: params[4],
+        latitude: hasMedia ? null : params[5],
+        longitude: hasMedia ? null : params[6],
+        description: hasMedia ? params[5] : null,
+        image_url: hasMedia ? params[6] : null,
         status: "ACTIVE",
       };
       state.complexes.push(c);
+      if (hasMedia) {
+        return {
+          rows: [
+            {
+              id: c.complex_id,
+              name: c.complex_name,
+              address: c.address_line,
+              district: c.district,
+              description: c.description,
+              imageUrl: c.image_url,
+            },
+          ],
+          rowCount: 1,
+        };
+      }
       return { rows: [c], rowCount: 1 };
+    }
+    if (s.startsWith("UPDATE pitch_complexes SET complex_name")) {
+      const [
+        name,
+        address,
+        district,
+        province,
+        hasDescription,
+        description,
+        hasImageUrl,
+        imageUrl,
+        latitude,
+        longitude,
+        venueId,
+        ownerUserId,
+      ] = params;
+      const c = state.complexes.find((x) => x.complex_id === venueId && x.owner_user_id === ownerUserId);
+      if (!c) return { rows: [], rowCount: 0 };
+      if (name) c.complex_name = name;
+      if (address) c.address_line = address;
+      if (district) c.district = district;
+      if (province) c.province = province;
+      if (hasDescription) c.description = description;
+      if (hasImageUrl) c.image_url = imageUrl;
+      if (latitude !== null && latitude !== undefined) c.latitude = latitude;
+      if (longitude !== null && longitude !== undefined) c.longitude = longitude;
+      return {
+        rows: [
+          {
+            id: c.complex_id,
+            name: c.complex_name,
+            address: c.address_line,
+            district: c.district,
+            province: c.province,
+            description: c.description,
+            imageUrl: c.image_url,
+            latitude: c.latitude,
+            longitude: c.longitude,
+          },
+        ],
+        rowCount: 1,
+      };
+    }
+    if (s.includes("FROM pitch_complexes pc LEFT JOIN pitch_owner_profiles")) {
+      const ownerId = params[0];
+      const rows = state.complexes
+        .filter((c) => c.owner_user_id === ownerId && c.status === "ACTIVE")
+        .map((c) => ({
+          id: c.complex_id,
+          name: c.complex_name,
+          address: c.address_line,
+          district: c.district,
+          province: c.province,
+          description: c.description,
+          imageUrl: c.image_url,
+          phone: null,
+          email: null,
+        }));
+      return { rows, rowCount: rows.length };
+    }
+    if (s.includes("WITH min_prices AS") && s.includes("FROM pitch_complexes pc")) {
+      const rows = state.complexes
+        .filter((c) => c.status === "ACTIVE")
+        .map((c) => ({
+          id: c.complex_id,
+          name: c.complex_name,
+          address: [c.address_line, c.district, c.province].filter(Boolean).join(", "),
+          district: c.district,
+          province: c.province,
+          latitude: c.latitude,
+          longitude: c.longitude,
+          description: c.description,
+          imageUrl: c.image_url || "/Old_Trafford.jpg",
+          minPrice: 300000,
+          averageRating: 5.0,
+          reviewCount: 0,
+        }));
+      return { rows, rowCount: rows.length };
+    }
+    if (s.includes("FROM pitch_complexes pc LEFT JOIN pitches p ON p.complex_id = pc.complex_id")) {
+      const venueId = params[0];
+      const c = state.complexes.find((x) => x.complex_id === venueId);
+      if (!c) return { rows: [], rowCount: 0 };
+      const activePitches = state.pitches.filter((p) => p.complex_id === venueId && p.status === "ACTIVE");
+      if (activePitches.length === 0) {
+        return {
+          rows: [
+            {
+              complex_id: c.complex_id,
+              complex_name: c.complex_name,
+              address: c.address_line,
+              district: c.district,
+              description: c.description,
+              imageUrl: c.image_url,
+              pitch_id: null,
+            },
+          ],
+          rowCount: 1,
+        };
+      }
+      const rows = [];
+      for (const p of activePitches) {
+        for (const ts of state.timeSlots) {
+          rows.push({
+            complex_id: c.complex_id,
+            complex_name: c.complex_name,
+            address: c.address_line,
+            district: c.district,
+            description: c.description,
+            imageUrl: c.image_url,
+            pitch_id: p.pitch_id,
+            pitch_name: p.pitch_name,
+            pitch_type: p.pitch_type,
+            deposit_amount: p.deposit_amount,
+            time_slot_id: ts.time_slot_id,
+            slot_name: ts.slot_name,
+            start_time: ts.start_time,
+            end_time: ts.end_time,
+            price: 400000,
+            slot_block_id: null,
+            booking_id: null,
+            booking_status: null,
+          });
+        }
+      }
+      return { rows, rowCount: rows.length };
     }
     if (s.startsWith("INSERT INTO pitches")) {
       const p = {
@@ -218,7 +368,100 @@ function createCompatMockPool() {
       return { rows: [{ booking_service_id: bs.booking_service_id }], rowCount: 1 };
     }
 
-    // Deposit report
+    // Deposit report & Reviews & Comments
+    if (s.includes("SELECT booking_id, client_user_id, pitch_id, status FROM bookings")) {
+      const b = state.bookings.find((x) => x.booking_id === params[0]);
+      return { rows: b ? [b] : [], rowCount: b ? 1 : 0 };
+    }
+    if (s.startsWith("INSERT INTO reviews")) {
+      const rv = {
+        review_id: state.seq.reviews++,
+        booking_id: params[0],
+        pitch_id: params[1],
+        client_user_id: params[2],
+        rating: params[3],
+        content: params[4],
+        created_at: new Date().toISOString(),
+      };
+      state.reviews.push(rv);
+      return { rows: [rv], rowCount: 1 };
+    }
+    if (s.startsWith("INSERT INTO comments")) {
+      const hasLiteralPitch = s.includes("'PITCH'");
+      const cm = {
+        comment_id: state.seq.comments++,
+        author_user_id: params[0],
+        target_type: hasLiteralPitch ? "PITCH" : params[1],
+        target_id: hasLiteralPitch ? params[1] : params[2],
+        content: hasLiteralPitch ? params[2] : params[3],
+        is_hidden: false,
+        created_at: new Date().toISOString(),
+      };
+      state.comments.push(cm);
+      return { rows: [cm], rowCount: 1 };
+    }
+    if (s.includes("FROM reviews rv JOIN pitches p ON p.pitch_id = rv.pitch_id")) {
+      const [ownerId, venueId] = params;
+      const rows = state.reviews
+        .filter((rv) => {
+          const p = state.pitches.find((x) => x.pitch_id === rv.pitch_id);
+          const pc = state.complexes.find((x) => x.complex_id === p.complex_id);
+          return pc.owner_user_id === ownerId && (!venueId || pc.complex_id === venueId);
+        })
+        .sort((a, b) => b.review_id - a.review_id)
+        .map((rv) => {
+          const p = state.pitches.find((x) => x.pitch_id === rv.pitch_id);
+          const pc = state.complexes.find((x) => x.complex_id === p.complex_id);
+          const u = state.users.find((x) => x.user_id === rv.client_user_id);
+          const b = state.bookings.find((x) => x.booking_id === rv.booking_id);
+          return {
+            id: rv.review_id,
+            pitchId: p.pitch_id,
+            pitchName: p.pitch_name,
+            venueId: pc.complex_id,
+            venueName: pc.complex_name,
+            bookingCode: b?.booking_code || null,
+            rating: rv.rating,
+            comment: rv.content,
+            reviewerName: u?.full_name || "Khách",
+            createdAt: rv.created_at,
+          };
+        });
+      return { rows, rowCount: rows.length };
+    }
+    if (s.includes("FROM comments c JOIN pitches p ON p.pitch_id = c.target_id")) {
+      const [ownerId, venueId] = params;
+      const rows = state.comments
+        .filter((c) => {
+          if (c.target_type !== "PITCH" || c.is_hidden) return false;
+          const p = state.pitches.find((x) => x.pitch_id === c.target_id);
+          if (!p) return false;
+          const pc = state.complexes.find((x) => x.complex_id === p.complex_id);
+          return pc.owner_user_id === ownerId && (!venueId || pc.complex_id === venueId);
+        })
+        .sort((a, b) => b.comment_id - a.comment_id)
+        .map((c) => {
+          const p = state.pitches.find((x) => x.pitch_id === c.target_id);
+          const pc = state.complexes.find((x) => x.complex_id === p.complex_id);
+          const u = state.users.find((x) => x.user_id === c.author_user_id);
+          const roles = state.userRoles
+            .filter((ur) => ur.user_id === u?.user_id)
+            .map((ur) => state.roles.find((r) => r.role_id === ur.role_id)?.code);
+          const authorRole = c.author_user_id === pc.owner_user_id || roles.includes("PITCH_OWNER") ? "PITCH_OWNER" : "CLIENT";
+          return {
+            id: c.comment_id,
+            pitchId: p.pitch_id,
+            pitchName: p.pitch_name,
+            venueId: pc.complex_id,
+            venueName: pc.complex_name,
+            authorName: u?.full_name || "Người dùng",
+            authorRole,
+            content: c.content,
+            createdAt: c.created_at,
+          };
+        });
+      return { rows, rowCount: rows.length };
+    }
     if (s.includes("SELECT booking_id, client_user_id, status FROM bookings")) {
       const b = state.bookings.find((x) => x.booking_id === params[0]);
       return { rows: b ? [b] : [], rowCount: b ? 1 : 0 };
@@ -684,5 +927,124 @@ describe("Compat Booking Services, Deposit Notes & Separate Revenue Analytics", 
     expect(statsRes.body.monthlyRevenue).toEqual([
       { month: "2026-12", label: "T12/2026", pitchRevenue: 600000, serviceRevenue: 110000, totalRevenue: 710000, bookingCount: 1 },
     ]);
+  });
+
+  it("persists venue description & imageUrl on PUT /admin/venues/:venueId and exposes them in player venues & availability", async () => {
+    const sampleImage = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/";
+    const updateRes = await request(app)
+      .put(`/api/v1/admin/venues/${complexId}`)
+      .set("Authorization", `Bearer ${ownerToken}`)
+      .send({
+        name: "Cụm Sân Compat Mới",
+        address: "Số 99 Đại Cồ Việt",
+        district: "Hai Bà Trưng",
+        description: "Sân cỏ FIFA Quality Pro, đèn LED 500W",
+        imageUrl: sampleImage,
+      });
+    expect(updateRes.status).toBe(200);
+    expect(updateRes.body).toMatchObject({
+      id: complexId,
+      name: "Cụm Sân Compat Mới",
+      address: "Số 99 Đại Cồ Việt",
+      district: "Hai Bà Trưng",
+      description: "Sân cỏ FIFA Quality Pro, đèn LED 500W",
+      imageUrl: sampleImage,
+    });
+
+    const adminVenuesRes = await request(app)
+      .get("/api/v1/admin/venues")
+      .set("Authorization", `Bearer ${ownerToken}`);
+    expect(adminVenuesRes.status).toBe(200);
+    expect(adminVenuesRes.body.content[0].description).toBe("Sân cỏ FIFA Quality Pro, đèn LED 500W");
+    expect(adminVenuesRes.body.content[0].imageUrl).toBe(sampleImage);
+
+    const playerVenuesRes = await request(app).get("/api/v1/player/venues");
+    expect(playerVenuesRes.status).toBe(200);
+    expect(playerVenuesRes.body.content[0].description).toBe("Sân cỏ FIFA Quality Pro, đèn LED 500W");
+    expect(playerVenuesRes.body.content[0].imageUrl).toBe(sampleImage);
+
+    const availRes = await request(app).get(`/api/v1/player/venues/${complexId}/availability?date=2026-12-01`);
+    expect(availRes.status).toBe(200);
+    expect(availRes.body.address).toBe("Số 99 Đại Cồ Việt");
+    expect(availRes.body.district).toBe("Hai Bà Trưng");
+    expect(availRes.body.description).toBe("Sân cỏ FIFA Quality Pro, đèn LED 500W");
+    expect(availRes.body.imageUrl).toBe(sampleImage);
+  });
+
+  it("returns owner-scoped reviews & comments on GET /admin/feedback and allows PITCH_OWNER replies on POST /pitches/:pitchId/comments", async () => {
+    // 1. Complete a booking so client can submit a review
+    const bookRes = await request(app)
+      .post("/api/v1/player/bookings")
+      .set("Authorization", `Bearer ${clientToken}`)
+      .send({ pitchId, bookingDate: "2026-12-01", timeSlotId: 1 });
+    expect(bookRes.status).toBe(201);
+    const bookingId = bookRes.body.id;
+
+    await request(app)
+      .patch(`/api/v1/admin/bookings/${bookingId}/status`)
+      .set("Authorization", `Bearer ${ownerToken}`)
+      .send({ status: "COMPLETED" });
+
+    const revRes = await request(app)
+      .post("/api/v1/player/reviews")
+      .set("Authorization", `Bearer ${clientToken}`)
+      .send({ bookingId, rating: 5, content: "Mặt cỏ rất êm, ánh sáng tốt!" });
+    expect(revRes.status).toBe(201);
+
+    // 2. Client asks a question & Owner posts a reply on /pitches/:pitchId/comments
+    const clientCmt = await request(app)
+      .post(`/api/v1/pitches/${pitchId}/comments`)
+      .set("Authorization", `Bearer ${clientToken}`)
+      .send({ content: "Sân có chỗ gửi xe ô tô không ạ?" });
+    expect(clientCmt.status).toBe(201);
+
+    const ownerReply = await request(app)
+      .post(`/api/v1/pitches/${pitchId}/comments`)
+      .set("Authorization", `Bearer ${ownerToken}`)
+      .send({ content: "Có bãi đỗ ô tô miễn phí ngay cổng sân bạn nhé!" });
+    expect(ownerReply.status).toBe(201);
+
+    // 3. Another owner must NOT see this owner's reviews or comments
+    await request(app).post("/api/v1/auth/register").send({
+      fullName: "Chủ sân Khác",
+      email: "other-owner@test.vn",
+      phone: "0933333333",
+      password: "Password123",
+      asPitchOwner: true,
+      autoVerifyDemo: true,
+    });
+    const otherLogin = await request(app).post("/api/v1/auth/login").send({
+      email: "other-owner@test.vn",
+      password: "Password123",
+    });
+    const otherToken = otherLogin.body.accessToken;
+
+    const otherFb = await request(app)
+      .get("/api/v1/admin/feedback")
+      .set("Authorization", `Bearer ${otherToken}`);
+    expect(otherFb.status).toBe(200);
+    expect(otherFb.body.summary).toEqual({ averageRating: 0, totalReviews: 0, totalComments: 0 });
+    expect(otherFb.body.reviews).toEqual([]);
+    expect(otherFb.body.comments).toEqual([]);
+
+    // 4. Target owner sees both reviews & comments scoped to their venue
+    const fbRes = await request(app)
+      .get(`/api/v1/admin/feedback?venueId=${complexId}`)
+      .set("Authorization", `Bearer ${ownerToken}`);
+    expect(fbRes.status).toBe(200);
+    expect(fbRes.body.summary).toEqual({ averageRating: 5, totalReviews: 1, totalComments: 2 });
+    expect(fbRes.body.reviews).toHaveLength(1);
+    expect(fbRes.body.reviews[0]).toMatchObject({
+      pitchId,
+      pitchName: "Sân 7A",
+      venueId: complexId,
+      venueName: "Cụm Sân Compat",
+      rating: 5,
+      comment: "Mặt cỏ rất êm, ánh sáng tốt!",
+      reviewerName: "Khách Compat",
+    });
+    expect(fbRes.body.comments).toHaveLength(2);
+    expect(fbRes.body.comments.map((c) => c.authorRole)).toContain("PITCH_OWNER");
+    expect(fbRes.body.comments.map((c) => c.authorRole)).toContain("CLIENT");
   });
 });

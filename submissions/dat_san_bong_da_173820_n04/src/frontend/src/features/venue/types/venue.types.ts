@@ -6,6 +6,8 @@ export interface VenueResponseDTO {
   id: number;
   name: string;
   address: string;
+  district?: string;
+  description?: string;
   imageUrl: string;
   minPrice: BigDecimal | number;
   latitude?: number;
@@ -89,6 +91,12 @@ export interface PitchAvailabilityResponse {
 export interface VenueAvailabilityResponse {
   venueId: number;
   venueName: string;
+  address?: string;
+  district?: string;
+  description?: string;
+  imageUrl?: string;
+  openTime?: string;
+  closeTime?: string;
   date: string; // YYYY-MM-DD
   pitches: PitchAvailabilityResponse[];
 }
@@ -109,6 +117,9 @@ export interface Facility {
   apiFacilityId: string;
   name: string;
   address: string;
+  district?: string;
+  description?: string;
+  imageUrl?: string | null;
 }
 
 export interface VenueItem {
@@ -117,6 +128,8 @@ export interface VenueItem {
   ballLogoUrl?: string;
   name: string;
   address: string;
+  district?: string;
+  description?: string;
   openTime: string;
   minPrice?: number;
   latitude?: number;
@@ -143,4 +156,41 @@ export interface PitchReviewResponse {
   rewardPoints: number;
   memberPoints: number;
   createdAt: string;
+}
+
+export interface AdminFeedbackSummary {
+  averageRating: number;
+  totalReviews: number;
+  totalComments: number;
+}
+
+export interface AdminFeedbackReviewItem {
+  id: number;
+  pitchId: number;
+  pitchName: string;
+  venueId?: number;
+  venueName?: string;
+  reviewerName: string;
+  bookingCode?: string | null;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+}
+
+export interface AdminFeedbackCommentItem {
+  id: number;
+  pitchId: number;
+  pitchName: string;
+  venueId?: number;
+  venueName?: string;
+  authorName: string;
+  authorRole?: string | null;
+  content: string;
+  createdAt: string;
+}
+
+export interface AdminFeedbackResponse {
+  summary: AdminFeedbackSummary;
+  reviews: AdminFeedbackReviewItem[];
+  comments: AdminFeedbackCommentItem[];
 }

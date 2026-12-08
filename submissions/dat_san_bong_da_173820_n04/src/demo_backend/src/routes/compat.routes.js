@@ -112,6 +112,28 @@ async function insertBookingServices(client, bookingId, complexId, servicesInput
   return { total, items };
 }
 
+const complexMediaInitMap = new WeakMap();
+
+/**
+ * Ensure pitch_complexes has description and image_url once per serverless cold start.
+ */
+async function ensureComplexMediaColumns(pool) {
+  let promise = complexMediaInitMap.get(pool);
+  if (!promise) {
+    promise = pool
+      .query(
+        `ALTER TABLE pitch_complexes ADD COLUMN IF NOT EXISTS description TEXT;
+         ALTER TABLE pitch_complexes ADD COLUMN IF NOT EXISTS image_url TEXT;`
+      )
+      .catch((err) => {
+        complexMediaInitMap.delete(pool);
+        throw err;
+      });
+    complexMediaInitMap.set(pool, promise);
+  }
+  return promise;
+}
+
 export function createCompatRouter(pool) {
   const router = express.Router();
 
@@ -122,6 +144,7 @@ export function createCompatRouter(pool) {
   // GET /api/v1/player/venues -> pitch_complexes + minPrice + ratings (no row multiplication)
   router.get("/player/venues", async (_req, res, next) => {
     try {
+      await ensureComplexMediaColumns(pool);
       const { rows } = await pool.query(
         `WITH min_prices AS (
            SELECT p.complex_id, COALESCE(MIN(pws.price), 300000) AS min_price
@@ -147,12 +170,12 @@ export function createCompatRouter(pool) {
                 pc.latitude,
                 pc.longitude,
                 pc.description,
-                '/Old_Trafford.jpg' AS "imageUrl",
-                mp.min_price AS "minPrice",
-                cr.average_rating AS "averageRating",
-                cr.review_count AS "reviewCount"
+                COALESCE(NULLIF(pc.image_url, ''), '/Old_Trafford.jpg') AS "imageUrl",
+                COALESCE(mp.min_price, 300000) AS "minPrice",
+                COALESCE(cr.average_rating, 5.0) AS "averageRating",
+                COALESCE(cr.review_count, 0) AS "reviewCount"
          FROM pitch_complexes pc
-         JOIN min_prices mp ON mp.complex_id = pc.complex_id
+         LEFT JOIN min_prices mp ON mp.complex_id = pc.complex_id
          LEFT JOIN complex_ratings cr ON cr.complex_id = pc.complex_id
          WHERE pc.status = 'ACTIVE'
          ORDER BY pc.complex_id ASC`
@@ -162,6 +185,8 @@ export function createCompatRouter(pool) {
         id: Number(r.id),
         latitude: r.latitude !== null ? Number(r.latitude) : 21.0052,
         longitude: r.longitude !== null ? Number(r.longitude) : 105.8431,
+        description: r.description ?? null,
+        imageUrl: r.imageUrl || "/Old_Trafford.jpg",
         minPrice: Number(r.minPrice),
         averageRating: Number(r.averageRating),
         reviewCount: Number(r.reviewCount),
@@ -176,6 +201,7 @@ export function createCompatRouter(pool) {
   // GET /api/v1/player/venues/:venueId/availability?date=YYYY-MM-DD (1 RTT)
   router.get("/player/venues/:venueId/availability", async (req, res, next) => {
     try {
+      await ensureComplexMediaColumns(pool);
       const venueId = Number(req.params.venueId);
       const dateStr = String(req.query.date || new Date().toISOString().slice(0, 10));
       const dt = new Date(`${dateStr}T00:00:00Z`);
@@ -183,7 +209,8 @@ export function createCompatRouter(pool) {
       const isoDow = jsDay === 0 ? 7 : jsDay;
 
       const { rows } = await pool.query(
-        `SELECT pc.complex_id, pc.complex_name,
+        `SELECT pc.complex_id, pc.complex_name, pc.address_line AS address, pc.district,
+                pc.description, pc.image_url AS "imageUrl",
                 p.pitch_id, p.pitch_name, p.pitch_type, p.deposit_amount,
                 ts.time_slot_id, ts.slot_name, ts.start_time, ts.end_time,
                 COALESCE(pws.price, 400000) AS price,
@@ -244,6 +271,10 @@ export function createCompatRouter(pool) {
       return res.json({
         venueId: Number(rows[0].complex_id),
         venueName: rows[0].complex_name,
+        address: rows[0].address ?? null,
+        district: rows[0].district ?? null,
+        description: rows[0].description ?? null,
+        imageUrl: rows[0].imageUrl ?? null,
         date: dateStr,
         pitches: Array.from(pitchMap.values()),
       });
@@ -571,9 +602,14 @@ export function createCompatRouter(pool) {
 
   router.get("/admin/venues", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
+      await ensureComplexMediaColumns(pool);
       const { rows } = await pool.query(
         `SELECT pc.complex_id AS id, pc.complex_name AS name,
-                CONCAT_WS(', ', pc.address_line, pc.district, pc.province) AS address,
+                pc.address_line AS address,
+                pc.district,
+                pc.province,
+                pc.description,
+                pc.image_url AS "imageUrl",
                 pop.contact_phone AS phone, pop.contact_email AS email
          FROM pitch_complexes pc
          LEFT JOIN pitch_owner_profiles pop ON pop.user_id = pc.owner_user_id
@@ -581,7 +617,12 @@ export function createCompatRouter(pool) {
          ORDER BY pc.complex_id ASC`,
         [req.user.userId]
       );
-      const content = rows.map((r) => ({ ...r, id: String(r.id) }));
+      const content = rows.map((r) => ({
+        ...r,
+        id: String(r.id),
+        description: r.description ?? null,
+        imageUrl: r.imageUrl ?? null,
+      }));
       return res.json({ content, totalPages: 1, totalElements: content.length });
     } catch (err) {
       return next(err);
@@ -590,14 +631,28 @@ export function createCompatRouter(pool) {
 
   router.post("/admin/venues", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const v = typeof req.body?.venue === "string" ? JSON.parse(req.body.venue) : req.body;
+      await ensureComplexMediaColumns(pool);
+      const v = (typeof req.body?.venue === "string" ? JSON.parse(req.body.venue) : req.body) || {};
       const { rows } = await pool.query(
-        `INSERT INTO pitch_complexes (owner_user_id, complex_name, address_line, district, province, description)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         RETURNING complex_id AS id, complex_name AS name, address_line AS address`,
-        [req.user.userId, v.name || "Cụm sân mới", v.address || "Hà Nội", v.district || "Hai Bà Trưng", "Hà Nội", v.description || ""]
+        `INSERT INTO pitch_complexes (owner_user_id, complex_name, address_line, district, province, description, image_url)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         RETURNING complex_id AS id, complex_name AS name, address_line AS address, district, description, image_url AS "imageUrl"`,
+        [
+          req.user.userId,
+          v.name || "Cụm sân mới",
+          v.address || "Hà Nội",
+          v.district || "Hai Bà Trưng",
+          v.province || "Hà Nội",
+          v.description ?? null,
+          v.imageUrl ?? null,
+        ]
       );
-      return res.status(201).json({ ...rows[0], id: Number(rows[0].id) });
+      return res.status(201).json({
+        ...rows[0],
+        id: Number(rows[0].id),
+        description: rows[0].description ?? null,
+        imageUrl: rows[0].imageUrl ?? null,
+      });
     } catch (err) {
       return next(err);
     }
@@ -1647,26 +1702,164 @@ export function createCompatRouter(pool) {
 
   router.put("/admin/venues/:venueId", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
+      await ensureComplexMediaColumns(pool);
       const venueId = Number(req.params.venueId);
-      const { name, address, district, province, description, latitude, longitude } = req.body || {};
+      const v = (typeof req.body?.venue === "string" ? JSON.parse(req.body.venue) : req.body) || {};
+      const { name, address, district, province, description, imageUrl, latitude, longitude } = v;
+      const hasDescription = description !== undefined;
+      const hasImageUrl = imageUrl !== undefined;
       const { rows } = await pool.query(
         `UPDATE pitch_complexes
          SET complex_name = COALESCE($1, complex_name),
              address_line = COALESCE($2, address_line),
              district = COALESCE($3, district),
              province = COALESCE($4, province),
-             description = COALESCE($5, description),
-             latitude = COALESCE($6, latitude),
-             longitude = COALESCE($7, longitude),
+             description = CASE WHEN $5::boolean THEN $6 ELSE description END,
+             image_url = CASE WHEN $7::boolean THEN $8 ELSE image_url END,
+             latitude = COALESCE($9, latitude),
+             longitude = COALESCE($10, longitude),
              updated_at = NOW()
-         WHERE complex_id = $8 AND owner_user_id = $9
-         RETURNING complex_id AS id, complex_name AS name, address_line AS address, district, province, description, latitude, longitude`,
-        [name || null, address || null, district || null, province || null, description || null, latitude ?? null, longitude ?? null, venueId, req.user.userId]
+         WHERE complex_id = $11 AND owner_user_id = $12
+         RETURNING complex_id AS id, complex_name AS name, address_line AS address, district, province, description, image_url AS "imageUrl", latitude, longitude`,
+        [
+          name || null,
+          address || null,
+          district || null,
+          province || null,
+          hasDescription,
+          description ?? null,
+          hasImageUrl,
+          imageUrl || null,
+          latitude ?? null,
+          longitude ?? null,
+          venueId,
+          req.user.userId,
+        ]
       );
       if (rows.length === 0) {
         throw new AppError(404, "VENUE_NOT_FOUND", "Không tìm thấy cụm sân thuộc quyền quản lý của bạn");
       }
-      return res.json({ ...rows[0], id: Number(rows[0].id) });
+      return res.json({
+        ...rows[0],
+        id: Number(rows[0].id),
+        description: rows[0].description ?? null,
+        imageUrl: rows[0].imageUrl ?? null,
+      });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  // GET /api/v1/admin/feedback?venueId=ALL|<id> -> owner reviews & comments
+  router.get("/admin/feedback", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
+    try {
+      const rawVenueId = req.query.venueId;
+      const venueId =
+        rawVenueId && String(rawVenueId).toUpperCase() !== "ALL" && Number.isFinite(Number(rawVenueId))
+          ? Number(rawVenueId)
+          : null;
+
+      const [{ rows: reviewRows }, { rows: commentRows }] = await Promise.all([
+        pool.query(
+          `SELECT rv.review_id AS id,
+                  rv.pitch_id AS "pitchId",
+                  p.pitch_name AS "pitchName",
+                  pc.complex_id AS "venueId",
+                  pc.complex_name AS "venueName",
+                  b.booking_code AS "bookingCode",
+                  rv.rating,
+                  rv.content AS comment,
+                  u.full_name AS "reviewerName",
+                  rv.created_at AS "createdAt"
+           FROM reviews rv
+           JOIN pitches p ON p.pitch_id = rv.pitch_id
+           JOIN pitch_complexes pc ON pc.complex_id = p.complex_id
+           JOIN users u ON u.user_id = rv.client_user_id
+           LEFT JOIN bookings b ON b.booking_id = rv.booking_id
+           WHERE pc.owner_user_id = $1
+             AND ($2::bigint IS NULL OR pc.complex_id = $2::bigint)
+           ORDER BY rv.created_at DESC`,
+          [req.user.userId, venueId]
+        ),
+        pool.query(
+          `SELECT c.comment_id AS id,
+                  p.pitch_id AS "pitchId",
+                  p.pitch_name AS "pitchName",
+                  pc.complex_id AS "venueId",
+                  pc.complex_name AS "venueName",
+                  u.full_name AS "authorName",
+                  CASE
+                    WHEN c.author_user_id = pc.owner_user_id THEN 'PITCH_OWNER'
+                    WHEN EXISTS (
+                      SELECT 1 FROM user_roles ur
+                      JOIN roles r ON r.role_id = ur.role_id
+                      WHERE ur.user_id = u.user_id AND r.code = 'PITCH_OWNER'
+                    ) THEN 'PITCH_OWNER'
+                    ELSE 'CLIENT'
+                  END AS "authorRole",
+                  c.content,
+                  c.created_at AS "createdAt"
+           FROM comments c
+           JOIN pitches p ON p.pitch_id = c.target_id
+           JOIN pitch_complexes pc ON pc.complex_id = p.complex_id
+           JOIN users u ON u.user_id = c.author_user_id
+           WHERE c.target_type = 'PITCH'
+             AND c.is_hidden = FALSE
+             AND pc.owner_user_id = $1
+             AND ($2::bigint IS NULL OR pc.complex_id = $2::bigint)
+           ORDER BY c.created_at DESC`,
+          [req.user.userId, venueId]
+        ),
+      ]);
+
+      const reviews = reviewRows.map((r) => ({
+        ...r,
+        id: Number(r.id),
+        pitchId: Number(r.pitchId),
+        venueId: Number(r.venueId),
+        rating: Number(r.rating),
+      }));
+      const comments = commentRows.map((c) => ({
+        ...c,
+        id: Number(c.id),
+        pitchId: Number(c.pitchId),
+        venueId: Number(c.venueId),
+      }));
+      const totalReviews = reviews.length;
+      const totalComments = comments.length;
+      const averageRating =
+        totalReviews > 0
+          ? Number((reviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews).toFixed(1))
+          : 0;
+
+      return res.json({
+        summary: { averageRating, totalReviews, totalComments },
+        reviews,
+        comments,
+      });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  // POST /api/v1/pitches/:pitchId/comments -> allow both CLIENT and PITCH_OWNER to post comments/replies
+  router.post("/pitches/:pitchId/comments", requireAuth, async (req, res, next) => {
+    try {
+      const pitchId = Number(req.params.pitchId);
+      const content = String(req.body?.content || "").trim();
+      if (!Number.isInteger(pitchId) || pitchId <= 0) {
+        throw new AppError(400, "INVALID_PITCH_ID", "Mã sân không hợp lệ");
+      }
+      if (!content || content.length > 1000) {
+        throw new AppError(400, "VALIDATION_ERROR", "Nội dung bình luận phải từ 1 đến 1000 ký tự");
+      }
+      const { rows } = await pool.query(
+        `INSERT INTO comments (author_user_id, target_type, target_id, content)
+         VALUES ($1, 'PITCH', $2, $3)
+         RETURNING *`,
+        [req.user.userId, pitchId, content]
+      );
+      return res.status(201).json({ success: true, data: rows[0] });
     } catch (err) {
       return next(err);
     }

@@ -8,6 +8,7 @@ import type {
   PitchDetailResponse,
   CreatePitchReviewRequest,
   PitchReviewResponse,
+  AdminFeedbackResponse,
 } from "@/features/venue/types/venue.types";
 
 export interface SpringPageResponse<T> {
@@ -20,8 +21,19 @@ export interface FieldDto {
   id: string;
   name: string;
   address?: string;
+  district?: string;
+  description?: string;
+  imageUrl?: string | null;
   phone?: string;
   email?: string;
+}
+
+export interface AdminVenuePayload {
+  name: string;
+  address: string;
+  district?: string;
+  description?: string;
+  imageUrl?: string | null;
 }
 
 // ─── Admin Venue APIs ────────────────────────────────────────────────
@@ -40,13 +52,11 @@ export const getFields = async (): Promise<FieldDto[]> => {
 };
 
 /**
- * Tạo Venue mới (FormData: venue JSON + avatar file)
+ * Tạo Venue mới (JSON payload)
  */
-export const createVenue = async (formData: FormData): Promise<AdminVenueResponseDTO> => {
+export const createVenue = async (payload: AdminVenuePayload): Promise<AdminVenueResponseDTO> => {
   try {
-    const response = await apiClient.post<AdminVenueResponseDTO>("/admin/venues", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    const response = await apiClient.post<AdminVenueResponseDTO>("/admin/venues", payload);
     return response.data;
   } catch (error) {
     logApiError("createVenue", error);
@@ -55,13 +65,17 @@ export const createVenue = async (formData: FormData): Promise<AdminVenueRespons
 };
 
 /**
- * Cập nhật Venue (FormData: venue JSON + optional avatar file)
+ * Cập nhật Venue (JSON payload)
  */
-export const updateVenue = async (venueId: number, formData: FormData): Promise<AdminVenueResponseDTO> => {
+export const updateVenue = async (
+  venueId: number,
+  payload: AdminVenuePayload,
+): Promise<AdminVenueResponseDTO> => {
   try {
-    const response = await apiClient.put<AdminVenueResponseDTO>(`/admin/venues/${venueId}`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    const response = await apiClient.put<AdminVenueResponseDTO>(
+      `/admin/venues/${venueId}`,
+      payload,
+    );
     return response.data;
   } catch (error) {
     logApiError("updateVenue", error, { venueId });
@@ -273,6 +287,45 @@ export const createPitchReview = async (
     return response.data;
   } catch (error) {
     logApiError("createPitchReview", error, { bookingId: payload.bookingId });
+    throw error;
+  }
+};
+
+// ─── Admin Feedback APIs ─────────────────────────────────────────────
+
+export const getAdminFeedback = async (
+  venueId?: string | number | null,
+): Promise<AdminFeedbackResponse> => {
+  try {
+    const normalizedVenueId =
+      venueId !== undefined &&
+      venueId !== null &&
+      String(venueId).trim() !== "" &&
+      String(venueId).toLowerCase() !== "all"
+        ? String(venueId)
+        : undefined;
+
+    const response = await apiClient.get<AdminFeedbackResponse>("/admin/feedback", {
+      params: normalizedVenueId ? { venueId: normalizedVenueId } : undefined,
+    });
+    return response.data;
+  } catch (error) {
+    logApiError("getAdminFeedback", error, { venueId });
+    throw error;
+  }
+};
+
+export const replyPitchComment = async (
+  pitchId: number,
+  content: string,
+): Promise<unknown> => {
+  try {
+    const response = await apiClient.post(`/pitches/${pitchId}/comments`, {
+      content,
+    });
+    return response.data;
+  } catch (error) {
+    logApiError("replyPitchComment", error, { pitchId });
     throw error;
   }
 };

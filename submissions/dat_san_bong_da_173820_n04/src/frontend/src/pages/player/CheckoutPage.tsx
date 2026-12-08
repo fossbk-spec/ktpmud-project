@@ -1,7 +1,6 @@
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
-  AlertTriangle,
   ArrowLeft,
   Building2,
   Check,
@@ -18,8 +17,6 @@ import { Button } from "@/shared/components/Button";
 import { cancelUnpaidBooking } from "@/features/booking/api/bookingApi";
 import { getApiErrorMessage } from "@/shared/utils/apiError";
 import { PlayerNavBar } from "@/layouts/player/PlayerNavBar";
-import { AuthContext } from "@/features/auth/model/AuthContext";
-import { getUserFromStorage } from "@/shared/utils/tokenStorage";
 
 const CHECKOUT_STORAGE_KEY = "sb_last_checkout_booking";
 
@@ -79,10 +76,6 @@ function formatCountdown(expiresAt: string | null | undefined, nowMs: number): s
 export const CheckoutPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const authContext = useContext(AuthContext);
-  const currentUser = authContext?.user ?? getUserFromStorage();
-  const isOwnerOrAdmin =
-    currentUser?.role === "PITCH_OWNER" || currentUser?.role === "ADMIN";
 
   const stateBookingData =
     (location.state?.bookingData as CheckoutBookingState | undefined) ?? null;
@@ -236,21 +229,6 @@ export const CheckoutPage = () => {
           <ArrowLeft className="mr-2 h-4 w-4" />
           Xem lịch sử đặt sân
         </button>
-
-        {isOwnerOrAdmin && (
-          <div className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2 font-medium">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
-              <span>Bạn đang đăng nhập bằng tài khoản Chủ sân.</span>
-            </div>
-            <a
-              href="/#/admin"
-              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-amber-700"
-            >
-              Về trang Chủ sân
-            </a>
-          </div>
-        )}
 
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-md">
         <div className="mb-5 border-b border-gray-100 pb-4 text-center">

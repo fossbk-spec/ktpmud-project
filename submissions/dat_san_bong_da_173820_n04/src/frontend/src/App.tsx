@@ -32,6 +32,9 @@ const FieldSchedulePage = lazy(() =>
   import("./pages/admin/FieldSchedulePage").then((m) => ({ default: m.FieldSchedulePage })),
 );
 const OrdersPage = lazy(() => import("./pages/admin/OrdersPage.tsx").then((m) => ({ default: m.OrdersPage })));
+const AdminFeedbackPage = lazy(() =>
+  import("./pages/admin/AdminFeedbackPage.tsx").then((m) => ({ default: m.AdminFeedbackPage })),
+);
 const SettingsPage = lazy(() => import("./pages/admin/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 
 function PageFallback() {
@@ -76,6 +79,7 @@ function App() {
             <Route path="orders" element={<OrdersPage />} />
             <Route path="bookings" element={<Navigate to="/admin/orders" replace />} />
             <Route path="schedule" element={<FieldSchedulePage />} />
+            <Route path="feedback" element={<AdminFeedbackPage />} />
             <Route path="teams" element={<Navigate to="/admin" replace />} />
             <Route path="matchmaking" element={<Navigate to="/admin" replace />} />
             <Route path="leagues" element={<Navigate to="/admin" replace />} />

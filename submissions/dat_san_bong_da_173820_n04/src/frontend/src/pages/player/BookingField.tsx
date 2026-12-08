@@ -1,7 +1,9 @@
 import { format } from "date-fns";
-import { ArrowLeft, CalendarDays, Repeat } from "lucide-react";
+import { ArrowLeft, CalendarDays, Clock, MapPin, Repeat } from "lucide-react";
 import { useMemo } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+
+import defaultVenueImage from "@/assets/images/Old_Trafford.jpg";
 
 import {
   DateSelector,
@@ -146,6 +148,56 @@ export function BookingField() {
             </label>
           </div>
         </div>
+
+        {/* Venue Header / Info Card */}
+        {venueAvailability ? (
+          <section className="overflow-hidden rounded-2xl border border-white/15 bg-white/10 shadow-xl backdrop-blur-md">
+            <div className="grid grid-cols-1 md:grid-cols-[280px_1fr]">
+              <div className="relative h-48 w-full bg-black/25 md:h-full md:min-h-[180px]">
+                <img
+                  src={venueAvailability.imageUrl || defaultVenueImage}
+                  alt={venueAvailability.venueName}
+                  className="h-full w-full object-cover"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (img.dataset.fallbackApplied) return;
+                    img.dataset.fallbackApplied = "1";
+                    img.src = defaultVenueImage;
+                  }}
+                />
+              </div>
+              <div className="flex flex-col justify-center gap-2.5 p-5 text-white">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-xl font-extrabold tracking-tight text-white">
+                    {venueAvailability.venueName}
+                  </h2>
+                  {venueAvailability.openTime || venueAvailability.closeTime ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/35 bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-100">
+                      <Clock size={12} />
+                      {venueAvailability.openTime ?? "06:00"} – {venueAvailability.closeTime ?? "22:00"}
+                    </span>
+                  ) : null}
+                </div>
+
+                {venueAvailability.address ? (
+                  <p className="flex items-start gap-2 text-sm text-emerald-100/90">
+                    <MapPin size={16} className="mt-0.5 shrink-0 text-emerald-300" />
+                    <span>{venueAvailability.address}</span>
+                  </p>
+                ) : null}
+
+                {venueAvailability.description ? (
+                  <div className="rounded-xl border border-white/10 bg-black/15 px-3.5 py-2.5 text-sm leading-relaxed text-white/90">
+                    <span className="mr-1.5 font-semibold text-emerald-300">
+                      Mô tả về sân:
+                    </span>
+                    {venueAvailability.description}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </section>
+        ) : null}
 
         {/* Trạng thái Loading / Error */}
         {loading && !venueAvailability && (

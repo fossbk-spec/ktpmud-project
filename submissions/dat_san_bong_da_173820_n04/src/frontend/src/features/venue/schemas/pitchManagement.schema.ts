@@ -7,6 +7,7 @@ import { pitchTypeOptions } from "../utils/pitchManagement.utils";
 export const venueFormSchema = z.object({
   venueName: z.string().trim().min(1, "Tên khu sân không được để trống."),
   venueAddress: z.string().trim().min(1, "Địa chỉ không được để trống."),
+  venueDistrict: z.string().trim().optional().default(""),
   venueDescription: z.string().trim().optional().default(""),
   imageFile: z
     .custom<File | null>((value) => value === null || value instanceof File)

@@ -35,6 +35,9 @@ export function VenueProvider({ children }: VenueProviderProps) {
           apiFacilityId: String(field.id),
           name: field.name,
           address: field.address || "",
+          district: field.district || "",
+          description: field.description || "",
+          imageUrl: field.imageUrl ?? null,
         }));
         setFacilities(formattedFacilities);
 

@@ -121,4 +121,28 @@ describe("LoginForm", () => {
       await screen.findByText("Login failed"),
     ).toBeInTheDocument();
   });
+
+  it("renders the 4 demo quick-fill buttons without owner@soccerbooker.vn and redirects all roles to /", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    renderLoginForm({ onSubmit });
+
+    expect(screen.queryByRole("button", { name: "Điền Chủ sân" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Chủ sân Bách Khoa" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Chủ sân 2" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Khách hàng 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Khách hàng 2" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Chủ sân Bách Khoa" }));
+    await user.click(screen.getByRole("button", { name: "Đăng nhập" }));
+
+    await vi.waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith({
+        role: "ADMIN",
+        identifier: "owner_bk@soccerbooker.vn",
+        password: "Demo@123",
+      });
+      expect(mockNavigate).toHaveBeenCalledWith("/");
+    });
+  });
 });

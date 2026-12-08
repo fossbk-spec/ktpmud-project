@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useContext } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { CircleUserRound, Menu, X } from "lucide-react";
+import { CircleUserRound, LayoutDashboard, Menu, X } from "lucide-react";
 import logoImage from "../../assets/icons/soccer-booker-logo.svg";
 import { logoutUser } from "../../features/auth/api/authApi";
 import { AuthContext } from "../../features/auth/model/AuthContext";
@@ -76,7 +76,7 @@ export function PlayerNavBar() {
           </div>
         </div>
 
-        <nav className="hidden items-center gap-10 text-lg font-semibold lg:flex">
+        <nav className="hidden items-center gap-8 text-lg font-semibold lg:flex">
           {navItems.map((item) => (
             <button
               key={item.path}
@@ -89,6 +89,16 @@ export function PlayerNavBar() {
               {item.label}
             </button>
           ))}
+          {isOwnerOrAdmin && (
+            <button
+              type="button"
+              onClick={() => navigate("/admin")}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#84e30f] px-4 py-1.5 text-sm font-extrabold text-[#03150c] shadow-md transition hover:bg-[#99f029]"
+            >
+              <LayoutDashboard size={16} />
+              Quản lý sân
+            </button>
+          )}
         </nav>
 
         <div className="flex items-center gap-3">
@@ -146,7 +156,7 @@ export function PlayerNavBar() {
                       }}
                       className="w-full rounded-md px-4 py-2 text-left text-sm font-semibold text-emerald-300 hover:bg-white/10 transition"
                     >
-                      Quản lý Chủ sân
+                      Quản lý sân
                     </button>
                   )}
                   <div className="my-1 border-t border-white/10" />
@@ -222,9 +232,10 @@ export function PlayerNavBar() {
                   setIsMobileMenuOpen(false);
                   navigate("/admin");
                 }}
-                className="rounded-lg px-3 py-2 text-left text-base font-semibold text-emerald-300 transition hover:bg-white/10"
+                className="mt-1 flex items-center gap-2 rounded-lg bg-[#84e30f] px-3 py-2 text-left text-base font-extrabold text-[#03150c] transition hover:bg-[#99f029]"
               >
-                Quản lý Chủ sân
+                <LayoutDashboard size={18} />
+                Quản lý sân
               </button>
             )}
           </div>

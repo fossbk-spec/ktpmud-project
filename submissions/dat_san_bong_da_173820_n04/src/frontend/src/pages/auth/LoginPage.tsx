@@ -54,11 +54,7 @@ export function LoginPage() {
     });
 
     checkAuth();
-    if (data.role === "PITCH_OWNER" || data.role === "ADMIN") {
-      navigate("/admin");
-    } else {
-      navigate("/");
-    }
+    navigate("/");
   };
 
   return (

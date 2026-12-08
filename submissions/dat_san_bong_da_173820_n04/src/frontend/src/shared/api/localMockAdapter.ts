@@ -489,12 +489,13 @@ function createInitialDb(): StaticDatabase {
 
   return {
     version: DB_VERSION,
-    seq: { user: 5, venue: 11, pitch: 16, booking: 4, review: 3, comment: 3, service: 4, log: 4, notification: 3, matchPost: 7, matchPostComment: 4 },
+    seq: { user: 6, venue: 11, pitch: 16, booking: 4, review: 3, comment: 3, service: 4, log: 4, notification: 3, matchPost: 7, matchPostComment: 4 },
     users: [
       { id: 1, username: "Chủ sân Demo Bách Khoa", email: "owner@soccerbooker.vn", phoneNumber: "0912345678", password: "Demo@123", role: "PITCH_OWNER", createdAt: "2026-10-01T08:00:00.000Z" },
       { id: 2, username: "Khách hàng Demo 1", email: "client@soccerbooker.vn", phoneNumber: "0987654321", password: "Demo@123", role: "CLIENT", createdAt: "2026-10-05T09:30:00.000Z" },
       { id: 3, username: "Chủ sân Demo Hoàng Mai", email: "owner2@soccerbooker.vn", phoneNumber: "0912345679", password: "Demo@123", role: "PITCH_OWNER", createdAt: "2026-10-02T08:00:00.000Z" },
       { id: 4, username: "Khách hàng Demo 2", email: "client2@soccerbooker.vn", phoneNumber: "0987654322", password: "Demo@123", role: "CLIENT", createdAt: "2026-10-06T09:30:00.000Z" },
+      { id: 5, username: "Chủ sân Bóng đá Bách Khoa", email: "owner_bk@soccerbooker.vn", phoneNumber: "0912000001", password: "Demo@123", role: "PITCH_OWNER", createdAt: "2026-10-03T08:00:00.000Z" },
     ],
     timeSlots: DEFAULT_TIME_SLOTS,
     venues,
@@ -760,6 +761,21 @@ function loadDb(): StaticDatabase {
       });
       migrated = true;
     }
+    if (!parsed.users.some((u) => u.email.toLowerCase() === "owner_bk@soccerbooker.vn")) {
+      const id = parsed.users.some((u) => u.id === 5)
+        ? Math.max(parsed.seq?.user ?? 6, ...parsed.users.map((u) => u.id + 1), 6)
+        : 5;
+      parsed.users.push({
+        id,
+        username: "Chủ sân Bóng đá Bách Khoa",
+        email: "owner_bk@soccerbooker.vn",
+        phoneNumber: "0912000001",
+        password: "Demo@123",
+        role: "PITCH_OWNER",
+        createdAt: "2026-10-03T08:00:00.000Z",
+      });
+      migrated = true;
+    }
     const maxUserId = parsed.users.reduce((max, u) => Math.max(max, u.id), 0);
     if ((parsed.seq?.user ?? 0) <= maxUserId) {
       parsed.seq = { ...parsed.seq, user: maxUserId + 1 };
@@ -910,6 +926,14 @@ function requirePitchOwner(
   return currentUser;
 }
 
+function isVenueOwnedByUser(venue: StoredVenue, user: StoredUser | null): boolean {
+  if (!user) return true;
+  if (user.email.toLowerCase() === "owner_bk@soccerbooker.vn") {
+    return venue.id === 1 || venue.ownerUserId === user.id;
+  }
+  return venue.ownerUserId === user.id;
+}
+
 function requireVenueOwnership(
   db: StaticDatabase,
   config: InternalAxiosRequestConfig,
@@ -921,7 +945,7 @@ function requireVenueOwnership(
   if (!venue) {
     makeError(config, 404, "Không tìm thấy cụm sân.");
   }
-  if (venue.ownerUserId !== owner.id) {
+  if (!isVenueOwnedByUser(venue, owner)) {
     makeError(config, 403, "Bạn không có quyền thao tác trên cụm sân của chủ sân khác.");
   }
   return venue;
@@ -939,7 +963,7 @@ function requirePitchOwnership(
     makeError(config, 404, "Không tìm thấy sân con.");
   }
   const venue = db.venues.find((v) => v.id === pitch.venueId);
-  if (!venue || venue.ownerUserId !== owner.id) {
+  if (!venue || !isVenueOwnedByUser(venue, owner)) {
     makeError(config, 403, "Bạn không có quyền thao tác trên sân của chủ sân khác.");
   }
   return { pitch, venue };
@@ -1200,6 +1224,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
           address: v.address,
           district: v.district,
           province: v.province,
+          description: v.description,
           latitude: v.latitude,
           longitude: v.longitude,
           imageUrl: v.imageUrl,
@@ -1251,7 +1276,18 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
       }),
     }));
 
-    return makeResponse(config, { venueId: venue.id, venueName: venue.name, date: dateStr, pitches });
+    return makeResponse(config, {
+      venueId: venue.id,
+      venueName: venue.name,
+      address: venue.address,
+      district: venue.district,
+      description: venue.description,
+      imageUrl: venue.imageUrl,
+      openTime: venue.openTime,
+      closeTime: venue.closeTime,
+      date: dateStr,
+      pitches,
+    });
   }
 
   const playerServicesMatch = pathname.match(/^\/player\/venues\/(\d+)\/services$/);
@@ -1653,6 +1689,99 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     });
   }
 
+  if (method === "POST" && pitchCommentsMatch) {
+    if (!currentUser) makeError(config, 401, "Vui lòng đăng nhập để bình luận.");
+    const pitchId = Number(pitchCommentsMatch[1]);
+    const content = String(body.content || "").trim();
+    if (!content) makeError(config, 400, "Nội dung bình luận không được để trống.");
+    const created: StoredComment = {
+      comment_id: db.seq.comment++,
+      target_type: "PITCH",
+      target_id: pitchId,
+      author_user_id: currentUser.id,
+      author_name: currentUser.username,
+      content,
+      created_at: new Date().toISOString(),
+    };
+    db.comments.unshift(created);
+    saveDb(db);
+    return makeResponse(config, { success: true, data: created }, 201);
+  }
+
+  if (method === "GET" && pathname === "/admin/feedback") {
+    const owner = requirePitchOwner(config, currentUser);
+    const venueIdParam = params.get("venueId");
+    const filterVenueId =
+      venueIdParam && venueIdParam !== "all" && venueIdParam !== "ALL"
+        ? Number(venueIdParam)
+        : null;
+
+    const ownedVenues = db.venues.filter(
+      (v) =>
+        v.isActive &&
+        isVenueOwnedByUser(v, owner) &&
+        (!filterVenueId || v.id === filterVenueId),
+    );
+    const venueMap = new Map(ownedVenues.map((v) => [v.id, v]));
+    const pitches = db.pitches.filter((p) => p.isActive && venueMap.has(p.venueId));
+    const pitchMap = new Map(pitches.map((p) => [p.id, p]));
+
+    const reviews = db.reviews
+      .filter((r) => pitchMap.has(r.pitch_id))
+      .map((r) => {
+        const pitch = pitchMap.get(r.pitch_id)!;
+        const venue = venueMap.get(pitch.venueId)!;
+        const booking = db.bookings.find((b) => b.id === r.booking_id);
+        return {
+          id: r.review_id,
+          pitchId: r.pitch_id,
+          pitchName: pitch.name,
+          venueId: venue.id,
+          venueName: venue.name,
+          reviewerName: r.client_name,
+          bookingCode: booking?.bookingCode ?? null,
+          rating: r.rating,
+          comment: r.comment,
+          createdAt: r.created_at,
+        };
+      });
+
+    const comments = db.comments
+      .filter((c) => c.target_type === "PITCH" && pitchMap.has(c.target_id))
+      .map((c) => {
+        const pitch = pitchMap.get(c.target_id)!;
+        const venue = venueMap.get(pitch.venueId)!;
+        const author = db.users.find((u) => u.id === c.author_user_id);
+        return {
+          id: c.comment_id,
+          pitchId: c.target_id,
+          pitchName: pitch.name,
+          venueId: venue.id,
+          venueName: venue.name,
+          authorName: c.author_name,
+          authorRole: author?.role ?? "CLIENT",
+          content: c.content,
+          createdAt: c.created_at,
+        };
+      });
+
+    const totalReviews = reviews.length;
+    const averageRating =
+      totalReviews > 0
+        ? Number((reviews.reduce((sum, item) => sum + item.rating, 0) / totalReviews).toFixed(1))
+        : 0;
+
+    return makeResponse(config, {
+      summary: {
+        averageRating,
+        totalReviews,
+        totalComments: comments.length,
+      },
+      reviews,
+      comments,
+    });
+  }
+
   if (method === "POST" && pathname === "/comments") {
     if (!currentUser) makeError(config, 401, "Vui lòng đăng nhập để bình luận.");
     const created: StoredComment = {
@@ -1675,15 +1804,16 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
       makeError(config, 403, "Bạn không có quyền Chủ sân để thực hiện thao tác này.");
     }
     const content = db.venues
-      .filter((v) => v.isActive && (!currentUser || v.ownerUserId === currentUser.id))
+      .filter((v) => v.isActive && isVenueOwnedByUser(v, currentUser))
       .map((v) => ({
         id: String(v.id),
         name: v.name,
         address: v.address,
+        district: v.district,
         description: v.description,
         imageUrl: v.imageUrl,
-        phone: currentUser?.phoneNumber ?? "0912345678",
-        email: currentUser?.email ?? "owner@soccerbooker.vn",
+        phone: currentUser?.phoneNumber ?? "0912000001",
+        email: currentUser?.email ?? "owner_bk@soccerbooker.vn",
       }));
     return makeResponse(config, { content, totalPages: 1, totalElements: content.length });
   }
@@ -1691,9 +1821,11 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
   if (method === "POST" && pathname === "/admin/venues") {
     const owner = currentUser ? requirePitchOwner(config, currentUser) : null;
     const avatarUrl =
-      body.avatar instanceof Blob && typeof URL !== "undefined" && typeof URL.createObjectURL === "function"
-        ? URL.createObjectURL(body.avatar)
-        : "./Old_Trafford.jpg";
+      typeof body.imageUrl === "string" && body.imageUrl.trim()
+        ? body.imageUrl.trim()
+        : body.avatar instanceof Blob && typeof URL !== "undefined" && typeof URL.createObjectURL === "function"
+          ? URL.createObjectURL(body.avatar)
+          : "./Old_Trafford.jpg";
     const created: StoredVenue = {
       id: db.seq.venue++,
       ownerUserId: owner?.id ?? 1,
@@ -1717,6 +1849,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
         id: created.id,
         name: created.name,
         address: created.address,
+        district: created.district,
         description: created.description,
         imageUrl: created.imageUrl,
         revenue: 0,
@@ -1732,8 +1865,11 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     const venue = requireVenueOwnership(db, config, currentUser, venueId);
     if (body.name !== undefined && String(body.name).trim()) venue.name = String(body.name);
     if (body.address !== undefined && String(body.address).trim()) venue.address = String(body.address);
+    if (body.district !== undefined && String(body.district).trim()) venue.district = String(body.district).trim();
     if (body.description !== undefined) venue.description = String(body.description);
-    if (body.avatar instanceof Blob && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+    if (typeof body.imageUrl === "string" && body.imageUrl.trim()) {
+      venue.imageUrl = body.imageUrl.trim();
+    } else if (body.avatar instanceof Blob && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
       venue.imageUrl = URL.createObjectURL(body.avatar);
     }
     saveDb(db);
@@ -1741,6 +1877,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
       id: venue.id,
       name: venue.name,
       address: venue.address,
+      district: venue.district,
       description: venue.description,
       imageUrl: venue.imageUrl,
       revenue: 0,
@@ -1939,7 +2076,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     }
     const ownedVenueIds = new Set(
       db.venues
-        .filter((v) => !currentUser || v.ownerUserId === currentUser.id)
+        .filter((v) => isVenueOwnedByUser(v, currentUser))
         .map((v) => v.id),
     );
     const venueIdParam = params.get("venueId");
@@ -1987,7 +2124,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     }
     const ownedVenueIds = new Set(
       db.venues
-        .filter((v) => !currentUser || v.ownerUserId === currentUser.id)
+        .filter((v) => isVenueOwnedByUser(v, currentUser))
         .map((v) => v.id),
     );
     const dateStr = params.get("date") || getLocalTodayStr();
@@ -2231,7 +2368,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     }
     const ownedVenueIds = new Set(
       db.venues
-        .filter((v) => !currentUser || v.ownerUserId === currentUser.id)
+        .filter((v) => isVenueOwnedByUser(v, currentUser))
         .map((v) => v.id),
     );
     const facilityIdParam = params.get("facilityId");
@@ -2364,7 +2501,7 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     }
     const ownedVenueIds = new Set(
       db.venues
-        .filter((v) => !currentUser || v.ownerUserId === currentUser.id)
+        .filter((v) => isVenueOwnedByUser(v, currentUser))
         .map((v) => v.id),
     );
     const facilityIdParam = params.get("facilityId") || params.get("venueId");

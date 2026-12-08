@@ -188,7 +188,7 @@ export function AdminTopBar({ onMenuToggle }: AdminTopBarProps) {
                   {user?.username || "Chủ sân Soccer Booker"}
                 </p>
                 <p className="text-xs text-admin-text-secondary group-hover:text-white/80 transition">
-                  {user?.email || "owner@soccerbooker.vn"}
+                  {user?.email || "owner_bk@soccerbooker.vn"}
                 </p>
               </div>
               <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white/25 bg-white/15 text-sm font-bold text-white group-hover:border-white/50 transition">

@@ -29,6 +29,40 @@ const fieldClass =
   "w-full rounded-lg border border-emerald-500/50 bg-[#0f4d2a] px-4 py-3 text-sm text-white outline-none transition placeholder:text-emerald-100/60 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400 [&>option]:bg-white [&>option]:text-slate-900";
 const errorTextClass = "text-sm text-red-300";
 
+async function compressImageToJpegDataUrl(
+  file: File,
+  maxWidth = 1000,
+  quality = 0.8,
+): Promise<string> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error("Không thể đọc tệp ảnh đã chọn."));
+      image.src = objectUrl;
+    });
+
+    const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("Trình duyệt không hỗ trợ xử lý ảnh.");
+    }
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(img, 0, 0, width, height);
+    return canvas.toDataURL("image/jpeg", quality);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 export function PitchManagementTab() {
   const { facilities, selectedVenueId, setSelectedVenueId, refreshFacilities } =
     useVenueContext();
@@ -64,7 +98,13 @@ export function PitchManagementTab() {
 
   const existingVenueForForm = useMemo(() => {
     return currentVenue
-      ? { name: currentVenue.name, address: currentVenue.address, imageUrl: null }
+      ? {
+          name: currentVenue.name,
+          address: currentVenue.address,
+          district: currentVenue.district ?? "",
+          description: currentVenue.description ?? "",
+          imageUrl: currentVenue.imageUrl ?? null,
+        }
       : null;
   }, [currentVenue]);
 
@@ -115,27 +155,30 @@ export function PitchManagementTab() {
       setSubmitError(null);
       setIsSavingVenue(true);
 
-      const formData = new FormData();
-      const venueJson = JSON.stringify({
-        name: data.venueName,
-        address: data.venueAddress,
-        description: data.venueDescription || "",
-      });
-      formData.append("venue", new Blob([venueJson], { type: "application/json" }));
+      let imageUrl: string | null | undefined =
+        venueFormMode === "EDIT" ? currentVenue?.imageUrl ?? null : null;
 
       if (data.imageFile) {
-        formData.append("avatar", data.imageFile);
+        imageUrl = await compressImageToJpegDataUrl(data.imageFile, 1000, 0.8);
       }
+
+      const payload = {
+        name: data.venueName,
+        address: data.venueAddress,
+        district: data.venueDistrict?.trim() || undefined,
+        description: data.venueDescription || "",
+        ...(imageUrl !== undefined ? { imageUrl } : {}),
+      };
 
       let targetSelectId: string | undefined;
       if (venueFormMode === "CREATE") {
-        const created = await createVenue(formData);
+        const created = await createVenue(payload);
         if (created?.id) {
           targetSelectId = String(created.id);
         }
         setSavedMessage("Tạo khu sân thành công!");
       } else if (venueFormMode === "EDIT" && currentVenue) {
-        await updateVenue(Number(currentVenue.id), formData);
+        await updateVenue(Number(currentVenue.id), payload);
         targetSelectId = currentVenue.id;
         setSavedMessage("Cập nhật khu sân thành công!");
       }
@@ -299,6 +342,11 @@ export function PitchManagementTab() {
             {currentVenue?.address ? (
               <p className="text-xs text-green-200/90">Địa chỉ: {currentVenue.address}</p>
             ) : null}
+            {currentVenue?.description ? (
+              <p className="text-xs text-emerald-100/80 line-clamp-2">
+                Mô tả: {currentVenue.description}
+              </p>
+            ) : null}
           </div>
         )}
       </section>
@@ -448,6 +496,21 @@ export function PitchManagementTab() {
                 />
                 {venueForm.errors.venueAddress ? (
                   <p className={errorTextClass}>{venueForm.errors.venueAddress.message}</p>
+                ) : null}
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor="venue-district" className={labelClass}>
+                  Quận / Huyện
+                </label>
+                <input
+                  id="venue-district"
+                  {...venueForm.register("venueDistrict")}
+                  className={fieldClass}
+                  placeholder="Ví dụ: Hai Bà Trưng, Cầu Giấy, Đống Đa..."
+                />
+                {venueForm.errors.venueDistrict ? (
+                  <p className={errorTextClass}>{venueForm.errors.venueDistrict.message}</p>
                 ) : null}
               </div>
 

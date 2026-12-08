@@ -15,6 +15,7 @@ export interface PitchManagementFormData {
 export interface VenueFormData {
   venueName: string;
   venueAddress: string;
+  venueDistrict?: string;
   venueDescription?: string;
   imageFile?: File | null;
 }

@@ -22,6 +22,8 @@ export function useVenueList() {
             id: v.id,
             name: v.name,
             address: v.address,
+            district: v.district,
+            description: v.description,
             imageUrl: v.imageUrl,
             ballLogoUrl: logoFootball,
             openTime: "Giờ mở cửa: Cả ngày", // Default value as it's not in the simple DTO

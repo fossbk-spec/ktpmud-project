@@ -1,11 +1,13 @@
 import {
+  ArrowLeft,
   CalendarDays,
   House,
+  MessageSquare,
   Settings,
   SquareChartGantt,
   type LucideIcon,
 } from "lucide-react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 interface AdminSidebarItem {
   label: string;
@@ -22,6 +24,7 @@ const sidebarItems: AdminSidebarItem[] = [
   { label: "Tổng quan doanh thu", to: "/admin", icon: House },
   { label: "Đơn đặt sân & Cọc", to: "/admin/orders", icon: SquareChartGantt },
   { label: "Quản lý sân & Lịch", to: "/admin/schedule", icon: CalendarDays },
+  { label: "Đánh giá & Phản hồi", to: "/admin/feedback", icon: MessageSquare },
   { label: "Cài đặt & Ngân hàng", to: "/admin/settings", icon: Settings },
 ];
 
@@ -62,6 +65,17 @@ export function AdminSideBar({ onNavigate, className }: AdminSideBarProps) {
           );
         })}
       </nav>
+
+      <div className="border-t border-white/15 p-4">
+        <Link
+          to="/"
+          onClick={onNavigate}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-300/40 bg-white/12 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+        >
+          <ArrowLeft size={16} />
+          <span>Về Trang chủ (Đặt sân / Ghép kèo)</span>
+        </Link>
+      </div>
     </aside>
   );
 }

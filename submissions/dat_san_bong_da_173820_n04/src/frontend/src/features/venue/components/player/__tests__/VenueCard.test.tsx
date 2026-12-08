@@ -77,4 +77,16 @@ describe("VenueCard", () => {
     await user.click(screen.getByRole("button"));
     expect(mockNavigate).toHaveBeenCalledWith("/booking/42?date=2025-07-01");
   });
+
+  it("renders venue description preview when provided", () => {
+    renderCard({
+      data: {
+        ...mockVenue,
+        description: "Sân cỏ nhân tạo chuẩn FIFA có bãi giữ xe rộng.",
+      },
+    });
+    expect(
+      screen.getByText("Sân cỏ nhân tạo chuẩn FIFA có bãi giữ xe rộng."),
+    ).toBeInTheDocument();
+  });
 });

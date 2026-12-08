@@ -25,13 +25,16 @@ export const VenueCard = memo(function VenueCard({ data, bookingDate }: VenueCar
         className="relative h-[160px] w-full bg-slate-100 overflow-hidden"
       >
         <img 
-          src={data.imageUrl ?? fieldImage} 
+          src={data.imageUrl || fieldImage} 
           alt={data.name}
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           onError={(e) => {
-             (e.target as HTMLImageElement).src = fieldImage;
+            const img = e.currentTarget;
+            if (img.dataset.fallbackApplied) return;
+            img.dataset.fallbackApplied = "1";
+            img.src = fieldImage;
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60" />
@@ -63,6 +66,11 @@ export const VenueCard = memo(function VenueCard({ data, bookingDate }: VenueCar
               <span className="w-1 h-1 rounded-full bg-emerald-500" />
               {data.address}
             </p>
+            {data.description ? (
+              <p className="line-clamp-2 text-[11px] text-gray-600 leading-snug">
+                {data.description}
+              </p>
+            ) : null}
             <p className="text-[10px] text-gray-400 font-bold">{data.openTime}</p>
             <p className="flex items-center gap-1 text-[10px] font-bold text-amber-600">
               <Star size={12} className={data.reviewCount ? "fill-current" : ""} />

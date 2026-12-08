@@ -15,6 +15,8 @@ interface UseVenueFormOptions {
   existingVenue: {
     name: string;
     address: string;
+    district?: string;
+    description?: string;
     imageUrl: string | null;
   } | null;
 }
@@ -35,6 +37,7 @@ export function useVenueForm({ mode, existingVenue }: UseVenueFormOptions) {
     defaultValues: {
       venueName: "",
       venueAddress: "",
+      venueDistrict: "",
       venueDescription: "",
       imageFile: null,
     },
@@ -56,6 +59,7 @@ export function useVenueForm({ mode, existingVenue }: UseVenueFormOptions) {
       reset({
         venueName: "",
         venueAddress: "",
+        venueDistrict: "",
         venueDescription: "",
         imageFile: null,
       });
@@ -65,7 +69,8 @@ export function useVenueForm({ mode, existingVenue }: UseVenueFormOptions) {
       reset({
         venueName: venue.name,
         venueAddress: venue.address,
-        venueDescription: "",
+        venueDistrict: venue.district || "",
+        venueDescription: venue.description || "",
         imageFile: null,
       });
       setPreviewUrl(venue.imageUrl);
@@ -74,6 +79,7 @@ export function useVenueForm({ mode, existingVenue }: UseVenueFormOptions) {
       reset({
         venueName: "",
         venueAddress: "",
+        venueDistrict: "",
         venueDescription: "",
         imageFile: null,
       });
@@ -89,6 +95,8 @@ export function useVenueForm({ mode, existingVenue }: UseVenueFormOptions) {
   const hasVenueChanged =
     existingVenue?.name !== prevVenue?.name ||
     existingVenue?.address !== prevVenue?.address ||
+    existingVenue?.district !== prevVenue?.district ||
+    existingVenue?.description !== prevVenue?.description ||
     existingVenue?.imageUrl !== prevVenue?.imageUrl;
 
   if (mode !== prevMode || hasVenueChanged) {

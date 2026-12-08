@@ -112,8 +112,7 @@ export function LoginForm({ onSubmit, onGoogleSuccess }: LoginFormProps) {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const redirectPath = selectedRole === "ADMIN" ? "/admin" : "/";
-    void submitWithRole(selectedRole, redirectPath);
+    void submitWithRole(selectedRole, "/");
   };
 
   return (
@@ -224,38 +223,31 @@ export function LoginForm({ onSubmit, onGoogleSuccess }: LoginFormProps) {
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={() => fillDemoAccount("owner@soccerbooker.vn", "Demo@123", "ADMIN")}
+              onClick={() => fillDemoAccount("owner_bk@soccerbooker.vn", "Demo@123", "ADMIN")}
               className="rounded-lg border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-100 transition hover:bg-emerald-500/25 cursor-pointer"
             >
-              Điền Chủ sân
+              Chủ sân Bách Khoa
+            </button>
+            <button
+              type="button"
+              onClick={() => fillDemoAccount("owner2@soccerbooker.vn", "Demo@123", "ADMIN")}
+              className="rounded-lg border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-200/90 transition hover:bg-emerald-500/20 cursor-pointer"
+            >
+              Chủ sân 2
             </button>
             <button
               type="button"
               onClick={() => fillDemoAccount("client@soccerbooker.vn", "Demo@123", "PLAYER")}
               className="rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-white/20 cursor-pointer"
             >
-              Điền Khách hàng
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemoAccount("owner2@soccerbooker.vn", "Demo@123", "ADMIN")}
-              className="rounded-lg border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-200/90 transition hover:bg-emerald-500/20 cursor-pointer"
-            >
-              Chủ sân 2
+              Khách hàng 1
             </button>
             <button
               type="button"
               onClick={() => fillDemoAccount("client2@soccerbooker.vn", "Demo@123", "PLAYER")}
-              className="rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-white/85 transition hover:bg-white/15 cursor-pointer"
+              className="rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-[11px] font-semibold text-white/85 transition hover:bg-white/15 cursor-pointer"
             >
               Khách hàng 2
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemoAccount("owner_bk@soccerbooker.vn", "Demo@123", "ADMIN")}
-              className="col-span-2 rounded-lg border border-amber-400/35 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-amber-100 transition hover:bg-amber-500/25 cursor-pointer"
-            >
-              Chủ sân Bách Khoa (chỉ quản lý Sân Bách Khoa)
             </button>
           </div>
         </div>

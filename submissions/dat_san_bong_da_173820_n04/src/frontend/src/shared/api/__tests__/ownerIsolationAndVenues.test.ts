@@ -287,4 +287,64 @@ describe("Owner Isolation, FormData Blob Venues, Client 2 & Slot Blocks", () => 
     const owner2Venues = await localMockAdapter(makeConfig("GET", "/admin/venues", undefined, owner2Token));
     expect(owner2Venues.data.content).toHaveLength(5);
   });
+
+  it("supports JSON venue description/imageUrl, owner_bk isolation, and GET /admin/feedback + reply", async () => {
+    const ownerBkToken = await login("owner_bk@soccerbooker.vn", "ADMIN");
+
+    const bkVenues = await localMockAdapter(makeConfig("GET", "/admin/venues", undefined, ownerBkToken));
+    expect(bkVenues.data.content.map((v: { id: string }) => Number(v.id))).toEqual([1]);
+
+    // owner_bk cannot edit venue 2
+    await expectHttpError(
+      localMockAdapter(makeConfig("PUT", "/admin/venues/2", { name: "Hack" }, ownerBkToken)),
+      403,
+    );
+
+    const updatedBk = await localMockAdapter(
+      makeConfig(
+        "PUT",
+        "/admin/venues/1",
+        {
+          name: "Cụm Sân Bóng Đá Bách Khoa",
+          address: "Số 1 Đại Cồ Việt, Hai Bà Trưng, Hà Nội",
+          district: "Hai Bà Trưng",
+          description: "Mặt cỏ mới nâng cấp 2026",
+          imageUrl: "data:image/jpeg;base64,ZmFrZQ==",
+        },
+        ownerBkToken,
+      ),
+    );
+    expect(updatedBk.status).toBe(200);
+    expect(updatedBk.data.description).toBe("Mặt cỏ mới nâng cấp 2026");
+    expect(updatedBk.data.imageUrl).toBe("data:image/jpeg;base64,ZmFrZQ==");
+
+    const playerVenues = await localMockAdapter(makeConfig("GET", "/player/venues"));
+    const bkPublic = playerVenues.data.content.find((v: { id: number }) => v.id === 1);
+    expect(bkPublic.description).toBe("Mặt cỏ mới nâng cấp 2026");
+    expect(bkPublic.imageUrl).toBe("data:image/jpeg;base64,ZmFrZQ==");
+
+    const avail = await localMockAdapter(
+      makeConfig("GET", "/player/venues/1/availability", undefined, undefined, { date: "2026-12-22" }),
+    );
+    expect(avail.data.description).toBe("Mặt cỏ mới nâng cấp 2026");
+    expect(avail.data.imageUrl).toBe("data:image/jpeg;base64,ZmFrZQ==");
+    expect(avail.data.address).toContain("Đại Cồ Việt");
+
+    const fbBefore = await localMockAdapter(
+      makeConfig("GET", "/admin/feedback", undefined, ownerBkToken, { venueId: 1 }),
+    );
+    expect(fbBefore.status).toBe(200);
+    expect(fbBefore.data.summary.totalReviews).toBeGreaterThanOrEqual(1);
+    expect(fbBefore.data.summary.totalComments).toBeGreaterThanOrEqual(1);
+
+    const replyRes = await localMockAdapter(
+      makeConfig("POST", "/pitches/1/comments", { content: "Sân tối thứ 6 còn slot 19h ạ." }, ownerBkToken),
+    );
+    expect(replyRes.status).toBe(201);
+
+    const fbAfter = await localMockAdapter(
+      makeConfig("GET", "/admin/feedback", undefined, ownerBkToken, { venueId: 1 }),
+    );
+    expect(fbAfter.data.comments.some((c: { content: string }) => c.content === "Sân tối thứ 6 còn slot 19h ạ.")).toBe(true);
+  });
 });
