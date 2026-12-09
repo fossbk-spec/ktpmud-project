@@ -1,0 +1,54 @@
+server:
+  port: ${APP_PORT:8080}
+
+spring:
+  config:
+    # Support launching from the repository root or the backend directory.
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:./.env[.properties]
+
+  application:
+    name: backend
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 51MB
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${POSTGRES_PORT:5432}/gochoctap
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+
+  flyway:
+    enabled: true
+    schemas: public
+    placeholders:
+      teacherEmails: "${TEACHER_EMAILS:}"
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID} # Get this from Google Cloud Console
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: openid, email, profile
+
+
+app:
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  admin-emails: ${ADMIN_EMAILS:}
+  teacher-emails: ${TEACHER_EMAILS:}
+  push:
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:}
+  frontend:
+    oauth2-redirect-uri: http://localhost:${FRONTEND_PORT:5173}/login

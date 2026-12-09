@@ -1,0 +1,7 @@
+.env
+.idea
+.agents
+.vscode
+.codegraph
+/uploads/
+/backend/uploads/
