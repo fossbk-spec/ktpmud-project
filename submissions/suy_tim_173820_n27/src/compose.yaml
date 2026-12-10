@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      MVP_HOSTED: "0"
+      MVP_HOST: 0.0.0.0
+      MVP_DATABASE_URL: "postgresql://hf_demo:${N27_DB_PASSWORD:?Set a URL-safe N27_DB_PASSWORD}@db:5432/hf_demo"
+      MVP_AUTH_SECRET: "${N27_AUTH_SECRET:?Set N27_AUTH_SECRET}"
+      MVP_CREDENTIAL_KEY: "${N27_CREDENTIAL_KEY:?Set N27_CREDENTIAL_KEY}"
+      MVP_SEED_DOCTOR_PASSWORD: "${N27_DOCTOR_PASSWORD:?Set N27_DOCTOR_PASSWORD}"
+      MVP_SEED_ADMIN_PASSWORD: "${N27_ADMIN_PASSWORD:?Set N27_ADMIN_PASSWORD}"
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: hf_demo
+      POSTGRES_USER: hf_demo
+      POSTGRES_PASSWORD: "${N27_DB_PASSWORD:?Set a URL-safe N27_DB_PASSWORD}"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "hf_demo", "-d", "hf_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - hf_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+volumes:
+  hf_data:
