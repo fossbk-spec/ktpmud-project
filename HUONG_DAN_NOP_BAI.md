@@ -19,7 +19,7 @@ ví dụ. Nhóm khác thay tên thư mục, slug, MSSV cho đúng của mình.
 | Nhánh (branch) | `submit/<case_study_slug>-<mã lớp>_<số nhóm>` | `submit/dai_thao_duong-173820_n01` |
 | Tên file | Không dấu, không khoảng trắng, **không họ tên** | `report/BaoCao_Tuan6.docx` |
 
-Slug hợp lệ: `may_day`, `suy_tim`, `alzheimer`, `dreye`, `dai_thao_duong`, `nha_cho_thue`, `ban_do_lich_su`, `ke_hoach_hoc_tap`, `quan_ly_thiet_bi_y_te`. Chỉ chữ thường, số,
+Slug hợp lệ: `may_day`, `suy_tim`, `alzheimer`, `dreye`, `dai_thao_duong`, `nha_cho_thue`, `ban_do_lich_su`, `ke_hoach_hoc_tap`, `quan_ly_thiet_bi_y_te`, `tra_cuu_thuoc`, `quan_ly_cua_hang_sach`, `quan_ly_ky_tuc_xa`, `cho_bk`, `phan_chia_cong_viec_phong_tro`, `quan_ly_hieu_thuoc`, `ghep_san_cau_long`, `dat_lich_nha_khoa`, `dat_san_bong_da`, `dat_phong_tt`, `trao_doi_tai_lieu_hoc_tap`, `do_go_noi_that`. Chỉ chữ thường, số,
 gạch dưới.
 
 Cấu trúc thư mục:

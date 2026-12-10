@@ -59,6 +59,18 @@ ktpmud-project/
 | `ban_do_lich_su` | CS-7: Website Bản đồ Lịch sử Việt Nam | Đề ngoài y tế, nhóm đề xuất, giảng viên đã duyệt |
 | `ke_hoach_hoc_tap` | CS-8: Hệ thống hỗ trợ theo dõi tiến độ và lập kế hoạch học tập cho sinh viên | Đề ngoài y tế, nhóm đề xuất, giảng viên đã duyệt |
 | `quan_ly_thiet_bi_y_te` | CS-9: Hệ thống quản lý thiết bị y tế | Đề nhóm đề xuất (nhom49), giảng viên đã duyệt 10/11/2026 |
+| `tra_cuu_thuoc` | CS-10: Tra cứu thuốc và phân tích đơn thuốc | Đề nhóm đề xuất |
+| `quan_ly_cua_hang_sach` | CS-11: Phần mềm quản lý cửa hàng sách | Đề nhóm đề xuất |
+| `quan_ly_ky_tuc_xa` | CS-12: Phần mềm quản lý ký túc xá (KTX B5, ĐHBK Hà Nội) | Đề nhóm đề xuất |
+| `cho_bk` | CS-13: Chợ BK — sàn mua bán đồ cũ cho sinh viên HUST | Đề nhóm đề xuất |
+| `phan_chia_cong_viec_phong_tro` | CS-14: Hệ thống phân chia và nhắc lịch công việc chung trong phòng trọ | Đề nhóm đề xuất |
+| `quan_ly_hieu_thuoc` | CS-15: Phần mềm quản lý hiệu thuốc | Đề nhóm đề xuất |
+| `ghep_san_cau_long` | CS-16: Nền tảng kết nối và ghép nhóm người chơi cầu lông ở Hà Nội | Đề nhóm đề xuất |
+| `dat_lich_nha_khoa` | CS-17: Hệ thống đặt lịch khám nha khoa | Đề nhóm đề xuất |
+| `dat_san_bong_da` | CS-18: Hệ thống quản lý và đặt sân bóng đá | Đề nhóm đề xuất |
+| `dat_phong_tt` | CS-19: Hệ thống đặt phòng trực tuyến | Đề nhóm đề xuất |
+| `trao_doi_tai_lieu_hoc_tap` | CS-20: Hệ thống trao đổi tài liệu học tập sinh viên | Đề nhóm đề xuất |
+| `do_go_noi_that` | CS-21: Hệ thống quản lý cửa hàng đồ gỗ nội thất | Đề nhóm đề xuất |
 
 Slug phải khớp đúng tên trong
 [bảng case study](https://fossbk-spec.github.io/ktpmud-book/do_an_mon_hoc).
