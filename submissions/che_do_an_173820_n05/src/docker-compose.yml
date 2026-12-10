@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: diet-control-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      # Mật khẩu lấy từ file .env (copy từ api-gateway/.env.example) — không ghi mật khẩu thật vào repo
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Hay dat DB_PASSWORD trong file .env}
+      POSTGRES_DB: ${DB_NAME:-diet_control}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Tự tạo bảng và nạp dữ liệu món ăn mẫu ở lần chạy đầu tiên
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+
+volumes:
+  postgres_data:

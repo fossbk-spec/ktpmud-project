@@ -1,0 +1,857 @@
+[
+ {
+  "file": "synthetic_01.png",
+  "product": "Sữa tươi tiệt trùng có đường",
+  "style": "vi_list_kcal",
+  "condition": "clean",
+  "seconds": 0.39,
+  "ocrConfidence": 94,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 188,
+    "pred": 188,
+    "ok": true
+   },
+   "protein": {
+    "truth": 1.9,
+    "pred": 1.9,
+    "ok": true
+   },
+   "fat": {
+    "truth": 9.1,
+    "pred": 9.1,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 24.5,
+    "pred": 24.5,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 21.1,
+    "pred": 21.1,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 80,
+    "pred": 80,
+    "ok": true
+   }
+  },
+  "text": "Sữa tươi tiệt trùng có đường\nTHONG TIN DINH DƯỠNG\nKhẩu phần: 180 ml\n\nNăng lượng 188 kcal\n\nChất đạm 1,9 g\n\nChất béo 9,1 g\n\nChất béo bão hòa 5 g\nCarbohydrate 24,5 g\n\nĐường 21,1 g\n\nNatri 80 mg\n"
+ },
+ {
+  "file": "synthetic_02.png",
+  "product": "Mì ăn liền vị tôm chua cay",
+  "style": "vi_list_kj_kcal",
+  "condition": "clean",
+  "seconds": 0.33,
+  "ocrConfidence": 93,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 228,
+    "pred": 228,
+    "ok": true
+   },
+   "protein": {
+    "truth": 10.8,
+    "pred": 10.8,
+    "ok": true
+   },
+   "fat": {
+    "truth": 11.3,
+    "pred": 11.3,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 20.7,
+    "pred": 20.7,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 12.1,
+    "pred": 12.1,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 900,
+    "pred": 900,
+    "ok": true
+   }
+  },
+  "text": "Mì ăn liền vị tôm chua cay\nTHONG TIN DINH DƯỠNG\nKhẩu phần: 75 g\n\nNăng lượng 954 kJ / 228 kcal\nChất dam 10,8 g\n\nChat béo 11,3 g\n\nChất béo bão hòa 5,8 g\nCarbohydrate 20,7 g\n\nĐường 12,1 g\n\nNatri 900 mg\n"
+ },
+ {
+  "file": "synthetic_03.png",
+  "product": "Bánh quy bơ",
+  "style": "vi_table",
+  "condition": "clean",
+  "seconds": 0.28,
+  "ocrConfidence": 89,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 236,
+    "pred": 236,
+    "ok": true
+   },
+   "protein": {
+    "truth": 6.1,
+    "pred": 6,
+    "ok": true
+   },
+   "fat": {
+    "truth": 14,
+    "pred": 14,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 21.5,
+    "pred": 21.6,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 0.6,
+    "pred": 0.6,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 80,
+    "pred": 80,
+    "ok": true
+   }
+  },
+  "text": "Bánh quy bơ\n\nTHONG TIN DINH DƯỠNG\nKhẩu phần: 30 g\n\nNăng lượng 236 kcal\nChất đạm 6,lg\nChat béo 14g\nChất béo bão hòa 3,49\nCarbohydrate 21,59\nĐường 0,6 g\nNatri 80 mg\n"
+ },
+ {
+  "file": "synthetic_04.png",
+  "product": "Sữa chua uống men sống",
+  "style": "vi_list_kj_only",
+  "condition": "clean",
+  "seconds": 0.28,
+  "ocrConfidence": 93,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 262,
+    "pred": 262,
+    "ok": true
+   },
+   "protein": {
+    "truth": 9.9,
+    "pred": 9.9,
+    "ok": true
+   },
+   "fat": {
+    "truth": 8.2,
+    "pred": 8.2,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 37.2,
+    "pred": 37.2,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 17.3,
+    "pred": 17.3,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 750,
+    "pred": 750,
+    "ok": true
+   }
+  },
+  "text": "Sữa chua uống men sống\nTHONG TIN DINH DƯỠNG\nKhẩu phần: 65 ml\n\nNăng lượng 1096 kj\n\nChất đạm 9,9 g\n\nChất béo 8,2 g\n\nChất béo bão hòa 2,7 g\nCarbohydrate 37,2 g\n\nĐường 17,3 g\n\nNatri 750 mg\n"
+ },
+ {
+  "file": "synthetic_05.png",
+  "product": "Ngũ cốc dinh dưỡng",
+  "style": "en_list",
+  "condition": "clean",
+  "seconds": 0.2,
+  "ocrConfidence": 92,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 258,
+    "pred": 258,
+    "ok": true
+   },
+   "protein": {
+    "truth": 5.1,
+    "pred": 5.1,
+    "ok": true
+   },
+   "fat": {
+    "truth": 6.4,
+    "pred": 6.4,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 45,
+    "pred": 45,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 9.2,
+    "pred": 9.2,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 280,
+    "pred": 280,
+    "ok": true
+   }
+  },
+  "text": "Ngũ cốc dinh dưỡng\nNUTRITION FACTS\nServing size: 25 g\nEnergy 258 kcal\n\nProtein 5.1 g\n\nTotal Fat 6.4 g\n\nSaturated Fat 3.8 g\nCarbohydrate 45.0 g\nSugars 9.2 g\n\nSodium 280 mg\n"
+ },
+ {
+  "file": "synthetic_06.png",
+  "product": "Cà phê sữa hòa tan 3in1",
+  "style": "vi_salt",
+  "condition": "clean",
+  "seconds": 0.26,
+  "ocrConfidence": 93,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 109,
+    "pred": 109,
+    "ok": true
+   },
+   "protein": {
+    "truth": 6.4,
+    "pred": 6.4,
+    "ok": true
+   },
+   "fat": {
+    "truth": 1.6,
+    "pred": 1.6,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 17.3,
+    "pred": 17.3,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 9.9,
+    "pred": 9.9,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 160,
+    "pred": 160,
+    "ok": true
+   }
+  },
+  "text": "Cà phê sữa hòa tan 3in1\nTHONG TIN DINH DƯỠNG\nKhẩu phần: 18 g\n\nNăng lượng 109 kcal\n\nChất đạm 6,4 g\n\nChất béo 1,6 g\n\nChất béo bão hòa 0,5 g\nCarbohydrate 17,3 g\n\nĐường 9,9 g\n\nMuối 0,4 g\n"
+ },
+ {
+  "file": "synthetic_07.png",
+  "product": "Nước tăng lực",
+  "style": "vi_sodium_g",
+  "condition": "clean",
+  "seconds": 0.25,
+  "ocrConfidence": 93,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 246,
+    "pred": 246,
+    "ok": true
+   },
+   "protein": {
+    "truth": 2.1,
+    "pred": 2.1,
+    "ok": true
+   },
+   "fat": {
+    "truth": 11.7,
+    "pred": 11.7,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 33.1,
+    "pred": 33.1,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 8.1,
+    "pred": 8.1,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 900,
+    "pred": 900,
+    "ok": true
+   }
+  },
+  "text": "Nước tăng lực\n\nTHONG TIN DINH DƯỠNG\nKhẩu phần: 250 ml\n\nNăng lượng 246 kcal\n\nChất đạm 2,1 g\n\nChất béo 11,7 g\n\nChất béo bão hòa 4,1 g\nCarbohydrate 33,1 g\n\nĐường 8,1 g\n\nNatri 0,9 g\n"
+ },
+ {
+  "file": "synthetic_08.png",
+  "product": "Bánh gạo nướng",
+  "style": "vi_twocol",
+  "condition": "clean",
+  "seconds": 0.33,
+  "ocrConfidence": 91,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 201,
+    "pred": 201,
+    "ok": true
+   },
+   "protein": {
+    "truth": 5.8,
+    "pred": 5.9,
+    "ok": true
+   },
+   "fat": {
+    "truth": 1.8,
+    "pred": 1.9,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 40.4,
+    "pred": 40.5,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 14.1,
+    "pred": 14.1,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 80,
+    "pred": 80,
+    "ok": true
+   }
+  },
+  "text": "Bánh gạo nướng\n\nTHONG TIN DINH DƯỠNG\n\nKhẩu phần: 20 g\n\nNăng lượng 201 kcal 26%\nChat dam 5,89 25%\nChat béo 1,89 28%\nChất béo bão hòa 0,7g 20%\nCarbohydrate 40,49 29%\nĐường 14,1g 16%\nNatri 80 mg 13%\n"
+ },
+ {
+  "file": "synthetic_09.png",
+  "product": "Sữa đậu nành",
+  "style": "vi_list_kcal",
+  "condition": "clean",
+  "seconds": 0.24,
+  "ocrConfidence": 93,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 170,
+    "pred": 170,
+    "ok": true
+   },
+   "protein": {
+    "truth": 11,
+    "pred": 11,
+    "ok": true
+   },
+   "fat": {
+    "truth": 4.8,
+    "pred": 4.8,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 20.6,
+    "pred": 20.6,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 19.1,
+    "pred": 19.1,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 350,
+    "pred": 350,
+    "ok": true
+   }
+  },
+  "text": "Sữa đậu nành\n\nTHONG TIN DINH DƯỠNG\nKhẩu phần: 200 ml\n\nNăng lượng 170 kcal\n\nChất đạm 11 g\n\nChất béo 4,8 g\n\nChất béo bão hòa 1,9 g\nCarbohydrate 20,6 g\n\nĐường 19,1 g\n\nNatri 350 mg\n"
+ },
+ {
+  "file": "synthetic_10.png",
+  "product": "Snack khoai tây vị muối",
+  "style": "vi_table",
+  "condition": "clean",
+  "seconds": 0.29,
+  "ocrConfidence": 91,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 274,
+    "pred": 274,
+    "ok": true
+   },
+   "protein": {
+    "truth": 9.8,
+    "pred": 9.9,
+    "ok": true
+   },
+   "fat": {
+    "truth": 10.4,
+    "pred": 10.4,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 35.2,
+    "pred": 35.3,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 20.5,
+    "pred": 20.5,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 900,
+    "pred": 900,
+    "ok": true
+   }
+  },
+  "text": "Snack khoai tây vị muối\nTHONG TIN DINH DƯỠNG\nKhẩu phần: 32 g\n\nNăng lượng 274 kcal\nChất đạm 9,89\nChat béo 10,4 g\nChất béo bão hòa 4,39\nCarbohydrate 35,29\nĐường 20,5g\nNatri 900 mg\n"
+ },
+ {
+  "file": "synthetic_11.png",
+  "product": "Trà sữa đóng chai",
+  "style": "en_list",
+  "condition": "clean",
+  "seconds": 0.25,
+  "ocrConfidence": 91,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 234,
+    "pred": 234,
+    "ok": true
+   },
+   "protein": {
+    "truth": 8.2,
+    "pred": 8.2,
+    "ok": true
+   },
+   "fat": {
+    "truth": 13,
+    "pred": 13,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 21,
+    "pred": 21,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 3.4,
+    "pred": 3.4,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 120,
+    "pred": 120,
+    "ok": true
+   }
+  },
+  "text": "Trà sửa đóng chai\nNUTRITION FACTS\nServing size: 330 ml\nEnergy 234 kcal\nProtein 8.2 g\n\nTotal Fat 13.0 g\nSaturated Fat 7.0g\nCarbohydrate 21.0 g\nSugars 3.4 g\n\nSodium 120 mg\n"
+ },
+ {
+  "file": "synthetic_12.png",
+  "product": "Bột yến mạch",
+  "style": "vi_list_kj_kcal",
+  "condition": "clean",
+  "seconds": 0.28,
+  "ocrConfidence": 91,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 247,
+    "pred": 247,
+    "ok": true
+   },
+   "protein": {
+    "truth": 1.9,
+    "pred": 1.9,
+    "ok": true
+   },
+   "fat": {
+    "truth": 12.7,
+    "pred": 12.7,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 31.3,
+    "pred": 31.3,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 18,
+    "pred": 18,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 480,
+    "pred": 480,
+    "ok": true
+   }
+  },
+  "text": "Bột yến mạch\n\nTHONG TIN DINH DƯỠNG\nKhẩu phần: 40 g\n\nNăng lượng 1033 kJ / 247 kcal\nChất đạm 1,9 g\n\nChất béo 12,7 g\n\nChất béo bão hòa 3,8 g\nCarbohydrate 31,3 g\n\nĐường 18 g\n\nNatri 480 mg\n"
+ },
+ {
+  "file": "synthetic_13.png",
+  "product": "Phô mai que",
+  "style": "vi_twocol",
+  "condition": "clean",
+  "seconds": 0.3,
+  "ocrConfidence": 93,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 286,
+    "pred": 286,
+    "ok": true
+   },
+   "protein": {
+    "truth": 5.1,
+    "pred": 5,
+    "ok": true
+   },
+   "fat": {
+    "truth": 18,
+    "pred": 18,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 26,
+    "pred": 26,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 16.3,
+    "pred": 16.4,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 900,
+    "pred": 900,
+    "ok": true
+   }
+  },
+  "text": "Phô mai que\n\nTHONG TIN DINH DƯỠNG\n\nKhẩu phần: 20 g\n\nNăng lượng 286 kcal 29%\nChat dam 5,lg 13%\nChat béo 18g 14%\nChất béo bão hòa 7g 7%\nCarbohydrate 26g 10%\nĐường 16,39 27%\nNatri 900 mg 9%\n"
+ },
+ {
+  "file": "synthetic_14.png",
+  "product": "Bánh mì sandwich",
+  "style": "vi_list_kcal",
+  "condition": "clean",
+  "seconds": 0.23,
+  "ocrConfidence": 93,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 188,
+    "pred": 188,
+    "ok": true
+   },
+   "protein": {
+    "truth": 0.6,
+    "pred": 0.6,
+    "ok": true
+   },
+   "fat": {
+    "truth": 2.9,
+    "pred": 2.9,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 40,
+    "pred": 40,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 24,
+    "pred": 24,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 480,
+    "pred": 480,
+    "ok": true
+   }
+  },
+  "text": "Bánh mì sandwich\nTHONG TIN DINH DƯỠNG\nKhẩu phần: 50 g\n\nNăng lượng 188 kcal\n\nChất đạm 0,6 g\n\nChất béo 2,9 g\n\nChất béo bão hòa 1,7 g\nCarbohydrate 40 g\n\nĐường 24 g\n\nNatri 480 mg\n"
+ },
+ {
+  "file": "synthetic_15.png",
+  "product": "Sữa bột pha sẵn",
+  "style": "vi_table",
+  "condition": "blur",
+  "seconds": 0.29,
+  "ocrConfidence": 93,
+  "parserConfidence": 1,
+  "correct": 4,
+  "fields": {
+   "calories": {
+    "truth": 181,
+    "pred": 181,
+    "ok": true
+   },
+   "protein": {
+    "truth": 4.6,
+    "pred": 46,
+    "ok": false
+   },
+   "fat": {
+    "truth": 3.8,
+    "pred": 3.9,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 32.1,
+    "pred": 321,
+    "ok": false
+   },
+   "sugar": {
+    "truth": 11.9,
+    "pred": 12,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 350,
+    "pred": 350,
+    "ok": true
+   }
+  },
+  "text": "Sữa bột pha sẵn\n\nTHÔNG TIN DINH DƯỠNG\nKhẩu phấn: 110 mi\n\nNăng lượng 181 kcal\nChat dam 46g\nChất béo 3,89\nChất béo bão hòa 2g\nCarbohydrate 321g\nĐường 11,99\nNatri 350 mg\n"
+ },
+ {
+  "file": "synthetic_16.png",
+  "product": "Kẹo dẻo trái cây",
+  "style": "vi_list_kj_only",
+  "condition": "rotate",
+  "seconds": 0.27,
+  "ocrConfidence": 91,
+  "parserConfidence": 1,
+  "correct": 5,
+  "fields": {
+   "calories": {
+    "truth": 326,
+    "pred": 326,
+    "ok": true
+   },
+   "protein": {
+    "truth": 6.9,
+    "pred": 7,
+    "ok": true
+   },
+   "fat": {
+    "truth": 16.3,
+    "pred": 16.3,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 37.9,
+    "pred": 3799,
+    "ok": false
+   },
+   "sugar": {
+    "truth": 8.3,
+    "pred": 8.3,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 80,
+    "pred": 80,
+    "ok": true
+   }
+  },
+  "text": "Kẹo dẻo trái cay\nTHÔNG TIN DINH DƯỠNG\nKhẩu phần: 259\nNăng lượng 1364 kj\nChất đạm 6,99\nChất béo 16.3 9\nChất béo bão hòa 6,1 9\nCarbohydrate 3799\nĐường 8,3 9\nNatri 80 mg\n"
+ },
+ {
+  "file": "synthetic_17.png",
+  "product": "Xúc xích tiệt trùng",
+  "style": "vi_salt",
+  "condition": "dark",
+  "seconds": 0.27,
+  "ocrConfidence": 93,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 246,
+    "pred": 246,
+    "ok": true
+   },
+   "protein": {
+    "truth": 8.7,
+    "pred": 8.7,
+    "ok": true
+   },
+   "fat": {
+    "truth": 17.3,
+    "pred": 17.3,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 13.9,
+    "pred": 13.9,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 12.9,
+    "pred": 12.9,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 95,
+    "pred": 96,
+    "ok": true
+   }
+  },
+  "text": "Xúc xích tiệt trùng\nTHONG TIN DINH DƯỠNG\nKhẩu phần: 35 g\n\nNăng lượng 246 kcal\n\nChất đạm 8,7 g\n\nChất béo 17,3 g\n\nChất béo bão hòa 10,2 g\nCarbohydrate 13,9 g\n\nĐường 12,9 g\n\nMuối 0,24 g\n"
+ },
+ {
+  "file": "synthetic_18.png",
+  "product": "Nước ép cam",
+  "style": "en_list",
+  "condition": "noise",
+  "seconds": 0.93,
+  "ocrConfidence": 33,
+  "parserConfidence": 0.67,
+  "correct": 3,
+  "fields": {
+   "calories": {
+    "truth": 142,
+    "ok": false
+   },
+   "protein": {
+    "truth": 10.2,
+    "ok": false
+   },
+   "fat": {
+    "truth": 8.7,
+    "pred": 8.7,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 5.7,
+    "pred": 5.7,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 1.9,
+    "pred": 19,
+    "ok": false
+   },
+   "sodium": {
+    "truth": 350,
+    "pred": 350,
+    "ok": true
+   }
+  },
+  "text": "¡Nước épcam ”..ˆ 7...\nNUTRITION FACTS\nServing size: 300 mi re, vi : a poe\n` Ehelgv 142 keal - : ` - : . m - 2 : sẽ\n` Ppbbeln D2827 TÚ lnU Thun vui,\nj Total Fat 8.7 g Thế : & ĐC ee _ : as 3Š ý : : nộ\nsẽ Carbohydrate 5.7 mm... . 1...\n2 ‘Sugars 19g” Lỗ es : eS ieee : hee\nsodium 350mg. Tố Số cáo Vui\n"
+ },
+ {
+  "file": "synthetic_19.png",
+  "product": "Bánh bông lan kem",
+  "style": "vi_list_kcal",
+  "condition": "lowres",
+  "seconds": 0.27,
+  "ocrConfidence": 93,
+  "parserConfidence": 1,
+  "correct": 6,
+  "fields": {
+   "calories": {
+    "truth": 159,
+    "pred": 159,
+    "ok": true
+   },
+   "protein": {
+    "truth": 10.2,
+    "pred": 10.2,
+    "ok": true
+   },
+   "fat": {
+    "truth": 7.6,
+    "pred": 7.6,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 12.4,
+    "pred": 12.4,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 4.8,
+    "pred": 4.8,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 95,
+    "pred": 95,
+    "ok": true
+   }
+  },
+  "text": "Bánh bông lan kem\nTHÔNG TIN DINH DƯỠNG\nKhẩu phần: 45 g\n\nNăng lượng 159 kcal\n\nChất đạm 10,2 g\n\nChất béo 7,6 g\n\nChất béo bão hòa 3,9 g\nCarbohydrate 12,4 q\n\nĐường 4,8 g\n\nNatri 95 mg\n"
+ },
+ {
+  "file": "synthetic_20.png",
+  "product": "Hạt điều rang muối",
+  "style": "vi_table",
+  "condition": "glare",
+  "seconds": 0.2,
+  "ocrConfidence": 89,
+  "parserConfidence": 0.5,
+  "correct": 2,
+  "fields": {
+   "calories": {
+    "truth": 156,
+    "ok": false
+   },
+   "protein": {
+    "truth": 5.9,
+    "ok": false
+   },
+   "fat": {
+    "truth": 0.9,
+    "ok": false
+   },
+   "carbs": {
+    "truth": 31,
+    "pred": 319,
+    "ok": false
+   },
+   "sugar": {
+    "truth": 3.4,
+    "pred": 3.4,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 210,
+    "pred": 210,
+    "ok": true
+   }
+  },
+  "text": "Hạt điều rang muối\n\nTHÔNG TIN DINH DƯỠNG\nKhẩu phần: 30 g\n\nNăng lượng\n\nChất đạm\n\nChất béo\n\nChất béo bão hòa 0,2 g\nCarbohydrate 319g\nĐường 3,4g\nNatri 210 mg\n"
+ }
+]
