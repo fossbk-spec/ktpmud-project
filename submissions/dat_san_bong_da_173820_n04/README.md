@@ -10,7 +10,7 @@
   - **Live Demo (Full-Stack PostgreSQL — Vercel + Neon):** https://soccer-booker-live.vercel.app/#/ (API Health: https://soccer-booker-api.vercel.app/api/v1/health)
   - **Kho mã nguồn phát triển (GitHub):** https://github.com/vincentlalo-long/IT3180-CTTN-K69-GROUP04-2025.2
   - **Khảo sát người dùng (Google Form):** https://docs.google.com/forms/d/e/1FAIpQLSdLfcBChaw678zjKpSEjtpaHi8TDD0rldwikwtzFKQyCy4i1g/viewform
-  - **Video Demo hệ thống (5 phút 21 giây — Live DB Vercel + Neon):** `https://drive.google.com/drive/folders/1CNjH0hA3zIGN702AUMsHAH8pNq6qsxrR` *(cập nhật link file video trực tiếp sau khi upload lên Drive/YouTube)* — trình diễn đầy đủ: Trang chủ, Hồ sơ/Ví khách hàng, Tìm sân & Bản đồ GPS, Đặt sân giữ chỗ 4h chống trùng real-time giữa 2 tài khoản, Chủ sân duyệt cọc & chốt hóa đơn kèm dịch vụ phát sinh, Lịch sân, CRUD Khu sân/Sân con/Dịch vụ và Ghép kèo giao hữu.
+  - **Video Demo hệ thống (5 phút 21 giây — Live DB Vercel + Neon):** https://drive.google.com/file/d/1cNYZyGkVRn_hOhrl9Gna-9XZ6mELhscF/view?usp=drive_link — trình diễn đầy đủ: Trang chủ, Hồ sơ/Ví khách hàng, Tìm sân & Bản đồ GPS, Đặt sân giữ chỗ 4h chống trùng real-time giữa 2 tài khoản, Chủ sân duyệt cọc & chốt hóa đơn kèm dịch vụ phát sinh, Lịch sân, CRUD Khu sân/Sân con/Dịch vụ và Ghép kèo giao hữu.
   - **Slide thuyết trình & Báo cáo cuối kỳ (Google Drive):** https://drive.google.com/drive/folders/1CNjH0hA3zIGN702AUMsHAH8pNq6qsxrR
   - **Báo cáo cuối kỳ (bản nộp tĩnh ≤ 10 MB):** `report/Bao_cao_cuoi_ky_Nhom_04.docx` (`3.06 MB`)
   - **Slide thuyết trình (bản nộp tĩnh ≤ 10 MB):** `slides/Soccer_Booker_N04_LaTeX_HUST.pdf` (`4.98 MB`) và `slides/Soccer_Booker_N04_LaTeX_HUST.pptx` (`9.28 MB`)
@@ -25,7 +25,7 @@
 | Trạng thái | Nội dung |
 |---|---|
 | ✅ Đã làm | Nhánh 1 (Auth/Profile/Password/Ví, đồng bộ Chủ sân dùng Trang chủ/Đặt sân/Ghép kèo như Client + cổng Quản lý sân riêng), Nhánh 2 (Tìm sân Hà Nội hiển thị ảnh & mô tả từ DB, Bản đồ GPS, Đặt sân giữ chỗ 4h chống trùng real-time, Lịch đầy đủ 7 ngày T2–CN, Báo cọc CK kèm ghi chú, Đánh giá & Bình luận, Hủy/Đổi lịch), Nhánh 4 (Cổng Chủ sân: quản lý & lưu ảnh/mô tả khu sân vào PostgreSQL, sân/giá/dịch vụ, khóa ca bảo trì, duyệt đơn & xem ghi chú cọc, chốt hóa đơn kèm dịch vụ đặt trước & phát sinh, trang Đánh giá & Phản hồi `/#/admin/feedback`, lịch tuần, thống kê tách riêng doanh thu sân/dịch vụ/từng dịch vụ & doanh thu theo tháng, chống IDOR `ownerUserId`), Module Ghép kèo (`/#/match`), Triển khai Live DB (`Vercel + Neon PostgreSQL V1–V10`), Quay **Video demo 5m21s**, Kiểm thử (`208/208` FE + `7/7` BE), Báo cáo Kiểm thử v1, Báo cáo Bảo mật–Hiệu năng–AI, Báo cáo cuối kỳ & Slide thuyết trình |
-| 🚧 Đang làm | Gắn link trực tiếp Video demo 5m21s sau khi upload lên Drive/YouTube và hoàn tất Review chéo nhóm bạn |
+| 🚧 Đang làm | Hoàn tất Phiếu trả lời đánh giá cuối kỳ 10 câu (PDF nộp Teams) và Review chéo 1 nhóm bạn trên `fossbk-spec/ktpmud-project` |
 | ⬜ Chưa làm | Review chéo nhóm bạn trên `fossbk-spec/ktpmud-project` và đóng băng code gắn tag `v1.0` (Tuần 15–16) |
 | 🚫 Ngoài phạm vi | Thanh toán tự động qua cổng ngân hàng/VNPay thật (dùng mô phỏng đối soát cọc chuyển khoản thủ công) và module Giải đấu/BXH |
 
@@ -44,9 +44,10 @@ flowchart LR
   - **Chế độ Live DB (`VITE_USE_MOCK_DB=false` trên Vercel + Neon):** `src/demo_backend/` kết nối trực tiếp PostgreSQL 16 trên Neon (region Singapore) với đầy đủ schema `V1`–`V10` (bao gồm `match_posts`, `owner_bk`, dịch vụ sân, `booking_services`, ảnh & mô tả khu sân `pitch_complexes.description`/`image_url`), JWT thực thụ và đồng bộ dữ liệu đa thiết bị theo thời gian thực.
   - **Chế độ Static SPA (`VITE_USE_MOCK_DB=true` trên GitHub Pages):** `src/frontend/src/shared/api/localMockAdapter.ts` nạp sẵn dữ liệu synthetic (10 cụm sân Hà Nội, 15 sân con, 6 ca chuẩn, tài khoản demo, đơn mẫu) vào `localStorage` để chạy 24/7 không cần backend.
 - **Cấu trúc thư mục bài nộp:**
+  - `AI_USAGE.md` & `CONTRIBUTIONS.md` — Khai báo sử dụng AI đầy đủ 8 mục và bảng phân công/bằng chứng đóng góp cá nhân
   - `src/frontend/` — mã nguồn React/Vite & bộ unit/integration tests (`25` file, `208` test cases)
   - `src/demo_backend/` — mã nguồn Express + `pg` Serverless API (`7` test tích hợp Vitest + Supertest) và bộ migration `sql/V1`–`V10`
-  - `report/` — Báo cáo cuối kỳ (`Bao_cao_cuoi_ky_Nhom_04.docx`), thiết kế kỹ thuật (`demo_technical_design.md`), kế hoạch & báo cáo kiểm thử (`test_plan.md`, `Test_Report_v1.md`), báo cáo bảo mật–hiệu năng–AI (`Security_Performance_AI_Report.md`) và hướng dẫn triển khai CSDL (`DATABASE_DEPLOY_GUIDE.md`)
+  - `report/` — Báo cáo cuối kỳ (`Bao_cao_cuoi_ky_Nhom_04.docx`), Đặc tả API (`openapi.yaml`), Ma trận truy vết (`RTM.md`), Quyết định kiến trúc (`ADR.md`), ERD & Data Dictionary (`ERD_Data_Dictionary.md`), Báo cáo khảo sát ẩn danh (`Survey_Report_Anonymized.md`), thiết kế kỹ thuật (`demo_technical_design.md`), kế hoạch & báo cáo kiểm thử (`test_plan.md`, `Test_Report_v1.md`), báo cáo bảo mật–hiệu năng–AI (`Security_Performance_AI_Report.md`) và hướng dẫn triển khai CSDL (`DATABASE_DEPLOY_GUIDE.md`)
   - `slides/` — Slide thuyết trình (`Soccer_Booker_N04_LaTeX_HUST.pdf`, `Soccer_Booker_N04_LaTeX_HUST.pptx`)
 
 ## 4. Cài đặt & cách sử dụng
