@@ -1,0 +1,23 @@
+QUẢN LÝ THIẾT BỊ – VẬT TƯ Y TẾ TOÀN HÙNG (macOS)
+=================================================
+
+1. Giải nén ZIP. Mở Terminal trên Mac.
+2. Nhập `cd ` (có dấu cách), kéo THƯ MỤC đã giải nén vào Terminal, nhấn Enter.
+3. Gõ:
+
+   bash BAT-DAU-MAC.command
+
+Script sẽ tự kiểm tra và cài các công cụ còn thiếu qua Homebrew,
+tạo cơ sở dữ liệu PostgreSQL riêng, hỏi tài khoản Giám đốc lần đầu,
+build React/Spring Boot, khởi động website và mở trình duyệt.
+
+Địa chỉ: http://localhost:8080
+Lần sau: bash CHAY-MAC.command
+Dừng:    nhấn Ctrl+C trong Terminal đang chạy.
+
+Nếu cần build lại: bash CAI-DAT-MAC.command
+Nếu muốn sao lưu: bash SAO-LUU-MAC.command
+Nếu cần xem công cụ/trạng thái: bash KIEM-TRA-MAC.command
+
+Giữ an toàn file `.env.local`, thư mục `data/`, database và bản sao lưu.
+Chưa dùng dữ liệu phòng khám thật khi chưa kiểm thử xong CHECKLIST.md.
