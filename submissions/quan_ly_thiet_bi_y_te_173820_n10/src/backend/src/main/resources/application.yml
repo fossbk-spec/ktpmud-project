@@ -1,0 +1,40 @@
+server:
+  port: ${PORT:8080}
+  address: ${HOST:127.0.0.1}
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        http-only: true
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5432/toanhung_medical_local}
+    username: ${DB_USER:toanhung_local_app}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+app:
+  jwt-secret: ${JWT_SECRET:}
+  identity-key: ${IDENTITY_KEY:}
+  upload-dir: ${UPLOAD_DIR:./secure-uploads}
+  bootstrap:
+    code: ${BOOTSTRAP_DIRECTOR_CODE:}
+    name: ${BOOTSTRAP_DIRECTOR_NAME:}
+    password: ${BOOTSTRAP_DIRECTOR_PASSWORD:}
