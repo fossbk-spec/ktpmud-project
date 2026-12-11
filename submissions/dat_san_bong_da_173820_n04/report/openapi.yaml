@@ -1,0 +1,572 @@
+openapi: 3.0.3
+info:
+  title: Soccer Booker REST API (ET3260 — Nhóm 173820_n04)
+  version: 1.0.0
+  description: >
+    Đặc tả OpenAPI 3.0.3 cho hệ thống Soccer Booker (CS-18 / dat_san_bong_da)
+    triển khai trên Express.js Serverless (Vercel) + Neon PostgreSQL 16 (V1–V10).
+    Bao gồm các nhóm API trọng tâm: Xác thực, Tra cứu & Đặt sân giữ chỗ 4h,
+    Báo cọc kèm ghi chú, Quản lý cụm sân/dịch vụ/khóa ca, Chốt hóa đơn,
+    Phản hồi Chủ sân, Thống kê tách doanh thu và Ghép kèo giao hữu.
+
+servers:
+  - url: https://soccer-booker-api.vercel.app/api/v1
+    description: Live Production Demo (Vercel + Neon PostgreSQL)
+  - url: http://localhost:4000/api/v1
+    description: Local Development Server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        code:
+          type: string
+          example: SLOT_ALREADY_BOOKED
+        message:
+          type: string
+          example: Khung giờ này đã được đặt hoặc đang giữ chỗ.
+
+    ServiceOrderInput:
+      type: object
+      required: [serviceId, quantity]
+      properties:
+        serviceId:
+          type: integer
+          example: 1
+        quantity:
+          type: integer
+          minimum: 1
+          example: 2
+
+    BookingAddOn:
+      type: object
+      properties:
+        serviceId:
+          type: integer
+          example: 1
+        serviceName:
+          type: string
+          example: Thuê bóng
+        unit:
+          type: string
+          example: Lượt
+        price:
+          type: number
+          example: 100000
+        quantity:
+          type: integer
+          example: 1
+        totalPrice:
+          type: number
+          example: 100000
+
+    CreateBookingRequest:
+      type: object
+      required: [pitchId, bookingDate, timeSlotId]
+      properties:
+        pitchId:
+          type: integer
+          example: 1
+        bookingDate:
+          type: string
+          format: date
+          example: "2026-12-12"
+        timeSlotId:
+          type: integer
+          minimum: 1
+          maximum: 6
+          example: 4
+        clientNote:
+          type: string
+          nullable: true
+          example: "Đội đến trước 15 phút"
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceOrderInput"
+
+    BookingResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 42
+        bookingCode:
+          type: string
+          example: SB-20261212-AB12
+        pitchId:
+          type: integer
+          example: 1
+        pitchName:
+          type: string
+          example: Sân 1
+        venueName:
+          type: string
+          example: Cụm Sân Bóng Đá Bách Khoa
+        bookingDate:
+          type: string
+          format: date
+          example: "2026-12-12"
+        startTime:
+          type: string
+          example: "17:30"
+        endTime:
+          type: string
+          example: "19:00"
+        pitchPrice:
+          type: number
+          example: 700000
+        serviceTotal:
+          type: number
+          example: 100000
+        totalPrice:
+          type: number
+          example: 800000
+        depositAmount:
+          type: number
+          example: 200000
+        status:
+          type: string
+          enum: [PENDING, WAITING_FOR_DEPOSIT, CONFIRMED, COMPLETED, CANCELLED, REJECTED, EXPIRED, NO_SHOW]
+          example: WAITING_FOR_DEPOSIT
+        expiresAt:
+          type: string
+          format: date-time
+        addOns:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingAddOn"
+
+    DepositReportRequest:
+      type: object
+      required: [reportedAmount]
+      properties:
+        reportedAmount:
+          type: number
+          minimum: 0
+          example: 200000
+        clientMessage:
+          type: string
+          example: "Đã chuyển khoản Vietcombank 200k - ND: SB-20261212-AB12"
+        note:
+          type: string
+          example: "Mã GD VCB 998877"
+
+    SettleBookingRequest:
+      type: object
+      properties:
+        paymentMethod:
+          type: string
+          enum: [CASH, TRANSFER, WALLET]
+          default: CASH
+        adminNote:
+          type: string
+          nullable: true
+          example: "Thu tiền mặt tại sân"
+        services:
+          type: array
+          description: Dịch vụ phát sinh thêm khi kết thúc trận
+          items:
+            $ref: "#/components/schemas/ServiceOrderInput"
+
+    DashboardStatsResponse:
+      type: object
+      properties:
+        totalRevenue:
+          type: number
+          example: 2450000
+        pitchRevenue:
+          type: number
+          example: 2100000
+        serviceRevenue:
+          type: number
+          example: 350000
+        totalBookings:
+          type: integer
+          example: 6
+        canceledBookings:
+          type: integer
+          example: 0
+        uniqueCustomers:
+          type: integer
+          example: 3
+        occupancyRate:
+          type: integer
+          example: 25
+        actualUsedHours:
+          type: number
+          example: 9
+        serviceBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              serviceId:
+                type: integer
+                nullable: true
+              serviceName:
+                type: string
+              unit:
+                type: string
+              quantitySold:
+                type: integer
+              revenue:
+                type: number
+        monthlyRevenue:
+          type: array
+          items:
+            type: object
+            properties:
+              month:
+                type: string
+                example: "2026-12"
+              label:
+                type: string
+                example: "T12/2026"
+              pitchRevenue:
+                type: number
+              serviceRevenue:
+                type: number
+              totalRevenue:
+                type: number
+              bookingCount:
+                type: integer
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Kiểm tra tình trạng API & kết nối PostgreSQL
+      responses:
+        "200":
+          description: Hệ thống hoạt động bình thường
+          content:
+            application/json:
+              example:
+                status: UP
+                database: PostgreSQL
+                scope: "Branches 1, 2, 4"
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Đăng nhập tài khoản (CLIENT / PITCH_OWNER) và cấp JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  example: owner_bk@soccerbooker.vn
+                password:
+                  type: string
+                  example: Demo@123
+      responses:
+        "200":
+          description: Đăng nhập thành công, trả về JWT và thông tin người dùng
+        "401":
+          description: Sai thông tin đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Tài khoản chưa kích hoạt, đã đóng hoặc không đủ quyền vai trò
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /player/venues:
+    get:
+      tags: [Player Venues]
+      summary: Danh sách cụm sân Hà Nội kèm giá thấp nhất, đánh giá, ảnh và mô tả
+      responses:
+        "200":
+          description: Danh sách cụm sân phân trang
+
+  /player/venues/{venueId}/availability:
+    get:
+      tags: [Player Venues]
+      summary: Lấy lưới 6 khung giờ trống, giá theo ngày và thông tin mô tả/ảnh cụm sân (1 RTT)
+      parameters:
+        - name: venueId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+            example: "2026-12-12"
+      responses:
+        "200":
+          description: Thông tin cụm sân và ma trận khung giờ
+        "404":
+          description: Không tìm thấy cụm sân
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /player/bookings:
+    post:
+      tags: [Player Bookings]
+      summary: Đặt sân giữ chỗ 4 giờ (chống trùng lịch bằng Partial Unique Index) và lưu dịch vụ đặt trước
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingRequest"
+      responses:
+        "201":
+          description: Tạo đơn giữ chỗ 4 giờ thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingResponse"
+        "400":
+          description: Dữ liệu đầu vào hoặc dịch vụ không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Chưa đăng nhập
+        "409":
+          description: Khung giờ đã có người đặt/giữ chỗ hoặc đang khóa bảo trì
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bookings/{bookingId}/deposit-reports:
+    post:
+      tags: [Player Bookings]
+      summary: Khách hàng gửi xác nhận đã chuyển khoản cọc kèm ghi chú đối soát
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepositReportRequest"
+      responses:
+        "201":
+          description: Ghi nhận báo cáo cọc thành công
+        "400":
+          description: Trạng thái đơn hiện tại không thể gửi báo cọc (`INVALID_STATUS`)
+        "403":
+          description: Không phải chủ sở hữu đơn đặt sân (Anti-IDOR)
+
+  /admin/bookings/{bookingId}/settle:
+    post:
+      tags: [Owner Operations]
+      summary: Chủ sân chốt hóa đơn hoàn tất, cộng dịch vụ phát sinh và ghi sổ thu chi
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettleBookingRequest"
+      responses:
+        "200":
+          description: Chốt hóa đơn thành công, chuyển đơn sang COMPLETED
+        "403":
+          description: Không có quyền thao tác đơn thuộc cụm sân của chủ sân khác
+        "409":
+          description: Không thể chốt đơn đã hủy/hết hạn
+
+  /admin/pitches/{pitchId}/block-slot:
+    post:
+      tags: [Owner Operations]
+      summary: Khóa một khung giờ bảo trì trên sân con
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pitchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [blockDate, timeSlotId]
+              properties:
+                blockDate:
+                  type: string
+                  format: date
+                  example: "2026-12-12"
+                timeSlotId:
+                  type: integer
+                  example: 3
+                reason:
+                  type: string
+                  example: "Bảo trì hệ thống đèn chiếu sáng"
+      responses:
+        "201":
+          description: Đã khóa ca bảo trì
+        "403":
+          description: Không có quyền trên sân này
+        "409":
+          description: Không thể khóa vì ca đã có đơn đặt sân
+    delete:
+      tags: [Owner Operations]
+      summary: Mở khóa khung giờ đang bảo trì
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pitchId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: blockDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: timeSlotId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Đã mở khóa ca bảo trì
+        "403":
+          description: Không có quyền mở khóa ca trên sân của chủ sân khác
+        "404":
+          description: Không tìm thấy sân bóng hoặc ca đang khóa bảo trì
+
+  /admin/venues/{venueId}:
+    put:
+      tags: [Owner Operations]
+      summary: Cập nhật thông tin khu sân (tên, địa chỉ, quận, mô tả và ảnh đại diện) vào PostgreSQL
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: venueId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                address:
+                  type: string
+                district:
+                  type: string
+                description:
+                  type: string
+                imageUrl:
+                  type: string
+                  description: URL ảnh hoặc chuỗi JPEG base64 đã nén
+      responses:
+        "200":
+          description: Cập nhật khu sân thành công
+        "403":
+          description: Tài khoản không có vai trò PITCH_OWNER
+        "404":
+          description: Không tìm thấy cụm sân thuộc quyền quản lý của bạn (VENUE_NOT_FOUND)
+
+  /admin/feedback:
+    get:
+      tags: [Owner Operations]
+      summary: Lấy danh sách đánh giá sau trận và bình luận hỏi đáp thuộc các cụm sân của Chủ sân
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: venueId
+          in: query
+          required: false
+          schema:
+            type: string
+            example: "ALL"
+      responses:
+        "200":
+          description: Tổng hợp điểm đánh giá, danh sách reviews và comments
+
+  /admin/dashboard/stats:
+    get:
+      tags: [Owner Analytics]
+      summary: Thống kê tách riêng doanh thu tiền sân, doanh thu dịch vụ, theo từng dịch vụ và theo tháng
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: facilityId
+          in: query
+          required: false
+          schema:
+            type: string
+            example: "ALL"
+      responses:
+        "200":
+          description: Dữ liệu thống kê doanh thu và hiệu suất sân
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStatsResponse"
+
+  /match-posts:
+    get:
+      tags: [Matchmaking]
+      summary: Danh sách tin ghép kèo giao hữu Hà Nội
+      responses:
+        "200":
+          description: Danh sách bài đăng ghép kèo
+    post:
+      tags: [Matchmaking]
+      summary: Đăng bài tìm đối thủ giao hữu
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Tạo bài ghép kèo thành công

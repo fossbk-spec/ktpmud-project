@@ -1,0 +1,107 @@
+# Soccer Booker — dat_san_bong_da_173820_n04
+
+> Hệ thống đặt sân bóng đá trực tuyến & ghép kèo giao hữu cho khu vực Hà Nội — giải quyết trùng lịch giờ vàng, minh bạch khung giờ trống và chuẩn hóa quy trình đặt cọc cho Khách đặt sân (`CLIENT`) và Chủ sân (`PITCH_OWNER`).
+
+## 1. Giới thiệu sản phẩm
+- **Bài toán / người dùng đích:** Thay thế quy trình đặt sân thủ công qua điện thoại/tin nhắn vốn dễ trùng lịch giờ vàng và thất lạc xác nhận đặt cọc. Phục vụ 2 nhóm người dùng chính: **Khách đặt sân (`CLIENT`)** và **Chủ sân (`PITCH_OWNER`)**.
+- **Case study:** `CS-18` (`dat_san_bong_da`) — Học phần `ET3260 (KTPMUD)`, Lớp `173820`, Nhóm `N04`.
+- **Liên kết sản phẩm & minh chứng:**
+  - **Live Demo (Static SPA — GitHub Pages):** https://votandat-k69hust.github.io/KTPMUD-demo/#/
+  - **Live Demo (Full-Stack PostgreSQL — Vercel + Neon):** https://soccer-booker-live.vercel.app/#/ (API Health: https://soccer-booker-api.vercel.app/api/v1/health)
+  - **Kho mã nguồn phát triển (GitHub):** https://github.com/vincentlalo-long/IT3180-CTTN-K69-GROUP04-2025.2
+  - **Khảo sát người dùng (Google Form):** https://docs.google.com/forms/d/e/1FAIpQLSdLfcBChaw678zjKpSEjtpaHi8TDD0rldwikwtzFKQyCy4i1g/viewform
+  - **Video Demo hệ thống (5 phút 21 giây — Live DB Vercel + Neon):** https://drive.google.com/file/d/1cNYZyGkVRn_hOhrl9Gna-9XZ6mELhscF/view?usp=drive_link — trình diễn đầy đủ: Trang chủ, Hồ sơ/Ví khách hàng, Tìm sân & Bản đồ GPS, Đặt sân giữ chỗ 4h chống trùng real-time giữa 2 tài khoản, Chủ sân duyệt cọc & chốt hóa đơn kèm dịch vụ phát sinh, Lịch sân, CRUD Khu sân/Sân con/Dịch vụ và Ghép kèo giao hữu.
+  - **Slide thuyết trình & Báo cáo cuối kỳ (Google Drive):** https://drive.google.com/drive/folders/1CNjH0hA3zIGN702AUMsHAH8pNq6qsxrR
+  - **Báo cáo cuối kỳ (bản nộp tĩnh ≤ 10 MB):** `report/Bao_cao_cuoi_ky_Nhom_04.docx` (`3.06 MB`)
+  - **Slide thuyết trình (bản nộp tĩnh ≤ 10 MB):** `slides/Soccer_Booker_N04_LaTeX_HUST.pdf` (`4.98 MB`) và `slides/Soccer_Booker_N04_LaTeX_HUST.pptx` (`9.28 MB`)
+- **Tính năng chính của MVP (5 tính năng cốt lõi):**
+  1. Xác thực & phân quyền (`CLIENT` / `PITCH_OWNER`): đăng ký, đăng nhập (có nút điền nhanh tài khoản Demo), quản lý hồ sơ, đổi mật khẩu và cách ly phiên làm việc theo tab.
+  2. Tra cứu 10 cụm sân Hà Nội (15 sân con 5v5 / 7v7 / 11v11) theo từ khóa không dấu, quận/huyện và bản đồ GPS OpenStreetMap (Leaflet).
+  3. Đặt sân theo 6 khung giờ chuẩn (`06:00–22:00`), chặn trùng lịch (anti double-booking), giữ chỗ 4 giờ có đồng hồ đếm ngược và báo chuyển khoản cọc.
+  4. Cổng Chủ sân (`/#/admin`): quản lý cụm sân/sân con, cấu hình giá ngày thường/cuối tuần, xác nhận đơn cọc, chốt hóa đơn hoàn tất, xem lịch tuần, thống kê doanh thu & Audit Log (đã tách quyền `ownerUserId` chống IDOR).
+  5. Bảng tin **Ghép kèo giao hữu (`/#/match`)**, đánh giá sau trận và bình luận hỏi đáp công khai trên từng sân.
+
+## 2. Phạm vi MVP
+| Trạng thái | Nội dung |
+|---|---|
+| ✅ Đã làm | Nhánh 1 (Auth/Profile/Password/Ví, đồng bộ Chủ sân dùng Trang chủ/Đặt sân/Ghép kèo như Client + cổng Quản lý sân riêng), Nhánh 2 (Tìm sân Hà Nội hiển thị ảnh & mô tả từ DB, Bản đồ GPS, Đặt sân giữ chỗ 4h chống trùng real-time, Lịch đầy đủ 7 ngày T2–CN, tự động khóa khung giờ đã qua theo giờ VN `UTC+7`, Báo cọc CK kèm ghi chú, Đánh giá & Bình luận, Hủy/Đổi lịch), Nhánh 4 (Cổng Chủ sân: quản lý & lưu ảnh/mô tả khu sân vào PostgreSQL, sân/giá/dịch vụ, khóa ca bảo trì, duyệt đơn & xem ghi chú cọc, chốt hóa đơn kèm dịch vụ đặt trước & phát sinh, trang Đánh giá & Phản hồi `/#/admin/feedback`, lịch tuần, thống kê tách riêng doanh thu sân/dịch vụ/từng dịch vụ & doanh thu theo tháng, chống IDOR `ownerUserId`, vá OWASP A05 `400 INVALID_ID`), Module Ghép kèo (`/#/match`, ẩn SĐT với khách chưa đăng nhập), Triển khai Live DB (`Vercel sin1 + Neon PostgreSQL V1–V10`), Quay **Video demo 5m21s**, Kiểm thử (`212/212` FE + `9/9` BE), Báo cáo Kiểm thử v1, Báo cáo Bảo mật–Hiệu năng–AI, Báo cáo cuối kỳ & Slide thuyết trình |
+| 🚧 Đang làm | Hoàn tất Phiếu trả lời đánh giá cuối kỳ 10 câu (PDF nộp Teams) và Review chéo 1 nhóm bạn trên `fossbk-spec/ktpmud-project` |
+| ⬜ Chưa làm | Review chéo nhóm bạn trên `fossbk-spec/ktpmud-project` và đóng băng code gắn tag `v1.0` (Tuần 15–16) |
+| 🚫 Ngoài phạm vi | Thanh toán tự động qua cổng ngân hàng/VNPay thật (dùng mô phỏng đối soát cọc chuyển khoản thủ công) và module Giải đấu/BXH |
+
+## 3. Kiến trúc & công nghệ
+```mermaid
+flowchart LR
+  User["Người dùng (CLIENT / PITCH_OWNER)"] -->|"HTTPS (Vercel Live DB)"| SPA["React 19 + Vite 8 SPA (HashRouter)"]
+  User -->|"HTTPS (GitHub Pages Static)"| SPA
+  SPA -->|"VITE_USE_MOCK_DB=false"| API["Express.js Serverless API (Vercel)"]
+  API -->|"pg Pool (SSL)"| PG[("Neon PostgreSQL 16 (V1..V10 SQL)")]
+  SPA -->|"VITE_USE_MOCK_DB=true"| Adapter["localMockAdapter -> localStorage"]
+```
+
+- **Ngôn ngữ / Framework & phiên bản:** React 19, TypeScript 5, Vite 8 (`base: "./"`, `React.lazy` code-splitting), Tailwind CSS v4, Leaflet OpenStreetMap, TanStack React Query, Zod, Vitest 4; Backend Node.js 20 + Express 4 + `pg` (PostgreSQL).
+- **Hai chế độ dữ liệu song song:**
+  - **Chế độ Live DB (`VITE_USE_MOCK_DB=false` trên Vercel + Neon):** `src/demo_backend/` kết nối trực tiếp PostgreSQL 16 trên Neon (region Singapore) với đầy đủ schema `V1`–`V10` (bao gồm `match_posts`, `owner_bk`, dịch vụ sân, `booking_services`, ảnh & mô tả khu sân `pitch_complexes.description`/`image_url`), JWT thực thụ và đồng bộ dữ liệu đa thiết bị theo thời gian thực.
+  - **Chế độ Static SPA (`VITE_USE_MOCK_DB=true` trên GitHub Pages):** `src/frontend/src/shared/api/localMockAdapter.ts` nạp sẵn dữ liệu synthetic (10 cụm sân Hà Nội, 15 sân con, 6 ca chuẩn, tài khoản demo, đơn mẫu) vào `localStorage` để chạy 24/7 không cần backend.
+- **Cấu trúc thư mục bài nộp:**
+  - `AI_USAGE.md` & `CONTRIBUTIONS.md` — Khai báo sử dụng AI đầy đủ 8 mục và bảng phân công/bằng chứng đóng góp cá nhân
+  - `src/frontend/` — mã nguồn React/Vite & bộ unit/integration tests (`26` file, `212` test cases)
+  - `src/demo_backend/` — mã nguồn Express + `pg` Serverless API (`9` test tích hợp Vitest + Supertest) và bộ migration `sql/V1`–`V10`
+  - `report/` — Báo cáo cuối kỳ (`Bao_cao_cuoi_ky_Nhom_04.docx`), Đặc tả API (`openapi.yaml`), Ma trận truy vết (`RTM.md`), Quyết định kiến trúc (`ADR.md`), ERD & Data Dictionary (`ERD_Data_Dictionary.md`), Báo cáo khảo sát ẩn danh (`Survey_Report_Anonymized.md`), thiết kế kỹ thuật (`demo_technical_design.md`), kế hoạch & báo cáo kiểm thử (`test_plan.md`, `Test_Report_v1.md`), báo cáo bảo mật–hiệu năng–AI (`Security_Performance_AI_Report.md`) và hướng dẫn triển khai CSDL (`DATABASE_DEPLOY_GUIDE.md`)
+  - `slides/` — Slide thuyết trình (`Soccer_Booker_N04_LaTeX_HUST.pdf`, `Soccer_Booker_N04_LaTeX_HUST.pptx`)
+
+## 4. Cài đặt & cách sử dụng
+**Yêu cầu môi trường:** Node.js `>= 20` và `npm >= 10` (chạy chế độ Demo tĩnh không cần cài đặt Database hay Docker; thời gian cài đặt ≤ 5 phút).
+
+```bash
+# 1. Di chuyển vào thư mục mã nguồn frontend
+cd submissions/dat_san_bong_da_173820_n04/src/frontend
+
+# 2. Tạo file cấu hình cục bộ từ mẫu (đã bật sẵn VITE_USE_MOCK_DB=true)
+cp .env.example .env
+
+# 3. Cài đặt thư viện & chạy ứng dụng cục bộ
+npm install
+npm run dev             # Mở http://localhost:5173/#/
+
+# 4. Chạy bộ kiểm thử tự động & kiểm tra build production
+npm test
+npm run build
+```
+
+**Dữ liệu / tài khoản mẫu (100% synthetic — tất cả tài khoản Chủ sân đều sử dụng được giao diện Trang chủ, Đặt sân, Ghép kèo như Khách hàng và có thêm mục Quản lý sân `/#/admin`):**
+- **Chủ sân Bách Khoa (`PITCH_OWNER` — Cụm 1):** `owner_bk@soccerbooker.vn` / `Demo@123`
+- **Chủ sân 2 (`PITCH_OWNER` — Cụm 2–10):** `owner2@soccerbooker.vn` / `Demo@123`
+- **Khách hàng 1 (`CLIENT`):** `client@soccerbooker.vn` / `Demo@123`
+- **Khách hàng 2 (`CLIENT`):** `client2@soccerbooker.vn` / `Demo@123`
+
+**Kịch bản sử dụng (≥ 3 kịch bản):**
+1. **Kịch bản 1 — Tìm sân theo từ khóa & Bản đồ GPS:** Mở `/#/booking` → nhập từ khóa không dấu (`"bach khoa"`, `"my dinh"`) hoặc chuyển sang chế độ Bản đồ GPS → chọn marker sân → bấm *Đặt lịch* để xem 6 khung giờ còn trống.
+2. **Kịch bản 2 — Đặt sân giữ chỗ 4 giờ & Báo chuyển khoản cọc:** Tại `/#/login`, bấm *Điền Khách hàng* và đăng nhập → chọn 1 khung giờ trống → xác nhận đặt sân → hệ thống chuyển sang `/#/checkout` hiển thị đồng hồ đếm ngược 4 giờ và thông tin STK mẫu → bấm *Xác nhận đã chuyển khoản cọc* (trạng thái đơn chuyển sang chờ chủ sân duyệt).
+3. **Kịch bản 3 — Chủ sân duyệt cọc, chốt hóa đơn & xem doanh thu:** Đăng nhập bằng tài khoản *Chủ sân 1* (`/#/login`) → truy cập `/#/admin/orders` → bấm *Xác nhận đơn* cho đơn vừa cọc → bấm *Chốt hóa đơn* khi hoàn thành trận → kiểm tra doanh thu và Audit Log cập nhật tại `/#/admin`.
+4. **Kịch bản 4 — Ghép kèo giao hữu:** Truy cập `/#/match` → đăng bài tìm đối thủ theo khu vực/trình độ hoặc gửi yêu cầu nhận kèo vào một bài đăng đang mở.
+
+## 5. Hướng phát triển Tuần 11–15
+> Mốc nộp tính tới `23:59`; bảo vệ đồ án trong giai đoạn Tuần 12–16 (`25/11–21/12/2026`).
+
+| Tuần | Mục tiêu | Đầu việc chính | Phụ trách (MSSV) | Tiêu chí hoàn thành | Trạng thái |
+|:---:|---|---|---|---|:---:|
+| 11–12 (`25/11`) | Chốt MVP & CI | Triển khai Static SPA GitHub Pages (`HashRouter` + `localMockAdapter`), hoàn thiện `README.md` 6 mục & `submission.json` (`CS-18`) | `202414021`, `20233605`, `202414018` | Demo live hoạt động ổn định, `validate_submission.py` `[PASSED]` | ✅ |
+| 12–13 (`30/11`) | Kiểm thử & tích hợp | Audit toàn diện FE, bổ sung module Ghép kèo (`/#/match`), mở rộng kiểm thử tự động & viết `report/Test_Report_v1.md` | `202414018`, `202414021`, `20233605` | `npm test` (198/198) & `npm run build` pass; nộp `Test_Report_v1.md` | ✅ |
+| 13–14 (`07/12`) | Bảo mật, hiệu năng & AI | Tách quyền `ownerUserId` chống IDOR, sửa 13 lỗi UI/UX, quét Zero PII/secret, đo hiệu năng `dist/` & viết `report/Security_Performance_AI_Report.md` | `202414021`, `20233605`, `202414018` | `24/24` file (`202/202` tests) pass, 0 PII/secret, hoàn thiện báo cáo bảo mật & AI | ✅ |
+| 14–15 (`14/12`) | Review chéo, Live DB & video | Triển khai Live Full-Stack DB demo (`Vercel + Neon`), quay **video demo 5m21s**, review chéo 1 nhóm bạn trên `ktpmud-project`, đóng băng code | `20233605`, `202414018`, `202414021` | Có link Live DB demo, video demo 5m21s, comment peer review & code freeze | 🚧 |
+| 15–16 (`20/12`) | Nghiệm thu & bảo vệ | Hoàn thiện Báo cáo cuối kỳ (`Google Drive`, `N = 10` Client MVP), Slide (`slides/*.pdf`, `*.pptx` ≤ 10MB), gắn tag `v1.0` & bảo vệ | `202414021`, `20233605`, `202414018` | PR cuối xanh CI (`tag v1.0`) + demo trực tiếp khi bảo vệ | 🚧 |
+
+## 6. Nhóm & tuân thủ
+- **Mã nhóm:** `173820_n04` (Lớp `173820`, Nhóm `N04`)
+- **Bảng thành viên (chỉ sử dụng MSSV theo quy định repo công khai):**
+
+| MSSV | Vai trò | Phạm vi phụ trách chính |
+|:---:|---|---|
+| `202414021` | Nhóm trưởng / Kiến trúc sư | Kiến trúc hệ thống, `localMockAdapter`, thiết kế CSDL PostgreSQL & bảo mật RBAC/IDOR |
+| `20233605` | Kỹ sư Frontend | Giao diện React/Vite, Bản đồ GPS Leaflet, module Ghép kèo & tối ưu hiệu năng |
+| `202414018` | Phân tích nghiệp vụ & SQA | Đặc tả yêu cầu (SRS/Use Case), kiểm thử tự động/thủ công, khảo sát người dùng & báo cáo |
+
+- **Zero PII/PHI:** Xác nhận 100% tài khoản, số điện thoại, số tài khoản ngân hàng, đánh giá và đơn đặt sân trong hệ thống là **dữ liệu synthetic/mô phỏng**. Không commit file `.env`, khóa API hay dữ liệu cá nhân thật.
+- **Công cụ AI đã dùng & phạm vi:** Sử dụng trợ lý AI hỗ trợ tối ưu code-splitting, viết test case tự động, rà soát bảo mật/hiệu năng và định dạng tài liệu; toàn bộ mã nguồn, kết quả kiểm thử và số liệu báo cáo đều được các thành viên tự chạy xác minh.
+- **Dữ liệu lớn (>10MB):** Không có file vượt quá 10 MB trong thư mục bài nộp (báo cáo `.docx` `3.06 MB`, slide PDF `4.98 MB`, PPTX `9.28 MB`).
