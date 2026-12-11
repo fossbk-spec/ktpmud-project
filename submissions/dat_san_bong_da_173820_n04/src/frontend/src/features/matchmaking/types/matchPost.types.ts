@@ -25,7 +25,8 @@ export interface MatchPost {
   timeRange: string;
   skillLevel: MatchPostSkillLevel;
   costSplit: MatchPostCostSplit;
-  contactPhone: string;
+  contactPhone: string | null;
+  phoneHidden?: boolean;
   caption: string;
   status: MatchPostStatus;
   comments: MatchPostComment[];
@@ -51,7 +52,8 @@ export interface CreateMatchPostPayload {
   timeRange: string;
   skillLevel: MatchPostSkillLevel;
   costSplit: MatchPostCostSplit;
-  contactPhone: string;
+  contactPhone: string | null;
+  phoneHidden?: boolean;
   caption: string;
 }
 

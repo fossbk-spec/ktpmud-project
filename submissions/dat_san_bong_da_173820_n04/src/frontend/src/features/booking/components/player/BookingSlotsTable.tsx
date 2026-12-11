@@ -1,5 +1,6 @@
 import { memo, useMemo } from "react";
 import type { SlotStatusResponse, VenueAvailabilityResponse } from "@/features/venue/types/venue.types";
+import { isSlotInPast } from "@/shared/utils/vietnamTime";
 import type { SelectedSlot } from "../../hooks/useBookingFieldFlow";
 
 interface BookingSlotsTableProps {
@@ -114,6 +115,31 @@ export const BookingSlotsTable = memo(function BookingSlotsTable({
                         <span className="font-bold text-xs">Đã đặt</span>
                         <span className="text-[10px] opacity-70 mt-0.5">-</span>
                       </div>
+                    </td>
+                  );
+                }
+
+                const isPastSlot =
+                  slot.status === "PAST" ||
+                  (slot.status === "AVAILABLE" &&
+                    Boolean(venueAvailability.date) &&
+                    isSlotInPast(venueAvailability.date, slot.startTime));
+
+                if (isPastSlot) {
+                  return (
+                    <td
+                      key={`${range.startTime}-${range.endTime}`}
+                      className="p-3 text-center border-r border-b border-white/10 last:border-r-0"
+                    >
+                      <button
+                        type="button"
+                        disabled
+                        aria-label={`${pitchItem.pitchName} ${range.startTime} - ${range.endTime} Đã qua giờ`}
+                        className="flex h-14 w-full flex-col justify-center rounded-md bg-gray-500/20 border border-dashed border-gray-400/30 text-gray-300/70 text-left p-3 select-none cursor-not-allowed opacity-75"
+                      >
+                        <span className="font-bold text-xs">Đã qua giờ</span>
+                        <span className="text-[10px] opacity-70 mt-0.5">-</span>
+                      </button>
                     </td>
                   );
                 }

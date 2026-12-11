@@ -1,6 +1,6 @@
 import express from "express";
 import { z } from "zod";
-import { requireAuth } from "../middleware/auth.js";
+import { requireAuth, optionalAuth } from "../middleware/auth.js";
 import { AppError } from "../middleware/errorHandler.js";
 
 const createPostSchema = z.object({
@@ -26,7 +26,7 @@ const createCommentSchema = z.object({
   contactPhone: z.string().trim().max(30).optional(),
 });
 
-function formatPost(row, comments) {
+function formatPost(row, comments, isAuthenticated = true) {
   return {
     id: Number(row.post_id),
     authorUserId: Number(row.author_user_id),
@@ -43,7 +43,8 @@ function formatPost(row, comments) {
     timeRange: row.time_range,
     skillLevel: row.skill_level,
     costSplit: row.cost_split,
-    contactPhone: row.contact_phone,
+    contactPhone: isAuthenticated ? row.contact_phone : null,
+    phoneHidden: !isAuthenticated,
     caption: row.caption,
     status: row.status,
     comments,
@@ -52,12 +53,12 @@ function formatPost(row, comments) {
   };
 }
 
-function formatComment(row) {
+function formatComment(row, isAuthenticated = true) {
   return {
     id: Number(row.comment_id),
     authorUserId: Number(row.author_user_id),
     authorName: row.author_name,
-    ...(row.contact_phone ? { contactPhone: row.contact_phone } : {}),
+    ...(isAuthenticated && row.contact_phone ? { contactPhone: row.contact_phone } : {}),
     message: row.message,
     createdAt: new Date(row.created_at).toISOString(),
   };
@@ -67,7 +68,7 @@ export function createMatchPostsRouter(pool) {
   const router = express.Router();
 
   // GET /api/v1/match-posts
-  router.get("/match-posts", async (req, res, next) => {
+  router.get("/match-posts", optionalAuth, async (req, res, next) => {
     try {
       const { teamSize, skillLevel, costSplit, status, q } = req.query;
       const where = [];
@@ -115,15 +116,16 @@ export function createMatchPostsRouter(pool) {
         [postIds]
       );
 
+      const isAuthenticated = Boolean(req.user);
       const commentsByPost = new Map();
       for (const c of commentRows) {
         const pid = Number(c.post_id);
         if (!commentsByPost.has(pid)) commentsByPost.set(pid, []);
-        commentsByPost.get(pid).push(formatComment(c));
+        commentsByPost.get(pid).push(formatComment(c, isAuthenticated));
       }
 
       const result = postRows.map((p) =>
-        formatPost(p, commentsByPost.get(Number(p.post_id)) || [])
+        formatPost(p, commentsByPost.get(Number(p.post_id)) || [], isAuthenticated)
       );
       return res.json(result);
     } catch (err) {

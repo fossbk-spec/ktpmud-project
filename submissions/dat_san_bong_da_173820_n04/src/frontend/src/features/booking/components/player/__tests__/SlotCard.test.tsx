@@ -75,4 +75,17 @@ describe("SlotCard", () => {
     const btn = screen.getByRole("button");
     expect(btn.className).toContain("bg-amber-50");
   });
+
+  it("renders past slot as disabled gray button labeled 'Đã qua giờ' and ignores clicks", async () => {
+    const user = userEvent.setup();
+    const onToggle = vi.fn();
+    render(<SlotCard slot={defaultSlot} status="past" price={150000} onToggle={onToggle} />);
+
+    const btn = screen.getByRole("button");
+    expect(btn).toBeDisabled();
+    expect(btn.className).toContain("bg-gray-100");
+    expect(screen.getByText("Đã qua giờ")).toBeInTheDocument();
+    await user.click(btn);
+    expect(onToggle).not.toHaveBeenCalled();
+  });
 });

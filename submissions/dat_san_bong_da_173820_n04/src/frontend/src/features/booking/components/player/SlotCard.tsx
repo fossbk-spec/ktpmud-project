@@ -1,6 +1,6 @@
 import type { TimeSlotRange } from "@/features/venue/types/venue.types";
 
-export type SlotStatus = "available" | "booked" | "pending" | "selected";
+export type SlotStatus = "available" | "booked" | "pending" | "selected" | "past";
 
 interface SlotCardProps {
   slot: TimeSlotRange;
@@ -14,6 +14,7 @@ const statusStyles: Record<SlotStatus, string> = {
     "border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-300",
   booked: "border-gray-200 bg-gray-100 text-gray-400 opacity-80",
   pending: "border-amber-200 bg-amber-50 text-amber-500 opacity-80",
+  past: "border-gray-200 bg-gray-100 text-gray-400 opacity-75 cursor-not-allowed",
   selected:
     "border-indigo-300 bg-indigo-600 text-white shadow-md hover:bg-indigo-700",
 };
@@ -24,7 +25,7 @@ const formatPrice = (price?: number | null) => {
 };
 
 export function SlotCard({ slot, status, price, onToggle }: SlotCardProps) {
-  const isDisabled = status === "booked" || status === "pending";
+  const isDisabled = status === "booked" || status === "pending" || status === "past";
 
   return (
     <button
@@ -36,10 +37,16 @@ export function SlotCard({ slot, status, price, onToggle }: SlotCardProps) {
       <span className="whitespace-nowrap">
         {slot.startTime}-{slot.endTime}
       </span>
-      {price != null && (
+      {status === "past" ? (
         <span className="shrink-0 text-xs font-medium opacity-80">
-          {formatPrice(price)}
+          Đã qua giờ
         </span>
+      ) : (
+        price != null && (
+          <span className="shrink-0 text-xs font-medium opacity-80">
+            {formatPrice(price)}
+          </span>
+        )
       )}
     </button>
   );

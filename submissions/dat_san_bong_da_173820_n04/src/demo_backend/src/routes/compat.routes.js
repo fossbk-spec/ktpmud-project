@@ -3,6 +3,30 @@ import { withTransaction } from "../config/db.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { AppError } from "../middleware/errorHandler.js";
 
+function parsePositiveInt(val, message = "ID không hợp lệ") {
+  const n = Number(val);
+  if (!Number.isInteger(n) || n <= 0) {
+    throw new AppError(400, "INVALID_ID", message);
+  }
+  return n;
+}
+
+function getVietnamNow() {
+  const now = new Date();
+  const vn = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+  return {
+    dateStr: vn.toISOString().slice(0, 10),
+    timeHHMM: vn.toISOString().slice(11, 16),
+  };
+}
+
+function isPastSlotVN(bookingDate, startTimeHHMM) {
+  const { dateStr, timeHHMM } = getVietnamNow();
+  if (bookingDate < dateStr) return true;
+  if (bookingDate === dateStr && String(startTimeHHMM).slice(0, 5) <= timeHHMM) return true;
+  return false;
+}
+
 function mapPitchTypeForFrontend(dbType) {
   if (!dbType) return "SAN_7";
   const t = String(dbType).toUpperCase();
@@ -191,52 +215,65 @@ export function createCompatRouter(pool) {
         averageRating: Number(r.averageRating),
         reviewCount: Number(r.reviewCount),
       }));
-      res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=120");
+      res.set("Cache-Control", "public, max-age=15, stale-while-revalidate=60");
       return res.json({ content, totalPages: 1, totalElements: content.length });
     } catch (err) {
       return next(err);
     }
   });
 
-  // GET /api/v1/player/venues/:venueId/availability?date=YYYY-MM-DD (1 RTT)
+  // GET /api/v1/player/venues/:venueId/availability?date=YYYY-MM-DD (2 parallel queries, no image row multiplication)
   router.get("/player/venues/:venueId/availability", async (req, res, next) => {
     try {
       await ensureComplexMediaColumns(pool);
-      const venueId = Number(req.params.venueId);
-      const dateStr = String(req.query.date || new Date().toISOString().slice(0, 10));
+      const venueId = parsePositiveInt(req.params.venueId, "ID cụm sân không hợp lệ");
+      const dateStr = String(req.query.date || getVietnamNow().dateStr);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        throw new AppError(400, "INVALID_DATE", "Ngày không hợp lệ");
+      }
       const dt = new Date(`${dateStr}T00:00:00Z`);
+      if (Number.isNaN(dt.getTime()) || dt.toISOString().slice(0, 10) !== dateStr) {
+        throw new AppError(400, "INVALID_DATE", "Ngày không hợp lệ");
+      }
       const jsDay = dt.getUTCDay();
       const isoDow = jsDay === 0 ? 7 : jsDay;
 
-      const { rows } = await pool.query(
-        `SELECT pc.complex_id, pc.complex_name, pc.address_line AS address, pc.district,
-                pc.description, pc.image_url AS "imageUrl",
-                p.pitch_id, p.pitch_name, p.pitch_type, p.deposit_amount,
-                ts.time_slot_id, ts.slot_name, ts.start_time, ts.end_time,
-                COALESCE(pws.price, 400000) AS price,
-                psb.slot_block_id,
-                b.booking_id, b.status AS booking_status
-         FROM pitch_complexes pc
-         LEFT JOIN pitches p ON p.complex_id = pc.complex_id AND p.status = 'ACTIVE'
-         LEFT JOIN time_slots ts ON p.pitch_id IS NOT NULL
-         LEFT JOIN pitch_weekly_slots pws
-           ON pws.pitch_id = p.pitch_id AND pws.time_slot_id = ts.time_slot_id AND pws.day_of_week = $2
-         LEFT JOIN pitch_slot_blocks psb
-           ON psb.pitch_id = p.pitch_id AND psb.block_date = $3::date AND psb.time_slot_id = ts.time_slot_id
-         LEFT JOIN bookings b
-           ON b.pitch_id = p.pitch_id AND b.booking_date = $3::date AND b.time_slot_id = ts.time_slot_id
-          AND b.status IN ('PENDING', 'WAITING_FOR_DEPOSIT', 'CONFIRMED', 'COMPLETED', 'NO_SHOW')
-         WHERE pc.complex_id = $1
-         ORDER BY p.pitch_id ASC, ts.start_time ASC`,
-        [venueId, isoDow, dateStr]
-      );
-      if (rows.length === 0) throw new AppError(404, "VENUE_NOT_FOUND", "Không tìm thấy cụm sân");
+      const [{ rows: venueRows }, { rows: slotRows }] = await Promise.all([
+        pool.query(
+          `SELECT complex_id, complex_name, address_line AS address, district,
+                  description, image_url AS "imageUrl"
+           FROM pitch_complexes
+           WHERE complex_id = $1`,
+          [venueId]
+        ),
+        pool.query(
+          `SELECT p.pitch_id, p.pitch_name, p.pitch_type, p.deposit_amount,
+                  ts.time_slot_id, ts.slot_name, ts.start_time, ts.end_time,
+                  COALESCE(pws.price, 400000) AS price,
+                  psb.slot_block_id,
+                  b.booking_id, b.status AS booking_status
+           FROM pitches p
+           CROSS JOIN time_slots ts
+           LEFT JOIN pitch_weekly_slots pws
+             ON pws.pitch_id = p.pitch_id AND pws.time_slot_id = ts.time_slot_id AND pws.day_of_week = $2
+           LEFT JOIN pitch_slot_blocks psb
+             ON psb.pitch_id = p.pitch_id AND psb.block_date = $3::date AND psb.time_slot_id = ts.time_slot_id
+           LEFT JOIN bookings b
+             ON b.pitch_id = p.pitch_id AND b.booking_date = $3::date AND b.time_slot_id = ts.time_slot_id
+            AND b.status IN ('PENDING', 'WAITING_FOR_DEPOSIT', 'CONFIRMED', 'COMPLETED', 'NO_SHOW')
+           WHERE p.complex_id = $1 AND p.status = 'ACTIVE'
+           ORDER BY p.pitch_id ASC, ts.start_time ASC`,
+          [venueId, isoDow, dateStr]
+        ),
+      ]);
+      if (venueRows.length === 0) throw new AppError(404, "VENUE_NOT_FOUND", "Không tìm thấy cụm sân");
+      const venue = venueRows[0];
 
       const slotOrderMap = new Map();
       let counter = 1;
       const pitchMap = new Map();
 
-      for (const r of rows) {
+      for (const r of slotRows) {
         if (!r.pitch_id) continue;
         const pid = Number(r.pitch_id);
         if (!pitchMap.has(pid)) {
@@ -251,16 +288,19 @@ export function createCompatRouter(pool) {
         if (r.time_slot_id) {
           const tid = Number(r.time_slot_id);
           if (!slotOrderMap.has(tid)) slotOrderMap.set(tid, counter++);
+          const startTime = String(r.start_time).slice(0, 5);
           let status = "AVAILABLE";
           if (r.slot_block_id) status = "BOOKED";
           else if (r.booking_id) {
             status = r.booking_status === "WAITING_FOR_DEPOSIT" || r.booking_status === "PENDING" ? "PENDING" : "BOOKED";
+          } else if (isPastSlotVN(dateStr, startTime)) {
+            status = "PAST";
           }
           pitchMap.get(pid).slots.push({
             timeSlotId: tid,
             slotNumber: slotOrderMap.get(tid) || tid,
             slotName: r.slot_name,
-            startTime: String(r.start_time).slice(0, 5),
+            startTime,
             endTime: String(r.end_time).slice(0, 5),
             price: Number(r.price),
             status,
@@ -269,12 +309,12 @@ export function createCompatRouter(pool) {
       }
 
       return res.json({
-        venueId: Number(rows[0].complex_id),
-        venueName: rows[0].complex_name,
-        address: rows[0].address ?? null,
-        district: rows[0].district ?? null,
-        description: rows[0].description ?? null,
-        imageUrl: rows[0].imageUrl ?? null,
+        venueId: Number(venue.complex_id),
+        venueName: venue.complex_name,
+        address: venue.address ?? null,
+        district: venue.district ?? null,
+        description: venue.description ?? null,
+        imageUrl: venue.imageUrl ?? null,
         date: dateStr,
         pitches: Array.from(pitchMap.values()),
       });
@@ -286,7 +326,7 @@ export function createCompatRouter(pool) {
   // GET /api/v1/player/venues/:venueId/services -> real DB venue_services
   router.get("/player/venues/:venueId/services", async (req, res, next) => {
     try {
-      const venueId = Number(req.params.venueId);
+      const venueId = parsePositiveInt(req.params.venueId, "ID cụm sân không hợp lệ");
       const { rows } = await pool.query(
         `SELECT service_id AS id, complex_id AS "venueId", name, description, price, unit, status
          FROM venue_services
@@ -302,7 +342,7 @@ export function createCompatRouter(pool) {
 
   router.get("/admin/venues/:venueId/services", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const venueId = Number(req.params.venueId);
+      const venueId = parsePositiveInt(req.params.venueId, "ID cụm sân không hợp lệ");
       const { rows } = await pool.query(
         `SELECT vs.service_id AS id, vs.complex_id AS "venueId", vs.name, vs.description, vs.price, vs.unit, vs.status
          FROM venue_services vs
@@ -319,7 +359,7 @@ export function createCompatRouter(pool) {
 
   router.post("/admin/venues/:venueId/services", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const venueId = Number(req.params.venueId);
+      const venueId = parsePositiveInt(req.params.venueId, "ID cụm sân không hợp lệ");
       const { rows: owned } = await pool.query(
         `SELECT complex_id FROM pitch_complexes WHERE complex_id = $1 AND owner_user_id = $2`,
         [venueId, req.user.userId]
@@ -341,7 +381,7 @@ export function createCompatRouter(pool) {
 
   router.put("/admin/services/:serviceId", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const serviceId = Number(req.params.serviceId);
+      const serviceId = parsePositiveInt(req.params.serviceId, "ID dịch vụ không hợp lệ");
       const { name, description, price, unit } = req.body || {};
       const { rows } = await pool.query(
         `UPDATE venue_services vs
@@ -364,7 +404,7 @@ export function createCompatRouter(pool) {
 
   router.delete("/admin/services/:serviceId", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const serviceId = Number(req.params.serviceId);
+      const serviceId = parsePositiveInt(req.params.serviceId, "ID dịch vụ không hợp lệ");
       const { rowCount } = await pool.query(
         `UPDATE venue_services vs SET status = 'INACTIVE'
          FROM pitch_complexes pc
@@ -385,13 +425,19 @@ export function createCompatRouter(pool) {
   // POST /api/v1/player/bookings -> creates real WAITING_FOR_DEPOSIT 4h hold booking (fast RTT)
   router.post("/player/bookings", requireAuth, async (req, res, next) => {
     try {
-      const pitchId = Number(req.body.pitchId);
-      const bookingDate = String(req.body.bookingDate);
-      const timeSlotId = Number(req.body.timeSlotId);
+      const pitchId = parsePositiveInt(req.body?.pitchId, "Mã sân không hợp lệ");
+      const bookingDate = String(req.body?.bookingDate || "");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(bookingDate)) {
+        throw new AppError(400, "INVALID_DATE", "Ngày đặt sân không hợp lệ");
+      }
+      const timeSlotId = parsePositiveInt(req.body?.timeSlotId, "Mã khung giờ không hợp lệ");
       const clientNote = req.body.clientNote || null;
       const servicesInput = Array.isArray(req.body?.services) ? req.body.services : [];
 
       const dt = new Date(`${bookingDate}T00:00:00Z`);
+      if (Number.isNaN(dt.getTime()) || dt.toISOString().slice(0, 10) !== bookingDate) {
+        throw new AppError(400, "INVALID_DATE", "Ngày đặt sân không hợp lệ");
+      }
       const isoDow = dt.getUTCDay() === 0 ? 7 : dt.getUTCDay();
 
       const { rows: ctxRows } = await pool.query(
@@ -423,6 +469,9 @@ export function createCompatRouter(pool) {
       if (ctx.status !== "ACTIVE") throw new AppError(400, "PITCH_INACTIVE", "Sân đang tạm ngưng hoạt động");
       if (!ctx.weekly_price) throw new AppError(400, "SLOT_UNAVAILABLE", "Khung giờ không khả dụng");
       if (ctx.slot_block_id) throw new AppError(409, "SLOT_BLOCKED", "Khung giờ đã bị chủ sân khóa");
+      if (isPastSlotVN(bookingDate, String(ctx.start_time).slice(0, 5))) {
+        throw new AppError(400, "PAST_SLOT", "Không thể đặt khung giờ đã qua");
+      }
 
       const pitchPrice = Number(ctx.weekly_price);
       const depositAmount = Math.min(Number(ctx.deposit_amount || Math.round(pitchPrice * 0.3)), pitchPrice);
@@ -547,7 +596,7 @@ export function createCompatRouter(pool) {
   // Cancel helpers
   async function handleCancel(req, res, next) {
     try {
-      const bookingId = Number(req.params.bookingId);
+      const bookingId = parsePositiveInt(req.params.bookingId, "ID đơn đặt sân không hợp lệ");
       const { rows: bRows } = await pool.query(
         "SELECT booking_id, client_user_id, status FROM bookings WHERE booking_id = $1",
         [bookingId]
@@ -575,7 +624,7 @@ export function createCompatRouter(pool) {
   // POST /api/v1/player/reviews
   router.post("/player/reviews", requireAuth, async (req, res, next) => {
     try {
-      const bookingId = Number(req.body.bookingId);
+      const bookingId = parsePositiveInt(req.body?.bookingId, "ID đơn đặt sân không hợp lệ");
       const rating = Number(req.body.rating);
       const content = req.body.content || "";
       const { rows: bRows } = await pool.query(
@@ -660,7 +709,7 @@ export function createCompatRouter(pool) {
 
   router.get("/admin/venues/:venueId/pitches", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const venueId = Number(req.params.venueId);
+      const venueId = parsePositiveInt(req.params.venueId, "ID cụm sân không hợp lệ");
       const { rows: pitches } = await pool.query(
         `SELECT p.*, pc.complex_name
          FROM pitches p
@@ -709,7 +758,7 @@ export function createCompatRouter(pool) {
 
   router.post("/admin/venues/:venueId/pitches", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const venueId = Number(req.params.venueId);
+      const venueId = parsePositiveInt(req.params.venueId, "ID cụm sân không hợp lệ");
       const { name, pitchType, isActive = true, slotPrices = [] } = req.body;
       const created = await withTransaction(pool, async (client) => {
         const { rows: own } = await client.query(
@@ -752,7 +801,7 @@ export function createCompatRouter(pool) {
 
   router.put("/admin/pitches/:pitchId", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const pitchId = Number(req.params.pitchId);
+      const pitchId = parsePositiveInt(req.params.pitchId, "Mã sân không hợp lệ");
       const { name, pitchType, isActive, slotPrices = [] } = req.body;
       const updated = await withTransaction(pool, async (client) => {
         const { rows } = await client.query(
@@ -802,8 +851,9 @@ export function createCompatRouter(pool) {
 
   router.delete("/admin/pitches/:pitchId", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
+      const pitchId = parsePositiveInt(req.params.pitchId, "Mã sân không hợp lệ");
       await pool.query("UPDATE pitches SET status = 'INACTIVE', updated_at = CURRENT_TIMESTAMP WHERE pitch_id = $1", [
-        Number(req.params.pitchId),
+        pitchId,
       ]);
       return res.status(204).send();
     } catch (err) {
@@ -814,12 +864,13 @@ export function createCompatRouter(pool) {
   // GET /api/v1/owner/pitches/:pitchId/weekly-slots & slot-blocks (read helpers)
   router.get("/owner/pitches/:pitchId/weekly-slots", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
+      const pitchId = parsePositiveInt(req.params.pitchId, "Mã sân không hợp lệ");
       const { rows } = await pool.query(
         `SELECT pws.*, ts.slot_name, ts.start_time, ts.end_time
          FROM pitch_weekly_slots pws
          JOIN time_slots ts ON ts.time_slot_id = pws.time_slot_id
          WHERE pws.pitch_id = $1 ORDER BY pws.day_of_week, ts.start_time`,
-        [Number(req.params.pitchId)]
+        [pitchId]
       );
       return res.json({ success: true, data: rows });
     } catch (err) {
@@ -830,7 +881,7 @@ export function createCompatRouter(pool) {
   // POST /api/v1/admin/pitches/:pitchId/block-slot -> lock slot for maintenance
   router.post("/admin/pitches/:pitchId/block-slot", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const pitchId = Number(req.params.pitchId);
+      const pitchId = parsePositiveInt(req.params.pitchId, "Mã sân không hợp lệ");
       const blockDate = String(req.body?.blockDate || "");
       const timeSlotId = Number(req.body?.timeSlotId);
       const reason = String(req.body?.reason || "Bảo trì sân").trim() || "Bảo trì sân";
@@ -886,7 +937,7 @@ export function createCompatRouter(pool) {
   // DELETE /api/v1/admin/pitches/:pitchId/block-slot -> unlock maintenance slot
   router.delete("/admin/pitches/:pitchId/block-slot", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const pitchId = Number(req.params.pitchId);
+      const pitchId = parsePositiveInt(req.params.pitchId, "Mã sân không hợp lệ");
       const blockDate = String(req.query?.blockDate || req.body?.blockDate || "");
       const timeSlotId = Number(req.query?.timeSlotId || req.body?.timeSlotId);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(blockDate) || !Number.isInteger(timeSlotId) || timeSlotId <= 0) {
@@ -930,12 +981,13 @@ export function createCompatRouter(pool) {
 
   router.get("/owner/pitches/:pitchId/slot-blocks", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
+      const pitchId = parsePositiveInt(req.params.pitchId, "Mã sân không hợp lệ");
       const { rows } = await pool.query(
         `SELECT psb.*, ts.slot_name, ts.start_time, ts.end_time
          FROM pitch_slot_blocks psb
          JOIN time_slots ts ON ts.time_slot_id = psb.time_slot_id
          WHERE psb.pitch_id = $1 ORDER BY psb.block_date DESC`,
-        [Number(req.params.pitchId)]
+        [pitchId]
       );
       return res.json({ success: true, data: rows });
     } catch (err) {
@@ -946,7 +998,7 @@ export function createCompatRouter(pool) {
   // POST /api/v1/admin/pitches/:pitchId/block-slot -> lock slot for maintenance
   router.post("/admin/pitches/:pitchId/block-slot", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const pitchId = Number(req.params.pitchId);
+      const pitchId = parsePositiveInt(req.params.pitchId, "Mã sân không hợp lệ");
       const blockDate = String(req.body?.blockDate || "");
       const timeSlotId = Number(req.body?.timeSlotId);
       const reason = String(req.body?.reason || "Bảo trì sân").trim() || "Bảo trì sân";
@@ -1002,7 +1054,7 @@ export function createCompatRouter(pool) {
   // DELETE /api/v1/admin/pitches/:pitchId/block-slot -> unlock maintenance slot
   router.delete("/admin/pitches/:pitchId/block-slot", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const pitchId = Number(req.params.pitchId);
+      const pitchId = parsePositiveInt(req.params.pitchId, "Mã sân không hợp lệ");
       const blockDate = String(req.query?.blockDate || req.body?.blockDate || "");
       const timeSlotId = Number(req.query?.timeSlotId || req.body?.timeSlotId);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(blockDate) || !Number.isInteger(timeSlotId) || timeSlotId <= 0) {
@@ -1185,6 +1237,7 @@ export function createCompatRouter(pool) {
 
   router.get("/admin/bookings/:bookingId", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
+      const bookingId = parsePositiveInt(req.params.bookingId, "ID đơn đặt sân không hợp lệ");
       const { rows } = await pool.query(
         `SELECT b.*, p.pitch_name, pc.complex_id, pc.complex_name, ts.start_time, ts.end_time,
                 u.full_name AS customer_name, u.phone AS customer_phone, u.email AS customer_email,
@@ -1202,7 +1255,7 @@ export function createCompatRouter(pool) {
            LIMIT 1
          ) bdr ON TRUE
          WHERE b.booking_id = $1 AND pc.owner_user_id = $2`,
-        [Number(req.params.bookingId), req.user.userId]
+        [bookingId, req.user.userId]
       );
       if (rows.length === 0) throw new AppError(404, "NOT_FOUND", "Không tìm thấy đơn đặt sân");
       const b = rows[0];
@@ -1254,7 +1307,7 @@ export function createCompatRouter(pool) {
   // PATCH /api/v1/admin/bookings/:orderId/status
   router.patch("/admin/bookings/:orderId/status", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const bookingId = Number(req.params.orderId);
+      const bookingId = parsePositiveInt(req.params.orderId, "ID đơn đặt sân không hợp lệ");
       const nextStatusRaw = String(req.body.status || "").toUpperCase();
       const adminNote = req.body.adminNote || "";
 
@@ -1319,7 +1372,7 @@ export function createCompatRouter(pool) {
   // GET /api/v1/admin/bookings/:bookingId/available-services
   router.get("/admin/bookings/:bookingId/available-services", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const bookingId = Number(req.params.bookingId);
+      const bookingId = parsePositiveInt(req.params.bookingId, "ID đơn đặt sân không hợp lệ");
       const { rows: bRows } = await pool.query(
         `SELECT pc.complex_id, pc.owner_user_id
          FROM bookings b
@@ -1348,7 +1401,7 @@ export function createCompatRouter(pool) {
   // POST /api/v1/admin/bookings/:bookingId/settle (Cộng bill dịch vụ & chốt hóa đơn)
   router.post("/admin/bookings/:bookingId/settle", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const bookingId = Number(req.params.bookingId);
+      const bookingId = parsePositiveInt(req.params.bookingId, "ID đơn đặt sân không hợp lệ");
       const servicesInput = Array.isArray(req.body?.services) ? req.body.services : [];
       const paymentMethod = String(req.body?.paymentMethod || "CASH");
       const adminNote = req.body?.adminNote ? String(req.body.adminNote) : null;
@@ -1703,7 +1756,7 @@ export function createCompatRouter(pool) {
   router.put("/admin/venues/:venueId", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
       await ensureComplexMediaColumns(pool);
-      const venueId = Number(req.params.venueId);
+      const venueId = parsePositiveInt(req.params.venueId, "ID cụm sân không hợp lệ");
       const v = (typeof req.body?.venue === "string" ? JSON.parse(req.body.venue) : req.body) || {};
       const { name, address, district, province, description, imageUrl, latitude, longitude } = v;
       const hasDescription = description !== undefined;
@@ -1845,11 +1898,8 @@ export function createCompatRouter(pool) {
   // POST /api/v1/pitches/:pitchId/comments -> allow both CLIENT and PITCH_OWNER to post comments/replies
   router.post("/pitches/:pitchId/comments", requireAuth, async (req, res, next) => {
     try {
-      const pitchId = Number(req.params.pitchId);
+      const pitchId = parsePositiveInt(req.params.pitchId, "Mã sân không hợp lệ");
       const content = String(req.body?.content || "").trim();
-      if (!Number.isInteger(pitchId) || pitchId <= 0) {
-        throw new AppError(400, "INVALID_PITCH_ID", "Mã sân không hợp lệ");
-      }
       if (!content || content.length > 1000) {
         throw new AppError(400, "VALIDATION_ERROR", "Nội dung bình luận phải từ 1 đến 1000 ký tự");
       }
@@ -1867,7 +1917,7 @@ export function createCompatRouter(pool) {
 
   router.delete("/admin/venues/:venueId", requireAuth, requireRole("PITCH_OWNER"), async (req, res, next) => {
     try {
-      const venueId = Number(req.params.venueId);
+      const venueId = parsePositiveInt(req.params.venueId, "ID cụm sân không hợp lệ");
       const { rowCount } = await pool.query(
         `UPDATE pitch_complexes SET status = 'INACTIVE', updated_at = NOW()
          WHERE complex_id = $1 AND owner_user_id = $2`,

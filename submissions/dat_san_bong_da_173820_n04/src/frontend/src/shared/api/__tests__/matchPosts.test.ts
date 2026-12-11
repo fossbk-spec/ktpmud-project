@@ -35,11 +35,28 @@ describe("localMockAdapter - MatchPosts (Facebook-style Feed)", () => {
     resetStaticDemoDatabase();
   });
 
-  it("seeds 6 synthetic matchPosts by default", async () => {
-    const res = await localMockAdapter(makeConfig("GET", "/match-posts"));
-    expect(res.status).toBe(200);
-    expect(res.data).toHaveLength(6);
-    expect(res.data[0].contactPhone).toMatch(/^0[35789]\d{8}$/);
+  it("seeds 6 synthetic matchPosts and hides contactPhone when unauthenticated, revealing it when logged in", async () => {
+    const anonRes = await localMockAdapter(makeConfig("GET", "/match-posts"));
+    expect(anonRes.status).toBe(200);
+    expect(anonRes.data).toHaveLength(6);
+    for (const post of anonRes.data as Array<{
+      contactPhone: string | null;
+      phoneHidden?: boolean;
+      comments: Array<{ contactPhone?: string }>;
+    }>) {
+      expect(post.contactPhone).toBeNull();
+      expect(post.phoneHidden).toBe(true);
+      for (const comment of post.comments) {
+        expect(comment.contactPhone).toBeUndefined();
+      }
+    }
+
+    const clientToken = await loginAs("client@soccerbooker.vn", "PLAYER");
+    const authRes = await localMockAdapter(makeConfig("GET", "/match-posts", undefined, clientToken));
+    expect(authRes.status).toBe(200);
+    expect(authRes.data).toHaveLength(6);
+    expect(authRes.data[0].contactPhone).toMatch(/^0[35789]\d{8}$/);
+    expect(authRes.data[0].phoneHidden).toBe(false);
   });
 
   it("migrates legacy localStorage database missing matchPosts field", async () => {

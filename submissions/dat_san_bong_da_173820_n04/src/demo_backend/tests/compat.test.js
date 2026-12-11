@@ -38,6 +38,8 @@ function createCompatMockPool() {
     financialEntries: [],
     reviews: [],
     comments: [],
+    matchPosts: [],
+    matchPostComments: [],
   };
 
   async function query(sql, params = []) {
@@ -202,37 +204,34 @@ function createCompatMockPool() {
         }));
       return { rows, rowCount: rows.length };
     }
-    if (s.includes("FROM pitch_complexes pc LEFT JOIN pitches p ON p.complex_id = pc.complex_id")) {
-      const venueId = params[0];
-      const c = state.complexes.find((x) => x.complex_id === venueId);
+    if (s.includes("FROM pitch_complexes WHERE complex_id = $1 AND owner_user_id = $2")) {
+      const found = state.complexes.filter((c) => c.complex_id === params[0] && c.owner_user_id === params[1]);
+      return { rows: found, rowCount: found.length };
+    }
+    if (s.includes("FROM pitch_complexes WHERE complex_id = $1")) {
+      const c = state.complexes.find((x) => x.complex_id === params[0]);
       if (!c) return { rows: [], rowCount: 0 };
-      const activePitches = state.pitches.filter((p) => p.complex_id === venueId && p.status === "ACTIVE");
-      if (activePitches.length === 0) {
-        return {
-          rows: [
-            {
-              complex_id: c.complex_id,
-              complex_name: c.complex_name,
-              address: c.address_line,
-              district: c.district,
-              description: c.description,
-              imageUrl: c.image_url,
-              pitch_id: null,
-            },
-          ],
-          rowCount: 1,
-        };
-      }
-      const rows = [];
-      for (const p of activePitches) {
-        for (const ts of state.timeSlots) {
-          rows.push({
+      return {
+        rows: [
+          {
             complex_id: c.complex_id,
             complex_name: c.complex_name,
             address: c.address_line,
             district: c.district,
             description: c.description,
             imageUrl: c.image_url,
+          },
+        ],
+        rowCount: 1,
+      };
+    }
+    if (s.includes("FROM pitches p CROSS JOIN time_slots ts")) {
+      const venueId = params[0];
+      const activePitches = state.pitches.filter((p) => p.complex_id === venueId && p.status === "ACTIVE");
+      const rows = [];
+      for (const p of activePitches) {
+        for (const ts of state.timeSlots) {
+          rows.push({
             pitch_id: p.pitch_id,
             pitch_name: p.pitch_name,
             pitch_type: p.pitch_type,
@@ -748,6 +747,60 @@ function createCompatMockPool() {
       return { rows, rowCount: rows.length };
     }
 
+    // Match posts & comments
+    if (s === "SELECT full_name FROM users WHERE user_id = $1") {
+      const u = state.users.find((x) => x.user_id === params[0]);
+      return { rows: u ? [{ full_name: u.full_name }] : [], rowCount: u ? 1 : 0 };
+    }
+    if (s.startsWith("INSERT INTO match_posts")) {
+      const post = {
+        post_id: state.matchPosts.length + 1,
+        author_user_id: params[0],
+        author_name: params[1],
+        team_name: params[2],
+        team_size: params[3],
+        venue_id: params[4],
+        venue_name: params[5],
+        has_booked_pitch: params[6],
+        match_date: params[7],
+        time_range: params[8],
+        skill_level: params[9],
+        cost_split: params[10],
+        contact_phone: params[11],
+        caption: params[12],
+        status: "OPEN",
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      state.matchPosts.push(post);
+      return { rows: [post], rowCount: 1 };
+    }
+    if (s.startsWith("SELECT * FROM match_posts")) {
+      return { rows: [...state.matchPosts].reverse(), rowCount: state.matchPosts.length };
+    }
+    if (s.startsWith("SELECT post_id FROM match_posts WHERE post_id = $1")) {
+      const p = state.matchPosts.find((x) => x.post_id === params[0]);
+      return { rows: p ? [{ post_id: p.post_id }] : [], rowCount: p ? 1 : 0 };
+    }
+    if (s.startsWith("INSERT INTO match_post_comments")) {
+      const c = {
+        comment_id: state.matchPostComments.length + 1,
+        post_id: params[0],
+        author_user_id: params[1],
+        author_name: params[2],
+        contact_phone: params[3],
+        message: params[4],
+        created_at: new Date().toISOString(),
+      };
+      state.matchPostComments.push(c);
+      return { rows: [c], rowCount: 1 };
+    }
+    if (s.startsWith("SELECT * FROM match_post_comments")) {
+      const ids = params[0] || [];
+      const rows = state.matchPostComments.filter((c) => ids.includes(c.post_id));
+      return { rows, rowCount: rows.length };
+    }
+
     return { rows: [], rowCount: 0 };
   }
 
@@ -767,8 +820,18 @@ describe("Compat Booking Services, Deposit Notes & Separate Revenue Analytics", 
   let pitchId;
   let serviceWaterId;
   let serviceBallId;
+  let futureTuesday;
+
+  function getFutureTuesday() {
+    const dt = new Date(Date.now() + 2 * 86400000);
+    while (dt.getUTCDay() !== 2) {
+      dt.setUTCDate(dt.getUTCDate() + 1);
+    }
+    return dt.toISOString().slice(0, 10);
+  }
 
   beforeEach(async () => {
+    futureTuesday = getFutureTuesday();
     pool = createCompatMockPool();
     app = createApp(pool);
 
@@ -841,7 +904,7 @@ describe("Compat Booking Services, Deposit Notes & Separate Revenue Analytics", 
       .set("Authorization", `Bearer ${clientToken}`)
       .send({
         pitchId,
-        bookingDate: "2026-12-01",
+        bookingDate: futureTuesday,
         timeSlotId: 1,
         services: [{ serviceId: serviceWaterId, quantity: 2 }],
       });
@@ -924,8 +987,10 @@ describe("Compat Booking Services, Deposit Notes & Separate Revenue Analytics", 
       { serviceId: serviceWaterId, serviceName: "Nước suối bình", unit: "Bình", quantitySold: 2, revenue: 60000 },
       { serviceId: serviceBallId, serviceName: "Áo pít + bóng", unit: "Lượt", quantitySold: 1, revenue: 50000 },
     ]);
+    const expectedMonth = futureTuesday.slice(0, 7);
+    const expectedLabel = `T${Number(futureTuesday.slice(5, 7))}/${futureTuesday.slice(0, 4)}`;
     expect(statsRes.body.monthlyRevenue).toEqual([
-      { month: "2026-12", label: "T12/2026", pitchRevenue: 600000, serviceRevenue: 110000, totalRevenue: 710000, bookingCount: 1 },
+      { month: expectedMonth, label: expectedLabel, pitchRevenue: 600000, serviceRevenue: 110000, totalRevenue: 710000, bookingCount: 1 },
     ]);
   });
 
@@ -963,7 +1028,7 @@ describe("Compat Booking Services, Deposit Notes & Separate Revenue Analytics", 
     expect(playerVenuesRes.body.content[0].description).toBe("Sân cỏ FIFA Quality Pro, đèn LED 500W");
     expect(playerVenuesRes.body.content[0].imageUrl).toBe(sampleImage);
 
-    const availRes = await request(app).get(`/api/v1/player/venues/${complexId}/availability?date=2026-12-01`);
+    const availRes = await request(app).get(`/api/v1/player/venues/${complexId}/availability?date=${futureTuesday}`);
     expect(availRes.status).toBe(200);
     expect(availRes.body.address).toBe("Số 99 Đại Cồ Việt");
     expect(availRes.body.district).toBe("Hai Bà Trưng");
@@ -976,7 +1041,7 @@ describe("Compat Booking Services, Deposit Notes & Separate Revenue Analytics", 
     const bookRes = await request(app)
       .post("/api/v1/player/bookings")
       .set("Authorization", `Bearer ${clientToken}`)
-      .send({ pitchId, bookingDate: "2026-12-01", timeSlotId: 1 });
+      .send({ pitchId, bookingDate: futureTuesday, timeSlotId: 1 });
     expect(bookRes.status).toBe(201);
     const bookingId = bookRes.body.id;
 
@@ -1046,5 +1111,65 @@ describe("Compat Booking Services, Deposit Notes & Separate Revenue Analytics", 
     expect(fbRes.body.comments).toHaveLength(2);
     expect(fbRes.body.comments.map((c) => c.authorRole)).toContain("PITCH_OWNER");
     expect(fbRes.body.comments.map((c) => c.authorRole)).toContain("CLIENT");
+  });
+
+  it("validates invalid IDs cleanly (400 without DB error leak) and locks past slots", async () => {
+    const badAvail = await request(app).get("/api/v1/player/venues/abc/availability");
+    expect(badAvail.status).toBe(400);
+    expect(badAvail.body.success).toBe(false);
+    expect(badAvail.body.code).toBe("INVALID_ID");
+
+    const pastAvail = await request(app).get(`/api/v1/player/venues/${complexId}/availability?date=2020-01-07`);
+    expect(pastAvail.status).toBe(200);
+    expect(pastAvail.body.pitches[0].slots[0].status).toBe("PAST");
+
+    const pastBooking = await request(app)
+      .post("/api/v1/player/bookings")
+      .set("Authorization", `Bearer ${clientToken}`)
+      .send({ pitchId, bookingDate: "2020-01-07", timeSlotId: 1 });
+    expect(pastBooking.status).toBe(400);
+    expect(pastBooking.body.code).toBe("PAST_SLOT");
+  });
+
+  it("hides contactPhone on GET /match-posts for unauthenticated callers and reveals it when authenticated", async () => {
+    const createRes = await request(app)
+      .post("/api/v1/match-posts")
+      .set("Authorization", `Bearer ${clientToken}`)
+      .send({
+        teamName: "FC Test",
+        teamSize: "7v7",
+        venueId: complexId,
+        venueName: "Cụm Sân Compat",
+        matchDate: futureTuesday,
+        timeRange: "17:30 - 19:00",
+        skillLevel: "AVERAGE",
+        costSplit: "50_50",
+        contactPhone: "0988777666",
+        caption: "Tìm kèo giao hữu tối thứ 3",
+      });
+    expect(createRes.status).toBe(201);
+    const postId = createRes.body.id;
+
+    const cmtRes = await request(app)
+      .post(`/api/v1/match-posts/${postId}/comments`)
+      .set("Authorization", `Bearer ${ownerToken}`)
+      .send({ message: "Đội mình nhận kèo nhé", contactPhone: "0911222333" });
+    expect(cmtRes.status).toBe(201);
+
+    const anonRes = await request(app).get("/api/v1/match-posts");
+    expect(anonRes.status).toBe(200);
+    expect(anonRes.body).toHaveLength(1);
+    expect(anonRes.body[0].contactPhone).toBeNull();
+    expect(anonRes.body[0].phoneHidden).toBe(true);
+    expect(anonRes.body[0].comments[0].contactPhone).toBeUndefined();
+
+    const authRes = await request(app)
+      .get("/api/v1/match-posts")
+      .set("Authorization", `Bearer ${clientToken}`);
+    expect(authRes.status).toBe(200);
+    expect(authRes.body).toHaveLength(1);
+    expect(authRes.body[0].contactPhone).toBe("0988777666");
+    expect(authRes.body[0].phoneHidden).toBe(false);
+    expect(authRes.body[0].comments[0].contactPhone).toBe("0911222333");
   });
 });

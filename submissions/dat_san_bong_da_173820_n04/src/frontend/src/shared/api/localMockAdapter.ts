@@ -5,6 +5,7 @@ import type {
 } from "axios";
 import { AxiosError, AxiosHeaders } from "axios";
 import { getTokenFromStorage } from "@/shared/utils/tokenStorage";
+import { isSlotInPast } from "@/shared/utils/vietnamTime";
 
 const DB_STORAGE_KEY = "soccer_booker_static_db_v1";
 const DB_VERSION = 1;
@@ -1260,10 +1261,12 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
             b.timeSlotId === ts.timeSlotId &&
             activeStatuses.has(b.status),
         );
-        let status: "AVAILABLE" | "BOOKED" | "PENDING" = "AVAILABLE";
+        let status: "AVAILABLE" | "BOOKED" | "PENDING" | "PAST" = "AVAILABLE";
         if (blocked) status = "BOOKED";
         else if (booking) {
           status = booking.status === "WAITING_FOR_DEPOSIT" || booking.status === "PENDING" ? "PENDING" : "BOOKED";
+        } else if (isSlotInPast(dateStr, ts.startTime)) {
+          status = "PAST";
         }
         return {
           timeSlotId: ts.timeSlotId,
@@ -1408,6 +1411,9 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
     const venue = db.venues.find((v) => v.id === pitch.venueId);
     const ts = db.timeSlots.find((s) => s.timeSlotId === timeSlotId);
     if (!ts) makeError(config, 400, "Khung giờ không hợp lệ.");
+    if (isSlotInPast(bookingDate, ts.startTime)) {
+      makeError(config, 400, "Không thể đặt khung giờ đã qua");
+    }
 
     const blocked = db.slotBlocks.some(
       (blk) => blk.pitchId === pitchId && blk.blockDate === bookingDate && blk.timeSlotId === timeSlotId,
@@ -2563,14 +2569,32 @@ export const localMockAdapter: AxiosAdapter = async (config) => {
         if (costSplit && post.costSplit !== costSplit) return false;
         if (status && post.status !== status) return false;
         if (q) {
+          const searchablePhone = currentUser ? post.contactPhone : "";
           const haystack = normalizeViText(
-            `${post.caption} ${post.venueName} ${post.authorName} ${post.teamName} ${post.timeRange} ${post.contactPhone}`,
+            `${post.caption} ${post.venueName} ${post.authorName} ${post.teamName} ${post.timeRange} ${searchablePhone}`,
           );
           if (!haystack.includes(q)) return false;
         }
         return true;
       })
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .map((post) => {
+        if (currentUser) {
+          return {
+            ...post,
+            phoneHidden: false,
+          };
+        }
+        return {
+          ...post,
+          contactPhone: null,
+          phoneHidden: true,
+          comments: post.comments.map((comment) => {
+            const { contactPhone: _omitted, ...rest } = comment;
+            return rest;
+          }),
+        };
+      });
 
     return makeResponse(config, filtered);
   }

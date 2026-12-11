@@ -64,8 +64,10 @@ export function MatchPostCard({
 
   const isAuthor = currentUserId !== null && currentUserId === post.authorUserId;
   const statusMeta = STATUS_META[post.status];
+  const isPhoneHidden = !post.contactPhone || Boolean(post.phoneHidden);
 
   const handleCopyPhone = async () => {
+    if (!post.contactPhone || post.phoneHidden) return;
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(post.contactPhone);
@@ -262,21 +264,29 @@ export function MatchPostCard({
               Liên hệ đại diện
             </p>
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-              <a
-                href={`tel:${post.contactPhone}`}
-                className="text-sm font-bold text-[#005E2E] hover:underline"
-              >
-                {post.contactPhone}
-              </a>
-              <button
-                type="button"
-                onClick={handleCopyPhone}
-                aria-label={`Sao chép số điện thoại ${post.contactPhone}`}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100"
-              >
-                {copied ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
-                {copied ? "Đã chép" : "Copy"}
-              </button>
+              {isPhoneHidden ? (
+                <span className="text-xs font-semibold text-slate-500">
+                  Đăng nhập để xem SĐT
+                </span>
+              ) : (
+                <>
+                  <a
+                    href={`tel:${post.contactPhone}`}
+                    className="text-sm font-bold text-[#005E2E] hover:underline"
+                  >
+                    {post.contactPhone}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyPhone}
+                    aria-label={`Sao chép số điện thoại ${post.contactPhone}`}
+                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100"
+                  >
+                    {copied ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+                    {copied ? "Đã chép" : "Copy"}
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -285,13 +295,24 @@ export function MatchPostCard({
       {/* Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-y border-slate-100 bg-slate-50/50 px-5 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={`tel:${post.contactPhone}`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#005E2E] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#004a24]"
-          >
-            <Phone size={14} />
-            Gọi ngay
-          </a>
+          {isPhoneHidden ? (
+            <button
+              type="button"
+              onClick={() => navigate("/login")}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#005E2E] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#004a24]"
+            >
+              <Lock size={14} />
+              Đăng nhập để xem SĐT
+            </button>
+          ) : (
+            <a
+              href={`tel:${post.contactPhone}`}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#005E2E] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#004a24]"
+            >
+              <Phone size={14} />
+              Gọi ngay
+            </a>
+          )}
 
           {!post.hasBookedPitch && (
             <button

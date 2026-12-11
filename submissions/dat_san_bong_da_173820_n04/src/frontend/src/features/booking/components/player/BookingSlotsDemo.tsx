@@ -44,6 +44,9 @@ export function BookingSlotsDemo({
         if (slot.status === "BOOKED") {
           return { slot: slotRange, status: "booked" } as SlotDisplayItem;
         }
+        if (slot.status === "PAST") {
+          return { slot: slotRange, status: "past" } as SlotDisplayItem;
+        }
 
         if (
           selectedSlots.some(

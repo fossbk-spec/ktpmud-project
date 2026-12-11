@@ -31,8 +31,8 @@ const errorTextClass = "text-sm text-red-300";
 
 async function compressImageToJpegDataUrl(
   file: File,
-  maxWidth = 1000,
-  quality = 0.8,
+  maxWidth = 720,
+  quality = 0.72,
 ): Promise<string> {
   const objectUrl = URL.createObjectURL(file);
   try {
@@ -159,7 +159,7 @@ export function PitchManagementTab() {
         venueFormMode === "EDIT" ? currentVenue?.imageUrl ?? null : null;
 
       if (data.imageFile) {
-        imageUrl = await compressImageToJpegDataUrl(data.imageFile, 1000, 0.8);
+        imageUrl = await compressImageToJpegDataUrl(data.imageFile, 720, 0.72);
       }
 
       const payload = {

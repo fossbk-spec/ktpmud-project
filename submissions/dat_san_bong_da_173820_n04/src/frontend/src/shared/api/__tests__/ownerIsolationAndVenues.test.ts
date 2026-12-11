@@ -165,13 +165,13 @@ describe("Owner Isolation, FormData Blob Venues, Client 2 & Slot Blocks", () => 
       403,
     );
 
-    // Client 2 books pitch 10 (venue 6, owned by Owner 2)
-    const today = new Date().toISOString().slice(0, 10);
+    // Client 2 books pitch 10 (venue 6, owned by Owner 2) on tomorrow so slot is never in the past
+    const bookingDate = new Date(Date.now() + 24 * 3600 * 1000).toISOString().slice(0, 10);
     const client2Booking = await localMockAdapter(
       makeConfig(
         "POST",
         "/player/bookings",
-        { pitchId: 10, bookingDate: today, timeSlotId: 2 },
+        { pitchId: 10, bookingDate, timeSlotId: 2 },
         client2Token,
       ),
     );
@@ -185,7 +185,7 @@ describe("Owner Isolation, FormData Blob Venues, Client 2 & Slot Blocks", () => 
 
     // Owner 2 schedules only include Owner 2's pitches
     const owner2Schedules = await localMockAdapter(
-      makeConfig("GET", "/admin/bookings/schedules", undefined, owner2Token, { date: today }),
+      makeConfig("GET", "/admin/bookings/schedules", undefined, owner2Token, { date: bookingDate }),
     );
     expect(owner2Schedules.data.every((s: { pitchId: number }) => s.pitchId >= 10)).toBe(true);
 

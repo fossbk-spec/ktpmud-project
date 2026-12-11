@@ -47,12 +47,19 @@ export function errorHandler(err, _req, res, _next) {
         message: "Dữ liệu tham chiếu không tồn tại hoặc vi phạm ràng buộc hệ thống",
       });
     }
+    if (err.code === "22P02" || err.code === "22003") {
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_INPUT",
+        message: "Tham số đầu vào không hợp lệ",
+      });
+    }
   }
 
   console.error("[UnhandledError]", err);
   return res.status(500).json({
     success: false,
     code: "INTERNAL_ERROR",
-    message: err?.message || "Lỗi máy chủ nội bộ",
+    message: "Đã xảy ra lỗi hệ thống, vui lòng thử lại sau.",
   });
 }

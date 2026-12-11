@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import { useAvailableSlots } from "./useAvailableSlots";
 import { createBooking, createRecurringBooking } from "@/features/booking/api/bookingApi";
 import { getApiErrorMessage, logApiError } from "@/shared/utils/apiError";
+import { isSlotInPast } from "@/shared/utils/vietnamTime";
 import type { SlotStatusResponse, ServiceItemResponse } from "@/features/venue/types/venue.types";
 import type { SlotDisplayItem } from "@/features/booking/components/player/SlotsGrid";
 import { useNavigate } from "react-router-dom";
@@ -122,13 +123,31 @@ export function useBookingFieldFlow(venueId: number, initialDate?: Date) {
   const {
     loading,
     error,
-    venueAvailability,
+    venueAvailability: rawVenueAvailability,
     refresh,
     lastUpdated,
   } = useAvailableSlots(venueId, 0, selectedDate, {
     refreshIntervalMs: 30000,
     autoRefresh,
   });
+
+  const selectedDateStr = format(selectedDate, "yyyy-MM-dd");
+
+  const venueAvailability = useMemo(() => {
+    if (!rawVenueAvailability) return null;
+    const bookingDate = rawVenueAvailability.date || selectedDateStr;
+    return {
+      ...rawVenueAvailability,
+      pitches: rawVenueAvailability.pitches.map((pitch) => ({
+        ...pitch,
+        slots: pitch.slots.map((slot) =>
+          slot.status === "AVAILABLE" && isSlotInPast(bookingDate, slot.startTime)
+            ? { ...slot, status: "PAST" as const }
+            : slot,
+        ),
+      })),
+    };
+  }, [rawVenueAvailability, selectedDateStr]);
 
   // Clear selections khi đổi ngày
   useEffect(() => {
@@ -160,6 +179,11 @@ export function useBookingFieldFlow(venueId: number, initialDate?: Date) {
   }, [venueAvailability]);
 
   const handleToggleSlot = (pitchId: number, pitchName: string, slot: SlotStatusResponse) => {
+    const bookingDate = venueAvailability?.date || selectedDateStr;
+    if (slot.status !== "AVAILABLE" || isSlotInPast(bookingDate, slot.startTime)) {
+      return;
+    }
+
     const startNorm = normalizeTime(slot.startTime);
     const endNorm = normalizeTime(slot.endTime);
 

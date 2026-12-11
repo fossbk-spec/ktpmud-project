@@ -24,7 +24,7 @@
 ## 2. Phạm vi MVP
 | Trạng thái | Nội dung |
 |---|---|
-| ✅ Đã làm | Nhánh 1 (Auth/Profile/Password/Ví, đồng bộ Chủ sân dùng Trang chủ/Đặt sân/Ghép kèo như Client + cổng Quản lý sân riêng), Nhánh 2 (Tìm sân Hà Nội hiển thị ảnh & mô tả từ DB, Bản đồ GPS, Đặt sân giữ chỗ 4h chống trùng real-time, Lịch đầy đủ 7 ngày T2–CN, Báo cọc CK kèm ghi chú, Đánh giá & Bình luận, Hủy/Đổi lịch), Nhánh 4 (Cổng Chủ sân: quản lý & lưu ảnh/mô tả khu sân vào PostgreSQL, sân/giá/dịch vụ, khóa ca bảo trì, duyệt đơn & xem ghi chú cọc, chốt hóa đơn kèm dịch vụ đặt trước & phát sinh, trang Đánh giá & Phản hồi `/#/admin/feedback`, lịch tuần, thống kê tách riêng doanh thu sân/dịch vụ/từng dịch vụ & doanh thu theo tháng, chống IDOR `ownerUserId`), Module Ghép kèo (`/#/match`), Triển khai Live DB (`Vercel + Neon PostgreSQL V1–V10`), Quay **Video demo 5m21s**, Kiểm thử (`208/208` FE + `7/7` BE), Báo cáo Kiểm thử v1, Báo cáo Bảo mật–Hiệu năng–AI, Báo cáo cuối kỳ & Slide thuyết trình |
+| ✅ Đã làm | Nhánh 1 (Auth/Profile/Password/Ví, đồng bộ Chủ sân dùng Trang chủ/Đặt sân/Ghép kèo như Client + cổng Quản lý sân riêng), Nhánh 2 (Tìm sân Hà Nội hiển thị ảnh & mô tả từ DB, Bản đồ GPS, Đặt sân giữ chỗ 4h chống trùng real-time, Lịch đầy đủ 7 ngày T2–CN, tự động khóa khung giờ đã qua theo giờ VN `UTC+7`, Báo cọc CK kèm ghi chú, Đánh giá & Bình luận, Hủy/Đổi lịch), Nhánh 4 (Cổng Chủ sân: quản lý & lưu ảnh/mô tả khu sân vào PostgreSQL, sân/giá/dịch vụ, khóa ca bảo trì, duyệt đơn & xem ghi chú cọc, chốt hóa đơn kèm dịch vụ đặt trước & phát sinh, trang Đánh giá & Phản hồi `/#/admin/feedback`, lịch tuần, thống kê tách riêng doanh thu sân/dịch vụ/từng dịch vụ & doanh thu theo tháng, chống IDOR `ownerUserId`, vá OWASP A05 `400 INVALID_ID`), Module Ghép kèo (`/#/match`, ẩn SĐT với khách chưa đăng nhập), Triển khai Live DB (`Vercel sin1 + Neon PostgreSQL V1–V10`), Quay **Video demo 5m21s**, Kiểm thử (`212/212` FE + `9/9` BE), Báo cáo Kiểm thử v1, Báo cáo Bảo mật–Hiệu năng–AI, Báo cáo cuối kỳ & Slide thuyết trình |
 | 🚧 Đang làm | Hoàn tất Phiếu trả lời đánh giá cuối kỳ 10 câu (PDF nộp Teams) và Review chéo 1 nhóm bạn trên `fossbk-spec/ktpmud-project` |
 | ⬜ Chưa làm | Review chéo nhóm bạn trên `fossbk-spec/ktpmud-project` và đóng băng code gắn tag `v1.0` (Tuần 15–16) |
 | 🚫 Ngoài phạm vi | Thanh toán tự động qua cổng ngân hàng/VNPay thật (dùng mô phỏng đối soát cọc chuyển khoản thủ công) và module Giải đấu/BXH |
@@ -45,8 +45,8 @@ flowchart LR
   - **Chế độ Static SPA (`VITE_USE_MOCK_DB=true` trên GitHub Pages):** `src/frontend/src/shared/api/localMockAdapter.ts` nạp sẵn dữ liệu synthetic (10 cụm sân Hà Nội, 15 sân con, 6 ca chuẩn, tài khoản demo, đơn mẫu) vào `localStorage` để chạy 24/7 không cần backend.
 - **Cấu trúc thư mục bài nộp:**
   - `AI_USAGE.md` & `CONTRIBUTIONS.md` — Khai báo sử dụng AI đầy đủ 8 mục và bảng phân công/bằng chứng đóng góp cá nhân
-  - `src/frontend/` — mã nguồn React/Vite & bộ unit/integration tests (`25` file, `208` test cases)
-  - `src/demo_backend/` — mã nguồn Express + `pg` Serverless API (`7` test tích hợp Vitest + Supertest) và bộ migration `sql/V1`–`V10`
+  - `src/frontend/` — mã nguồn React/Vite & bộ unit/integration tests (`26` file, `212` test cases)
+  - `src/demo_backend/` — mã nguồn Express + `pg` Serverless API (`9` test tích hợp Vitest + Supertest) và bộ migration `sql/V1`–`V10`
   - `report/` — Báo cáo cuối kỳ (`Bao_cao_cuoi_ky_Nhom_04.docx`), Đặc tả API (`openapi.yaml`), Ma trận truy vết (`RTM.md`), Quyết định kiến trúc (`ADR.md`), ERD & Data Dictionary (`ERD_Data_Dictionary.md`), Báo cáo khảo sát ẩn danh (`Survey_Report_Anonymized.md`), thiết kế kỹ thuật (`demo_technical_design.md`), kế hoạch & báo cáo kiểm thử (`test_plan.md`, `Test_Report_v1.md`), báo cáo bảo mật–hiệu năng–AI (`Security_Performance_AI_Report.md`) và hướng dẫn triển khai CSDL (`DATABASE_DEPLOY_GUIDE.md`)
   - `slides/` — Slide thuyết trình (`Soccer_Booker_N04_LaTeX_HUST.pdf`, `Soccer_Booker_N04_LaTeX_HUST.pptx`)
 

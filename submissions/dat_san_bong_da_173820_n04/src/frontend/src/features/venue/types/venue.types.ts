@@ -65,7 +65,7 @@ export interface SlotPriceResponse {
   weekendPrice: BigDecimal | number;
 }
 
-export type SlotBookingStatus = "AVAILABLE" | "BOOKED" | "PENDING";
+export type SlotBookingStatus = "AVAILABLE" | "BOOKED" | "PENDING" | "PAST";
 
 export interface SlotStatusResponse {
   timeSlotId: number;

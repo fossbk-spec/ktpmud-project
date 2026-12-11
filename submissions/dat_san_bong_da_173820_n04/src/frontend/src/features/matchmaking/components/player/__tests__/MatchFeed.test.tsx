@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { MatchPage } from "@/pages/player/MatchPage";
 import { CreateMatchPostModal } from "../CreateMatchPostModal";
+import { MatchPostCard } from "../MatchPostCard";
 import type { MatchPost } from "../../../types/matchPost.types";
 
 const { mockNavigate, mockGetMatchPosts, mockCreateMatchPost, mockUpdateStatus, mockDeletePost, mockAddComment } =
@@ -209,5 +210,32 @@ describe("MatchFeed & CreateMatchPostModal", () => {
     });
     expect(onCreated).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("displays 'Đăng nhập để xem SĐT' and navigates to /login when contactPhone is masked", async () => {
+    render(
+      <MemoryRouter>
+        <MatchPostCard
+          post={{
+            ...SAMPLE_POSTS[0],
+            contactPhone: null,
+            phoneHidden: true,
+          }}
+          currentUserId={null}
+          isAuthenticated={false}
+          onPostUpdated={vi.fn()}
+          onPostDeleted={vi.fn()}
+          onCommentAdded={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByText("Gọi ngay")).not.toBeInTheDocument();
+    const loginButtons = screen.getAllByText("Đăng nhập để xem SĐT");
+    expect(loginButtons.length).toBeGreaterThanOrEqual(2);
+
+    const ctaButton = screen.getByRole("button", { name: /Đăng nhập để xem SĐT/i });
+    await userEvent.click(ctaButton);
+    expect(mockNavigate).toHaveBeenCalledWith("/login");
   });
 });

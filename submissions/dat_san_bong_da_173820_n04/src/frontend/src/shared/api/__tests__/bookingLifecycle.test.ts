@@ -529,4 +529,38 @@ describe("Booking Lifecycle via localMockAdapter", () => {
       ),
     ).toBe(true);
   });
+
+  it("marks past Vietnam-time slots as PAST in availability and rejects POST /player/bookings on past slots with 400", async () => {
+    vi.useFakeTimers();
+    // 2026-12-22 10:00 Vietnam time (03:00Z)
+    vi.setSystemTime(new Date("2026-12-22T03:00:00.000Z"));
+
+    const availRes = await localMockAdapter(
+      makeConfig("GET", "/player/venues/1/availability", undefined, undefined, {
+        date: "2026-12-22",
+      }),
+    );
+    const pitch1 = availRes.data.pitches.find((p: { pitchId: number }) => p.pitchId === 1);
+    // Slots 1 (06:00) and 2 (07:30) are past; slot 3 (16:00) is still available
+    expect(pitch1.slots[0].status).toBe("PAST");
+    expect(pitch1.slots[1].status).toBe("PAST");
+    expect(pitch1.slots[2].status).toBe("AVAILABLE");
+
+    const clientToken = await loginAs("PLAYER");
+    try {
+      await localMockAdapter(
+        makeConfig(
+          "POST",
+          "/player/bookings",
+          { pitchId: 1, bookingDate: "2026-12-22", timeSlotId: 1 },
+          clientToken,
+        ),
+      );
+      expect.unreachable("Should reject booking on past time slot");
+    } catch (err) {
+      const axiosErr = err as AxiosError<{ message?: string }>;
+      expect(axiosErr.response?.status).toBe(400);
+      expect(axiosErr.response?.data?.message).toBe("Không thể đặt khung giờ đã qua");
+    }
+  });
 });
