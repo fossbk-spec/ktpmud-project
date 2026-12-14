@@ -1,0 +1,34 @@
+/* Phòng khám Toàn Hùng: chỉ đổi màu nút hành động chính trong nội dung sau đăng nhập.
+   Giữ nguyên login, sidebar, nút Hủy/Xóa, nhãn trạng thái, lịch và nút điều hướng. */
+.main-content .form-buttons button:not(.button-secondary):not(.button-quiet):not(.danger):not(.upload-button):not([data-save-phase="ok"]),
+.main-content .alloc-editor > button:not(.button-secondary),
+.main-content .th-save-button:not(.button-quiet):not(.upload-button):not(.danger):not([data-save-phase="ok"]){
+  background:#532DCF;border-color:#532DCF;color:#fff;
+}
+@media(hover:hover) and (pointer:fine){
+  .main-content .form-buttons button:not(.button-secondary):not(.button-quiet):not(.danger):not(.upload-button):hover:not(:disabled):not([data-save-phase="ok"]),
+  .main-content .alloc-editor > button:hover:not(:disabled),
+  .main-content .th-save-button:not(.button-quiet):not(.upload-button):not(.danger):hover:not(:disabled):not([data-save-phase="ok"]){
+    background:#4622B8;border-color:#4622B8;color:#fff;
+  }
+}
+.main-content .form-buttons button:not(.button-secondary):not(.button-quiet):not(.danger):not(.upload-button):active:not(:disabled):not([data-save-phase="ok"]),
+.main-content .alloc-editor > button:active:not(:disabled),
+.main-content .th-save-button:not(.button-quiet):not(.upload-button):not(.danger):active:not(:disabled):not([data-save-phase="ok"]){
+  background:#391C99;border-color:#391C99;color:#fff;
+}
+/* Hồ sơ, không ảnh hưởng bố cục trang khác. */
+.main-content .profile-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.main-content .profile-information h3{font-size:15px;margin:19px 0 12px}
+.main-content .profile-facts{display:grid;grid-template-columns:minmax(100px,33%) minmax(0,1fr);gap:12px 14px;margin:16px 0;font-size:13px}
+.main-content .profile-facts dt{color:#717687}
+.main-content .profile-facts dd{margin:0;min-width:0;overflow-wrap:anywhere;color:#303343;font-weight:560}
+.main-content .profile-cccd{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.main-content .profile-cccd-value{font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.main-content .profile-cccd-eye{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid #d9d9e6;border-radius:7px;background:#fff;color:#454258;padding:0}
+.main-content .profile-cccd-eye:hover{background:#f2f1fc;color:#302b63}
+.main-content .profile-cccd-eye:focus-visible{outline:2px solid #532DCF;outline-offset:2px}
+.main-content .contact-form .form-grid{grid-template-columns:1fr}
+.main-content .employee-profile-dialog{max-width:min(90vw,600px)}
+@media(max-width:980px){.main-content .profile-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.main-content .profile-facts{grid-template-columns:1fr;gap:5px}.main-content .profile-facts dd{margin-bottom:8px}}
