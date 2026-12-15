@@ -96,7 +96,13 @@ Tài liệu đối chiếu cấu hình gồm [hai bảng liên quan][tables] và
 
 ### 2.3. Frontend và QA
 
-**Công cụ đã dùng** · Codex
+**Công cụ đã dùng:** Codex (OpenAI). Mô hình/phiên bản cụ thể không được ghi nhận.
+
+**Thời điểm sử dụng:** Tháng 11/2026 cho các đầu việc dưới đây. Thời điểm này là lúc dùng Codex, không phải ngày chạy bộ kiểm thử được dẫn làm minh chứng.
+
+**Cách xử lý đầu ra:** Thành viên Frontend/QA đã chỉnh đầu ra của Codex ở đầu việc 01 (tài liệu kiểm thử) và 03 (kịch bản kiểm thử đầu cuối). Đầu ra ở đầu việc 02 (phân tích lỗi) và 04 (kiểm thử giá trị biên) không được chỉnh lại.
+
+**Trách nhiệm:** Thành viên Frontend/QA phụ trách phần công việc và rà soát đầu ra trong mục này. Product Owner duyệt bản cuối trước khi nộp.
 
 | Đầu việc và yêu cầu đã gửi | AI đã tạo hoặc sửa phần nào? | Phần tự làm, cách kiểm tra và quyết định cuối | Minh chứng |
 | --- | --- | --- | --- |
