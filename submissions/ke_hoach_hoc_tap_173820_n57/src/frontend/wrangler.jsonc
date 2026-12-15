@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "gochoctap-lms",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/he-thong"],
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DEMO_SESSIONS",
+        "class_name": "DemoSession",
+      },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["DemoSession"],
+    },
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "goc-hoc-tap-cloud",
+      "database_id": "b2a24782-2374-420c-9576-36daa619e5c4",
+    },
+  ],
+}
