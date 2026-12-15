@@ -20,7 +20,7 @@ Bộ tài liệu kỹ thuật của hệ thống quản lý bệnh nhân suy tim
 ## 3. Kiểm thử và tài liệu bàn giao
 
 - [Đầu mối kiểm thử](kiem-thu.md)
-- [Báo cáo Word](<../report/N27-27-Trần-Nguyễn-Hoàng-Hải-35-Phạm-Huy-Đức-38-Đào-Việt-Đức.docx>)
+- Bộ sơ đồ đầy đủ: [Báo cáo Word, Chương 3](<../report/N27-27-Trần-Nguyễn-Hoàng-Hải-35-Phạm-Huy-Đức-38-Đào-Việt-Đức.docx>)
 - [Slide PowerPoint](<../Slide/N27 - 27 Trần Nguyễn Hoàng Hải - 35 Phạm Huy Đức - 38 Đào Việt Đức (6).pptx>)
 - [Hướng dẫn chạy sản phẩm](../README.md)
 
