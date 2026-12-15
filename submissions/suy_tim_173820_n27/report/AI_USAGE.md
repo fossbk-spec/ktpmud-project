@@ -16,7 +16,7 @@ Nhật ký này ghi lại việc sử dụng AI của người làm đồ án. K
 
 ## 2. Nhật ký theo thành viên
 
-### 2.1. MSSV 202414049 · Product Owner và phân tích yêu cầu
+### 2.1. Product Owner và phân tích yêu cầu
 
 **Công cụ đã ghi nhận** — Codex. Các yêu cầu dưới đây được tóm tắt theo đầu việc. Cột cuối ghi quyết định, phản hồi hoặc yêu cầu kiểm tra của thành viên. Các liên kết dẫn tới sản phẩm liên quan của nhóm.
 
