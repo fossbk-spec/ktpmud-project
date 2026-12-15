@@ -18,7 +18,15 @@ Nhật ký này ghi lại việc sử dụng AI của người làm đồ án. K
 
 ### 2.1. Product Owner và phân tích yêu cầu
 
-**Công cụ đã ghi nhận** — Codex. Các yêu cầu dưới đây được tóm tắt theo đầu việc. Cột cuối ghi quyết định, phản hồi hoặc yêu cầu kiểm tra của thành viên. Các liên kết dẫn tới sản phẩm liên quan của nhóm.
+**Công cụ đã dùng:** Codex (OpenAI). Mô hình/phiên bản cụ thể không được ghi nhận.
+
+**Thời điểm sử dụng:** Tháng 10/2026 cho yêu cầu và SRS; tháng 11/2026 cho rà thiết kế và giao diện; ngày 08/12/2026 cho đợt kiểm thử.
+
+**Người duyệt cuối:** Product Owner rà soát và duyệt bản cuối của các phần trước khi nộp. Mỗi thành viên vẫn là người thực hiện phần việc của mình.
+
+**Cách xử lý đầu ra tiêu biểu:** Dùng phân tích của Codex để chốt luồng nhập trực tiếp khi khám. Sửa mô tả Use Case theo bộ sơ đồ nhóm đã chốt và đối chiếu lại vai trò. Không đưa phương án nhập tệp HIS vào MVP; để lại cho giai đoạn mở rộng.
+
+Các yêu cầu dưới đây được tóm tắt theo đầu việc. Cột cuối ghi quyết định, phản hồi hoặc yêu cầu kiểm tra của thành viên. Các liên kết dẫn tới sản phẩm liên quan của nhóm.
 
 #### A. Xác định phạm vi và đặc tả nghiệp vụ
 
@@ -27,7 +35,7 @@ Nhật ký này ghi lại việc sử dụng AI của người làm đồ án. K
 | 01. Xác định phần cần làm trước khi tích hợp AI | Phân tích sáu nhóm chức năng, mô tả hành trình từ tiếp nhận đến xác nhận lượt khám và phân biệt phần có thể trình diễn với phần mở rộng. | Chọn nhóm 1, 2 và 6 làm nền tảng của MVP. Giữ bốn mô-đun ở mức mô phỏng để minh họa quy trình và chuẩn bị bàn giao cho nhóm AI. [SRS, mục 1.2](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/SRS.md#12-phạm-vi-bản-hiện-tại) |
 | 02. Rà các trường của biểu mẫu suy tim | Đối chiếu từ điển dữ liệu, quy trình khám và tệp mẫu. Đề xuất nhóm thông tin hành chính, sinh hiệu, khám lâm sàng, kết quả xét nghiệm, thuốc và dị ứng. | Đề nghị bổ sung nhiệt độ, chưa mở rộng sang ngày vào và ra viện. Yêu cầu nêu căn cứ trước khi đưa thang đánh giá lão khoa vào biểu mẫu. [Nhóm dữ liệu trong SRS](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/SRS.md#51-nhóm-dữ-liệu) |
 | 03. Xác định thời điểm nhập và điều kiện bắt buộc | So sánh hai cách nhập dữ liệu. Phân tích trường hợp bỏ trống, chọn “Chưa rõ” hoặc ghi nhận giá trị 0. | Chọn nhập trực tiếp khi khám. Dùng tệp mẫu để đối chiếu trường. Yêu cầu kiểm tra giá trị 0 từ tệp trước khi sử dụng và xác định trường bắt buộc theo từng thao tác. [SRS, mục 5.2](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/SRS.md#52-trạng-thái-thiếu-và-tính-bắt-buộc) |
-| 04. Đồng bộ tài liệu yêu cầu | Soạn và rà [Use Case](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/use-case.md), [User Story, INVEST và BDD](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/user-stories.md). Đối chiếu vai trò, điều kiện và kết quả mong đợi với SRS. | Chọn bộ sơ đồ nhóm cung cấp làm căn cứ tại thời điểm rà soát. Yêu cầu sửa cả mô tả khi đổi sơ đồ, kể cả những phần bị lệch về vai trò. |
+| 04. Đồng bộ tài liệu yêu cầu | Soạn và rà [Use Case](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/use-case.md), [User Story, INVEST và BDD](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/user-stories.md). Đối chiếu vai trò, điều kiện và kết quả mong đợi với SRS. | Dùng bộ sơ đồ của nhóm làm căn cứ. Product Owner đã sửa mô tả Use Case cho khớp với sơ đồ và vai trò, rồi chốt nội dung. |
 | 05. Truy vết yêu cầu đến phần triển khai | Lập [ma trận RTM](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/RTM.md) và nối các mã yêu cầu với đặc tả, bảng dữ liệu và API tương ứng. | Chốt chuỗi truy vết từ mã yêu cầu qua User Story, Use Case, cơ sở dữ liệu đến API. Một ví dụ là [FR54 về dữ liệu nhập tay](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/RTM.md#fr54). |
 
 #### B. Thiết kế và rà soát sản phẩm
