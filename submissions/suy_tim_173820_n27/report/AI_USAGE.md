@@ -1,0 +1,102 @@
+# HFCARE · Nhật ký sử dụng AI trong quá trình thực hiện đồ án
+
+**Nhóm N27 · Lớp 173820 · CS-2 · Hệ thống hỗ trợ quản lý bệnh nhân suy tim**  
+Bản điền trước ngày 15/12/2026 · Chờ các thành viên xác nhận
+
+> **Hướng dẫn hoàn thiện**  
+> Mục 2.1 tạm xếp các công việc đã trao đổi với Codex vào vai trò Product Owner theo [phân công của nhóm](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/README.md#6-nhóm--tuân-thủ). Người thực hiện cần xác nhận MSSV và điều chỉnh các dòng có nhiều người cùng tham gia. Hai thành viên còn lại điền mục 2.2 và 2.3. Xóa ghi chú này sau khi cả nhóm rà xong.
+
+[1. Phạm vi](#1-phạm-vi-sử-dụng) · [2. Nhật ký từng thành viên](#2-nhật-ký-theo-thành-viên) · [3. Hai quyết định tiêu biểu](#3-hai-quyết-định-tiêu-biểu) · [4. Kiểm chứng và dữ liệu](#4-kiểm-chứng-và-bảo-vệ-dữ-liệu) · [5. Minh chứng](#5-minh-chứng-và-tài-liệu-tham-chiếu)
+
+## 1. Phạm vi sử dụng
+
+Trong quá trình xây dựng HFCARE, thành viên phụ trách phân tích yêu cầu đã dùng Codex để đối chiếu tài liệu, soạn đặc tả, rà thiết kế, tổng hợp phản hồi giao diện và chuẩn bị bài nộp. Với đợt kiểm thử ngày 08/12/2026, Codex còn viết mã kiểm tra bổ sung, chạy công cụ kiểm thử và tổng hợp kết quả thành báo cáo.
+
+Nhật ký này ghi lại việc sử dụng AI của người làm đồ án. Kết quả đánh giá bốn mô-đun hỗ trợ bác sĩ trong sản phẩm được trình bày riêng tại [Đánh giá AI và luật mô phỏng](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Danh-gia-AI.md).
+
+## 2. Nhật ký theo thành viên
+
+### 2.1. MSSV 202414049 · Product Owner và phân tích yêu cầu
+
+**Công cụ đã ghi nhận** — Codex. Các yêu cầu dưới đây được tóm tắt theo đầu việc. Cột cuối ghi quyết định, phản hồi hoặc yêu cầu kiểm tra của thành viên. Các liên kết dẫn tới sản phẩm liên quan của nhóm.
+
+#### A. Xác định phạm vi và đặc tả nghiệp vụ
+
+| Đầu việc và yêu cầu | Phần Codex hỗ trợ | Quyết định hoặc phản hồi của thành viên |
+| --- | --- | --- |
+| 01. Xác định phần cần làm trước khi tích hợp AI | Phân tích sáu nhóm chức năng, mô tả hành trình từ tiếp nhận đến xác nhận lượt khám và phân biệt phần có thể trình diễn với phần mở rộng. | Chọn nhóm 1, 2 và 6 làm nền tảng của MVP. Giữ bốn mô-đun ở mức mô phỏng để minh họa quy trình và chuẩn bị bàn giao cho nhóm AI. [SRS, mục 1.2](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/SRS.md#12-phạm-vi-bản-hiện-tại) |
+| 02. Rà các trường của biểu mẫu suy tim | Đối chiếu từ điển dữ liệu, quy trình khám và tệp mẫu. Đề xuất nhóm thông tin hành chính, sinh hiệu, khám lâm sàng, kết quả xét nghiệm, thuốc và dị ứng. | Đề nghị bổ sung nhiệt độ, chưa mở rộng sang ngày vào và ra viện. Yêu cầu nêu căn cứ trước khi đưa thang đánh giá lão khoa vào biểu mẫu. [Nhóm dữ liệu trong SRS](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/SRS.md#51-nhóm-dữ-liệu) |
+| 03. Xác định thời điểm nhập và điều kiện bắt buộc | So sánh hai cách nhập dữ liệu. Phân tích trường hợp bỏ trống, chọn “Chưa rõ” hoặc ghi nhận giá trị 0. | Chọn nhập trực tiếp khi khám. Dùng tệp mẫu để đối chiếu trường. Yêu cầu kiểm tra giá trị 0 từ tệp trước khi sử dụng và xác định trường bắt buộc theo từng thao tác. [SRS, mục 5.2](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/SRS.md#52-trạng-thái-thiếu-và-tính-bắt-buộc) |
+| 04. Đồng bộ tài liệu yêu cầu | Soạn và rà [Use Case](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/use-case.md), [User Story, INVEST và BDD](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/user-stories.md). Đối chiếu vai trò, điều kiện và kết quả mong đợi với SRS. | Chọn bộ sơ đồ nhóm cung cấp làm căn cứ tại thời điểm rà soát. Yêu cầu sửa cả mô tả khi đổi sơ đồ, kể cả những phần bị lệch về vai trò. |
+| 05. Truy vết yêu cầu đến phần triển khai | Lập [ma trận RTM](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/RTM.md) và nối các mã yêu cầu với đặc tả, bảng dữ liệu và API tương ứng. | Chốt chuỗi truy vết từ mã yêu cầu qua User Story, Use Case, cơ sở dữ liệu đến API. Một ví dụ là [FR54 về dữ liệu nhập tay](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/RTM.md#fr54). |
+
+#### B. Thiết kế và rà soát sản phẩm
+
+| Đầu việc và yêu cầu | Phần Codex hỗ trợ | Quyết định hoặc phản hồi của thành viên |
+| --- | --- | --- |
+| 06. Thiết kế cơ sở dữ liệu | Hỗ trợ xây dựng ERD, từ điển dữ liệu, phân tích chuẩn hóa và soạn SQL. Rà quan hệ giữa bệnh nhân, lượt khám, phiên bản biểu mẫu và dữ liệu lặp. | Yêu cầu một mã hồ sơ gắn với một người, mỗi lượt giữ đúng phiên bản mẫu và cho phép nhiều thuốc hoặc kết quả xét nghiệm. [Thiết kế dữ liệu](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/thiet-ke-du-lieu.md) · [SQL khởi tạo](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/src/database/init.sql) |
+| 07. Đối chiếu kiến trúc, luồng xử lý và API | Hỗ trợ soạn sơ đồ, mô tả trình tự thao tác và đặc tả API phục vụ các luồng khám và quản trị. | Yêu cầu đối chiếu với thiết kế dữ liệu, ưu tiên quy trình nghiệp vụ đã chọn và điều chỉnh sơ đồ để người đọc báo cáo theo dõi được đường nối. [Kiến trúc](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/architecture/architecture.md) · [Luồng xử lý](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/thiet-ke-UML.md) · [OpenAPI](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/src/api/openapi.yaml) |
+| 08. Rà giao diện theo vai trò | Phân tích thao tác từ đăng nhập đến mở hồ sơ và chỉnh biểu mẫu. Tổng hợp nhận xét của người dùng và đề xuất theo từng vị trí trên màn hình. | Tự ghi nhận tình trạng không cuộn được trong màn hình chỉnh biểu mẫu của bản demo cũ. Đề nghị dùng một trang đăng nhập chung và hiển thị thông tin bệnh nhân trước danh sách lượt khám. [Yêu cầu giao diện](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/SRS.md#31-giao-diện-người-dùng) |
+| 09. Làm rõ quyền xử lý một lượt khám | Phân tích tình huống nhiều bác sĩ dùng chung hệ thống, quyền xem hồ sơ và trách nhiệm khi nhận lượt. | Đặt vấn đề về việc bác sĩ có thể truy cập hồ sơ ngoài phạm vi phụ trách. Yêu cầu so sánh phương án của lập trình viên với nhu cầu bàn giao và phối hợp. [Yêu cầu nhận lượt FR49](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/RTM.md#fr49) |
+
+#### C. Kiểm thử và chuẩn bị bài nộp
+
+| Đầu việc và yêu cầu | Phần Codex hỗ trợ | Quyết định hoặc phản hồi của thành viên |
+| --- | --- | --- |
+| 10. Kiểm tra bản nộp ngày 08/12/2026 | Viết các ca kiểm tra bổ sung, chạy bộ thử trên môi trường riêng, tổng hợp kết quả và độ bao phủ. Ghi nhận lỗi CORS ở ca INT01. | Yêu cầu kiểm tra lại kết quả và tách rõ lỗi còn mở khỏi ca đã đạt. [Test Report v1](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Test-Report-v1.md) · [Mã kiểm tra](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/evidence/verify_reports.py) |
+| 11. Rà bảo mật và đánh giá mô phỏng | Chạy Bandit, pip-audit và các ca kiểm tra bổ sung. Đối chiếu đầu ra của bốn mô-đun với quy tắc đang triển khai, ghi lại điều kiện và giới hạn của phép đo. | Giới hạn đợt bàn giao ở ba báo cáo và bằng chứng. Giữ rõ phạm vi mô phỏng trong phần đánh giá chuyên môn. [Bảo mật](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Bao-cao-bao-mat.md) · [Đánh giá AI](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Danh-gia-AI.md) |
+| 12. Chuẩn bị báo cáo, slide và bài nộp GitHub | So sánh cấu trúc báo cáo, biên tập nội dung, rà liên kết, đề xuất bố cục slide, hỗ trợ đóng gói và soạn hướng dẫn chạy. | Chọn sườn báo cáo, yêu cầu giữ mẫu trình chiếu của trường và dành vị trí để nhóm tự chèn sơ đồ cùng các liên kết demo. [README và hướng dẫn chạy](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/README.md) · [Thư mục báo cáo](https://github.com/tnhh175/ktpmud-project/tree/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report) |
+
+### 2.2. MSSV 202414097 · Scrum Master và backend
+
+**Trạng thái** — Chờ thành viên tự khai báo.  
+**Công cụ đã dùng** — [Điền tên công cụ hoặc ghi “Không sử dụng AI”.]
+
+| Đầu việc và yêu cầu đã gửi | AI đã tạo hoặc sửa phần nào? | Phần tự làm, cách kiểm tra và quyết định cuối | Minh chứng |
+| --- | --- | --- | --- |
+| [Đầu việc 1] | [Kết quả AI] | [Đã dùng, sửa hay loại bỏ? Vì sao?] | [Tệp, commit hoặc ca thử] |
+| [Đầu việc 2] | [Kết quả AI] | [Cách kiểm tra và kết quả] | [Liên kết] |
+| [Đầu việc 3] | [Kết quả AI] | [Cách kiểm tra và kết quả] | [Liên kết] |
+
+**Một tình huống cần tự quyết định** — [Mô tả ngắn một gợi ý AI mà bạn phải kiểm tra hoặc điều chỉnh. Nếu có người cùng rà, ghi MSSV và phần họ đã kiểm tra.]
+
+### 2.3. MSSV 202414050 · Frontend và QA
+
+**Trạng thái** — Chờ thành viên tự khai báo.  
+**Công cụ đã dùng** — [Điền tên công cụ hoặc ghi “Không sử dụng AI”.]
+
+| Đầu việc và yêu cầu đã gửi | AI đã tạo hoặc sửa phần nào? | Phần tự làm, cách kiểm tra và quyết định cuối | Minh chứng |
+| --- | --- | --- | --- |
+| [Đầu việc 1] | [Kết quả AI] | [Đã dùng, sửa hay loại bỏ? Vì sao?] | [Màn hình, commit hoặc ca thử] |
+| [Đầu việc 2] | [Kết quả AI] | [Tình huống đã thử và kết quả] | [Liên kết] |
+| [Đầu việc 3] | [Kết quả AI] | [Tình huống đã thử và kết quả] | [Liên kết] |
+
+**Một tình huống cần tự quyết định** — [Mô tả ngắn một gợi ý AI mà bạn phải kiểm tra hoặc điều chỉnh. Nếu có người cùng rà, ghi MSSV và phần họ đã kiểm tra.]
+
+## 3. Hai quyết định tiêu biểu
+
+### 3.1. Bác sĩ có cần chờ tệp từ HIS mới bắt đầu nhập liệu?
+
+Phương án ban đầu là nạp tệp, điền trước các giá trị có sẵn rồi để bác sĩ nhập phần còn thiếu. Khi xem lại trình tự khám, người phụ trách phân tích yêu cầu đặt ra tình huống tệp chỉ có sau khi kết thúc lượt. Nếu buộc tải tệp trước, bác sĩ sẽ phải chờ trong lúc cần ghi nhận thông tin.
+
+Sau khi so sánh hai luồng với Codex, nhóm chọn cho phép nhập trực tiếp. Tệp mẫu giúp rà tên trường, kiểu dữ liệu và đơn vị. Chức năng nhập tệp được xếp vào giai đoạn mở rộng trong [SRS, mục 3.2](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/SRS.md#32-giao-diện-dữ-liệu-và-nhập-file).
+
+### 3.2. Có nên biến mọi giá trị 0 thành dữ liệu thiếu?
+
+Khi rà dữ liệu nguồn, người phụ trách đề nghị bác sĩ kiểm tra lại các số 0. Nếu áp dụng quy tắc này cho mọi trường hợp, hệ thống có thể bỏ mất một giá trị hợp lệ đã được người nhập xác nhận.
+
+Nhóm phân biệt nguồn và trạng thái câu trả lời. Giá trị 0 từ tệp đối chiếu cần được rà lại. Giá trị 0 do người dùng xác nhận được giữ nếu quy tắc của trường cho phép. “Chưa điền” và “Chưa rõ” được lưu với ý nghĩa riêng. [Ca PY14](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Test-Report-v1.md#31-danh-sách-pytest-đã-chạy) kiểm tra các trạng thái khi nhập trực tiếp. Ca này không kiểm tra nhập tệp tự động.
+
+## 4. Kiểm chứng và bảo vệ dữ liệu
+
+- **Phân công kiểm tra.** Thành viên phụ trách phân tích yêu cầu cung cấp tài liệu, phản biện phương án và chọn phạm vi. Codex chạy các bộ kiểm thử và tổng hợp số liệu. Nhật ký chưa ghi nhận việc từng thành viên tự chạy lại tất cả các ca.
+- **Kết quả có thể kiểm tra lại.** Đợt ngày 08/12/2026 có 66/67 ca đạt. Trong ca INT01, API trả HTTP 400 ở bước kiểm tra CORS khi giao diện chạy khác cổng và yêu cầu gửi thêm tiêu đề `Idempotency-Key`. Tổng số ca đạt đã bao gồm 34/34 ca kiểm tra luật mô phỏng. Kết quả này chưa cho biết độ chính xác lâm sàng.
+- **Nguồn dữ liệu.** Tệp mẫu từ bệnh viện được dùng để đối chiếu cấu trúc trường trong quá trình phân tích. Bộ kiểm thử ngày 08/12 dùng dữ liệu mô phỏng. Nhật ký chỉ dẫn tới tài liệu dự án và kết quả kỹ thuật, không đính kèm tệp bệnh viện, thông tin đăng nhập hoặc nội dung trao đổi riêng tư.
+- **Giới hạn.** Các tài liệu liên kết là sản phẩm chung của nhóm. Vai trò phụ trách một đầu việc không đồng nghĩa với việc cá nhân đó tự viết toàn bộ mã hoặc xác nhận chuyên môn cho bốn mô-đun.
+
+## 5. Minh chứng và tài liệu tham chiếu
+
+- [Bài nộp của nhóm N27 tại PR số 90](https://github.com/fossbk-spec/ktpmud-project/pull/90)
+- [Phiên bản tài liệu được dùng để đối chiếu, commit 395da45](https://github.com/tnhh175/ktpmud-project/tree/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/)
+- [Kết quả kiểm thử ngày 08/12/2026](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/evidence/ket-qua-kiem-thu-2026-12-08.json)
+- [Hướng dẫn nộp đồ án của học phần, mục 4.1](https://fossbk-spec.github.io/ktpmud-book/nop_bai)
