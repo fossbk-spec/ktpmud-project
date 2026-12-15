@@ -47,7 +47,7 @@ Nhật ký này ghi lại việc sử dụng AI của người làm đồ án. K
 | 11. Rà bảo mật và đánh giá mô phỏng | Chạy Bandit, pip-audit và các ca kiểm tra bổ sung. Đối chiếu đầu ra của bốn mô-đun với quy tắc đang triển khai, ghi lại điều kiện và giới hạn của phép đo. | Giới hạn đợt bàn giao ở ba báo cáo và bằng chứng. Giữ rõ phạm vi mô phỏng trong phần đánh giá chuyên môn. [Bảo mật](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Bao-cao-bao-mat.md) · [Đánh giá AI](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Danh-gia-AI.md) |
 | 12. Chuẩn bị báo cáo, slide và bài nộp GitHub | So sánh cấu trúc báo cáo, biên tập nội dung, rà liên kết, đề xuất bố cục slide, hỗ trợ đóng gói và soạn hướng dẫn chạy. | Chọn sườn báo cáo, yêu cầu giữ mẫu trình chiếu của trường và dành vị trí để nhóm tự chèn sơ đồ cùng các liên kết demo. [README và hướng dẫn chạy](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/README.md) · [Thư mục báo cáo](https://github.com/tnhh175/ktpmud-project/tree/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report) |
 
-### 2.2. MSSV 202414097 · Scrum Master và backend
+### 2.2. Scrum Master và backend
 
 **Công cụ đã dùng** · Codex
 
@@ -63,9 +63,9 @@ Nhật ký này ghi lại việc sử dụng AI của người làm đồ án. K
 
 Sau khi gộp các tệp SQL cho bản nộp, tôi thấy trang quản trị trên bản demo vẫn báo thiếu bản cập nhật 013 khi tạo tài khoản. Tệp `init.sql` đã có bảng phân quyền và bảng lưu mật khẩu tạm, nhưng cơ sở dữ liệu đang chạy trên Railway chưa có hai bảng này.
 
-Tôi yêu cầu Codex tái hiện lỗi trên PostgreSQL riêng trước khi cập nhật bản demo. Khi xác định đúng cơ sở dữ liệu cần sửa, tôi mới cho Codex chạy bản cập nhật 013. Lúc thử lại, API vẫn trả HTTP 503, lần này do thiếu khóa mã hóa mật khẩu tạm. Sau khi bổ sung cấu hình, Codex kiểm tra lại bằng tài khoản giả lập. API tạo tài khoản trả HTTP 201 và API phân quyền trả về 29 quyền cho 3 vai trò.
+Tôi yêu cầu Codex tái hiện lỗi trên PostgreSQL riêng trước khi cập nhật bản demo. Khi xác định đúng cơ sở dữ liệu cần sửa, tôi mới cho Codex chạy bản cập nhật 013. Lúc thử lại, API vẫn trả HTTP 503, lần này do thiếu khóa mã hóa mật khẩu tạm. Sau khi bổ sung cấu hình, Codex kiểm tra lại bằng tài khoản giả lập. Theo ghi nhận của thành viên khi thử lại trên Railway, API tạo tài khoản trả HTTP 201 và API phân quyền trả về 29 quyền cho 3 vai trò. Nhật ký này chưa đính kèm log của lần thử đó.
 
-Minh chứng trong mã nguồn gồm [hai bảng liên quan][tables] và [cấu hình khóa mã hóa][key].
+Tài liệu đối chiếu cấu hình gồm [hai bảng liên quan][tables] và [hướng dẫn thiết lập khóa mã hóa][key]. Các liên kết này không xác nhận kết quả chạy trên Railway.
 
 [fields]: https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/src/src/mvp/hf_registry.py
 [export]: https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/src/src/mvp/hf_ai.py
