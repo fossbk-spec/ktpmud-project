@@ -40,7 +40,8 @@
 | ✅ Đã làm | Chấm điểm thành phần (ĐQT, ĐGK, ĐCK) và xuất file Excel (.xlsx) qua SheetJS |
 | ✅ Đã làm | Triển khai phiên bản trực tuyến hoạt động liên tục trên nền tảng Render |
 | ✅ Đã làm | Rà soát bảo mật (XSS, SQLi, phân quyền) và báo cáo đánh giá sử dụng AI (`report/SECURITY_AND_AI_REPORT.md`) |
-| 🚧 Đang làm | Review chéo nhóm bạn, đóng băng mã nguồn (code freeze) và quay video demo 3–5 phút |
+| ✅ Đã làm | Review chéo nhóm `173820_n03` (`report/PEER_REVIEW.md`), code freeze (`src/`) & hoàn thiện hồ sơ kỹ thuật (ERD, OpenAPI, SRS/RTM/ADR, Khảo sát `n=11`, `AI_USAGE.md`) |
+| 🚧 Đang làm | Quay video demo 3–5 phút, hoàn thiện slide bảo vệ (`slides/`) và gắn tag `v1.0` |
 | ⬜ Chưa làm | Tích hợp xác thực Single Sign-On (SSO) trực tiếp qua cổng thông tin trường |
 | 🚫 Ngoài phạm vi | Hệ thống gọi video hoặc chat trực tuyến thời gian thực giữa các thành viên |
 
@@ -98,8 +99,8 @@ node tests/run_tests.js
 | 11 (từ 18/11) | Chốt MVP & CI | Chuẩn hóa tài liệu README đủ 6 mục, cấu hình submission.json và CI nộp bài | 202414324, 202414288 | PR #1 hợp lệ, CI validate báo [PASSED] | ✅ |
 | 12 | Kiểm thử & tích hợp | Xây dựng bộ kiểm thử tự động `tests/run_tests.js` (10/10 PASS) và hoàn thành Test Report v1 | 202414324 | Hoàn thành `report/TEST_REPORT.md` | ✅ |
 | 13 | Bảo mật, hiệu năng & AI | Rà soát bảo mật (XSS, SQL Injection, Auth), phân tích tính năng với AI | 202414288 | Hoàn thiện báo cáo bảo mật và đánh giá AI trong `report/SECURITY_AND_AI_REPORT.md` | ✅ |
-| 14 | Review chéo & code freeze | Đóng băng mã nguồn (code freeze), hoàn thiện video demo 3–5 phút, review chéo nhóm bạn | 202414324, 202414288 | Link video demo hoạt động, hoàn thành review chéo 1 nhóm | 🚧 |
-| 15 | Nghiệm thu & bảo vệ | Tổng hợp slide báo cáo, chuẩn bị bài thuyết trình và hoàn tất nghiệm thu sản phẩm | 202414324, 202414288 | Bộ slide hoàn chỉnh, bảo vệ đồ án thành công | ⬜ |
+| 14 | Review chéo & code freeze | Đóng băng mã nguồn (`src/`), review chéo nhóm `173820_n03`, hoàn thiện hồ sơ kỹ thuật & khảo sát | 202414324, 202414288 | Hoàn thành `report/PEER_REVIEW.md`, `src/`, `AI_USAGE.md`, `SURVEY_REPORT.md` | ✅ |
+| 15 | Nghiệm thu & bảo vệ | Quay video demo 3–5 phút, tổng hợp slide thuyết trình (`slides/`) và hoàn tất bảo vệ | 202414324, 202414288 | Slide & video demo hoàn chỉnh, bảo vệ đồ án thành công | 🚧 |
 
 ---
 
