@@ -82,16 +82,18 @@ Minh chứng trong mã nguồn gồm [hai bảng liên quan][tables] và [cấu 
 
 ### 2.3. MSSV 202414050 · Frontend và QA
 
-**Trạng thái** — Chờ thành viên tự khai báo.  
-**Công cụ đã dùng** — [Điền tên công cụ hoặc ghi “Không sử dụng AI”.]
+**Công cụ đã dùng** · Chờ thành viên xác nhận.
 
 | Đầu việc và yêu cầu đã gửi | AI đã tạo hoặc sửa phần nào? | Phần tự làm, cách kiểm tra và quyết định cuối | Minh chứng |
 | --- | --- | --- | --- |
-| [Đầu việc 1] | [Kết quả AI] | [Đã dùng, sửa hay loại bỏ? Vì sao?] | [Màn hình, commit hoặc ca thử] |
-| [Đầu việc 2] | [Kết quả AI] | [Tình huống đã thử và kết quả] | [Liên kết] |
-| [Đầu việc 3] | [Kết quả AI] | [Tình huống đã thử và kết quả] | [Liên kết] |
+| 01. Xây dựng tài liệu kiểm thử | Tổng hợp kết quả kiểm thử chức năng, bảo mật và các mô-đun AI. Hỗ trợ trình bày báo cáo, thống kê tỷ lệ kiểm thử thành công và độ bao phủ mã nguồn. | Yêu cầu sử dụng số liệu từ kết quả kiểm thử thực tế, không tự tạo số liệu. Rà soát và chỉnh sửa nội dung trước khi đưa vào báo cáo. | [Báo cáo kiểm thử](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Test-Report-v1.md) · [Báo cáo bảo mật](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Bao-cao-bao-mat.md) |
+| 02. Phân tích và báo cáo lỗi | Phân tích các lỗi phát hiện trong quá trình kiểm thử, xác định nguyên nhân, mức độ ảnh hưởng và đề xuất hướng khắc phục. | Yêu cầu đối chiếu lỗi với mã nguồn và kết quả kiểm thử, phân biệt lỗi đã xác nhận với rủi ro tiềm ẩn. Ghi nhận lỗi CORS liên quan đến header `Idempotency-Key`. | [Báo cáo kiểm thử](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Test-Report-v1.md) |
+| 03. Kiểm thử đầu cuối | Đề xuất các kịch bản kiểm thử từ đăng nhập, phân quyền, quản lý hồ sơ bệnh nhân, tạo lượt khám đến xác nhận lượt khám và hiển thị kết quả. | Lựa chọn các kịch bản phù hợp với phạm vi MVP, yêu cầu xác định điều kiện đầu vào, các bước thực hiện và kết quả mong đợi. Đối chiếu với luồng nghiệp vụ của hệ thống. | [Báo cáo kiểm thử](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Test-Report-v1.md) · [SRS](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/docs/SRS.md) |
+| 04. Kiểm thử giá trị biên | Phân tích các trường hợp biên của dữ liệu đầu vào, bao gồm giá trị 0, dữ liệu thiếu, dữ liệu không hợp lệ và các giá trị tại ngưỡng xử lý của mô-đun AI. | Yêu cầu phân biệt giá trị 0 với dữ liệu chưa được cung cấp, kiểm tra kết quả tại các ngưỡng xử lý và không tự đặt ngưỡng y khoa ngoài quy tắc của dự án. | [Đánh giá AI](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Danh-gia-AI.md) · [Script kiểm thử](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/evidence/verify_reports.py) |
 
-**Một tình huống cần tự quyết định** — [Mô tả ngắn một gợi ý AI mà bạn phải kiểm tra hoặc điều chỉnh. Nếu có người cùng rà, ghi MSSV và phần họ đã kiểm tra.]
+**Một tình huống cần tự quyết định**
+
+Khi chọn dữ liệu để kiểm thử giá trị biên, tôi tách trường hợp người dùng nhập 0 khỏi trường hợp bỏ trống. Với các mô-đun AI, tôi chỉ dùng ngưỡng đã quy định trong dự án để xác định kết quả mong đợi.
 
 ## 3. Hai quyết định tiêu biểu
 
