@@ -57,7 +57,13 @@ Các yêu cầu dưới đây được tóm tắt theo đầu việc. Cột cu�
 
 ### 2.2. Scrum Master và backend
 
-**Công cụ đã dùng** · Codex
+**Công cụ đã dùng:** Codex (OpenAI). Mô hình/phiên bản cụ thể không được ghi nhận.
+
+**Thời điểm sử dụng:** Tháng 11/2026 cho các đầu việc dưới đây, theo thời điểm Product Owner ghi nhận khi duyệt đầu ra.
+
+**Cách xử lý đầu ra:** Thành viên Backend chỉnh các đầu ra do Codex hỗ trợ trước khi nhóm chốt. Nhóm sử dụng bản đã chỉnh.
+
+**Trách nhiệm:** Thành viên Backend thực hiện và phụ trách phần kỹ thuật, kiểm thử trong mục này. Product Owner rà soát và duyệt bản cuối trước khi nộp.
 
 | Đầu việc và yêu cầu đã gửi | AI đã tạo hoặc sửa phần nào? | Phần tự làm, cách kiểm tra và quyết định cuối | Minh chứng |
 | --- | --- | --- | --- |
