@@ -23,23 +23,23 @@ Thiết lập cục bộ dùng một API và một CSDL. Bốn module hỗ trợ
 
 ## C3. Thành phần backend
 
-Sơ đồ dựa trên Hình 3.17 của báo cáo HFCARE.
+Bản tóm tắt Hình 3.17 trong báo cáo.
 
 ```mermaid
 flowchart LR
-    W["Ứng dụng web<br/>HTML, CSS, JavaScript<br/>Ba vai trò; gọi API theo quyền"]
+    W["Ứng dụng web<br/>Ba vai trò"]
     subgraph B["Backend API và nghiệp vụ · Python / FastAPI"]
-        A["Tiếp nhận HTTP và lắp ghép ứng dụng<br/>app.py: create_app()<br/>Đăng ký router dưới /api/v1"]
-        X["Xác thực và quyền truy cập<br/>auth.py, permissions.py, care.py<br/>Phiên, quyền hiệu lực và phạm vi hồ sơ / lượt"]
-        V["Hồ sơ và lượt khám<br/>patients.py, visits.py<br/>Tiếp nhận, hàng chờ, nhập và xác nhận lượt"]
-        Q["Quản trị hệ thống<br/>admin.py<br/>Tài khoản, phiên bản mẫu, trạng thái hồ sơ và nhật ký"]
-        M["Hỗ trợ M1–M4<br/>workflow.py và mô-đun phụ trợ<br/>Luật mô phỏng, lần chạy, cảnh báo và quyết định"]
+        A["Router FastAPI<br/>app.py · /api/v1"]
+        X["Xác thực và phân quyền"]
+        V["Hồ sơ và lượt khám"]
+        Q["Quản trị hệ thống"]
+        M["M1–M4<br/>Luật mô phỏng"]
         A -->|Router xác thực| X
         A -->|Router hồ sơ và lượt| V
         A -->|Router quản trị| Q
         A -->|Router workflow| M
     end
-    D[("PostgreSQL<br/>Dữ liệu nghiệp vụ, phiên bản, kết quả và nhật ký")]
+    D[("PostgreSQL")]
     W -->|HTTPS / JSON| A
     X -->|SQL / psycopg| D
     V -->|SQL / psycopg| D
@@ -47,21 +47,21 @@ flowchart LR
     M -->|SQL / psycopg| D
 ```
 
-`db.py` cung cấp kết nối và tiện ích dùng chung; `audit.py` ghi nhật ký.
+Dùng chung: `db.py` (kết nối), `audit.py` (nhật ký).
 
 ## C4. Mã nguồn thành phần hỗ trợ M1–M4
 
-Sơ đồ dựa trên Hình 3.18 của báo cáo HFCARE. Phạm vi là phần hỗ trợ mô phỏng trong backend.
+Bản tóm tắt Hình 3.18: điều phối mô-đun trong `workflow.py`.
 
 ```mermaid
 flowchart TB
-    P["post_run() · workflow.py<br/>POST …/workflow/{module}/runs<br/>Điều phối một lần chạy mô-đun"]
-    A["Kiểm tra truy cập · workflow.py<br/>workflow_principal(), check_role(), access()"]
-    B["Kiểm tra điều kiện chạy · workflow.py<br/>compare_version(), state(), upstream()"]
-    C["Chuẩn bị đầu vào · workflow.py<br/>make_snapshot(): dữ liệu, phiên bản, input_hash"]
-    D["Nhận diện yêu cầu gửi lại · workflow.py<br/>replay(), remember(): Idempotency-Key"]
-    E["Lưu trữ và dấu vết · workflow.py<br/>load(), save(), audit(): đọc/ghi qua psycopg"]
-    F["Luật và kiểm tra đầu ra<br/>workflow_mock.py, workflow_schema.py<br/>run_module(), validate(): luật mô phỏng M1–M4"]
+    P["Điều phối lần chạy<br/>post_run()"]
+    A["Kiểm tra quyền"]
+    B["Kiểm tra điều kiện chạy"]
+    C["Chụp dữ liệu đầu vào<br/>make_snapshot()"]
+    D["Nhận diện yêu cầu gửi lại"]
+    E["Lưu kết quả và nhật ký"]
+    F["Luật mô phỏng và kiểm tra đầu ra"]
     P -->|Depends / gọi| A
     P -->|Gọi| B
     P -->|Gọi| C
