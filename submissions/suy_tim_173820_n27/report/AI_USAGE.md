@@ -82,7 +82,7 @@ Tài liệu đối chiếu cấu hình gồm [hai bảng liên quan][tables] và
 
 ### 2.3. MSSV 202414050 · Frontend và QA
 
-**Công cụ đã dùng** · Chờ thành viên xác nhận.
+**Công cụ đã dùng** · Codex
 
 | Đầu việc và yêu cầu đã gửi | AI đã tạo hoặc sửa phần nào? | Phần tự làm, cách kiểm tra và quyết định cuối | Minh chứng |
 | --- | --- | --- | --- |
