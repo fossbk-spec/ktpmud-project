@@ -1,10 +1,6 @@
 # HFCARE · Nhật ký sử dụng AI trong quá trình thực hiện đồ án
 
 **Nhóm N27 · Lớp 173820 · CS-2 · Hệ thống hỗ trợ quản lý bệnh nhân suy tim**  
-Bản điền trước ngày 15/12/2026 · Chờ các thành viên xác nhận
-
-> **Hướng dẫn hoàn thiện**  
-> Mục 2.1 tạm xếp các công việc đã trao đổi với Codex vào vai trò Product Owner theo [phân công của nhóm](https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/README.md#6-nhóm--tuân-thủ). Người thực hiện cần rà lại và điều chỉnh các dòng có nhiều người cùng tham gia. Hai thành viên còn lại điền mục 2.2 và 2.3. Xóa ghi chú này sau khi cả nhóm rà xong.
 
 [1. Phạm vi](#1-phạm-vi-sử-dụng) · [2. Nhật ký từng thành viên](#2-nhật-ký-theo-thành-viên) · [3. Hai quyết định tiêu biểu](#3-hai-quyết-định-tiêu-biểu) · [4. Kiểm chứng và dữ liệu](#4-kiểm-chứng-và-bảo-vệ-dữ-liệu) · [5. Minh chứng](#5-minh-chứng-và-tài-liệu-tham-chiếu)
 
