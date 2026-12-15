@@ -106,3 +106,9 @@ sequenceDiagram
 ```
 
 Quản trị viên có thể tạo bản nháp từ một phiên bản, nhập hai số cho nhãn mới rồi phát hành. API giữ cấu trúc dữ liệu của phiên bản gốc ngay cả khi đổi số chính. [Đặc tả yêu cầu](../SRS.md)
+
+## Quyết định kiến trúc: Giữ phiên bản biểu mẫu theo lượt khám
+
+Mỗi lượt khám lưu ID phiên bản biểu mẫu đã dùng. Khi quản trị viên phát hành mẫu mới, mẫu mới chỉ áp dụng cho các lượt tạo sau đó. Nhờ vậy, dữ liệu của lượt cũ vẫn được đọc theo đúng cấu trúc lúc nhập. Đổi lại, hệ thống phải lưu và hỗ trợ đọc các phiên bản cũ.
+
+Minh chứng: [FR43](../RTM.md#fr43) · [Khóa ngoại của lượt khám](../../src/database/init.sql#L3484) · [Ca kiểm thử TC06](../../src/tests/test_mvp_e2e.py#L599).
