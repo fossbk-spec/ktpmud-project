@@ -1,0 +1,4 @@
+node_modules/
+dist/
+dist-lan/
+.env.local
