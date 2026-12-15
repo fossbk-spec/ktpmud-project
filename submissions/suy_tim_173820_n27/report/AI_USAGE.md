@@ -49,16 +49,36 @@ Nhật ký này ghi lại việc sử dụng AI của người làm đồ án. K
 
 ### 2.2. MSSV 202414097 · Scrum Master và backend
 
-**Trạng thái** — Chờ thành viên tự khai báo.  
-**Công cụ đã dùng** — [Điền tên công cụ hoặc ghi “Không sử dụng AI”.]
+**Công cụ đã dùng** · Codex
 
 | Đầu việc và yêu cầu đã gửi | AI đã tạo hoặc sửa phần nào? | Phần tự làm, cách kiểm tra và quyết định cuối | Minh chứng |
 | --- | --- | --- | --- |
-| [Đầu việc 1] | [Kết quả AI] | [Đã dùng, sửa hay loại bỏ? Vì sao?] | [Tệp, commit hoặc ca thử] |
-| [Đầu việc 2] | [Kết quả AI] | [Cách kiểm tra và kết quả] | [Liên kết] |
-| [Đầu việc 3] | [Kết quả AI] | [Cách kiểm tra và kết quả] | [Liên kết] |
+| 01. Thống nhất dữ liệu đầu vào cho bốn mô-đun mô phỏng | Codex đối chiếu tên trường với bộ dữ liệu mẫu, viết đặc tả và lược đồ JSON để kiểm tra dữ liệu. | Tôi yêu cầu viết đặc tả trước khi tạo lược đồ và giữ đúng tên trường mà nhóm đã dùng trong các ca thử. Codex kiểm tra lại với cả mẫu hợp lệ và mẫu sai. | [Danh sách trường][fields] · [Mã xuất dữ liệu][export] |
+| 02. Sửa quyền xem hồ sơ vừa tạo | Codex sửa API tìm kiếm và xem chi tiết hồ sơ, rồi viết ca thử với hai tài khoản bác sĩ. | Tôi yêu cầu cho bác sĩ mở lại hồ sơ mình vừa tạo khi chưa có lượt khám. Ở ca PY12, bác sĩ thứ hai không tìm thấy hồ sơ. Sau khi nhân viên y tế tạo lượt, người tạo hồ sơ cũng phải nhận lượt mới được xem. | [Ca thử hai bác sĩ][doctors] · [Kết quả PY12][py12] |
+| 03. Giới hạn quyền hủy lưu trữ khi chọn nhiều hồ sơ | Codex sửa API để kiểm tra người đã lưu trữ từng hồ sơ và sửa giao diện để ngăn chọn nhầm hồ sơ của bác sĩ khác. | Tôi đặt quy tắc bác sĩ chỉ được hủy lưu trữ hồ sơ do chính mình lưu trữ. Codex thử nút "Chọn tất cả" trên máy local và xác nhận các hồ sơ còn lại không bị chọn. | [Quy tắc trong OpenAPI][rule] · [Xử lý từng hồ sơ][archive] |
+| 04. Kiểm tra lượt khám cũ sau khi phát hành biểu mẫu mới | Codex cập nhật ca kiểm thử tạo lượt khám trước và sau khi phát hành mẫu v2.2. | Tôi chọn v2.1 làm mẫu mặc định cho bản cài mới. Ca PY18 kiểm tra mã phiên bản của từng lượt. Lượt cũ vẫn dùng v2.1, lượt tạo sau khi phát hành dùng v2.2. | [Ca thử phiên bản][versions] · [Kết quả PY18][py18] |
+| 05. Chuẩn bị bản nộp của nhóm 27 | Codex rà thư mục bài nộp, gộp các bước khởi tạo PostgreSQL vào `init.sql` và hỗ trợ mở PR lên kho của lớp. | Tôi chọn bản báo cáo cuối, yêu cầu bỏ các báo cáo tuần cũ và giới hạn thay đổi trong thư mục nhóm 27. Khi dọn mã SQL, tôi yêu cầu giữ nguyên dữ liệu demo trên Railway. | [Tệp khởi tạo][init] · [PR #90][pr90] |
 
-**Một tình huống cần tự quyết định** — [Mô tả ngắn một gợi ý AI mà bạn phải kiểm tra hoặc điều chỉnh. Nếu có người cùng rà, ghi MSSV và phần họ đã kiểm tra.]
+**Một tình huống cần tự quyết định**
+
+Sau khi gộp các tệp SQL cho bản nộp, tôi thấy trang quản trị trên bản demo vẫn báo thiếu bản cập nhật 013 khi tạo tài khoản. Tệp `init.sql` đã có bảng phân quyền và bảng lưu mật khẩu tạm, nhưng cơ sở dữ liệu đang chạy trên Railway chưa có hai bảng này.
+
+Tôi yêu cầu Codex tái hiện lỗi trên PostgreSQL riêng trước khi cập nhật bản demo. Khi xác định đúng cơ sở dữ liệu cần sửa, tôi mới cho Codex chạy bản cập nhật 013. Lúc thử lại, API vẫn trả HTTP 503, lần này do thiếu khóa mã hóa mật khẩu tạm. Sau khi bổ sung cấu hình, Codex kiểm tra lại bằng tài khoản giả lập. API tạo tài khoản trả HTTP 201 và API phân quyền trả về 29 quyền cho 3 vai trò.
+
+Minh chứng trong mã nguồn gồm [hai bảng liên quan][tables] và [cấu hình khóa mã hóa][key].
+
+[fields]: https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/src/src/mvp/hf_registry.py
+[export]: https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/src/src/mvp/hf_ai.py
+[doctors]: https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/src/tests/test_mvp_e2e.py#L259-L282
+[py12]: https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Test-Report-v1.md?plain=1#L63
+[rule]: https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/src/api/openapi.yaml#L436
+[archive]: https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/src/src/mvp/admin.py#L2761-L2766
+[versions]: https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/src/tests/test_mvp_e2e.py#L647-L654
+[py18]: https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/report/Test-Report-v1.md?plain=1#L69
+[init]: https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/src/database/init.sql#L1-L3
+[pr90]: https://github.com/fossbk-spec/ktpmud-project/pull/90
+[tables]: https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/src/database/init.sql#L1141-L1165
+[key]: https://github.com/tnhh175/ktpmud-project/blob/395da457b9dd649295f46c82a7f6778621cb6062/submissions/suy_tim_173820_n27/README.md?plain=1#L39
 
 ### 2.3. MSSV 202414050 · Frontend và QA
 
