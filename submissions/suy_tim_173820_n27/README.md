@@ -9,10 +9,15 @@ HFCARE hỗ trợ nhân viên y tế tiếp nhận và bác sĩ xử lý lượt
 
 ## 2. Phạm vi MVP
 
-- Nhân viên y tế tạo hồ sơ, mở lượt khám, nhập sinh hiệu và gửi lượt vào hàng chờ.
-- Bác sĩ nhận lượt, ghi nhận dữ liệu, xem lại và xác nhận. Bốn module hỗ trợ dùng quy tắc mô phỏng và kết quả do bác sĩ xem xét.
-- Quản trị viên có thể sao chép biểu mẫu, chọn số phiên bản và phát hành. Lượt khám đã tạo giữ nguyên phiên bản lúc tiếp nhận.
-- Phạm vi bài nộp dùng dữ liệu mô phỏng. Kết nối trực tiếp HIS/LIS/PACS, ứng dụng bệnh nhân và thẩm định lâm sàng nằm ngoài phạm vi bản chạy này.
+| Trạng thái | Nội dung |
+| --- | --- |
+| Đã làm | Nhân viên y tế tạo hồ sơ, mở lượt khám, nhập sinh hiệu và gửi lượt vào hàng chờ. |
+| Đã làm | Bác sĩ nhận lượt, ghi nhận dữ liệu, xem lại và xác nhận. Bốn module hỗ trợ dùng quy tắc mô phỏng; bác sĩ xem xét kết quả. |
+| Đã làm | Quản trị viên sao chép biểu mẫu, chọn số phiên bản và phát hành. Lượt khám đã tạo giữ nguyên phiên bản lúc tiếp nhận. |
+| Chưa làm đầy đủ | Y lệnh cận lâm sàng độc lập ([FR06](docs/RTM.md#fr06)) và quy trình ký, quản lý phiên bản kế hoạch điều trị đầy đủ ([FR29](docs/RTM.md#fr29)). |
+| Ngoài phạm vi | Kết nối trực tiếp HIS/LIS/PACS, ứng dụng bệnh nhân và thẩm định lâm sàng. |
+
+Bản nộp chỉ dùng dữ liệu mô phỏng.
 
 ## 3. Kiến trúc & công nghệ
 
