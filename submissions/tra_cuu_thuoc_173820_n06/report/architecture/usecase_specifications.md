@@ -1,6 +1,6 @@
 # Use Case Specifications
 
-> ThamThuoc v1.0 — Nhóm 6 (202414334, 202414030). Tài liệu mô tả phiên bản đồ án; không thay thế tư vấn y tế. Các yêu cầu là tiêu chí thiết kế, không phải kết quả kiểm thử.
+> ThamThuoc v1.0 — Nhóm 173820_n06. Tài liệu mô tả phiên bản đồ án; không thay thế tư vấn y tế. Các yêu cầu là tiêu chí thiết kế, không phải kết quả kiểm thử.
 
 ![Use case tổng quan](./images/usecase_overview.png)
 

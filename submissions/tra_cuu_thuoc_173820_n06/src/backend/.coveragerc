@@ -1,0 +1,14 @@
+[run]
+source = .
+omit =
+    */tests/*
+    */.venv*/*
+    */venv/*
+    */site-packages/*
+    */*_old.py
+    */prepare_database.py
+
+[report]
+include_namespace_packages = True
+show_missing = True
+precision = 1

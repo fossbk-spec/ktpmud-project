@@ -1,6 +1,6 @@
 # BDD Scenarios — ThamThuoc
 
-> ThamThuoc v1.0 — Nhóm 6 (202414334, 202414030). Tài liệu mô tả phiên bản đồ án; không thay thế tư vấn y tế. Các yêu cầu là tiêu chí thiết kế, không phải kết quả kiểm thử.
+> ThamThuoc v1.0 — Nhóm 173820_n06. Tài liệu mô tả phiên bản đồ án; không thay thế tư vấn y tế. Các yêu cầu là tiêu chí thiết kế, không phải kết quả kiểm thử.
 
 31 kịch bản đặc tả Gherkin; chưa phải bộ test tự động đã chạy. Dùng dữ liệu giả lập.
 

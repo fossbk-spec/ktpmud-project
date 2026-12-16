@@ -1,93 +1,74 @@
-"""Kiểm thử logic tương tác trên SQLite in-memory (dữ liệu thử nghiệm, KHÔNG phải dữ liệu y khoa)."""
 import pytest
 
-pytest.importorskip("sqlalchemy")
-from sqlalchemy import create_engine, text  # noqa: E402
-from sqlalchemy.orm import sessionmaker  # noqa: E402
 
-from services.drug_interaction_service import (  # noqa: E402
-    analyze_drug_interactions,
-    normalize_ingredient,
-)
+def check(client, ids):
+    response = client.post("/api/v1/interactions/check", json={"medicine_ids": ids})
+    assert response.status_code == 200, response.text
+    return response.json()
 
 
-@pytest.fixture()
-def db():
-    engine = create_engine("sqlite://")
-    with engine.begin() as conn:
-        conn.execute(text("CREATE TABLE active_ingredients (id INTEGER PRIMARY KEY, name TEXT)"))
-        conn.execute(text("CREATE TABLE medicines (id INTEGER PRIMARY KEY, name TEXT, active_ingredient_id INTEGER)"))
-        conn.execute(text(
-            "CREATE TABLE drug_interactions (id INTEGER PRIMARY KEY, ingredient_a TEXT, ingredient_b TEXT, "
-            "severity TEXT, description TEXT, recommendation TEXT, source TEXT)"
-        ))
-        conn.execute(text("INSERT INTO active_ingredients VALUES (1,'Hoat chat X'),(2,'Hoạt chất Y'),(3,'Hoat chat Z')"))
-        conn.execute(text(
-            "INSERT INTO medicines VALUES (1,'Thuoc X1',1),(2,'Thuoc X2',1),(3,'Thuoc Y',2),(4,'Thuoc Z',3)"
-        ))
-        # Cặp thử nghiệm, lưu tên có dấu để kiểm tra chuẩn hóa không dấu
-        conn.execute(text(
-            "INSERT INTO drug_interactions (ingredient_a, ingredient_b, severity, description, recommendation, source) "
-            "VALUES ('Hoạt chất X','hoat chat y','contraindicated','mo ta thu nghiem','khuyen nghi thu nghiem','test')"
-        ))
-    session = sessionmaker(bind=engine)()
-    yield session
-    session.close()
+def test_BE12_found_pair(client):
+    result = check(client, [2, 1, 2])
+    assert result["requested_medicine_ids"] == [2, 1]
+    assert result["checked_pairs"] == 1
+    assert result["pairs_with_interaction_records"] == 1
+    item = result["interactions"][0]
+    assert {item["ingredient_a"], item["ingredient_b"]} == {"Alphatestin", "Betatestin"}
+    assert item["source"] == "SYNTHETIC_TEST_ONLY"
+    assert item["severity"] == "contraindicated"
 
 
-def test_normalize_removes_diacritics():
-    assert normalize_ingredient("Acid Mêfenamic") == normalize_ingredient("acid  mefenamic")
-
-
-def test_interaction_found_despite_diacritics(db):
-    result = analyze_drug_interactions(db, medicine_ids=[1, 3])
-    assert len(result["interactions"]) == 1
-    assert result["interactions"][0]["status"] == "interaction_found"
-
-
-def test_pair_without_record_is_not_reported_safe(db):
-    result = analyze_drug_interactions(db, medicine_ids=[1, 4])
-    assert result["interactions"] == []
+def test_BE13_no_record_not_safe(client):
+    result = check(client, [1, 4])
     assert result["status"] == "no_records_found"
-    assert "không thể kết luận" in result["message"]
+    assert result["checked_pairs"] == 1
+    assert result["interactions"] == []
+    assert len(result["unverified_pairs"]) == 1
+    assert "an toàn" in result["safety_note"]
 
 
-def test_duplicate_ingredient_detected(db):
-    result = analyze_drug_interactions(db, medicine_ids=[1, 2, 4])
-    names = [d["ingredient"] for d in result["duplicate_ingredients"]]
-    assert names == ["Hoat chat X"]
+def test_BE14_duplicate_ingredient(client):
+    result = check(client, [1, 3])
+    assert result["duplicate_ingredients"]
+    assert result["duplicate_ingredients"][0]["ingredient"] == "Alphatestin"
 
 
-def test_duplicate_respects_allowed_pairs(db):
-    # Chỉ cho phép cặp (1,4): thuốc 1 và 2 không bị coi là trùng chéo đơn.
-    result = analyze_drug_interactions(db, medicine_ids=[1, 2, 4], allowed_medicine_pairs={(1, 4)})
-    assert result["duplicate_ingredients"] == []
+def test_BE15_pending_not_verified(client):
+    result = check(client, [1, 6])
+    assert result["coverage"]["complete"] is False
+    assert any(x["medicine_id"] == 6 and x["status"] == "missing_ingredient"
+               for x in result["skipped_medicines"])
+    assert "Deltatestin" not in result["ingredients"]
+    assert result["checked_pairs"] == 0
 
 
-def test_resolved_ingredient_without_product_still_gets_analyzed(db):
-    # Thuốc trên đơn chưa chọn được sản phẩm (match_status != matched) nhưng đã biết hoạt chất.
-    items = [
-        {"match_status": "needs_review", "prescription_medicine": {"prescription_name": "A"},
-         "ingredient_resolution": {"status": "resolved", "ingredients": [
-             {"name": "Hoat chat X", "source": "name_is_ingredient", "confidence": "verified"}]}},
-        {"match_status": "needs_review", "prescription_medicine": {"prescription_name": "B"},
-         "ingredient_resolution": {"status": "resolved", "ingredients": [
-             {"name": "Hoạt chất Y", "source": "product_near_name", "confidence": "near"}]}},
-    ]
-    result = analyze_drug_interactions(db, matched_medicines=items)
-    assert len(result["interactions"]) == 1
-    assert result["interactions"][0]["needs_confirmation"] is True   # vì hoạt chất Y chỉ ở mức "near"
-    assert all(m["product_resolved"] is False for m in result["medicines"])
+@pytest.mark.parametrize("ids,status", [([],422), ([0],422), ([-1],422), ([99999],404), (list(range(1,102)),422)])
+def test_BE16_invalid_interaction_ids(client, ids, status):
+    assert client.post("/api/v1/interactions/check", json={"medicine_ids": ids}).status_code == status
 
 
-def test_unresolved_medicines_are_reported_as_not_analyzed(db):
-    items = [
-        {"match_status": "needs_review", "prescription_medicine": {"prescription_name": "A"},
-         "ingredient_resolution": {"status": "resolved", "ingredients": [
-             {"name": "Hoat chat X", "source": "name_is_ingredient", "confidence": "verified"}]}},
-        {"match_status": "needs_review", "prescription_medicine": {"prescription_name": "Khong ro"},
-         "ingredient_resolution": {"status": "unresolved", "ingredients": [], "notes": []}},
-    ]
-    result = analyze_drug_interactions(db, matched_medicines=items)
-    assert [m["medicine_name"] for m in result["not_analyzed_medicines"]] == ["Khong ro"]
-    assert "Khong ro" in result["message"]
+def test_BE17_quick_analysis_no_history(client):
+    response = client.post("/api/v1/interactions/analyze", json={
+        "medicines": [{"confirmed_medicine_id": 1}, {"confirmed_medicine_id": 2}]
+    })
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["success"] is True
+    assert body["interaction_analysis"]["risk_level"] == "contraindicated"
+    assert client.get("/api/v1/history").json()["total"] == 0
+
+
+def test_BE18_unmatched_manual(client):
+    response = client.post("/api/v1/interactions/analyze", json={
+        "medicines": [{"confirmed_medicine_id": 1}, {"prescription_name": "ZZZQWVVX"}]
+    })
+    assert response.status_code == 200, response.text
+    result = response.json()["interaction_analysis"]
+    assert result["coverage"]["complete"] is False
+    assert result["not_analyzed_medicines"]
+    assert result["risk_level"] != "none_found"
+
+
+@pytest.mark.parametrize("meds", [[], [{}], [{"confirmed_medicine_id": 1}]])
+def test_BE19_quick_analysis_validation(client, meds):
+    assert client.post("/api/v1/interactions/analyze", json={"medicines": meds}).status_code == 422

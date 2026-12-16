@@ -1,0 +1,60 @@
+--- a/src/backend/api/ocr.py
++++ b/src/backend/api/ocr.py
+@@ -1,10 +1,12 @@
+ import os
++import io
+ import json
+ import hashlib
+ import time
+ import traceback
+ import uuid
+ from pathlib import Path
++from PIL import Image, UnidentifiedImageError
+ 
+ from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends, Body
+ from fastapi.responses import FileResponse
+@@ -111,7 +113,7 @@
+         )
+ 
+ 
+-def validate_image_bytes(image_bytes):
++def validate_image_bytes(image_bytes, declared_content_type=None):
+     if not image_bytes:
+         raise HTTPException(status_code=400, detail="File ảnh rỗng.")
+     if len(image_bytes) > MAX_IMAGE_BYTES:
+@@ -119,6 +121,17 @@
+             status_code=413,
+             detail="Ảnh vượt quá giới hạn 15 MB.",
+         )
++
++    # Verify the actual format and image structure before storing or calling OCR.
++    allowed_formats = {"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}
++    try:
++        with Image.open(io.BytesIO(image_bytes)) as image:
++            actual_type = allowed_formats.get(image.format)
++            if not actual_type or (declared_content_type and actual_type != declared_content_type.lower()):
++                raise HTTPException(status_code=400, detail="Nội dung ảnh không khớp định dạng JPG, PNG hoặc WEBP.")
++            image.verify()
++    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
++        raise HTTPException(status_code=400, detail="Tệp ảnh không hợp lệ hoặc bị hỏng.") from None
+ 
+ 
+ # =========================================================
+@@ -180,7 +193,7 @@
+         # Đọc ảnh tải lên
+         image_bytes = await file.read(MAX_IMAGE_BYTES + 1)
+ 
+-        validate_image_bytes(image_bytes)
++        await run_in_threadpool(validate_image_bytes, image_bytes, content_type)
+ 
+         image_sha256 = hashlib.sha256(image_bytes).hexdigest()
+ 
+@@ -318,7 +331,7 @@
+     try:
+         image_bytes = await file.read(MAX_IMAGE_BYTES + 1)
+ 
+-        validate_image_bytes(image_bytes)
++        await run_in_threadpool(validate_image_bytes, image_bytes, content_type)
+ 
+         image_path = save_uploaded_image(
+             image_bytes,

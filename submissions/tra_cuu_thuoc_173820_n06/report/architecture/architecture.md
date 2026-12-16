@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống
 
-> ThamThuoc v1.0 — Nhóm 6 (202414334, 202414030). Tài liệu mô tả phiên bản đồ án; không thay thế tư vấn y tế. Các yêu cầu là tiêu chí thiết kế, không phải kết quả kiểm thử.
+> ThamThuoc v1.0 — Nhóm 173820_n06. Tài liệu mô tả phiên bản đồ án; không thay thế tư vấn y tế. Các yêu cầu là tiêu chí thiết kế, không phải kết quả kiểm thử.
 
 ## 1. C4 Context
 ![C4 Context](./images/c4_context.png)
@@ -36,3 +36,10 @@ Năm tiến trình: tra cứu; nhận diện bao bì; phân tích đơn ảnh/th
 
 ## 6. Ràng buộc
 Render Free có cold start và filesystem không bền vững. CORS không phải xác thực. Ảnh gửi tới Groq; không dùng dữ liệu bệnh nhân thật trên demo.
+
+
+## Bổ sung kiến trúc v1.1
+
+- Frontend lưu token phiên ngẫu nhiên; gửi `X-Client-Token` khi gọi API nghiệp vụ. Backend băm token thành khóa chủ sở hữu để cách ly lịch sử và hồ sơ.
+- Groq Vision được dùng ở chế độ cloud; OCR local là phương án thay thế. Gợi ý bệnh lý liên quan là luồng tùy chọn dựa trên chỉ định thuốc đã đối chiếu, không tham gia quyết định tương tác.
+- Các sơ đồ v1.0 phía trên mô tả kiến trúc tại thời điểm lập tài liệu; xem [README hiện tại](../../README.md) và [OpenAPI](openapi.json) khi đối chiếu bản cuối.

@@ -1,6 +1,6 @@
 # API Documentation — ThamThuoc v1.0
 
-> ThamThuoc v1.0 — Nhóm 6 (202414334, 202414030). Tài liệu mô tả phiên bản đồ án; không thay thế tư vấn y tế. Các yêu cầu là tiêu chí thiết kế, không phải kết quả kiểm thử.
+> ThamThuoc v1.0 — Nhóm 173820_n06. Tài liệu mô tả phiên bản đồ án; không thay thế tư vấn y tế. Các yêu cầu là tiêu chí thiết kế, không phải kết quả kiểm thử.
 
 Base URL local: `http://127.0.0.1:8000`; cloud: `https://thamthuoc-deploy.onrender.com`. Swagger: `/docs`, OpenAPI: `/openapi.json`. Danh sách dưới đây tổng hợp từ các bản mã nguồn được cung cấp, chưa đối chiếu OpenAPI của bản deploy cuối.
 
@@ -215,3 +215,8 @@ ID chỉ là ví dụ, cần thay bằng ID thử nghiệm thực tế. Scan và
 
 ## 4. Xử lý phản hồi
 HTTP 2xx: thành công; 404: tài nguyên không tồn tại nếu handler quy định; 422: lỗi validation FastAPI; 5xx: lỗi xử lý/dịch vụ. Schema và mã cụ thể xem Swagger. Không giả định mọi endpoint có cùng envelope JSON. Không có xác thực hoàn chỉnh trên demo.
+
+
+## Bổ sung về bản v1.1
+
+Các API nghiệp vụ dùng header `X-Client-Token` với token ngẫu nhiên của phiên trình duyệt; không cần tài khoản đăng nhập, nhưng yêu cầu token hợp lệ theo chính sách backend. `/health`, `/docs`, `/openapi.json` có thể dùng để kiểm tra và xem hợp đồng API. Xem [OpenAPI của mã nguồn thử nghiệm](openapi.json) và [hướng dẫn](OpenAPI_Guide.md) để đối chiếu hợp đồng hiện tại; mẫu v1.0 phía trên có tính lịch sử. Không đưa token thực vào tài liệu công khai.

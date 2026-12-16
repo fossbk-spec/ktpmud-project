@@ -1,6 +1,6 @@
 # SRS v1.0 — Đặc tả yêu cầu phần mềm
 
-> ThamThuoc v1.0 — Nhóm 6 (202414334, 202414030). Tài liệu mô tả phiên bản đồ án; không thay thế tư vấn y tế. Các yêu cầu là tiêu chí thiết kế, không phải kết quả kiểm thử.
+> ThamThuoc v1.0 — Nhóm 173820_n06. Tài liệu mô tả phiên bản đồ án; không thay thế tư vấn y tế. Các yêu cầu là tiêu chí thiết kế, không phải kết quả kiểm thử.
 
 ## 1. Mục đích và phạm vi
 Ứng dụng web tra cứu thuốc, nhận diện ảnh bao bì/đơn thuốc, nhập thủ công, kiểm tra tương tác, lịch sử và hồ sơ. Không kê đơn, chẩn đoán hoặc thay thế chuyên gia. Người dùng là tác nhân chính; Groq là dịch vụ ngoài.
@@ -107,3 +107,16 @@
 
 ## 6. Ràng buộc
 SQLite trên Render Free không bảo đảm lưu trữ phát sinh lâu dài; Groq có hạn mức và có thể nhận diện sai. Chưa có xác thực/phân quyền hoàn chỉnh. Xem [User stories](user_stories.md), [BDD](BDD_Scenarios.md), [API](api_documentation.md).
+
+
+## 7. Phụ lục cập nhật bản triển khai v1.1 (16/12/2026)
+
+Giữ nguyên ID yêu cầu v1.0 để truy vết với RTM. Các yêu cầu bổ sung của phiên bản hiện tại:
+
+- Không bắt buộc đăng nhập; dữ liệu lịch sử/hồ sơ phân tách theo token ngẫu nhiên của phiên trình duyệt, không dùng IP làm khóa phân quyền.
+- Phân biệt lịch sử ảnh bao bì với lịch sử đơn thuốc; chỉ dùng các đơn hợp lệ khi kiểm tra liên đơn.
+- Gợi ý bệnh lý liên quan chỉ tóm tắt chỉ định đã đối chiếu, không chẩn đoán.
+- Hỗ trợ giao diện sáng/tối, trạng thái xử lý và phản hồi thành công/lỗi.
+- Khi dữ liệu đơn nhập tay thay đổi, không được tiếp tục hiển thị kết quả phân tích cũ.
+
+Xem [RTM](../RTM.md) để đối chiếu các mã bổ sung và minh chứng hiện có, không suy ra mọi yêu cầu đã đạt. Kết quả đo kiểm thử hiện có ở [Test_Report_Final](../Test_Report_Final.md). Phiên bản hiện tại có 99 lượt backend đạt và coverage toàn backend 60,8% tại lần chạy nền; frontend 14/15 đạt, còn FE12. Không suy ra mọi module cốt lõi đạt mục tiêu NFR26.
