@@ -21,7 +21,7 @@ Bộ tài liệu kỹ thuật của hệ thống quản lý bệnh nhân suy tim
 
 - [Đầu mối kiểm thử](kiem-thu.md)
 - Bộ sơ đồ đầy đủ: [Báo cáo Word, Chương 3](<../report/B%C3%A1o%20c%C3%A1o%20s%E1%BA%A3n%20ph%E1%BA%A9m.docx>)
-- [Slide PowerPoint](<../Slide/N27 - 27 Trần Nguyễn Hoàng Hải - 35 Phạm Huy Đức - 38 Đào Việt Đức (6).pptx>)
+- [Slide PowerPoint](<../Slide/Slide%20b%E1%BA%A3o%20v%E1%BB%87.pptx>)
 - [Hướng dẫn chạy sản phẩm](../README.md)
 
 Thư mục `architecture/` dành cho các sơ đồ. Ảnh xuất và tệp nguồn của cùng một sơ đồ đặt cạnh nhau, dùng cùng tên cơ sở khi được bổ sung.
