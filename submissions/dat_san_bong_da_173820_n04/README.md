@@ -14,7 +14,7 @@
   - **Minh chứng Review chéo Tuần 15 (PR #59 — Nhóm 29 HaHa Farm):** https://github.com/fossbk-spec/ktpmud-project/pull/59#issuecomment-7706153466
   - **Slide thuyết trình & Báo cáo cuối kỳ (Google Drive):** https://drive.google.com/drive/folders/1CNjH0hA3zIGN702AUMsHAH8pNq6qsxrR
   - **Báo cáo cuối kỳ (bản nộp tĩnh ≤ 10 MB):** `report/Bao_cao_cuoi_ky_Nhom_04.docx` (`3.06 MB`)
-  - **Slide thuyết trình (bản nộp tĩnh ≤ 10 MB — `43` trang):** `slides/Soccer_Booker_N04_LaTeX_HUST.pdf` (`4.98 MB`) và `slides/Soccer_Booker_N04_LaTeX_HUST.pptx` (`9.28 MB`)
+  - **Slide thuyết trình (bản nộp tĩnh ≤ 10 MB — `43` trang):** `slides/Soccer_Booker_N04_LaTeX_HUST.pdf` (`5.55 MB`) và `slides/Soccer_Booker_N04_LaTeX_HUST.pptx` (`9.28 MB`)
 - **Tính năng chính của MVP (5 tính năng cốt lõi):**
   1. Xác thực & phân quyền (`CLIENT` / `PITCH_OWNER`): đăng ký, đăng nhập (có nút điền nhanh tài khoản Demo), quản lý hồ sơ, đổi mật khẩu và cách ly phiên làm việc theo tab.
   2. Tra cứu 10 cụm sân Hà Nội (15 sân con 5v5 / 7v7 / 11v11) theo từ khóa không dấu, quận/huyện và bản đồ GPS OpenStreetMap (Leaflet).
@@ -107,4 +107,4 @@ npm run build
 
 - **Zero PII/PHI:** Xác nhận 100% tài khoản, số điện thoại, số tài khoản ngân hàng, đánh giá và đơn đặt sân trong hệ thống là **dữ liệu synthetic/mô phỏng**. Không commit file `.env`, khóa API hay dữ liệu cá nhân thật.
 - **Công cụ AI đã dùng & phạm vi:** Sử dụng trợ lý AI hỗ trợ tối ưu code-splitting, viết test case tự động, rà soát bảo mật/hiệu năng và định dạng tài liệu; toàn bộ mã nguồn, kết quả kiểm thử và số liệu báo cáo đều được các thành viên tự chạy xác minh.
-- **Dữ liệu lớn (>10MB):** Không có file vượt quá 10 MB trong thư mục bài nộp (báo cáo `.docx` `3.06 MB`, slide PDF `4.98 MB`, PPTX `9.28 MB`).
+- **Dữ liệu lớn (>10MB):** Không có file vượt quá 10 MB trong thư mục bài nộp (báo cáo `.docx` `3.06 MB`, slide PDF `5.55 MB`, PPTX `9.28 MB`).
