@@ -1,7 +1,8 @@
 # Báo Cáo Kiểm Thử v1 (`Test_Report_v1`) — Soccer Booker (`CS-18`, Nhóm `173820_n04`)
 
-> **Ngày lập báo cáo:** `2026-11-29`  
-> **Mục tiêu:** Kiểm thử tích hợp toàn bộ luồng người chơi (`CLIENT`), chủ sân (`PITCH_OWNER`), module **Ghép kèo kiểu bảng tin Facebook (`/#/match`)**, rà soát logic hệ thống và chuẩn bị cho mốc nộp **Tuần 13 (`30/11/2026`)**.  
+> **Ngày lập báo cáo v1:** `2026-11-29` *(Mốc Tuần 13: `198/198` FE tests)*  
+> **Cập nhật đối chiếu bản cuối (`16/12/2026` — Tuần 15–16):** Bộ kiểm thử tự động đã được mở rộng liên tục qua các mốc `198` (Tuần 13) → `202` (Tuần 14) → **`221/221` PASS 100% ở bản cuối** (`26` file / **`212` FE tests** + `2` file / **`9` BE tests**, bao gồm test tranh chấp 10 request đồng thời `TC-BOOK-03`, chống IDOR `ownerUserId`, vá OWASP A05 `400 INVALID_ID` và đồng bộ `booking_services`).  
+> **Mục tiêu:** Kiểm thử tích hợp toàn bộ luồng người chơi (`CLIENT`), chủ sân (`PITCH_OWNER`), module **Ghép kèo kiểu bảng tin Facebook (`/#/match`)**, rà soát logic hệ thống và chuẩn bị cho mốc nộp **Tuần 13 (`30/11/2026`)** đến **bản cuối (`20/12/2026`)**.  
 > **Người thực hiện (MSSV):** `202414021`, `20233605`, `202414018` (tuân thủ Zero PII/PHI).
 
 ---
@@ -11,7 +12,7 @@
 - **Môi trường:** React 19 + TypeScript + Vite 8 (`VITE_USE_MOCK_DB=true`), Vitest `4.1.9`, `@testing-library/react`, `localMockAdapter` (`localStorage` engine).
 - **Lệnh kiểm thử tự động duy nhất (1 lệnh):**
   ```bash
-  cd frontend
+  cd submissions/dat_san_bong_da_173820_n04/src/frontend
   npm test
   ```
 - **Lệnh kiểm tra biên dịch & đóng gói production:**

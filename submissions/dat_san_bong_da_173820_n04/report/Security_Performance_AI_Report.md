@@ -1,7 +1,7 @@
 # Báo Cáo Bảo Mật, Hiệu Năng & Đánh Giá AI — Soccer Booker (`CS-18`, Nhóm `173820_n04`)
 
 > **Mốc nộp:** Tuần 14 (`07/12/2026 23:59`) — Chương 9, 10, 11  
-> **Ngày cập nhật mới nhất:** `2026-12-02`  
+> **Ngày cập nhật mới nhất:** `2026-12-16` *(Bổ sung rà soát bản cuối Tuần 15–16: vá OWASP A05 `400 INVALID_ID`, khóa khung giờ đã qua theo giờ VN `UTC+7`, ẩn SĐT bài ghép kèo với khách chưa đăng nhập, tối ưu `/availability` `2396ms → 636ms` trên `sin1`, tổng bộ kiểm thử bản cuối **`212` FE + `9` BE = `221/221` PASS 100%**)*  
 > **Thành viên thực hiện (MSSV):** `202414021`, `20233605`, `202414018` (tuân thủ Zero PII/PHI)
 
 ---
@@ -14,7 +14,7 @@ Hệ thống tách rõ 2 vai trò `CLIENT` (Khách đặt sân) và `PITCH_OWNER
 | Lớp kiểm tra | Thành phần & Vị trí | Cơ chế bảo vệ đã kiểm chứng |
 |---|---|---|
 | **Route Guard (UI)** | `AdminProtectedRoute` (`src/features/auth/components/AdminProtectedRoute.tsx:9-27`) | Chặn chưa đăng nhập → `/login`; chặn tài khoản `CLIENT` truy cập `/admin/*` → `/403`. |
-| **Owner Ownership (Anti-IDOR)** | `requirePitchOwner`, `requireVenueOwnership`, `requirePitchOwnership` (`src/shared/api/localMockAdapter.ts:880-926`) | Chủ sân 1 (`owner@soccerbooker.vn`, cụm 1–5) và Chủ sân 2 (`owner2@soccerbooker.vn`, cụm 6–10) bị cô lập dữ liệu hoàn toàn; truy cập/sửa/duyệt đơn hoặc khóa slot của chủ khác trả HTTP `403`. |
+| **Owner Ownership (Anti-IDOR)** | `requirePitchOwner`, `requireVenueOwnership`, `requirePitchOwnership` (`src/shared/api/localMockAdapter.ts` & `src/demo_backend/src/routes/compat.routes.js`) | Chủ sân Bách Khoa (`owner_bk@soccerbooker.vn`, Cụm 1) và Chủ sân 2 (`owner2@soccerbooker.vn`, Cụm 2–10) bị cô lập dữ liệu hoàn toàn; truy cập/sửa/duyệt đơn hoặc khóa slot của chủ khác trả HTTP `403`. *(Tài khoản cũ `owner@soccerbooker.vn` đã đóng ở migration `V10`.)* |
 | **Client Booking Anti-IDOR** | `PATCH /player/bookings/:id/cancel`, `POST /bookings/:id/deposit-reports` (`localMockAdapter.ts:1440, 1508`) | Kiểm tra `booking.userId === currentUser.id`; từ chối `403` nếu thao tác đơn của người chơi khác. |
 | **MatchPost Author Check** | `PATCH /match-posts/:id/status`, `DELETE /match-posts/:id` (`localMockAdapter.ts:2336, 2410`) | Chỉ tác giả bài đăng (`post.authorUserId === currentUser.id`) mới được đổi trạng thái (`OPEN`/`MATCHED`/`CLOSED`) hoặc xóa bài (`403` với user khác). |
 | **Đồng bộ phiên 401** | `apiClient.ts` + `AuthProvider.tsx` | Khi gặp `401`, xóa storage và phát sự kiện `auth:unauthorized` để `AuthProvider` gọi `logout()` đồng bộ React state ngay lập tức. |

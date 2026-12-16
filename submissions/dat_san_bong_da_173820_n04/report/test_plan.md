@@ -17,7 +17,7 @@
 
 | Mã TC | Phân hệ | Kịch bản kiểm thử | Kết quả mong đợi |
 |---|---|---|---|
-| **TC-01** | Auth (Nhánh 1) | Điền nhanh / Đăng nhập `client@soccerbooker.vn` và `owner@soccerbooker.vn` (`Demo@123`) | Điều hướng đúng giao diện Khách hàng (`/#/`) và Chủ sân (`/#/admin`); Client vào `/#/admin` bị chặn. |
+| **TC-01** | Auth (Nhánh 1) | Điền nhanh / Đăng nhập `client@soccerbooker.vn` và `owner_bk@soccerbooker.vn` (`Demo@123`) | Điều hướng đúng giao diện Khách hàng (`/#/`) và Chủ sân (`/#/admin`); Client vào `/#/admin` bị chặn. |
 | **TC-02** | Tìm sân (Nhánh 2) | Truy cập `/#/booking`, tìm không dấu `"bach khoa"` hoặc chuyển chế độ Bản đồ | Lọc chính xác `Cụm Sân Bóng Đá Bách Khoa`, hiển thị marker GPS và giá từ `250k–300k`. |
 | **TC-03** | Đặt sân & Chống trùng (Nhánh 2) | Đặt 1 khung giờ trống ngày `2026-12-22`; thử đặt lại đúng slot đó lần 2 | Lần 1 thành công (`WAITING_FOR_DEPOSIT`, giữ 4h); lần 2 bị chặn (`409`). |
 | **TC-04** | Báo cọc & Duyệt đơn (Nhánh 2 + 4) | Tại `/#/checkout` gửi báo cọc; đăng nhập Owner vào `/#/admin/orders` duyệt & chốt hóa đơn | Trạng thái chuyển `WAITING_FOR_DEPOSIT` → `CONFIRMED` → `COMPLETED`; doanh thu Dashboard & Audit Log cập nhật ngay. |

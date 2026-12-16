@@ -17,7 +17,7 @@
     2. **Live Full-Stack (`VITE_USE_MOCK_DB=false` trên Vercel + Neon PostgreSQL 16):** Backend Express.js Serverless (`src/demo_backend/`) kết nối trực tiếp PostgreSQL 16 trên Neon với 10 bản migration (`V1`–`V10`), JWT thực thụ và đồng bộ đa người dùng theo thời gian thực.
 - **Tác động:**
   - *Phạm vi:* Loại bỏ module Giải đấu/BXH (Nhánh 3) khỏi MVP để tập trung làm sâu Nhánh 1, 2, 4 và Ghép kèo.
-  - *Tiến độ & Chất lượng:* Rút ngắn thời gian triển khai CI/CD, đạt `208/208` test Frontend và `7/7` test Backend (bao gồm test tranh chấp 10 request đồng thời trên DB thật).
+  - *Tiến độ & Chất lượng:* Rút ngắn thời gian triển khai CI/CD, đạt `212/212` test Frontend (`26` file) và `9/9` test Backend (`2` file) = **`221/221` test cases PASS 100%** (bao gồm test tranh chấp 10 request đồng thời trên DB thật và test bảo mật OWASP A05).
 - **Trade-off / Nợ kỹ thuật:** Phải duy trì đồng bộ hợp đồng API giữa `compat.routes.js` (Live DB) và `localMockAdapter.ts` (Static SPA). Nhóm kiểm soát bằng bộ test tự động ở cả 2 phía.
 
 ---
