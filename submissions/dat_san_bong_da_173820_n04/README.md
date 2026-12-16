@@ -48,7 +48,7 @@ flowchart LR
   - `AI_USAGE.md` & `CONTRIBUTIONS.md` — Khai báo sử dụng AI đầy đủ 8 mục và bảng phân công/bằng chứng đóng góp cá nhân
   - `src/frontend/` — mã nguồn React/Vite & bộ unit/integration tests (`26` file, `212` test cases)
   - `src/demo_backend/` — mã nguồn Express + `pg` Serverless API (`9` test tích hợp Vitest + Supertest) và bộ migration `sql/V1`–`V10`
-  - `report/` — Báo cáo cuối kỳ (`Bao_cao_cuoi_ky_Nhom_04.docx`), Đặc tả API (`openapi.yaml`), Ma trận truy vết (`RTM.md`), Quyết định kiến trúc (`ADR.md`), ERD & Data Dictionary (`ERD_Data_Dictionary.md`), Báo cáo khảo sát ẩn danh (`Survey_Report_Anonymized.md`), thiết kế kỹ thuật (`demo_technical_design.md`), kế hoạch & báo cáo kiểm thử (`test_plan.md`, `Test_Report_v1.md`), báo cáo bảo mật–hiệu năng–AI (`Security_Performance_AI_Report.md`) và hướng dẫn triển khai CSDL (`DATABASE_DEPLOY_GUIDE.md`)
+  - `report/` — Báo cáo cuối kỳ (`Bao_cao_cuoi_ky_Nhom_04.docx`), Hướng dẫn sử dụng đầy đủ 2 vai trò (`Huong_dan_su_dung.md`), Đặc tả API (`openapi.yaml`), Ma trận truy vết (`RTM.md`), Quyết định kiến trúc (`ADR.md`), ERD & Data Dictionary (`ERD_Data_Dictionary.md`), Báo cáo khảo sát ẩn danh (`Survey_Report_Anonymized.md`), thiết kế kỹ thuật (`demo_technical_design.md`), kế hoạch & báo cáo kiểm thử (`test_plan.md`, `Test_Report_v1.md`), báo cáo bảo mật–hiệu năng–AI (`Security_Performance_AI_Report.md`) và hướng dẫn triển khai CSDL (`DATABASE_DEPLOY_GUIDE.md`)
   - `slides/` — Slide thuyết trình (`Soccer_Booker_N04_LaTeX_HUST.pdf`, `Soccer_Booker_N04_LaTeX_HUST.pptx`)
 
 ## 4. Cài đặt & cách sử dụng
@@ -81,6 +81,8 @@ npm run build
 2. **Kịch bản 2 — Đặt sân giữ chỗ 4 giờ & Báo chuyển khoản cọc:** Tại `/#/login`, bấm *Điền Khách hàng* và đăng nhập → chọn 1 khung giờ trống → xác nhận đặt sân → hệ thống chuyển sang `/#/checkout` hiển thị đồng hồ đếm ngược 4 giờ và thông tin STK mẫu → bấm *Xác nhận đã chuyển khoản cọc* (trạng thái đơn chuyển sang chờ chủ sân duyệt).
 3. **Kịch bản 3 — Chủ sân duyệt cọc, chốt hóa đơn & xem doanh thu:** Đăng nhập bằng tài khoản *Chủ sân 1* (`/#/login`) → truy cập `/#/admin/orders` → bấm *Xác nhận đơn* cho đơn vừa cọc → bấm *Chốt hóa đơn* khi hoàn thành trận → kiểm tra doanh thu và Audit Log cập nhật tại `/#/admin`.
 4. **Kịch bản 4 — Ghép kèo giao hữu:** Truy cập `/#/match` → đăng bài tìm đối thủ theo khu vực/trình độ hoặc gửi yêu cầu nhận kèo vào một bài đăng đang mở.
+
+> **Tài liệu Hướng dẫn sử dụng chi tiết (đầy đủ mọi tính năng cho cả `CLIENT` và `PITCH_OWNER`):** xem tại [`report/Huong_dan_su_dung.md`](report/Huong_dan_su_dung.md).
 
 ## 5. Hướng phát triển Tuần 11–15
 > Mốc nộp tính tới `23:59`; bảo vệ đồ án trong giai đoạn Tuần 12–16 (`25/11–21/12/2026`).
