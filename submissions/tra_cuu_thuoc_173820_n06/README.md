@@ -1,4 +1,4 @@
-# ThamThuoc v1.0 — Hệ thống hỗ trợ tra cứu thuốc và phân tích đơn thuốc
+# ThamThuoc v1.1 — Hệ thống hỗ trợ tra cứu thuốc và phân tích đơn thuốc
 
 > Nhóm N06, lớp 173820 — `tra_cuu_thuoc_173820_n06`. Hệ thống hỗ trợ tra cứu thông tin thuốc, nhận diện đơn thuốc và kiểm tra tương tác dựa trên cơ sở dữ liệu tham chiếu. Sản phẩm không thay thế tư vấn chuyên môn y tế.
 
