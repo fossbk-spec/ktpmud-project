@@ -387,7 +387,8 @@ window.submitReport = async function(e) {
       showToast('Đang tải file đính kèm lên máy chủ...', 'info');
       const fd = new FormData();
       filesToUpload.forEach(f =>fd.append('files', f.rawFile));
-      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const token = typeof _getToken === 'function' ? _getToken() : '';
+      const res = await fetch('/api/upload', { method: 'POST', headers: token ? { 'Authorization': `Bearer ${token}` } : {}, body: fd });
       const data = await res.json();
       if (data && data.success && Array.isArray(data.files)) {
         uploadedFiles = uploadedFiles.map(f => {

@@ -138,6 +138,7 @@
         await syncFromSQLite();
         const res = await _api('/api/auth/google', 'POST', { email: googleEmail, name: googleName });
         if (res && res.success && res.user) {
+          if (res.token) _setToken(res.token);
           DB.setSession(res.user);
           window.location.href = 'dashboard.html';
           return;
@@ -192,6 +193,7 @@
         await syncFromSQLite();
         const res = await _api('/api/auth/login', 'POST', { email, password: pwd });
         if (res && res.success && res.user) {
+          if (res.token) _setToken(res.token);
           DB.setSession(res.user);
           window.location.href = 'dashboard.html';
           return;

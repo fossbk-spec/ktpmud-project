@@ -5,31 +5,51 @@
 
 ---
 
-## 1. Ma Trận Truy Vết Yêu Cầu (RTM)
+## 1. Danh mục User Story & Tiêu chí nghiệm thu chính (`US-01` – `US-08`)
 
-| Mã FR | Mô tả yêu cầu | Thiết kế / Bảng DB | Endpoint API | Mã nguồn | Test Case |
-|---|---|---|---|---|---|
-| `FR-01` | Đăng nhập thường & Google OAuth, phân quyền GV/NT/SV | `users` | `POST /api/auth/login`, `POST /api/auth/google` | `server.js`, `login.html` | `TC-04`, `TC-05` |
-| `FR-03/04` | Phân công công việc, kéo thả Kanban & cảnh báo trễ hạn | `tasks`, `groups` | `POST/PUT /api/tasks` | `kanban.html`, `data.js` | `TC-06` |
-| `FR-05/11` | Nộp báo cáo tuần đính kèm & xem trực tiếp `.docx`, `.pdf`, `.xlsx` | `reports`, `/uploads` | `POST /api/reports`, `POST /api/upload` | `reports.html`, `data.js` | `TC-07` |
-| `FR-10` | Import Excel linh hoạt (kể cả thiếu email) & ghép danh sách chờ | `users`, `group_members` | `POST /api/users`, `PUT /api/users/:id` | `users.html`, `server.js` | `TC-05` |
-| `FR-12` | Gắn link Sản phẩm Demo & phản hồi sửa lỗi hai chiều | `demos`, `demo_comments` | `POST /api/demos`, `POST /api/demos/comments` | `demo.html`, `layout.js` | `TC-08` |
+- **US-01:** Sinh viên cập nhật trạng thái công việc (`Doing` → `Done`) để hệ thống lưu thời điểm hoàn thành và tính lại `%` tiến độ.
+- **US-02:** Nhóm trưởng giao việc kèm deadline rõ ràng để hiển thị trên bảng của thành viên được giao.
+- **US-03:** Giảng viên xem số công việc hoàn thành và mức độ đóng góp của từng sinh viên để chấm điểm công bằng.
+- **US-04:** Người dùng đăng nhập bằng tài khoản hệ thống hoặc Google OAuth và được cấp quyền đúng vai trò (`GV`/`NT`/`SV`).
+- **US-05:** Nhóm trưởng khởi tạo/cập nhật thông tin đề tài dự án và quản lý thành viên trong nhóm.
+- **US-06:** Nhóm trưởng đính kèm tệp tài liệu (`.docx`, `.pptx`, `.pdf`) vào báo cáo tuần và sản phẩm cuối kỳ.
+- **US-07:** Hệ thống tự động thống kê `%` tiến độ cá nhân và tiến độ nộp báo cáo 16 tuần của nhóm.
+- **US-08:** Hệ thống hiển thị cảnh báo trễ hạn ngay trên thẻ Kanban và thông báo chuông khi có đầu việc cần xử lý.
 
 ---
 
-## 2. Các Quyết Định Kiến Trúc & Quản Lý Thay Đổi (ADR)
+## 2. Ma Trận Truy Vết Yêu Cầu Đầy Đủ (`FR-01` – `FR-12`)
 
-### ADR-01: Chuyển từ lưu trữ `localStorage` thuần sang SQLite + Auto-Restore
-- **Bối cảnh:** Phiên bản đầu chỉ lưu dữ liệu trên `localStorage` của trình duyệt nên không chia sẻ được dữ liệu giữa Giảng viên và Sinh viên trên các máy khác nhau. Ngoài ra, khi triển khai trên Render gói miễn phí, container có thể khởi động lại sau khi ngủ đông.
-- **Quyết định:** Xây dựng Backend Node.js/Express kết hợp SQLite (`WAL` mode, 11 bảng) và thêm cơ chế tự đồng bộ/khôi phục (`POST /api/restore`) dựa trên `meta.updated_at`.
-- **Tác động:** Đảm bảo dữ liệu dùng chung ổn định giữa nhiều vai trò và không mất dữ liệu khi server khởi động lại.
+| Mã FR | User Story | Yêu cầu chức năng | Bảng DB | Endpoint API | Mã nguồn | Test Case |
+|---|---|---|---|---|---|---|
+| `FR-01` | `US-04` | Đăng nhập thường (`scrypt`), Google OAuth & phân quyền GV/NT/SV | `users` | `/api/auth/login`, `/api/auth/google` | `server.js`, `login.html` | `TC-04`, `TC-13`, `TC-15` |
+| `FR-02` | `US-05` | Khởi tạo nhóm dự án, quản lý thành viên theo lớp | `classes`, `groups`, `group_members` | `/api/classes`, `/api/groups` | `groups.html`, `mygroup.html` | `TC-03`, `TC-09` |
+| `FR-03` | `US-02` | Phân công công việc cho từng thành viên kèm deadline | `tasks` | `POST /api/tasks` | `kanban.html` | `TC-06`, `TC-14` |
+| `FR-04` | `US-01` | Kéo thả và cập nhật trạng thái công việc trên Kanban | `tasks` | `PUT /api/tasks/:id` | `kanban.html` | `TC-06` |
+| `FR-05` | `US-06` | Đính kèm tệp tài liệu vào báo cáo tuần & sản phẩm | `reports`, `products` | `POST /api/upload`, `/api/reports` | `reports.html`, `product.html` | `TC-07` |
+| `FR-06` | `US-07` | Tự động tính `%` tiến độ cá nhân và tiến độ báo cáo nhóm | `tasks`, `reports` | `GET /api/bootstrap` | `mygroup.html`, `students.html` | `TC-06` |
+| `FR-07` | `US-08` | Cảnh báo công việc trễ hạn & chuông thông báo trong ứng dụng | `tasks`, `demos` | `GET /api/bootstrap` | `kanban.html`, `layout.js` | `TC-02` |
+| `FR-08` | `US-03` | Giảng viên xem tổng quan tiến độ tất cả các nhóm theo lớp | `groups`, `reports` | `GET /api/bootstrap` | `groups.html`, `dashboard.html` | `TC-02` |
+| `FR-09` | `US-03` | Nhập điểm ĐQT/ĐGK/ĐCK & xuất bảng điểm Excel (`.xlsx`) | `grades` | `POST /api/grades` | `grading.html`, `gradebook.html` | `TC-02` |
+| `FR-10` | `US-04` | Import Excel linh hoạt (kể cả thiếu email) & ghép tài khoản Google chờ duyệt | `users` | `POST /api/users`, `PUT /api/users/:id` | `users.html`, `server.js` | `TC-05` |
+| `FR-11` | `US-06` | Xem trực tiếp tài liệu (`.docx`, `.pdf`, `.xlsx`) ngay trên web | `reports`, `products` | `GET /uploads/*` | `data.js` | `TC-07` |
+| `FR-12` | `US-08` | Gắn link Sản phẩm Demo & trao đổi sửa lỗi hai chiều | `demos`, `demo_comments` | `/api/demos`, `/api/demos/comments` | `demo.html`, `layout.js` | `TC-08`, `TC-14` |
 
-### ADR-02: Mở rộng Import Excel không bắt buộc email & ghép tài khoản Google chờ duyệt
-- **Bối cảnh:** Trong thực tế triển khai, giảng viên thường có sẵn danh sách lớp (Họ tên, MSSV, Nhóm) trước khi thu thập đủ email `@gmail.com` của sinh viên. Bộ lọc cũ bỏ qua các dòng thiếu email làm sinh viên không vào được lớp.
-- **Quyết định:** Cho phép import sinh viên chưa có email với định danh tạm `@noemail.local`, đồng thời tự động đối chiếu theo Email → MSSV → Họ tên chuẩn hóa khi sinh viên đăng nhập Google hoặc khi giảng viên import file Excel bổ sung (`ce66fdc`).
-- **Tác động:** Giảm thao tác duyệt tay cho giảng viên và loại bỏ lỗi trùng lặp bản ghi.
+---
 
-### ADR-03: Bổ sung trình xem tài liệu trực tiếp trên web & mục Sản phẩm Demo hai chiều
-- **Bối cảnh:** Dữ liệu khảo sát người dùng (`C7: 4.09/5`, `C6: 4.18/5`) cho thấy việc phải tải file `.docx` về máy gây bất tiện và thiếu kênh trao đổi sửa lỗi liên tục giữa kỳ.
-- **Quyết định:** Tích hợp `mammoth.js`, `SheetJS`, `iframe` vào `data.js` (`81ee170`), gỡ bỏ icon trang trí (`df9928d`) và tách riêng trang `demo.html` (`b07c0c1`) với bảng `demos` và `demo_comments`.
-- **Tác động:** Cải thiện trải nghiệm duyệt báo cáo của giảng viên và luồng phản hồi sửa đổi của nhóm.
+## 3. Các Quyết Định Kiến Trúc & Quản Lý Thay Đổi (ADR)
+
+### ADR-01: Chuyển từ `localStorage` thuần sang SQLite + Auto-Restore
+- **Bối cảnh:** Bản đầu chỉ lưu dữ liệu cục bộ trên trình duyệt nên không đồng bộ được giữa Giảng viên và Sinh viên trên các máy khác nhau; trên Render gói miễn phí, container có thể khởi động lại sau ngủ đông.
+- **Quyết định:** Xây dựng Backend Express + SQLite (`WAL`, `11` bảng, khóa ngoại tường minh) kết hợp `POST /api/restore` dựa trên `meta.updated_at`.
+- **Tác động:** Dữ liệu dùng chung ổn định giữa các vai trò và tự khôi phục khi server khởi động lại.
+
+### ADR-02: Import Excel không bắt buộc email & ghép tài khoản Google chờ duyệt
+- **Bối cảnh:** Giảng viên thường có danh sách lớp (Họ tên, MSSV, Nhóm) trước khi thu thập đủ email cá nhân của sinh viên; bộ lọc cũ bỏ qua dòng thiếu email khiến sinh viên bị kẹt ở màn hình chờ.
+- **Quyết định:** Cho phép import sinh viên chưa có email với định danh tạm `@noemail.local`, tự động đối chiếu theo Email → MSSV → Họ tên chuẩn hóa khi sinh viên đăng nhập Google hoặc khi giảng viên import bổ sung Excel.
+- **Tác động:** Giảm thao tác duyệt tay và tránh tạo tài khoản trùng lặp.
+
+### ADR-03: Bổ sung xem tài liệu trực tiếp, Sản phẩm Demo 2 chiều & vá bảo mật lớp API
+- **Bối cảnh:** Phản hồi khảo sát người dùng (`C7: 4.09/5`, `C6: 4.18/5`) cho thấy cần xem trực tiếp `.docx` không cần tải và có kênh trao đổi demo giữa kỳ; đồng thời rà soát bảo mật phát hiện lộ file tĩnh và thiếu xác thực API.
+- **Quyết định:** Tích hợp `mammoth.js`/`SheetJS`/`iframe` trong `data.js`, xây dựng `demo.html`, băm mật khẩu bằng `crypto.scryptSync`, cấp Bearer token phiên, chặn tải `.sqlite`/backend files và escape XSS trong `kanban.html`.
+- **Tác động:** Nâng cao trải nghiệm sử dụng và đáp ứng các tiêu chí an toàn dữ liệu của hệ thống.

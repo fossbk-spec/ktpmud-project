@@ -1,19 +1,6 @@
--- KTPMUD SQLite Schema (11 tables + 8 indexes)
+-- KTPMUD SQLite Schema (11 tables + 8 indexes + explicit Foreign Keys)
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
-
-CREATE TABLE IF NOT EXISTS users (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  email TEXT UNIQUE NOT NULL,
-  password TEXT NOT NULL,
-  role TEXT NOT NULL,
-  class_id TEXT,
-  mssv TEXT,
-  original_email TEXT,
-  requested_class_id TEXT,
-  last_login TEXT
-);
 
 CREATE TABLE IF NOT EXISTS classes (
   id TEXT PRIMARY KEY,
@@ -27,26 +14,39 @@ CREATE TABLE IF NOT EXISTS classes (
   created_at TEXT
 );
 
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password TEXT NOT NULL,
+  role TEXT NOT NULL,
+  class_id TEXT REFERENCES classes(id) ON DELETE SET NULL,
+  mssv TEXT,
+  original_email TEXT,
+  requested_class_id TEXT,
+  last_login TEXT
+);
+
 CREATE TABLE IF NOT EXISTS groups (
   id TEXT PRIMARY KEY,
-  class_id TEXT NOT NULL,
+  class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   project TEXT NOT NULL,
   tech TEXT,
-  leader_id TEXT,
+  leader_id TEXT REFERENCES users(id) ON DELETE SET NULL,
   description TEXT,
   created_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS group_members (
-  group_id TEXT NOT NULL,
-  user_id TEXT NOT NULL,
+  group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   PRIMARY KEY (group_id, user_id)
 );
 
 CREATE TABLE IF NOT EXISTS tasks (
   id TEXT PRIMARY KEY,
-  group_id TEXT NOT NULL,
+  group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
   desc TEXT,
   status TEXT NOT NULL,
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS tasks (
 
 CREATE TABLE IF NOT EXISTS reports (
   id TEXT PRIMARY KEY,
-  group_id TEXT NOT NULL,
+  group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
   week INTEGER NOT NULL,
   summary TEXT NOT NULL,
   plan TEXT,
@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS reports (
 
 CREATE TABLE IF NOT EXISTS products (
   id TEXT PRIMARY KEY,
-  group_id TEXT NOT NULL,
+  group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,
   github TEXT,
@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS products (
 );
 
 CREATE TABLE IF NOT EXISTS grades (
-  group_id TEXT PRIMARY KEY,
+  group_id TEXT PRIMARY KEY REFERENCES groups(id) ON DELETE CASCADE,
   process_score REAL,
   midterm_score REAL,
   final_score REAL,
@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS grades (
 
 CREATE TABLE IF NOT EXISTS demos (
   id TEXT PRIMARY KEY,
-  group_id TEXT UNIQUE NOT NULL,
+  group_id TEXT UNIQUE NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
   demo_url TEXT,
   repo_url TEXT,
   title TEXT,
@@ -114,7 +114,7 @@ CREATE TABLE IF NOT EXISTS demos (
 
 CREATE TABLE IF NOT EXISTS demo_comments (
   id TEXT PRIMARY KEY,
-  group_id TEXT NOT NULL,
+  group_id TEXT NOT NULL REFERENCES demos(group_id) ON DELETE CASCADE,
   author_id TEXT NOT NULL,
   author_name TEXT NOT NULL,
   author_role TEXT NOT NULL,

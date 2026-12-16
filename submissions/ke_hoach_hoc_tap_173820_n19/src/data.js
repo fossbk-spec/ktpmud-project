@@ -46,6 +46,9 @@ const _ssSet = (k, v) =>sessionStorage.setItem(k, JSON.stringify(v));
 const _ssDel = k =>sessionStorage.removeItem(k);
 
 // ── Server API sync helper ──────────────────────────────────
+const _getToken = () => sessionStorage.getItem('ktpmud_token') || '';
+const _setToken = t => { if (t) sessionStorage.setItem('ktpmud_token', t); else sessionStorage.removeItem('ktpmud_token'); };
+
 const _api = async (url, method = 'GET', body = null) => {
   if (!location.protocol.startsWith('http')) return null;
   const isMutation = method !== 'GET' && !url.includes('/auth/') && !url.includes('/restore');
@@ -55,7 +58,10 @@ const _api = async (url, method = 'GET', body = null) => {
     localStorage.setItem(K.UPDATED_AT, String(localTs));
   }
   try {
-    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    const headers = { 'Content-Type': 'application/json' };
+    const token = _getToken();
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const opts = { method, headers };
     if (body) opts.body = JSON.stringify(body);
     const res = await fetch(url, opts);
     const json = await res.json();
@@ -356,6 +362,7 @@ const DB = {
   },
   clearSession() {
     _ssDel(K.SESSION);
+    _setToken('');
     try { localStorage.removeItem(K.SESSION); } catch {}
   },
 

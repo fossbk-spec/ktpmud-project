@@ -3,31 +3,45 @@
 // ═══════════════════════════════════════════════════════════
 
 const { DatabaseSync } = require('node:sqlite');
+const crypto = require('crypto');
 const path = require('path');
 
-const dbPath = path.join(__dirname, 'database.sqlite');
+const dbPath = process.env.DB_PATH || path.join(__dirname, 'database.sqlite');
 const db = new DatabaseSync(dbPath);
 
-// Kích hoạt WAL mode để tối ưu hiệu năng và tránh lock database
+// Kích hoạt WAL mode để tối ưu hiệu năng và bật ràng buộc khóa ngoại
 db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 
-// Khởi tạo các bảng SQL
+function hashPassword(plain) {
+  const pwd = String(plain || '');
+  if (pwd.startsWith('scrypt$')) return pwd;
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(pwd, salt, 64).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+
+function verifyPassword(plain, stored) {
+  const pwd = String(plain || '');
+  const st = String(stored || '');
+  if (!st.startsWith('scrypt$')) {
+    return pwd === st;
+  }
+  const parts = st.split('$');
+  if (parts.length !== 3) return false;
+  const [, salt, hex] = parts;
+  const derived = crypto.scryptSync(pwd, salt, 64);
+  const expected = Buffer.from(hex, 'hex');
+  if (derived.length !== expected.length) return false;
+  return crypto.timingSafeEqual(derived, expected);
+}
+
+db.hashPassword = hashPassword;
+db.verifyPassword = verifyPassword;
+
+// Khởi tạo các bảng SQL kèm khóa ngoại tường minh
 function initSchema() {
   db.exec(`
-    CREATE TABLE IF NOT EXISTS users (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      email TEXT UNIQUE NOT NULL,
-      password TEXT NOT NULL,
-      role TEXT NOT NULL,
-      class_id TEXT,
-      mssv TEXT,
-      original_email TEXT,
-      requested_class_id TEXT,
-      last_login TEXT
-    );
-
     CREATE TABLE IF NOT EXISTS classes (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL,
@@ -40,26 +54,39 @@ function initSchema() {
       created_at TEXT
     );
 
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT UNIQUE NOT NULL,
+      password TEXT NOT NULL,
+      role TEXT NOT NULL,
+      class_id TEXT REFERENCES classes(id) ON DELETE SET NULL,
+      mssv TEXT,
+      original_email TEXT,
+      requested_class_id TEXT,
+      last_login TEXT
+    );
+
     CREATE TABLE IF NOT EXISTS groups (
       id TEXT PRIMARY KEY,
-      class_id TEXT NOT NULL,
+      class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
       name TEXT NOT NULL,
       project TEXT NOT NULL,
       tech TEXT,
-      leader_id TEXT,
+      leader_id TEXT REFERENCES users(id) ON DELETE SET NULL,
       description TEXT,
       created_at TEXT
     );
 
     CREATE TABLE IF NOT EXISTS group_members (
-      group_id TEXT NOT NULL,
-      user_id TEXT NOT NULL,
+      group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       PRIMARY KEY (group_id, user_id)
     );
 
     CREATE TABLE IF NOT EXISTS tasks (
       id TEXT PRIMARY KEY,
-      group_id TEXT NOT NULL,
+      group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
       title TEXT NOT NULL,
       desc TEXT,
       status TEXT NOT NULL,
@@ -73,7 +100,7 @@ function initSchema() {
 
     CREATE TABLE IF NOT EXISTS reports (
       id TEXT PRIMARY KEY,
-      group_id TEXT NOT NULL,
+      group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
       week INTEGER NOT NULL,
       summary TEXT NOT NULL,
       plan TEXT,
@@ -88,7 +115,7 @@ function initSchema() {
 
     CREATE TABLE IF NOT EXISTS products (
       id TEXT PRIMARY KEY,
-      group_id TEXT NOT NULL,
+      group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
       name TEXT NOT NULL,
       description TEXT,
       github TEXT,
@@ -104,7 +131,7 @@ function initSchema() {
     );
 
     CREATE TABLE IF NOT EXISTS grades (
-      group_id TEXT PRIMARY KEY,
+      group_id TEXT PRIMARY KEY REFERENCES groups(id) ON DELETE CASCADE,
       process_score REAL,
       midterm_score REAL,
       final_score REAL,
@@ -116,7 +143,7 @@ function initSchema() {
 
     CREATE TABLE IF NOT EXISTS demos (
       id TEXT PRIMARY KEY,
-      group_id TEXT UNIQUE NOT NULL,
+      group_id TEXT UNIQUE NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
       demo_url TEXT,
       repo_url TEXT,
       title TEXT,
@@ -127,7 +154,7 @@ function initSchema() {
 
     CREATE TABLE IF NOT EXISTS demo_comments (
       id TEXT PRIMARY KEY,
-      group_id TEXT NOT NULL,
+      group_id TEXT NOT NULL REFERENCES demos(group_id) ON DELETE CASCADE,
       author_id TEXT NOT NULL,
       author_name TEXT NOT NULL,
       author_role TEXT NOT NULL,
@@ -142,14 +169,12 @@ function initSchema() {
     );
   `);
 
-  // Đảm bảo bảng users cũ (nếu có) có cột class_id, mssv, original_email, requested_class_id
   try { db.exec('ALTER TABLE users ADD COLUMN class_id TEXT'); } catch {}
   try { db.exec('ALTER TABLE users ADD COLUMN mssv TEXT'); } catch {}
   try { db.exec('ALTER TABLE users ADD COLUMN original_email TEXT'); } catch {}
   try { db.exec('ALTER TABLE users ADD COLUMN requested_class_id TEXT'); } catch {}
-try { db.exec('ALTER TABLE users ADD COLUMN last_login TEXT'); } catch {}
+  try { db.exec('ALTER TABLE users ADD COLUMN last_login TEXT'); } catch {}
 
-  // Tạo chỉ mục (Index) tối ưu hiệu năng truy vấn
   try {
     db.exec(`
       CREATE INDEX IF NOT EXISTS idx_users_email ON users(LOWER(email));
@@ -163,22 +188,10 @@ try { db.exec('ALTER TABLE users ADD COLUMN last_login TEXT'); } catch {}
     `);
   } catch {}
 
-  // Seed data ban đầu nếu bảng users trống
   const count = db.prepare('SELECT COUNT(*) as c FROM users').get().c;
   if (count === 0) {
     seedInitialData();
   }
-
-  // Tự động gán class_id cho các sinh viên chưa có class_id dựa trên nhóm hiện tại hoặc mặc định
-  try {
-    db.exec(`
-      UPDATE users SET class_id = (
-        SELECT g.class_id FROM group_members gm JOIN groups g ON gm.group_id = g.id WHERE gm.user_id = users.id LIMIT 1
-      ) WHERE class_id IS NULL AND role IN ('sinhvien', 'nhomt');
-    `);
-    db.exec(`UPDATE users SET class_id = 'c1' WHERE id IN ('u3','u4','u5','u6','u7','u8') AND class_id IS NULL`);
-    db.exec(`UPDATE users SET class_id = 'c2' WHERE id IN ('u9','u10','u11','u12') AND class_id IS NULL`);
-  } catch {}
 }
 
 db.getUpdatedAt = function() {
@@ -202,6 +215,11 @@ db.setUpdatedAt = function(ts = Date.now()) {
 function seedInitialData() {
   console.log('Dang nap du lieu mau synthetic vao SQLite database...');
   const demoPwd = process.env.DEMO_PASSWORD || ('demo-' + Math.random().toString(36).slice(2, 8));
+  const hashedDemoPwd = hashPassword(demoPwd);
+
+  const insertUser = db.prepare('INSERT INTO users (id, name, email, password, role, class_id, mssv, original_email, requested_class_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  // Insert lecturer first (class_id = null)
+  insertUser.run('u1', 'Giang vien 01', 'gv1@example.com', hashedDemoPwd, 'giaovien', null, null, null, null);
 
   const insertClass = db.prepare('INSERT INTO classes (id, name, code, semester, lecturer_id, total_weeks, sem_start, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
   const classes = [
@@ -210,30 +228,17 @@ function seedInitialData() {
   ];
   classes.forEach(c => insertClass.run(...c));
 
-  const insertUser = db.prepare('INSERT INTO users (id, name, email, password, role, class_id, mssv, original_email, requested_class_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
-  const users = [
-    ['u1', 'Giang vien 01', 'gv1@example.com', demoPwd, 'giaovien', null, null, null, null],
-    ['u3', 'Nhom truong 01', 'user1@example.com', demoPwd, 'nhomt', 'c1', '20260001', 'user1@example.com', null],
-    ['u4', 'Sinh vien 02', 'user2@example.com', demoPwd, 'sinhvien', 'c1', '20260002', 'user2@example.com', null],
-    ['u5', 'Sinh vien 03', 'user3@example.com', demoPwd, 'sinhvien', 'c1', '20260003', 'user3@example.com', null]
+  const students = [
+    ['u3', 'Nhom truong 01', 'user1@example.com', hashedDemoPwd, 'nhomt', 'c1', '20260001', 'user1@example.com', null],
+    ['u4', 'Sinh vien 02', 'user2@example.com', hashedDemoPwd, 'sinhvien', 'c1', '20260002', 'user2@example.com', null],
+    ['u5', 'Sinh vien 03', 'user3@example.com', hashedDemoPwd, 'sinhvien', 'c1', '20260003', 'user3@example.com', null]
   ];
-  users.forEach(u => insertUser.run(...u));
+  students.forEach(u => insertUser.run(...u));
 
   const insertGroup = db.prepare('INSERT INTO groups (id, class_id, name, project, tech, leader_id, description, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
   const insertMember = db.prepare('INSERT INTO group_members (group_id, user_id) VALUES (?, ?)');
-  const rawGroups = [
-    {
-      id: 'g_nhom_01', classId: 'c1', name: 'Nhom 01 (Mau)',
-      project: 'He thong quan ly tien do project mon KTPMUD',
-      tech: 'HTML/CSS/JS · Node.js · SQLite', leaderId: 'u3',
-      members: ['u3', 'u4', 'u5'],
-      description: 'Nhom du lieu mau synthetic phuc vu kiem thu chuc nang'
-    }
-  ];
-  rawGroups.forEach(g => {
-    insertGroup.run(g.id, g.classId, g.name, g.project, g.tech, g.leaderId, g.description, new Date().toISOString());
-    g.members.forEach(uid => { try { insertMember.run(g.id, uid); } catch {} });
-  });
+  insertGroup.run('g_nhom_01', 'c1', 'Nhom 01 (Mau)', 'He thong quan ly tien do project mon KTPMUD', 'HTML/CSS/JS · Node.js · SQLite', 'u3', 'Nhom du lieu mau synthetic phuc vu kiem thu chuc nang', new Date().toISOString());
+  ['u3', 'u4', 'u5'].forEach(uid => insertMember.run('g_nhom_01', uid));
 
   const insertTask = db.prepare('INSERT INTO tasks (id, group_id, title, desc, status, assignee, deadline, created_by, created_at, done_at, priority) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
   const tasks = [

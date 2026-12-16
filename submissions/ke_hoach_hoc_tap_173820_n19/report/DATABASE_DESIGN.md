@@ -8,7 +8,7 @@
 
 ## 1. Data Dictionary (11 bảng)
 
-| Bảng | Khóa chính (PK) | Khóa ngoại / Ràng buộc chính | Mô tả vai trò |
+| Bảng | Khóa chính (PK) | Khóa ngoại / Ràng buộc chính (tường minh trong `db.js` & `schema.sql`) | Mô tả vai trò |
 |---|---|---|---|
 | `users` | `id` | `email UNIQUE NOT NULL`, `class_id -> classes.id` | Lưu tài khoản Giảng viên, Nhóm trưởng, Sinh viên; `original_email`, `requested_class_id`, `last_login` |
 | `classes` | `id` | `lecturer_id -> users.id` | Danh mục lớp học (`total_weeks`, `sem_start`, `active`) |

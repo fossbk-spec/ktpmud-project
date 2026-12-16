@@ -158,6 +158,10 @@ function render() {
     </div>`;
 }
 
+function escHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 function renderTaskCard(t, members) {
   const assignee = members.find(m=>m.id===t.assignee);
   const isOver = t.status!=='done' && t.deadline && new Date(t.deadline) < new Date();
@@ -167,9 +171,9 @@ function renderTaskCard(t, members) {
     draggable="true"
     ondragstart="dragStart(event,'${t.id}')"
     onclick="viewTask('${t.id}')">
-    <div class="kc-title">${pri} ${t.title}</div>
+    <div class="kc-title">${pri} ${escHtml(t.title)}</div>
     <div class="kc-meta">
-      ${assignee?`<div class="kc-assignee"><div class="avatar" style="width:18px;height:18px;font-size:8px;background:${avatarBg(assignee.name)}">${getInitials(assignee.name)}</div>${assignee.name.split(' ').pop()}</div>`:''}
+      ${assignee?`<div class="kc-assignee"><div class="avatar" style="width:18px;height:18px;font-size:8px;background:${avatarBg(assignee.name)}">${getInitials(assignee.name)}</div>${escHtml(assignee.name.split(' ').pop())}</div>`:''}
       ${t.deadline?`<span class="kc-due ${isOver?'overdue':''}">${fmtDate(t.deadline)}</span>`:''}
     </div>
     ${isOver?'<div class="text-xs text-danger mt-1 font-semibold">Trễ hạn</div>':''}
@@ -210,11 +214,11 @@ window.viewTask = function(id) {
       <span class="badge ${{'high':'badge-danger','medium':'badge-warning','low':'badge-success'}[t.priority]||'badge-gray'}">${t.priority==='high'?'Ưu tiên cao':t.priority==='medium'?'Trung bình':'Thấp'}</span>
       ${isOver?'<span class="badge badge-danger">Trễ hạn</span>':''}
     </div>
-    ${t.desc?`<div class="card card-sm" style="background:var(--gray-50);margin-bottom:12px"><div class="text-sm" style="line-height:1.7;white-space:pre-wrap">${t.desc}</div></div>`:''}
+    ${t.desc?`<div class="card card-sm" style="background:var(--gray-50);margin-bottom:12px"><div class="text-sm" style="line-height:1.7;white-space:pre-wrap">${escHtml(t.desc)}</div></div>`:''}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px">
-      <div><span class="text-muted">Người làm:</span> <strong>${assignee?.name||'—'}</strong></div>
+      <div><span class="text-muted">Người làm:</span> <strong>${escHtml(assignee?.name||'—')}</strong></div>
       <div><span class="text-muted">Deadline:</span> <strong class="${isOver?'text-danger':''}">${fmtDate(t.deadline)}</strong></div>
-      <div><span class="text-muted">Tạo bởi:</span> <strong>${creator?.name||'—'}</strong></div>
+      <div><span class="text-muted">Tạo bởi:</span> <strong>${escHtml(creator?.name||'—')}</strong></div>
       <div><span class="text-muted">Ngày tạo:</span> <strong>${fmtDate(t.createdAt)}</strong></div>
       ${t.doneAt?`<div><span class="text-muted">Hoàn thành:</span> <strong>${fmtDateTime(t.doneAt)}</strong></div>`:''}
     </div>`;

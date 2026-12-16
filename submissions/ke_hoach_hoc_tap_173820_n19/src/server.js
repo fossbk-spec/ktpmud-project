@@ -1,4 +1,5 @@
 const express = require('express');
+const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -8,6 +9,39 @@ const db = require('./db.js');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Quản lý phiên đăng nhập theo token (in-memory)
+const sessions = new Map();
+function issueToken(user) {
+  const token = crypto.randomBytes(24).toString('hex');
+  sessions.set(token, { id: user.id, role: user.role, classId: user.classId || null });
+  return token;
+}
+
+function sanitizeUser(u) {
+  if (!u) return u;
+  const { password, ...safe } = u;
+  return safe;
+}
+
+function requireAuth(req, res, next) {
+  const auth = req.headers.authorization || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : (req.headers['x-auth-token'] || '');
+  if (!token || !sessions.has(token)) {
+    return res.status(401).json({ success: false, message: 'Chưa xác thực hoặc phiên đăng nhập hết hạn' });
+  }
+  req.authUser = sessions.get(token);
+  next();
+}
+
+function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.authUser || !roles.includes(req.authUser.role)) {
+      return res.status(403).json({ success: false, message: 'Không có quyền thực hiện thao tác này' });
+    }
+    next();
+  };
+}
 
 // Thư mục uploads
 const uploadsDir = path.join(__dirname, 'uploads');
@@ -40,8 +74,16 @@ const upload = multer({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Serve files
+// Serve files (chặn tải trực tiếp CSDL, mã nguồn backend và tệp cấu hình)
 app.use('/uploads', express.static(uploadsDir));
+app.use((req, res, next) => {
+  const p = req.path.toLowerCase();
+  const blockedExact = new Set(['/server.js', '/db.js', '/package.json', '/package-lock.json', '/.env', '/.gitignore']);
+  if (blockedExact.has(p) || p.endsWith('.sqlite') || p.endsWith('.sqlite-wal') || p.endsWith('.sqlite-shm') || p.startsWith('/tests/')) {
+    return res.status(403).json({ success: false, message: 'Truy cập bị từ chối' });
+  }
+  next();
+});
 app.use(express.static(__dirname));
 
 // ═══════════════════════════════════════════════════════════
@@ -63,10 +105,10 @@ function getFullGroups() {
   }));
 }
 
-// 1. Bootstrap: Lấy toàn bộ dữ liệu ban đầu cho client
+// 1. Bootstrap: Lấy toàn bộ dữ liệu ban đầu cho client (không trả password)
 app.get('/api/bootstrap', (req, res) => {
   try {
-    const users = db.prepare('SELECT id, name, email, password, role, class_id as classId, mssv, original_email as originalEmail, requested_class_id as requestedClassId, last_login as lastLogin FROM users').all();
+    const users = db.prepare('SELECT id, name, email, role, class_id as classId, mssv, original_email as originalEmail, requested_class_id as requestedClassId, last_login as lastLogin FROM users').all();
     const classes = db.prepare('SELECT id, name, code, semester, lecturer_id as lecturerId, total_weeks as totalWeeks, sem_start as semStart, active, created_at as createdAt FROM classes').all()
       .map(c => ({ ...c, active: Boolean(c.active) }));
     const groups = getFullGroups();
@@ -89,7 +131,7 @@ app.get('/api/bootstrap', (req, res) => {
 });
 
 // 1b. Auto-Restore: Tự động khôi phục dữ liệu từ client nếu server vừa thức dậy sau ngủ đông
-app.post('/api/restore', (req, res) => {
+app.post('/api/restore', requireAuth, (req, res) => {
   try {
     const { updatedAt, data } = req.body || {};
     const clientTs = Number(updatedAt) || 0;
@@ -210,7 +252,7 @@ app.post('/api/auth/login', (req, res) => {
       WHERE LOWER(email) = ? OR LOWER(original_email) = ? OR LOWER(email) = ?
     `).get(q, q, q.replace('@edu.vn', '@ktpmud.edu'));
 
-    if (!user || user.password !== password) {
+    if (!user || !db.verifyPassword(password, user.password)) {
       return res.status(401).json({ success: false, message: 'Email hoặc mật khẩu không đúng!' });
     }
 
@@ -221,7 +263,8 @@ app.post('/api/auth/login', (req, res) => {
       db.setUpdatedAt();
     } catch {}
 
-    res.json({ success: true, user });
+    const safeUser = sanitizeUser(user);
+    res.json({ success: true, user: safeUser, token: issueToken(safeUser) });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -311,17 +354,17 @@ app.post('/api/auth/google', (req, res) => {
       // Nếu chưa có trong hệ thống, tự động tạo tài khoản với trạng thái chưa có lớp (chờ xác nhận)
       const newId = 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       const userName = name && name.trim() ? name.trim() : email.split('@')[0];
+      const hashedPwd = db.hashPassword(process.env.DEMO_PASSWORD || ('demo-' + crypto.randomBytes(6).toString('hex')));
       db.prepare(`
         INSERT INTO users (id, name, email, password, role, class_id, mssv, original_email)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(newId, userName, q, (process.env.DEMO_PASSWORD || 'demo-' + Math.random().toString(36).slice(2, 8)), 'sinhvien', null, null, q);
+      `).run(newId, userName, q, hashedPwd, 'sinhvien', null, null, q);
       db.setUpdatedAt();
 
       user = {
         id: newId,
         name: userName,
         email: q,
-        password: (process.env.DEMO_PASSWORD || 'demo-' + Math.random().toString(36).slice(2, 8)),
         role: 'sinhvien',
         classId: null,
         mssv: null,
@@ -345,17 +388,19 @@ app.post('/api/auth/google', (req, res) => {
       db.setUpdatedAt();
     } catch {}
 
-    res.json({ success: true, user });
+    const safeUser = sanitizeUser(user);
+    res.json({ success: true, user: safeUser, token: issueToken(safeUser) });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
 // 3. Users CRUD
-app.post('/api/users', (req, res) => {
+app.post('/api/users', requireAuth, requireRole('giaovien'), (req, res) => {
   try {
     const { id, name, email, password, role, classId, mssv, originalEmail, requestedClassId } = req.body;
-    db.prepare('INSERT INTO users (id, name, email, password, role, class_id, mssv, original_email, requested_class_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(id, name, email, password, role, classId || null, mssv || null, originalEmail || null, requestedClassId || null);
+    const hashed = db.hashPassword(password || ('demo-' + crypto.randomBytes(6).toString('hex')));
+    db.prepare('INSERT INTO users (id, name, email, password, role, class_id, mssv, original_email, requested_class_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(id, name, email, hashed, role, classId || null, mssv || null, originalEmail || null, requestedClassId || null);
     const ts = db.setUpdatedAt();
     res.json({ success: true, updatedAt: ts, message: 'Đã thêm người dùng' });
   } catch (err) {
@@ -363,9 +408,10 @@ app.post('/api/users', (req, res) => {
   }
 });
 
-app.put('/api/users/:id', (req, res) => {
+app.put('/api/users/:id', requireAuth, (req, res) => {
   try {
     const { name, email, password, role, classId, mssv, originalEmail, requestedClassId } = req.body;
+    const hashed = password ? db.hashPassword(password) : null;
     db.prepare(`
       UPDATE users 
       SET name = COALESCE(?, name), 
@@ -377,7 +423,7 @@ app.put('/api/users/:id', (req, res) => {
           original_email = COALESCE(?, original_email),
           requested_class_id = ?
       WHERE id = ?
-    `).run(name ?? null, email ?? null, password || null, role ?? null, classId ?? null, mssv ?? null, originalEmail ?? null, requestedClassId ?? null, req.params.id);
+    `).run(name ?? null, email ?? null, hashed, role ?? null, classId ?? null, mssv ?? null, originalEmail ?? null, requestedClassId ?? null, req.params.id);
     const ts = db.setUpdatedAt();
     res.json({ success: true, updatedAt: ts });
   } catch (err) {
@@ -385,7 +431,7 @@ app.put('/api/users/:id', (req, res) => {
   }
 });
 
-app.delete('/api/users/:id', (req, res) => {
+app.delete('/api/users/:id', requireAuth, requireRole('giaovien'), (req, res) => {
   try {
     db.prepare('DELETE FROM users WHERE id = ?').run(req.params.id);
     db.prepare('DELETE FROM group_members WHERE user_id = ?').run(req.params.id);
@@ -398,7 +444,7 @@ app.delete('/api/users/:id', (req, res) => {
 });
 
 // 4. Classes CRUD
-app.post('/api/classes', (req, res) => {
+app.post('/api/classes', requireAuth, requireRole('giaovien'), (req, res) => {
   try {
     const { id, name, code, semester, lecturerId, totalWeeks, semStart, active, createdAt } = req.body;
     db.prepare('INSERT INTO classes (id, name, code, semester, lecturer_id, total_weeks, sem_start, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -410,7 +456,7 @@ app.post('/api/classes', (req, res) => {
   }
 });
 
-app.put('/api/classes/:id', (req, res) => {
+app.put('/api/classes/:id', requireAuth, requireRole('giaovien'), (req, res) => {
   try {
     const { name, code, semester, totalWeeks, semStart, active } = req.body;
     db.prepare('UPDATE classes SET name = COALESCE(?, name), code = COALESCE(?, code), semester = COALESCE(?, semester), total_weeks = COALESCE(?, total_weeks), sem_start = COALESCE(?, sem_start), active = COALESCE(?, active) WHERE id = ?')
@@ -422,7 +468,7 @@ app.put('/api/classes/:id', (req, res) => {
   }
 });
 
-app.delete('/api/classes/:id', (req, res) => {
+app.delete('/api/classes/:id', requireAuth, requireRole('giaovien'), (req, res) => {
   try {
     const classId = req.params.id;
     // 1. Xóa các sinh viên/nhóm trưởng thuộc lớp này
@@ -446,7 +492,7 @@ app.delete('/api/classes/:id', (req, res) => {
 });
 
 // 5. Groups CRUD
-app.post('/api/groups', (req, res) => {
+app.post('/api/groups', requireAuth, (req, res) => {
   try {
     const { id, classId, name, project, tech, leaderId, description, createdAt, members } = req.body;
     db.prepare('INSERT INTO groups (id, class_id, name, project, tech, leader_id, description, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
@@ -469,7 +515,7 @@ app.post('/api/groups', (req, res) => {
   }
 });
 
-app.put('/api/groups/:id', (req, res) => {
+app.put('/api/groups/:id', requireAuth, (req, res) => {
   try {
     const { name, project, tech, leaderId, description, members, classId } = req.body;
     db.prepare('UPDATE groups SET name = COALESCE(?, name), project = COALESCE(?, project), tech = COALESCE(?, tech), leader_id = COALESCE(?, leader_id), description = COALESCE(?, description), class_id = COALESCE(?, class_id) WHERE id = ?')
@@ -494,7 +540,7 @@ app.put('/api/groups/:id', (req, res) => {
   }
 });
 
-app.delete('/api/groups/:id', (req, res) => {
+app.delete('/api/groups/:id', requireAuth, (req, res) => {
   try {
     db.prepare('DELETE FROM groups WHERE id = ?').run(req.params.id);
     db.prepare('DELETE FROM group_members WHERE group_id = ?').run(req.params.id);
@@ -508,11 +554,11 @@ app.delete('/api/groups/:id', (req, res) => {
 });
 
 // 6. Tasks (Kanban) CRUD
-app.post('/api/tasks', (req, res) => {
+app.post('/api/tasks', requireAuth, (req, res) => {
   try {
     const { id, groupId, title, desc, status, assignee, deadline, createdBy, createdAt, doneAt, priority } = req.body;
     db.prepare('INSERT INTO tasks (id, group_id, title, desc, status, assignee, deadline, created_by, created_at, done_at, priority) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(id, groupId, title, desc, status, assignee, deadline, createdBy, createdAt || new Date().toISOString(), doneAt, priority || 'medium');
+      .run(id, groupId, title, desc ?? '', status || 'todo', assignee || '', deadline ?? null, createdBy ?? '', createdAt || new Date().toISOString(), doneAt ?? null, priority || 'medium');
     const ts = db.setUpdatedAt();
     res.json({ success: true, updatedAt: ts });
   } catch (err) {
@@ -520,7 +566,7 @@ app.post('/api/tasks', (req, res) => {
   }
 });
 
-app.put('/api/tasks/:id', (req, res) => {
+app.put('/api/tasks/:id', requireAuth, (req, res) => {
   try {
     const { title, desc, status, assignee, deadline, doneAt, priority } = req.body;
     db.prepare('UPDATE tasks SET title = COALESCE(?, title), desc = COALESCE(?, desc), status = COALESCE(?, status), assignee = COALESCE(?, assignee), deadline = COALESCE(?, deadline), done_at = COALESCE(?, done_at), priority = COALESCE(?, priority) WHERE id = ?')
@@ -532,7 +578,7 @@ app.put('/api/tasks/:id', (req, res) => {
   }
 });
 
-app.delete('/api/tasks/:id', (req, res) => {
+app.delete('/api/tasks/:id', requireAuth, (req, res) => {
   try {
     db.prepare('DELETE FROM tasks WHERE id = ?').run(req.params.id);
     const ts = db.setUpdatedAt();
@@ -543,7 +589,7 @@ app.delete('/api/tasks/:id', (req, res) => {
 });
 
 // 7. Reports CRUD
-app.post('/api/reports', (req, res) => {
+app.post('/api/reports', requireAuth, (req, res) => {
   try {
     const { id, groupId, week, summary, plan, files, submittedAt, submittedBy, status, grade, feedback, gradedAt } = req.body;
     db.prepare('INSERT INTO reports (id, group_id, week, summary, plan, files, submitted_at, submitted_by, status, grade, feedback, graded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -555,7 +601,7 @@ app.post('/api/reports', (req, res) => {
   }
 });
 
-app.put('/api/reports/:id', (req, res) => {
+app.put('/api/reports/:id', requireAuth, (req, res) => {
   try {
     const { summary, plan, files, status, grade, feedback, gradedAt } = req.body;
     db.prepare('UPDATE reports SET summary = COALESCE(?, summary), plan = COALESCE(?, plan), files = COALESCE(?, files), status = COALESCE(?, status), grade = COALESCE(?, grade), feedback = COALESCE(?, feedback), graded_at = COALESCE(?, graded_at) WHERE id = ?')
@@ -568,7 +614,7 @@ app.put('/api/reports/:id', (req, res) => {
 });
 
 // 8. Products CRUD
-app.post('/api/products', (req, res) => {
+app.post('/api/products', requireAuth, (req, res) => {
   try {
     const { id, groupId, name, description, github, demo, video, selfScore, files, submittedAt, submittedBy, grade, feedback, gradedAt } = req.body;
     db.prepare('INSERT INTO products (id, group_id, name, description, github, demo, video, self_score, files, submitted_at, submitted_by, grade, feedback, graded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -580,7 +626,7 @@ app.post('/api/products', (req, res) => {
   }
 });
 
-app.put('/api/products/:id', (req, res) => {
+app.put('/api/products/:id', requireAuth, (req, res) => {
   try {
     const { name, description, github, demo, video, selfScore, files, grade, feedback, gradedAt } = req.body;
     db.prepare('UPDATE products SET name = COALESCE(?, name), description = COALESCE(?, description), github = COALESCE(?, github), demo = COALESCE(?, demo), video = COALESCE(?, video), self_score = COALESCE(?, self_score), files = COALESCE(?, files), grade = COALESCE(?, grade), feedback = COALESCE(?, feedback), graded_at = COALESCE(?, graded_at) WHERE id = ?')
@@ -593,7 +639,7 @@ app.put('/api/products/:id', (req, res) => {
 });
 
 // 9. Grades CRUD
-app.post('/api/grades', (req, res) => {
+app.post('/api/grades', requireAuth, requireRole('giaovien'), (req, res) => {
   try {
     const { groupId, processScore, midtermScore, finalScore, totalScore, note, gradedBy, gradedAt } = req.body;
     const exists = db.prepare('SELECT group_id FROM grades WHERE group_id = ?').get(groupId);
@@ -612,7 +658,7 @@ app.post('/api/grades', (req, res) => {
 });
 
 // 9b. Sản phẩm Demo & Trao đổi 2 chiều (Thầy <-> Nhóm)
-app.post('/api/demos', (req, res) => {
+app.post('/api/demos', requireAuth, (req, res) => {
   try {
     const { id, groupId, demoUrl, repoUrl, title, status, updatedAt, updatedBy } = req.body;
     if (!groupId) return res.status(400).json({ success: false, message: 'Thiếu groupId' });
@@ -632,7 +678,7 @@ app.post('/api/demos', (req, res) => {
   }
 });
 
-app.post('/api/demos/comments', (req, res) => {
+app.post('/api/demos/comments', requireAuth, (req, res) => {
   try {
     const { id, groupId, authorId, authorName, authorRole, content, actionType, newStatus, createdAt } = req.body;
     if (!groupId || !content) return res.status(400).json({ success: false, message: 'Thiếu thông tin bình luận' });
@@ -657,7 +703,7 @@ app.post('/api/demos/comments', (req, res) => {
 });
 
 // 10. Upload file
-app.post('/api/upload', upload.array('files', 10), (req, res) => {
+app.post('/api/upload', requireAuth, upload.array('files', 10), (req, res) => {
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ success: false, message: 'Chưa chọn file nào' });
@@ -693,24 +739,19 @@ function getLocalIP() {
   return 'localhost';
 }
 
-app.listen(PORT, '0.0.0.0', () => {
-  const localIP = getLocalIP();
-  console.log('═══════════════════════════════════════════════════════════');
-  console.log('   🚀 HỆ THỐNG KTPMUD ĐANG CHẠY VỚI SQLITE DATABASE!');
-  console.log('═══════════════════════════════════════════════════════════');
-  console.log(`   🌐 Trên máy của bạn   : http://localhost:${PORT}`);
-  console.log(`   👥 Bạn bè cùng Wi-Fi  : http://${localIP}:${PORT}`);
-  console.log(`   🗄️ Database SQLite    : ${path.join(__dirname, 'database.sqlite')}`);
-  console.log(`   📁 Thư mục uploads    : ${uploadsDir}`);
-  console.log('   💡 Nhấn Ctrl + C để dừng server');
-  console.log('═══════════════════════════════════════════════════════════');
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => {
+    const localIP = getLocalIP();
+    console.log(`Server running at http://localhost:${PORT} (LAN: http://${localIP}:${PORT})`);
 
-  // Tự động Keep-Alive ping mỗi 10 phút trên Render để hạn chế ngủ đông
-  const externalUrl = process.env.RENDER_EXTERNAL_URL || 'https://ktpm-gwde.onrender.com';
-  if (process.env.RENDER || process.env.RENDER_EXTERNAL_URL) {
-    setInterval(() => {
-      fetch(`${externalUrl}/api/health`).catch(() => {});
-    }, 10 * 60 * 1000);
-  }
-});
+    const externalUrl = process.env.RENDER_EXTERNAL_URL;
+    if (process.env.RENDER || process.env.RENDER_EXTERNAL_URL) {
+      setInterval(() => {
+        if (externalUrl) fetch(`${externalUrl}/api/health`).catch(() => {});
+      }, 10 * 60 * 1000);
+    }
+  });
+}
+
+module.exports = app;
 

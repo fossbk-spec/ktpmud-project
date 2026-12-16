@@ -2,23 +2,57 @@ openapi: 3.0.3
 info:
   title: KTPMUD Project Management API
   version: 1.0.0
-  description: RESTful API cho hệ thống quản lý tiến độ project môn KTPMUD (Nhóm 19 - 173820_n19).
+  description: Đặc tả đầy đủ các RESTful API của Hệ thống quản lý tiến độ project môn KTPMUD (Nhóm 19 - 173820_n19).
 servers:
   - url: https://ktpm-gwde.onrender.com
     description: Production (Render)
   - url: http://localhost:3000
     description: Local development
 
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token phiên nhận được từ /api/auth/login hoặc /api/auth/google
+
 paths:
+  /api/health:
+    get:
+      summary: Kiểm tra trạng thái sống của máy chủ và updatedAt
+      responses:
+        '200': { description: Server hoạt động bình thường }
   /api/bootstrap:
     get:
-      summary: Lấy toàn bộ dữ liệu khởi tạo hệ thống
+      summary: Lấy toàn bộ dữ liệu khởi tạo hệ thống (không trả trường password)
       responses:
-        '200':
-          description: Trả về danh sách users, classes, groups, tasks, reports, products, grades, demos, demoComments và updatedAt.
+        '200': { description: Trả về users, classes, groups, tasks, reports, products, grades, demos, demoComments }
+  /api/restore:
+    post:
+      summary: Khôi phục đồng bộ dữ liệu SQLite khi client có timestamp mới hơn
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Khôi phục thành công hoặc không cần khôi phục }
+        '401': { description: Chưa xác thực token }
+  /api/auth/login:
+    post:
+      summary: Đăng nhập tài khoản hệ thống (xác thực mật khẩu scrypt)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, example: user1@example.com }
+                password: { type: string, example: YourDemoPass }
+      responses:
+        '200': { description: Thành công, trả về user (không có password) và token }
+        '401': { description: Sai email hoặc mật khẩu }
   /api/auth/google:
     post:
-      summary: Đăng nhập Google OAuth & tự đối chiếu danh sách lớp
+      summary: Đăng nhập Google OAuth & tự đối chiếu danh sách lớp (email, MSSV, họ tên chuẩn hóa)
       requestBody:
         required: true
         content:
@@ -27,86 +61,153 @@ paths:
               type: object
               required: [email]
               properties:
-                email:
-                  type: string
-                  example: user1@example.com
-                name:
-                  type: string
-                  example: Nguyen Van A
+                email: { type: string, example: user1@example.com }
+                name: { type: string, example: Sinh vien 01 }
       responses:
-        '200':
-          description: Đăng nhập thành công (trả về user và cập nhật last_login)
-        '400':
-          description: Thiếu email từ Google
+        '200': { description: Thành công, trả về user, lastLogin và token }
+        '400': { description: Thiếu email từ Google }
   /api/users:
     post:
-      summary: Tạo mới người dùng (từ Import Excel hoặc Giảng viên thêm tay)
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [id, name, email, password, role]
-              properties:
-                id: { type: string }
-                name: { type: string }
-                email: { type: string }
-                role: { type: string, enum: [giaovien, nhomt, sinhvien] }
-                classId: { type: string, nullable: true }
-                mssv: { type: string, nullable: true }
+      summary: Tạo mới người dùng (chỉ Giảng viên)
+      security: [{ bearerAuth: [] }]
       responses:
-        '200':
-          description: Tạo người dùng thành công
-        '500':
-          description: Lỗi trùng email hoặc lỗi CSDL
+        '200': { description: Thêm người dùng thành công }
+        '401': { description: Chưa xác thực }
+        '403': { description: Không đủ quyền (yêu cầu giaovien) }
+  /api/users/{id}:
+    put:
+      summary: Cập nhật thông tin người dùng
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Cập nhật thành công }
+        '401': { description: Chưa xác thực }
+    delete:
+      summary: Xóa người dùng và gỡ khỏi nhóm (chỉ Giảng viên)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Đã xóa người dùng }
+        '403': { description: Không đủ quyền }
+  /api/classes:
+    post:
+      summary: Tạo lớp học mới (chỉ Giảng viên)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Tạo lớp thành công }
+        '403': { description: Không đủ quyền }
+  /api/classes/{id}:
+    put:
+      summary: Cập nhật thông tin lớp học (chỉ Giảng viên)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Cập nhật thành công }
+    delete:
+      summary: Xóa lớp học (chỉ Giảng viên)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Đã xóa lớp học }
+  /api/groups:
+    post:
+      summary: Tạo nhóm dự án mới
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Tạo nhóm thành công }
+  /api/groups/{id}:
+    put:
+      summary: Cập nhật nhóm và danh sách thành viên
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Cập nhật thành công }
+    delete:
+      summary: Xóa nhóm và dữ liệu liên quan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Đã xóa nhóm }
+  /api/tasks:
+    post:
+      summary: Tạo công việc Kanban mới
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Tạo task thành công }
+  /api/tasks/{id}:
+    put:
+      summary: Cập nhật trạng thái/thông tin công việc Kanban
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Cập nhật thành công }
+    delete:
+      summary: Xóa công việc Kanban
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Đã xóa task }
+  /api/reports:
+    post:
+      summary: Nộp báo cáo tuần
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Lưu báo cáo thành công }
+  /api/reports/{id}:
+    put:
+      summary: Cập nhật báo cáo hoặc chấm điểm báo cáo tuần
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Cập nhật thành công }
+  /api/products:
+    post:
+      summary: Nộp sản phẩm cuối kỳ
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Nộp thành công }
+  /api/products/{id}:
+    put:
+      summary: Cập nhật hoặc chấm điểm sản phẩm cuối kỳ
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Cập nhật thành công }
+  /api/grades:
+    post:
+      summary: Nhập hoặc cập nhật điểm tổng kết nhóm (chỉ Giảng viên)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Lưu điểm thành công }
+        '403': { description: Không đủ quyền }
   /api/demos:
     post:
       summary: Nhóm trưởng gắn hoặc cập nhật link Sản phẩm Demo
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [groupId, demoUrl]
-              properties:
-                groupId: { type: string }
-                demoUrl: { type: string }
-                repoUrl: { type: string }
-                title: { type: string }
-                status: { type: string, enum: [pending, need_fix, updated, approved] }
+      security: [{ bearerAuth: [] }]
       responses:
-        '200':
-          description: Lưu link Demo thành công
-        '400':
-          description: Thiếu groupId
+        '200': { description: Lưu link Demo thành công }
+        '400': { description: Thiếu groupId }
   /api/demos/comments:
     post:
-      summary: Gửi nhận xét / phản hồi 2 chiều về Sản phẩm Demo
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [groupId, content]
-              properties:
-                groupId: { type: string }
-                authorId: { type: string }
-                authorName: { type: string }
-                authorRole: { type: string }
-                content: { type: string }
-                actionType: { type: string, enum: [comment, request_fix, fixed_report, approve] }
-                newStatus: { type: string, nullable: true }
+      summary: Gửi nhận xét hoặc báo cáo đã sửa hai chiều về Sản phẩm Demo
+      security: [{ bearerAuth: [] }]
       responses:
-        '200':
-          description: Lưu bình luận và cập nhật trạng thái Demo
-        '400':
-          description: Thiếu thông tin bình luận
+        '200': { description: Lưu bình luận và cập nhật trạng thái Demo }
+        '400': { description: Thiếu thông tin bình luận }
   /api/upload:
     post:
-      summary: Tải tệp đính kèm báo cáo lên thư mục /uploads
+      summary: Tải lên tối đa 10 tệp đính kèm (.docx, .pptx, .pdf, .xlsx, .zip, .rar)
+      security: [{ bearerAuth: [] }]
       requestBody:
         required: true
         content:
@@ -116,11 +217,8 @@ paths:
               properties:
                 files:
                   type: array
-                  items:
-                    type: string
-                    format: binary
+                  items: { type: string, format: binary }
       responses:
-        '200':
-          description: Tải tệp thành công, trả về đường dẫn /uploads/<filename>
-        '400':
-          description: Chưa chọn tệp hoặc định dạng không được phép
+        '200': { description: Tải tệp thành công }
+        '400': { description: Chưa chọn tệp hoặc sai định dạng }
+        '401': { description: Chưa xác thực }
