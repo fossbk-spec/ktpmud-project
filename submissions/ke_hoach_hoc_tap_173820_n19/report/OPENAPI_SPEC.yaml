@@ -1,0 +1,126 @@
+openapi: 3.0.3
+info:
+  title: KTPMUD Project Management API
+  version: 1.0.0
+  description: RESTful API cho hệ thống quản lý tiến độ project môn KTPMUD (Nhóm 19 - 173820_n19).
+servers:
+  - url: https://ktpm-gwde.onrender.com
+    description: Production (Render)
+  - url: http://localhost:3000
+    description: Local development
+
+paths:
+  /api/bootstrap:
+    get:
+      summary: Lấy toàn bộ dữ liệu khởi tạo hệ thống
+      responses:
+        '200':
+          description: Trả về danh sách users, classes, groups, tasks, reports, products, grades, demos, demoComments và updatedAt.
+  /api/auth/google:
+    post:
+      summary: Đăng nhập Google OAuth & tự đối chiếu danh sách lớp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  example: user1@example.com
+                name:
+                  type: string
+                  example: Nguyen Van A
+      responses:
+        '200':
+          description: Đăng nhập thành công (trả về user và cập nhật last_login)
+        '400':
+          description: Thiếu email từ Google
+  /api/users:
+    post:
+      summary: Tạo mới người dùng (từ Import Excel hoặc Giảng viên thêm tay)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, name, email, password, role]
+              properties:
+                id: { type: string }
+                name: { type: string }
+                email: { type: string }
+                role: { type: string, enum: [giaovien, nhomt, sinhvien] }
+                classId: { type: string, nullable: true }
+                mssv: { type: string, nullable: true }
+      responses:
+        '200':
+          description: Tạo người dùng thành công
+        '500':
+          description: Lỗi trùng email hoặc lỗi CSDL
+  /api/demos:
+    post:
+      summary: Nhóm trưởng gắn hoặc cập nhật link Sản phẩm Demo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [groupId, demoUrl]
+              properties:
+                groupId: { type: string }
+                demoUrl: { type: string }
+                repoUrl: { type: string }
+                title: { type: string }
+                status: { type: string, enum: [pending, need_fix, updated, approved] }
+      responses:
+        '200':
+          description: Lưu link Demo thành công
+        '400':
+          description: Thiếu groupId
+  /api/demos/comments:
+    post:
+      summary: Gửi nhận xét / phản hồi 2 chiều về Sản phẩm Demo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [groupId, content]
+              properties:
+                groupId: { type: string }
+                authorId: { type: string }
+                authorName: { type: string }
+                authorRole: { type: string }
+                content: { type: string }
+                actionType: { type: string, enum: [comment, request_fix, fixed_report, approve] }
+                newStatus: { type: string, nullable: true }
+      responses:
+        '200':
+          description: Lưu bình luận và cập nhật trạng thái Demo
+        '400':
+          description: Thiếu thông tin bình luận
+  /api/upload:
+    post:
+      summary: Tải tệp đính kèm báo cáo lên thư mục /uploads
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '200':
+          description: Tải tệp thành công, trả về đường dẫn /uploads/<filename>
+        '400':
+          description: Chưa chọn tệp hoặc định dạng không được phép
