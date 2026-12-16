@@ -1,0 +1,9 @@
+﻿id,criterion,rating_1,rating_2,rating_3,rating_4,rating_5,n,mean_1_to_5,satisfied_4_or_5_count,satisfied_percent
+SV01,"Giao diện (Dễ nhìn, dễ sử dụng)",0,0,2,12,10,24,4.3333,22,91.67
+SV02,Tra cứu thuốc (Tìm kiếm và hiển thị thông tin phù hợp),0,0,3,11,10,24,4.2917,21,87.50
+SV03,OCR (Nhận dạng được nội dung đơn thuốc),0,0,5,13,6,24,4.0417,19,79.17
+SV04,Đối chiếu thuốc (Xác định đúng thuốc trong cơ sở dữ liệu),0,0,2,16,6,24,4.1667,22,91.67
+SV05,Kiểm tra tương tác (Hiển thị cảnh báo có căn cứ),0,0,5,10,9,24,4.1667,19,79.17
+SV06,Tốc độ (Thời gian phản hồi hợp lý),0,2,7,10,5,24,3.7500,15,62.50
+SV07,"Độ tin cậy (Thông tin rõ ràng, có nguồn tham khảo)",0,0,4,12,8,24,4.1667,20,83.33
+SV08,Mức độ hài lòng (Đánh giá tổng thể),0,0,2,16,6,24,4.1667,22,91.67
