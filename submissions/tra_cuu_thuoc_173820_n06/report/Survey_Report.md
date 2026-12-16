@@ -17,18 +17,6 @@ Thu thập đánh giá trải nghiệm người dùng với hệ thống ThamThu
 Số liệu lấy từ bản tóm tắt biểu mẫu do nhóm cung cấp. Mỗi tiêu chí có 24 lượt đánh giá; 6 người gửi nội dung góp ý. Điểm trung bình là tổng điểm có trọng số chia cho 24; tỷ lệ hài lòng là tỷ lệ chọn mức 4 hoặc 5.
 
 ## 2. Kết quả định lượng
-
-| Tiêu chí | 1 | 2 | 3 | 4 | 5 | Điểm TB / 5 | Hài lòng (4–5) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Giao diện (Dễ nhìn, dễ sử dụng) | 0 | 0 | 2 | 12 | 10 | 4,33 | 22/24 (91,7%) |
-| Tra cứu thuốc (Tìm kiếm và hiển thị thông tin phù hợp) | 0 | 0 | 3 | 11 | 10 | 4,29 | 21/24 (87,5%) |
-| OCR (Nhận dạng được nội dung đơn thuốc) | 0 | 0 | 5 | 13 | 6 | 4,04 | 19/24 (79,2%) |
-| Đối chiếu thuốc (Xác định đúng thuốc trong cơ sở dữ liệu) | 0 | 0 | 2 | 16 | 6 | 4,17 | 22/24 (91,7%) |
-| Kiểm tra tương tác (Hiển thị cảnh báo có căn cứ) | 0 | 0 | 5 | 10 | 9 | 4,17 | 19/24 (79,2%) |
-| Tốc độ (Thời gian phản hồi hợp lý) | 0 | 2 | 7 | 10 | 5 | 3,75 | 15/24 (62,5%) |
-| Độ tin cậy (Thông tin rõ ràng, có nguồn tham khảo) | 0 | 0 | 4 | 12 | 8 | 4,17 | 20/24 (83,3%) |
-| Mức độ hài lòng (Đánh giá tổng thể) | 0 | 0 | 2 | 16 | 6 | 4,17 | 22/24 (91,7%) |
-
 **Kết quả nổi bật:**
 
 - Hài lòng tổng thể: **4,17/5**; 22/24 người (91,7%) chọn hài lòng hoặc rất hài lòng; 2/24 chọn bình thường, không có đánh giá mức 1–2.

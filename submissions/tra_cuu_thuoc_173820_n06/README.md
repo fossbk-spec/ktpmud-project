@@ -1,6 +1,8 @@
 # ThamThuoc v1.1 — Hệ thống hỗ trợ tra cứu thuốc và phân tích đơn thuốc
 
-> **CS-10 · Nhóm N06 · Lớp 173820 · Cập nhật 16/12/2026.** ThamThuoc là ứng dụng web hỗ trợ tra cứu thuốc, đọc đơn thuốc và rà soát tương tác dựa trên cơ sở dữ liệu tham chiếu. Sản phẩm phục vụ học tập và tham khảo, không thay thế tư vấn của bác sĩ hoặc dược sĩ.
+> **CS-10 · Nhóm N06 · Lớp 173820**
+> 
+> ThamThuoc là ứng dụng web hỗ trợ tra cứu thuốc, đọc đơn thuốc và rà soát tương tác dựa trên cơ sở dữ liệu tham chiếu. Sản phẩm phục vụ học tập và tham khảo, không thay thế tư vấn của bác sĩ hoặc dược sĩ.
 
 ## 1. Giới thiệu sản phẩm
 
