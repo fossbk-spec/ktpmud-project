@@ -87,9 +87,9 @@ Xem [sửa lượt đã xác nhận · FR50](https://github.com/tnhh175/ktpmud-p
 
 | Việc | Ưu tiên | Người phụ trách | Bằng chứng/tiêu chí xong |
 | --- | --- | --- | --- |
-| Video demo | Bắt buộc | Cần xác nhận | Link mở được. Video 3–5 phút ghi mốc cho ba luồng đề xuất gồm tiếp nhận → nhận khám, sửa lượt đã xác nhận và phát hành mẫu. |
-| Báo cáo phản hồi người dùng (Câu 6) | Bắt buộc | Cần xác nhận | Chờ thầy xác nhận hình thức minh chứng từ phản hồi sau demo; hồ sơ ẩn danh và có ít nhất ba cải tiến theo ưu tiên khi đủ căn cứ. |
-| Khai báo sử dụng AI | Bắt buộc | Cần xác nhận | `report/AI_USAGE.md` có phần của từng thành viên, nêu công cụ, việc đã làm, đầu ra sử dụng, cách kiểm chứng và người chịu trách nhiệm. |
+| Video demo | Bắt buộc | Đang thực hiện | Thành viên phụ trách đang chuẩn bị video; chưa có link nộp. |
+| Báo cáo phản hồi người dùng (Câu 6) | Bắt buộc | Đã có minh chứng | [Báo cáo sản phẩm, Phụ lục A](<report/B%C3%A1o%20c%C3%A1o%20s%E1%BA%A3n%20ph%E1%BA%A9m.docx>): bảng góp ý ẩn danh sau demo, theo hình thức giảng viên đã chấp nhận. |
+| Khai báo sử dụng AI | Bắt buộc | Đã hoàn thành | [AI_USAGE.md](report/AI_USAGE.md) có khai báo của cả ba thành viên. |
 | Hồ sơ công khai | Bắt buộc | Cần xác nhận | Kiểm tra quyền mở tài liệu, ẩn danh khảo sát, rà [SEC-01](https://github.com/tnhh175/ktpmud-project/blob/e5317721d05ea4218af24b551974e8434bafdc06/submissions/suy_tim_173820_n27/report/Bao-cao-bao-mat.md#5-phát-hiện-và-rủi-ro). Hồ sơ không còn dữ liệu cá nhân hay thông tin đăng nhập. |
 | Đối chiếu PDF và commit chấm | Bắt buộc | Cần xác nhận | Đầu phiếu PDF trên Teams có link [PR #90](https://github.com/fossbk-spec/ktpmud-project/pull/90) và đúng mã commit dùng để chấm. Nội dung khớp bản đó, CI kiểm tra cấu trúc đạt. |
 
