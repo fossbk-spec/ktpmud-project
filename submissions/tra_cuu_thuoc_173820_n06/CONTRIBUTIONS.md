@@ -55,6 +55,3 @@ Hai thành viên cùng tham gia kiểm thử, rà soát lỗi, tổng hợp kế
 - Việc sử dụng AI trong phát triển được mô tả tại [AI_USAGE.md](AI_USAGE.md); không gán toàn bộ nội dung AI hỗ trợ cho một cá nhân nếu chưa có căn cứ.
 - Nhóm chịu trách nhiệm chung về nội dung đã công bố; nếu đề yêu cầu tỷ lệ đóng góp, hai thành viên cần thống nhất số liệu trước khi nộp.
 
-**Căn cứ phân công:** Theo thông tin phân công do nhóm cung cấp ngày 16/12/2026. Các mục ghi “Nhóm” là công việc chung chưa tách chi tiết cho từng người. Các minh chứng là sản phẩm của nhóm, không chứng minh độc lập tác giả của mọi dòng mã.
-
-> Các đường dẫn tương đối giả định cấu trúc bài nộp theo README, thư mục report/architecture/, report/evidence/, src/ và slides/. Cần kiểm tra lại link trong PR cuối.
