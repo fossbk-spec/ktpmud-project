@@ -71,11 +71,11 @@ Nhóm tổng hợp tiến độ đến **15/12/2026** từ [User Story và tiêu
 
 | Tuần | Mục tiêu | Đầu việc | Người phụ trách | Tiêu chí hoàn thành | Trạng thái | Link minh chứng |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11 | Chốt phạm vi và kiến trúc | Đối chiếu [SRS](https://github.com/tnhh175/ktpmud-project/blob/e5317721d05ea4218af24b551974e8434bafdc06/submissions/suy_tim_173820_n27/docs/SRS.md), C4 và RTM. Tách chức năng chạy được, mô phỏng và mở rộng. | Cần xác nhận | Truy được yêu cầu chính tới thiết kế. Có phân công cho tuần 12–15. | Có thiết kế và RTM. Phân công từng tuần còn thiếu căn cứ. | [PR thiết kế #1](https://github.com/tnhh175/ktpmud-project/pull/1) · [C4](https://github.com/tnhh175/ktpmud-project/blob/e5317721d05ea4218af24b551974e8434bafdc06/submissions/suy_tim_173820_n27/docs/architecture/architecture.md) · [Cập nhật 01/12](https://github.com/tnhh175/ktpmud-project/commit/f2bae1f30c801b7f045f1e1c1f242bac38a77bb4) |
+| 11 | Chốt phạm vi và kiến trúc | Đối chiếu [SRS](https://github.com/tnhh175/ktpmud-project/blob/e5317721d05ea4218af24b551974e8434bafdc06/submissions/suy_tim_173820_n27/docs/SRS.md), C4 và RTM. Tách chức năng chạy được, mô phỏng và mở rộng. | Cần xác nhận | Truy được yêu cầu chính tới thiết kế. Có phân công cho tuần 12–15. | Có thiết kế và RTM. Phân công từng tuần còn thiếu căn cứ. | [PR thiết kế #1](https://github.com/tnhh175/ktpmud-project/pull/1) · [Thiết kế kiến trúc tại mốc rà soát](https://github.com/tnhh175/ktpmud-project/blob/e5317721d05ea4218af24b551974e8434bafdc06/submissions/suy_tim_173820_n27/docs/architecture/architecture.md) · [Cập nhật 01/12](https://github.com/tnhh175/ktpmud-project/commit/f2bae1f30c801b7f045f1e1c1f242bac38a77bb4) |
 | 12 | Nối tiếp nhận với khám | Nhân viên y tế gửi lượt vào hàng chờ. Bác sĩ nhận lượt, nhập và xác nhận dữ liệu. | Cần xác nhận | Lượt gắn đúng hồ sơ. Hai bác sĩ nhận cùng lúc thì chỉ một người thành công. | PY13 và PY16 đạt trên `7581fef`. Chưa thử nhận đồng thời. | [FR47](https://github.com/tnhh175/ktpmud-project/blob/e5317721d05ea4218af24b551974e8434bafdc06/submissions/suy_tim_173820_n27/docs/RTM.md#fr47) · [FR49](https://github.com/tnhh175/ktpmud-project/blob/e5317721d05ea4218af24b551974e8434bafdc06/submissions/suy_tim_173820_n27/docs/RTM.md#fr49) · [Test Report](https://github.com/tnhh175/ktpmud-project/blob/e5317721d05ea4218af24b551974e8434bafdc06/submissions/suy_tim_173820_n27/report/Test-Report-v1.md#3-kết-quả-thực-thi) |
 | 13 | Kiểm tra quyền, biểu mẫu và mô phỏng | Rà nhật ký, phát hành mẫu và chạy bốn mô-đun M1–M4. | Cần xác nhận | Đúng quyền, lượt cũ giữ mẫu cũ. Có kết quả và giới hạn từng mô-đun. | Trên `7581fef`, PY17, PY18 và 34/34 ca mô phỏng đã chọn đạt. SEC-01 còn mở. | [Sửa sao chép mẫu](https://github.com/tnhh175/ktpmud-project/commit/6027340eeff21f3780d247204004bf04bc188738) · [Bảo mật](https://github.com/tnhh175/ktpmud-project/blob/e5317721d05ea4218af24b551974e8434bafdc06/submissions/suy_tim_173820_n27/report/Bao-cao-bao-mat.md#5-phát-hiện-và-rủi-ro) · [Đánh giá AI](https://github.com/tnhh175/ktpmud-project/blob/e5317721d05ea4218af24b551974e8434bafdc06/submissions/suy_tim_173820_n27/report/Danh-gia-AI.md#3-kết-quả-theo-module) |
 | 14 | Rà soát và chuẩn bị demo | Cài mới, chạy lại kiểm thử, review chéo, chốt mã và quay demo. | Cần xác nhận | Cài theo README. Có kết quả thử, liên kết nhận xét chéo, mốc chốt mã và video 3–5 phút. | Báo cáo 08/12: 66/67 tại mã nguồn 7581fef; chưa chạy lại trên commit chấm. **INT01 chưa đạt** (CORS). | [Mã 7581fef](https://github.com/tnhh175/ktpmud-project/commit/7581fef7bcf12ac61a3b373d87554657558a15fa) · [Kết quả gốc](https://github.com/tnhh175/ktpmud-project/commit/395da457b9dd649295f46c82a7f6778621cb6062) |
-| 15 | Chốt bản nộp | Rà phạm vi, khảo sát, đóng góp, nhật ký dùng AI, báo cáo, slide và demo. | Cần xác nhận | Có ba kịch bản tái hiện được và ít nhất ba cải tiến có căn cứ. Phiếu Teams và PR cùng commit, CI đạt. | CI của PR #90 chỉ xác nhận cấu trúc bài nộp. **Cần xác nhận** phản hồi và commit chấm. | [Phạm vi 15/12](https://github.com/tnhh175/ktpmud-project/commit/e5317721d05ea4218af24b551974e8434bafdc06) · [PR nộp #90](https://github.com/fossbk-spec/ktpmud-project/pull/90) |
+| 15 | Chốt bản nộp | Rà phạm vi, khảo sát, đóng góp, nhật ký dùng AI, báo cáo, slide và demo. | Cần xác nhận | Có ba kịch bản tái hiện được và ít nhất ba cải tiến có căn cứ. Phiếu Teams và PR cùng commit, CI đạt. | CI của PR #90 chỉ xác nhận cấu trúc bài nộp. Đã có minh chứng phản hồi trong Phụ lục A; còn video và mã commit chấm. | [Phạm vi 15/12](https://github.com/tnhh175/ktpmud-project/commit/e5317721d05ea4218af24b551974e8434bafdc06) · [PR nộp #90](https://github.com/fossbk-spec/ktpmud-project/pull/90) |
 
 Nhóm đưa [ba báo cáo lên nhánh nộp ngày 08/12](https://github.com/tnhh175/ktpmud-project/commit/7263ab67590c6640dea3448a0c1a42139a66af6a), sau các mốc 30/11 và 07/12 trong [lộ trình môn học](https://fossbk-spec.github.io/ktpmud-book/nop_bai). **Cần xác nhận** lý do chênh lệch. Kết quả trên `7581fef` đã gồm các ca mô phỏng. Nhóm chưa đánh giá độ chính xác lâm sàng.
 
@@ -85,7 +85,7 @@ Xem [sửa lượt đã xác nhận · FR50](https://github.com/tnhh175/ktpmud-p
 
 #### Việc bắt buộc trước hạn nộp 20/12/2026
 
-| Việc | Ưu tiên | Người phụ trách | Bằng chứng/tiêu chí xong |
+| Việc | Ưu tiên | Trạng thái | Bằng chứng/tiêu chí xong |
 | --- | --- | --- | --- |
 | Video demo | Bắt buộc | Đang thực hiện | Thành viên phụ trách đang chuẩn bị video; chưa có link nộp. |
 | Báo cáo phản hồi người dùng (Câu 6) | Bắt buộc | Đã có minh chứng | [Báo cáo sản phẩm, Phụ lục A](<report/B%C3%A1o%20c%C3%A1o%20s%E1%BA%A3n%20ph%E1%BA%A9m.docx>): bảng góp ý ẩn danh sau demo, theo hình thức giảng viên đã chấp nhận. |
@@ -102,15 +102,13 @@ Xem [sửa lượt đã xác nhận · FR50](https://github.com/tnhh175/ktpmud-p
 
 #### Cải tiến từ phản hồi người dùng
 
-CT-01 đến CT-03 là ba dòng chờ xác nhận, chưa tính là cải tiến có minh chứng. Mã CT chỉ dùng để truy vết.
+Các mục dưới đây là **thứ tự ưu tiên đề xuất** từ bảng góp ý ẩn danh trong [Báo cáo sản phẩm, Phụ lục A](<report/B%C3%A1o%20c%C3%A1o%20s%E1%BA%A3n%20ph%E1%BA%A9m.docx>). Phản hồi được nhóm tổng hợp sau buổi demo, không phải kết quả dùng thử. Chưa xác nhận các cải tiến đã triển khai hoặc được kiểm chứng lại.
 
 | Mã | Phản hồi ẩn danh và minh chứng | Cải tiến và yêu cầu liên quan | Ưu tiên và lý do | Người phụ trách | Tiêu chí nghiệm thu | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| CT-01 | Chờ ghi nhận | Cần xác nhận | Cần xác nhận | Cần xác nhận | Cần xác nhận | Chờ thầy xác nhận |
-| CT-02 | Chờ ghi nhận | Cần xác nhận | Cần xác nhận | Cần xác nhận | Cần xác nhận | Chờ thầy xác nhận |
-| CT-03 | Chờ ghi nhận | Cần xác nhận | Cần xác nhận | Cần xác nhận | Cần xác nhận | Chờ thầy xác nhận |
-
-Với mỗi góp ý, ghi vai trò người góp ý, vướng mắc và mã minh chứng ẩn danh. Mô tả bối cảnh theo mẫu “phần đã xem khi demo; thao tác trực tiếp nếu có”. Tách góp ý khỏi giải pháp của nhóm. Khi xếp ưu tiên, cân nhắc nguy cơ sai dữ liệu, sai quyền, mức cản trở công việc và tần suất có bằng chứng.
+| CT-01 | Bác sĩ cần xem đầy đủ hồ sơ bệnh nhân mình phụ trách. | Bổ sung mục hồ sơ cho bác sĩ và quản trị viên, hiển thị theo quyền. | 1 — hỗ trợ tra cứu mà không mở rộng quyền ngoài phạm vi. | Chưa phân công | Bác sĩ xem được hồ sơ được giao và không xem được hồ sơ ngoài phạm vi. Quyền quản trị được kiểm tra riêng. | Đề xuất |
+| CT-02 | Kết quả lượt khám cần hiển thị trong hồ sơ sớm hơn. | Rút ngắn độ trễ cập nhật và giữ liên kết với đúng lượt khám. | 2 — giúp tra cứu kết quả kịp thời. | Chưa phân công | Đo thời gian từ khi có kết quả tới khi hồ sơ hiển thị; đối chiếu đúng bệnh nhân và lượt khám trước khi kết luận có cải thiện. | Đề xuất |
+| CT-03 | Không cần lựa chọn “Cấp cứu” trong loại lượt khám ở bước tiếp nhận được demo. | Bỏ lựa chọn này khỏi danh sách ở bước tiếp nhận, không đổi nhãn hoặc luồng khác. | 3 — làm rõ phạm vi luồng tiếp nhận. | Chưa phân công | Danh sách không còn lựa chọn này, và các loại lượt khám còn lại vẫn tạo lượt được. | Đề xuất |
 
 #### Lộ trình kỹ thuật sau tuần 15
 
@@ -127,6 +125,6 @@ Hai chức năng [y lệnh cận lâm sàng độc lập](https://github.com/tnh
 
 ## 6. Nhóm & tuân thủ
 
-- Lớp 173820, nhóm N27. MSSV 202414049 phụ trách Product Owner và phân tích yêu cầu, 202414097 phụ trách Scrum Master và backend, 202414050 phụ trách frontend và QA.
+- Lớp 173820, nhóm N27. Các vai trò gồm Product Owner/phân tích yêu cầu, Scrum Master/backend và Frontend/QA. Xem [đóng góp và minh chứng](report/CONTRIBUTIONS.md).
 - Tệp khởi tạo chỉ có cấu hình biểu mẫu, phân quyền và tài khoản mẫu. Hồ sơ dùng khi chạy demo phải là dữ liệu mô phỏng.
-- Codex hỗ trợ đóng gói bài nộp, chuẩn bị hướng dẫn chạy và kiểm thử bản đóng gói.
+- Xem [khai báo sử dụng AI](report/AI_USAGE.md) để biết công cụ, đầu ra, cách kiểm chứng và trách nhiệm của từng vai trò.
