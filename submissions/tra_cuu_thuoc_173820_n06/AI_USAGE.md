@@ -1,4 +1,4 @@
-# AI_USAGE — THAMTHUOC v1.0
+# AI_USAGE — THAMTHUOC v1.1
 
 | Thông tin | Nội dung |
 |---|---|
