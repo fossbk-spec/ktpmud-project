@@ -422,4 +422,3 @@ Cấu trúc trên là cấu trúc bản nộp cuối sau khi chép đủ các g�
 | Khai báo AI và đóng góp | [AI_USAGE](AI_USAGE.md), [CONTRIBUTIONS](CONTRIBUTIONS.md) |
 | Slide và video | [slides/](slides/) và link tại mục 1 |
 
-**Trước khi gửi PR cuối:** kiểm tra đủ file, đường dẫn minh chứng, quyền tải dữ liệu/video, ẩn danh toàn bộ tài liệu, chạy validator theo repo môn học và test lại trên đúng commit dùng để chấm.
