@@ -1,8 +1,6 @@
 # ThamThuoc v1.1 — Hệ thống hỗ trợ tra cứu thuốc và phân tích đơn thuốc
 
-> **CS-10 · Nhóm N06 · Lớp 173820**
-> 
-> ThamThuoc là ứng dụng web hỗ trợ tra cứu thuốc, đọc đơn thuốc và rà soát tương tác dựa trên cơ sở dữ liệu tham chiếu. Sản phẩm phục vụ học tập và tham khảo, không thay thế tư vấn của bác sĩ hoặc dược sĩ.
+> **CS-10 · Nhóm N06 · Lớp 173820 · Cập nhật 16/12/2026.** ThamThuoc là ứng dụng web hỗ trợ tra cứu thuốc, đọc đơn thuốc và rà soát tương tác dựa trên cơ sở dữ liệu tham chiếu. Sản phẩm phục vụ học tập và tham khảo, không thay thế tư vấn của bác sĩ hoặc dược sĩ.
 
 ## 1. Giới thiệu sản phẩm
 
@@ -52,8 +50,9 @@ Phiên bản v1.1 cải tiến giao diện sáng/tối, bố cục hiển thị 
 
 | Hạng mục | Kết quả | Minh chứng |
 |---|---|---|
-| Backend — pytest | **99/99 lượt đạt** sau sửa lỗi parser ngày kê (trước sửa 97/99). | [Log sau sửa](report/evidence/backend/pytest_after.txt) · [JUnit XML](report/evidence/backend/junit_after.xml) |
+| Backend — pytest (lần chạy nền) | **99/99 lượt đạt** sau sửa lỗi parser ngày kê (trước sửa 97/99). | [Log sau sửa](report/evidence/backend/pytest_after.txt) · [JUnit XML](report/evidence/backend/junit_after.xml) |
 | Line coverage backend | **60,8%** (3067/5044 câu lệnh); API 87,4%, services 55,5%. | [Coverage XML](report/evidence/backend/coverage_after.xml) |
+| Backend — kiểm thử bảo mật bổ sung | **103/103 lượt đạt trên bản sao đã vá** (99 cũ + 4 mới); chờ tích hợp, chưa đo lại coverage. | [Security & AI Evaluation](report/Security_AI_Evaluation.md) · [Log](report/evidence/security/security_after_pytest.txt) |
 | Frontend — thủ công | **14/15 ca đạt (93,3%)**; FE12 chưa đạt. | [Báo cáo frontend](report/evidence/frontend/TEST_REPORT_FRONTEND.md) · [Ảnh lỗi](report/evidence/frontend/screenshots/ThamThuoc_FE_stale_result.jpg) |
 | OCR — 4 ảnh khác nhau | Đúng 9/13 tên thuốc: Recall **69,2%**, Precision **81,8%**, F1 **75,0%**. | [Đánh giá OCR](report/evidence/ocr/OCR_Evaluation.md) · [CSV](report/evidence/ocr/ocr_cases.csv) |
 | Truy vết yêu cầu | 35 yêu cầu chức năng, 26 phi chức năng, 8 nghiệp vụ và 13 người dùng được lập ma trận. | [RTM](report/RTM.md) |
@@ -232,9 +231,14 @@ Thay giá trị tượng trưng bằng khóa của bạn tại [Groq Console](ht
 
 ### 4.5. Chuẩn bị cơ sở dữ liệu
 
-`catalog.db.gz` có dung lượng khoảng 25,4 MiB, vượt giới hạn 10 MB của repo môn học nên không commit vào bài nộp. Kho triển khai riêng: [thamthuoc-deploy](https://github.com/kanzz236/thamthuoc-deploy) — file `backend/catalog.db.gz` (theo cấu trúc triển khai đã ghi nhận; có thể yêu cầu quyền truy cập).
+`catalog.db.gz` có dung lượng khoảng 25,4 MiB, vượt giới hạn 10 MB của repo môn học nên không commit vào bài nộp.
 
-Nếu đã có file danh mục, chỉ cần chép `catalog.db.gz` vào `src/backend/`. Nếu chưa có và có quyền truy cập repo triển khai, chạy từ thư mục `src/backend/`:
+- **Tải danh mục thuốc:** [catalog.db.gz — Google Drive](https://drive.google.com/file/d/1gCsG5EnoVkzjZTN2uChXIFo03jwb037i/view?usp=sharing) (liên kết do nhóm cung cấp).
+- Nguồn dự phòng: kho triển khai [thamthuoc-deploy](https://github.com/kanzz236/thamthuoc-deploy), file `backend/catalog.db.gz`.
+
+Tải file từ Google Drive, giữ tên `catalog.db.gz`, chép vào `src/backend/`; chỉ sử dụng bản danh mục đã được rà soát và không chứa hồ sơ/lịch sử cá nhân.
+
+Nếu tải Drive không thành công và có quyền truy cập repo triển khai, có thể lấy bản danh mục dự phòng bằng PowerShell từ thư mục `src/backend/`:
 
 ```powershell
 $catalogRepo = Join-Path $env:TEMP ("thamthuoc-catalog-" + [Guid]::NewGuid().ToString("N"))
@@ -243,7 +247,7 @@ if ($LASTEXITCODE -ne 0) { throw "Không tải được repo dữ liệu; cần 
 Copy-Item (Join-Path $catalogRepo "backend\catalog.db.gz") .\catalog.db.gz
 ```
 
-Chỉ dùng bản danh mục đã rà soát, không có lịch sử/hồ sơ thật. Trường hợp không có quyền hoặc file đã được chuyển vị trí, yêu cầu nhóm cung cấp bản dữ liệu được phép chia sẻ. **Quyền truy cập bản CSDL chưa được xác minh độc lập; nhóm cần bảo đảm giảng viên tải được trước khi nộp.** Không thay bằng CSDL trống nếu muốn kiểm tra chức năng tra cứu.
+Chỉ dùng bản danh mục đã rà soát, không có lịch sử/hồ sơ thật. Trường hợp không có quyền hoặc file đã được chuyển vị trí, yêu cầu nhóm cung cấp bản dữ liệu được phép chia sẻ. **Trước khi nộp, kiểm tra link Google Drive ở cửa sổ ẩn danh, bảo đảm giảng viên có quyền xem/tải.** Quyền tải chưa được kiểm tra độc lập. Không thay bằng CSDL trống nếu muốn kiểm tra chức năng tra cứu.
 
 Khôi phục và kiểm tra file:
 
@@ -313,7 +317,7 @@ python -m pytest tests -v --tb=short --cov=. --cov-config=.coveragerc --cov-repo
 
 Bộ pytest dùng database tạm, dữ liệu tổng hợp và mock phản hồi Groq; không cần khóa API thực hoặc CSDL danh mục production. Coverage dùng line coverage, loại mã test, thư viện ngoài và parser dự phòng theo `.coveragerc`. Mở `htmlcov/index.html` để xem chi tiết. Giữ log/XML kết quả làm minh chứng, không commit file cache/venv hoặc dữ liệu phát sinh.
 
-**Frontend:** chạy `npm run build`, mở web, thực hiện 15 ca tại [TEST_REPORT_FRONTEND.md](report/evidence/frontend/TEST_REPORT_FRONTEND.md). Đây là smoke test thủ công, chưa có suite frontend tự động. Kiểm tra lại lỗi FE12 trước phát hành.
+**Frontend:** chạy `npm run build`, mở web, thực hiện 15 ca tại [TEST_REPORT_FRONTEND.md](report/evidence/frontend/TEST_REPORT_FRONTEND.md). Đây là smoke test thủ công, chưa có suite frontend tự động. Bản sửa FE12 đã chuẩn bị; xem [hướng dẫn retest](report/evidence/frontend/FE12_Retest.md). Chưa xác nhận build/kiểm thử trình duyệt sau vá; kiểm tra lại FE12 trước phát hành.
 
 **OCR:** dùng ảnh tổng hợp/đã ẩn danh trước khi upload; so sánh tên thuốc, hàm lượng và số dòng với nội dung gốc. Xem [OCR_Evaluation.md](report/evidence/ocr/OCR_Evaluation.md).
 
@@ -367,7 +371,7 @@ Nếu triển khai ngay từ repo môn học, điều chỉnh root directory t�
 - **TV01:** phụ trách frontend, giao diện, slide; **TV02:** phụ trách backend, dữ liệu, OCR/phân tích và một phần frontend. Cả hai cùng kiểm thử, làm báo cáo và tích hợp. [Bảng đóng góp](CONTRIBUTIONS.md).
 - **Zero PII/PHI:** chỉ công khai tài liệu, mã nguồn và minh chứng đã ẩn danh hoặc dữ liệu tổng hợp; không đưa MSSV, email cá nhân, ảnh đơn có dữ liệu người bệnh, API key, token, mật khẩu hoặc `.env` vào repo công khai. Mã TV01/TV02 tương ứng thứ tự thành viên trong báo cáo riêng nộp giảng viên.
 - **AI:** ChatGPT hỗ trợ yêu cầu, thiết kế, lập trình, gỡ lỗi, kiểm thử và tài liệu; Gemini Vision được thử nghiệm; Groq Vision phục vụ nhận diện ảnh, PaddleOCR/Ollama/Qwen là phương án local. Thông tin chi tiết và giới hạn tại [AI_USAGE.md](AI_USAGE.md).
-- **Dữ liệu lớn (>10 MB):** file `catalog.db.gz` khoảng 25,4 MiB để ngoài bài nộp; hướng dẫn lấy và khôi phục tại mục 4.5. Repo triển khai riêng là [thamthuoc-deploy](https://github.com/kanzz236/thamthuoc-deploy); cần bảo đảm quyền truy cập cho giảng viên.
+- **Dữ liệu lớn (>10 MB):** [catalog.db.gz trên Google Drive](https://drive.google.com/file/d/1gCsG5EnoVkzjZTN2uChXIFo03jwb037i/view?usp=sharing), khoảng 25,4 MiB, để ngoài bài nộp; hướng dẫn lấy và khôi phục tại mục 4.5. Nguồn dự phòng: [thamthuoc-deploy](https://github.com/kanzz236/thamthuoc-deploy). Cần bảo đảm quyền truy cập cho giảng viên.
 - **Giới hạn:** kết quả chỉ tham khảo; không có bản ghi tương tác không đồng nghĩa an toàn. Người dùng cần kiểm tra OCR, đọc nguồn và hỏi người có chuyên môn; không tự dùng, ngừng hay thay thuốc.
 - **Phiên bản chấm:** ghi link PR và SHA commit thực tế vào đầu bài kiểm tra 3; bảo đảm bản Teams, GitHub và Drive cùng phiên bản. Không đặt commit hash giả.
 
@@ -384,6 +388,9 @@ submissions/tra_cuu_thuoc_173820_n06/
 │   ├── Test_Report_Final.md
 │   ├── RTM.md
 │   ├── Survey_Report.md
+│   ├── Security_AI_Evaluation.md
+│   ├── Project_Charter_Backlog.md
+│   ├── REVIEW_N62.md
 │   ├── architecture/
 │   │   ├── images/
 │   │   ├── SRS v1.0.md
@@ -392,6 +399,8 @@ submissions/tra_cuu_thuoc_173820_n06/
 │   │   ├── usecase_specifications.md
 │   │   ├── architecture.md
 │   │   ├── database.md
+│   │   ├── Database_v1_1.md
+│   │   ├── ADR.md
 │   │   ├── class_diagram.md
 │   │   ├── sequence_diagrams.md
 │   │   ├── api_documentation.md
@@ -400,8 +409,10 @@ submissions/tra_cuu_thuoc_173820_n06/
 │   └── evidence/
 │       ├── backend/                # CSV, logs, JUnit, coverage, bản vá
 │       ├── frontend/               # test report và screenshots
+│       ├── security/               # kiểm thử bổ sung, trước/sau bản vá
 │       ├── ocr/                    # ảnh đã cắt định danh, CSV, kết quả
-│       └── survey/                 # biểu đồ, số liệu, góp ý ẩn danh
+│       ├── survey/                 # biểu đồ, số liệu, góp ý ẩn danh
+│       └── database/               # script và query plan
 ├── slides/
 └── src/
     ├── backend/
@@ -416,11 +427,15 @@ Cấu trúc trên là cấu trúc bản nộp cuối sau khi chép đủ các g�
 |---|---|
 | Báo cáo Word bản công khai | [report/ThamThuoc_Bao_cao_Final_GitHub.docx](report/ThamThuoc_Bao_cao_Final_GitHub.docx) |
 | SRS và BDD | [SRS](report/architecture/SRS%20v1.0.md), [BDD](report/architecture/BDD_Scenarios.md) |
-| Kiến trúc, Use Case, Class, ERD, Sequence | [Architecture](report/architecture/) |
+| Kiến trúc, Use Case, Class, ERD, Sequence | [Architecture](report/architecture/), [ERD v1.1](report/architecture/Database_v1_1.md), [ADR](report/architecture/ADR.md) |
+| Charter, Backlog, truy vấn CSDL | [Charter & Backlog](report/Project_Charter_Backlog.md), [Query plan](report/evidence/database/query_plan.txt) |
+| Review chéo | [Review N62](report/REVIEW_N62.md) |
 | OpenAPI / Swagger | [JSON](report/architecture/openapi.json), [Guide](report/architecture/OpenAPI_Guide.md) |
 | Ma trận truy vết | [RTM](report/RTM.md) |
 | Báo cáo kiểm thử | [Test Report Final](report/Test_Report_Final.md) |
+| Bảo mật và đánh giá AI | [Security & AI Evaluation](report/Security_AI_Evaluation.md) |
 | Báo cáo khảo sát | [Survey Report](report/Survey_Report.md) |
 | Khai báo AI và đóng góp | [AI_USAGE](AI_USAGE.md), [CONTRIBUTIONS](CONTRIBUTIONS.md) |
 | Slide và video | [slides/](slides/) và link tại mục 1 |
 
+**Trước khi gửi PR cuối:** kiểm tra đủ file, đường dẫn minh chứng, quyền tải dữ liệu/video, ẩn danh toàn bộ tài liệu, chạy validator theo repo môn học và test lại trên đúng commit dùng để chấm.

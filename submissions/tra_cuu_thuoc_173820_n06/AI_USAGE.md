@@ -9,13 +9,13 @@
 
 ## 1. AI tích hợp trong sản phẩm
 
-| Công cụ / mô hình | Mục đích và phạm vi | Trạng thái |
+| Công cụ / nhà cung cấp / mô hình | Mục đích và phạm vi | Trạng thái |
 |---|---|---|
-| Groq Vision (mô hình cấu hình qua `GROQ_VISION_MODEL`, mặc định trong mã nguồn: `qwen/qwen3.8-27b`) | Đọc ảnh đơn thuốc và bao bì; trích xuất chữ, số, thông tin thuốc. | Sử dụng trong chế độ triển khai cloud. |
-| Groq API — gợi ý bệnh lý liên quan | Tóm tắt tối đa ba nhóm bệnh lý hoặc triệu chứng thuộc chỉ định của thuốc đã đối chiếu. Không dự đoán người dùng mắc bệnh. | Tính năng bổ sung, gọi theo yêu cầu. |
-| PaddleOCR | Nhận dạng văn bản ảnh trên môi trường cục bộ. | Phương án local/fallback. |
-| Ollama + Qwen2.5:3b | Hỗ trợ chuẩn hóa/trích xuất văn bản OCR hoặc diễn giải kết quả tương tác có sẵn. | Đã thử nghiệm; không bắt buộc trên cloud. |
-| Gemini Vision | Khảo sát, thử nghiệm phương án nhận dạng ảnh trong giai đoạn phát triển ban đầu. | Không phải nhà cung cấp đang được cấu hình mặc định trong bản triển khai. |
+| Groq Vision — dịch vụ của Groq (mô hình cấu hình qua `GROQ_VISION_MODEL`, mặc định trong mã nguồn: `qwen/qwen3.8-27b`) | Đọc ảnh đơn thuốc và bao bì; trích xuất chữ, số, thông tin thuốc. | Sử dụng trong chế độ triển khai cloud. |
+| Groq API — Groq; gợi ý bệnh lý liên quan (mô hình theo cấu hình backend) | Tóm tắt tối đa ba nhóm bệnh lý hoặc triệu chứng thuộc chỉ định của thuốc đã đối chiếu. Không dự đoán người dùng mắc bệnh. | Tính năng bổ sung, gọi theo yêu cầu. |
+| PaddleOCR — dự án PaddlePaddle, phiên bản chạy tùy môi trường | Nhận dạng văn bản ảnh trên môi trường cục bộ. | Phương án local/fallback. |
+| Ollama (bộ chạy mô hình local) + Qwen2.5:3b (Qwen Team) | Hỗ trợ chuẩn hóa/trích xuất văn bản OCR hoặc diễn giải kết quả tương tác có sẵn. | Đã thử nghiệm; không bắt buộc trên cloud. |
+| Gemini Vision — Google (không lưu đủ thông tin phiên bản) | Khảo sát, thử nghiệm phương án nhận dạng ảnh trong giai đoạn phát triển ban đầu. | Không phải nhà cung cấp đang được cấu hình mặc định trong bản triển khai. |
 
 Tên mô hình Groq ở trên là giá trị mặc định trong mã nguồn; mô hình thực tế phụ thuộc cấu hình triển khai. Nhóm không huấn luyện mô hình AI riêng.
 
@@ -55,7 +55,7 @@ flowchart TD
 
 ## 2. AI hỗ trợ phát triển sản phẩm (SDLC)
 
-Nhóm sử dụng ChatGPT ở nhiều công đoạn, bao gồm đề xuất giải pháp, sinh và chỉnh sửa trực tiếp mã nguồn, không chỉ tra cứu kiến thức. Các nội dung do AI hỗ trợ được đưa vào bài nộp sau khi nhóm lựa chọn, sửa đổi hoặc kiểm tra theo phạm vi có thể thực hiện.
+Nhóm sử dụng ChatGPT (OpenAI; mô hình/phiên bản thay đổi theo phiên, không có nhật ký phiên bản đầy đủ) ở nhiều công đoạn, bao gồm đề xuất giải pháp, sinh và chỉnh sửa trực tiếp mã nguồn, không chỉ tra cứu kiến thức. Các nội dung do AI hỗ trợ được đưa vào bài nộp sau khi nhóm lựa chọn, sửa đổi hoặc kiểm tra theo phạm vi có thể thực hiện.
 
 | Công đoạn | Phần AI hỗ trợ | Cách nhóm kiểm tra / minh chứng |
 |---|---|---|
@@ -68,6 +68,24 @@ Nhóm sử dụng ChatGPT ở nhiều công đoạn, bao gồm đề xuất gi�
 | Tài liệu | Hỗ trợ soạn và chỉnh báo cáo Word, README, tài liệu kiến trúc, báo cáo kiểm thử, tổng hợp khảo sát và tài liệu khai báo AI này. | Rà số liệu với minh chứng, kiểm tra định dạng và phạm vi chức năng trước khi nộp. |
 
 Không có thống kê đầy đủ số prompt, tỷ lệ dòng mã do AI sinh hay token sử dụng trong quá trình phát triển. Vì vậy nhóm không công bố tỷ lệ phần trăm ước đoán. Nhóm chịu trách nhiệm cuối cùng đối với nội dung, mã nguồn và kết quả công bố; đầu ra AI không được coi là minh chứng độc lập nếu chưa được kiểm chứng.
+
+### 2.1. Nhật ký khai báo theo từng công đoạn
+
+Mã thành viên dùng trong bản công khai: TV01 phụ trách frontend, slide; TV02 phụ trách backend, dữ liệu và phối hợp frontend. Cả hai sử dụng AI và cùng kiểm thử, hoàn thiện báo cáo. Xem [CONTRIBUTIONS.md](CONTRIBUTIONS.md). Khoảng thời gian dưới đây là giai đoạn thực hiện, không phải log từng lời gọi. Các prompt được mô tả lại theo nhiệm vụ, đã bỏ dữ liệu nhạy cảm. Không khẳng định số lượt hay tỷ lệ mã do AI sinh khi không có thống kê.
+
+| Công cụ, nhà cung cấp, mô hình | Người sử dụng / thời điểm | Nhiệm vụ và mô tả prompt quan trọng | Xử lý đầu ra AI | Kiểm chứng/giới hạn | Chịu trách nhiệm cuối |
+|---|---|---|---|---|---|
+| ChatGPT — OpenAI, phiên bản không lưu đầy đủ | TV01, TV02 / 11–12/2026 | Phân tích yêu cầu, thiết kế: phân rã luồng tra cứu tên/ảnh, OCR, tương tác và lịch sử; đề xuất SRS, BDD, ERD, API, kiến trúc. | Dùng bản nháp đã sửa theo phạm vi MVP; bỏ đề xuất không phù hợp như chẩn đoán hay tự quyết định phác đồ. | Rà soát chức năng thực tế, SRS/RTM, mã và sơ đồ; tài liệu không thay thế test. | TV01: luồng UI; TV02: kiến trúc backend/dữ liệu; cả hai duyệt báo cáo. |
+| ChatGPT — OpenAI | TV02 / 11–12/2026 | Sinh/sửa Python: chuẩn hóa tên/hàm lượng, parser đơn, đối chiếu sản phẩm và xác minh hoạt chất; cảnh báo khi thiếu dữ liệu; tách lịch sử theo phiên. | Dùng có sửa đổi các module backend; ưu tiên dữ liệu/luật thay vì để LLM sinh tương tác. Giữ phần chưa đủ dữ liệu ở trạng thái cần xác minh; không chấp nhận suy đoán như sự thật. | Chạy pytest, đối chiếu CSDL, thử luồng API và OCR; còn sai/thiếu dòng và lỗi khớp. | TV02. |
+| ChatGPT — OpenAI | TV01 (chính), TV02 (phối hợp) / 11–12/2026 | Sinh/sửa React, TypeScript, CSS: hiển thị kết quả ngay dưới tra cứu, đưa cảnh báo tương tác lên đầu, tách chọn sản phẩm/sửa thông tin, cải thiện dark mode. | Dùng và chỉnh sửa giao diện; loại lọc thuốc không cần thiết, sửa import icon không tương thích và trạng thái lỗi build; bản vá FE12 đã chuẩn bị, chưa xác nhận retest. | Kiểm tra build và thao tác trực tiếp; 14/15 ca frontend nền đạt, ghi nhận FE12 lỗi; còn vấn đề tương phản/tốc độ theo khảo sát. | TV01 chính, TV02 phần frontend phối hợp. |
+| Gemini Vision — Google, phiên bản không lưu đủ; PaddleOCR — PaddlePaddle; Ollama + Qwen2.5:3b | TV02 / 11–12/2026 | Thử đọc ảnh đơn thuốc và chuẩn hóa văn bản; giữ đúng nội dung nhìn thấy. | Gemini được thử nghiệm, không dùng làm mặc định ở cloud do giới hạn lượt gọi; PaddleOCR và Ollama/Qwen được giữ là phương án local/thử nghiệm. | Đối chiếu trực tiếp ảnh với kết quả; OCR local có sai tên và bỏ dòng; không coi lời AI là dữ liệu đã xác minh. | TV02. |
+| Groq Vision — Groq, cấu hình mặc định `qwen/qwen3.8-27b` | TV02 / 11–12/2026 | OCR: chép tên, hàm lượng, số lượng, cách dùng theo thứ tự từ ảnh; đánh dấu chỗ không rõ, không suy diễn dữ liệu thiếu. | Tích hợp adapter + parser/cache + đối chiếu danh mục; kết quả sai/thiếu chưa được xác nhận phải đưa vào luồng kiểm tra của người dùng. | BE30–37 (mock provider) và 4 ảnh mẫu khác nhau; đúng 9/13 tên, recall 69,2%; có lỗi đọc thừa/thiếu. | TV02. |
+| Groq API — Groq, model theo cấu hình | TV02 / 12/2026 | Gợi ý tối đa ba nhóm chỉ định từ dữ liệu thuốc đã đối chiếu; nhiệm vụ không phải chẩn đoán. | Dùng tính năng tùy chọn, giới hạn đầu ra; không dùng kết quả để kê đơn, chẩn đoán hoặc phán định tương tác; bỏ đầu ra không có căn cứ. | BE38–40 kiểm tra căn cứ, thiếu dữ liệu, lỗi dịch vụ; chưa đánh giá lâm sàng. | TV02. |
+| ChatGPT — OpenAI | TV01, TV02 / 12/2026, tổng hợp 16/12 | Thiết kế test, phân tích traceback và kết quả: sửa parser ngày kê, khóa luồng ảnh lỗi, đánh giá tên thuốc, FE12; tổng hợp log và khảo sát. | Dùng test và bản vá phù hợp; số liệu lấy từ kết quả chạy thật; không ghi một ca là Pass khi chưa retest. | 99/99 lượt backend nền sau sửa; 103/103 trên bản sao đã vá bảo mật nhưng chưa xác nhận tích hợp; frontend 14/15; khảo sát 24 phản hồi. | TV02: backend, OCR; TV01 chính: frontend; cả hai: kiểm thử/tổng hợp. |
+| ChatGPT — OpenAI | TV01, TV02 / 11–12/2026 | Soạn/chỉnh tài liệu, báo cáo, slide, hướng dẫn Git/GitHub, README. Yêu cầu giữ định dạng gốc, đối chiếu nội dung với mã và số liệu thật. | Dùng tài liệu đã rà; loại thông tin mẫu, cá nhân và tuyên bố thiếu minh chứng khỏi bản công khai. Các câu chữ AI hỗ trợ không thay cho minh chứng. | Hai thành viên kiểm tra chức năng, nguồn, số liệu, trình bày, link và quyền truy cập. | TV01 chính: slide, nội dung UI; TV02: nội dung backend, dữ liệu; cả hai duyệt báo cáo. |
+| ChatGPT — OpenAI | TV02 chuẩn bị, cả nhóm rà soát / 16/12/2026 | Đối chiếu 10 câu bài kiểm tra 3 với hồ sơ SDLC, tạo bản dự thảo và bổ sung ADR/ERD/query plan; yêu cầu không bịa kết quả hoặc commit. | Dùng bản dự thảo Word/PDF được chỉnh sửa; điền SHA do nhóm cung cấp; giữ phần thiếu minh chứng ở trạng thái chưa xác minh. | Đối chiếu log, mã nguồn, PR, số liệu khảo sát, kiểm tra bố cục PDF; cần kiểm tra lại CI/link và xác nhận đóng góp trước khi nộp. | TV01, TV02 cùng chịu trách nhiệm cho nội dung nộp Teams. |
+
+**Lưu ý:** Các trách nhiệm được phân theo vai trò thành viên do nhóm xác nhận. Nhóm không lưu transcript đầy đủ của từng phiên AI; bảng này khai báo phạm vi, giai đoạn, cách chọn/sửa đầu ra và phương pháp kiểm chứng, gồm cả lỗi và phần chưa kiểm chứng.
 
 ## 3. Kiểm chứng và đánh giá
 
