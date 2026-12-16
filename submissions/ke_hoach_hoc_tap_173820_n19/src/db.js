@@ -248,4 +248,6 @@ function seedInitialData() {
   insertReport.run('r1', 'g_nhom_01', 1, 'Tuan 1: Khoi tao du an mau', 'Trien khai tiep', '[]', new Date().toISOString(), 'u3', 'graded', 8.5, 'Dat yeu cau', new Date().toISOString());
 }
 
+initSchema();
+
 module.exports = db;
