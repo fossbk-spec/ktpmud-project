@@ -1,0 +1,100 @@
+﻿Module,Test case (pytest ID),Before patch,After patch,Duration after (s)
+tests.test_catalog,test_BE01_health,PASS,PASS,1.137
+tests.test_catalog,test_BE02_openapi,PASS,PASS,0.082
+tests.test_catalog,test_BE03_invalid_session[],PASS,PASS,0.011
+tests.test_catalog,test_BE03_invalid_session[bad],PASS,PASS,0.010
+tests.test_catalog,test_BE03_invalid_session[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA],PASS,PASS,0.009
+tests.test_catalog,test_BE03_invalid_session[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa],PASS,PASS,0.008
+tests.test_catalog,test_BE04_pagination,PASS,PASS,0.016
+tests.test_catalog,test_BE05_search[ALPHAMED-expected0],PASS,PASS,0.012
+tests.test_catalog,test_BE05_search[alphatestin-expected1],PASS,PASS,0.011
+tests.test_catalog,test_BE05_search[damtest-expected2],PASS,PASS,0.010
+tests.test_catalog,test_BE05_search[nonesuchxyz-expected3],PASS,PASS,0.008
+tests.test_catalog,test_BE05_search[Deltatestin-expected4],PASS,PASS,0.009
+tests.test_catalog,test_BE06_invalid_pagination[params0],PASS,PASS,0.008
+tests.test_catalog,test_BE06_invalid_pagination[params1],PASS,PASS,0.008
+tests.test_catalog,test_BE06_invalid_pagination[params2],PASS,PASS,0.007
+tests.test_catalog,test_BE07_medicine_detail,PASS,PASS,0.027
+tests.test_catalog,test_BE08_alternatives_exact_set,PASS,PASS,0.013
+tests.test_catalog,test_BE09_suggest,PASS,PASS,0.018
+tests.test_catalog,test_BE10_search_history_isolation,PASS,PASS,0.031
+tests.test_catalog,test_BE11_sql_input_is_literal,PASS,PASS,0.011
+tests.test_history_profiles,test_BE20_profile_crud,PASS,PASS,0.044
+tests.test_history_profiles,test_BE21_profile_invalid_name[],PASS,PASS,0.008
+tests.test_history_profiles,test_BE21_profile_invalid_name[   ],PASS,PASS,0.007
+tests.test_history_profiles,test_BE21_profile_invalid_name[name2],PASS,PASS,0.008
+tests.test_history_profiles,test_BE22_manual_history,PASS,PASS,0.062
+tests.test_history_profiles,test_BE23_manual_invalid[body0-422],PASS,PASS,0.008
+tests.test_history_profiles,test_BE23_manual_invalid[body1-422],PASS,PASS,0.008
+tests.test_history_profiles,test_BE23_manual_invalid[body2-422],PASS,PASS,0.008
+tests.test_history_profiles,test_BE23_manual_invalid[body3-422],PASS,PASS,0.008
+tests.test_history_profiles,test_BE23_manual_invalid[body4-404],PASS,PASS,0.011
+tests.test_history_profiles,test_BE24_edit_append_reanalyze,PASS,PASS,0.079
+tests.test_history_profiles,test_BE25_assign_detach_profile,PASS,PASS,0.048
+tests.test_history_profiles,test_BE26_profile_delete_histories,PASS,PASS,0.027
+tests.test_history_profiles,test_BE27_cross_prescription,PASS,PASS,0.047
+tests.test_history_profiles,test_BE28_profile_cross_check,PASS,PASS,0.058
+tests.test_history_profiles,test_BE29_cross_owner_mutation,PASS,PASS,0.038
+tests.test_interactions,test_BE12_found_pair,PASS,PASS,0.015
+tests.test_interactions,test_BE13_no_record_not_safe,PASS,PASS,0.015
+tests.test_interactions,test_BE14_duplicate_ingredient,PASS,PASS,0.012
+tests.test_interactions,test_BE15_pending_not_verified,PASS,PASS,0.011
+tests.test_interactions,test_BE16_invalid_interaction_ids[ids0-422],PASS,PASS,0.007
+tests.test_interactions,test_BE16_invalid_interaction_ids[ids1-422],PASS,PASS,0.008
+tests.test_interactions,test_BE16_invalid_interaction_ids[ids2-422],PASS,PASS,0.010
+tests.test_interactions,test_BE16_invalid_interaction_ids[ids3-404],PASS,PASS,0.008
+tests.test_interactions,test_BE16_invalid_interaction_ids[ids4-422],PASS,PASS,0.008
+tests.test_interactions,test_BE17_quick_analysis_no_history,PASS,PASS,0.022
+tests.test_interactions,test_BE18_unmatched_manual,PASS,PASS,0.017
+tests.test_interactions,test_BE19_quick_analysis_validation[meds0],PASS,PASS,0.009
+tests.test_interactions,test_BE19_quick_analysis_validation[meds1],PASS,PASS,0.008
+tests.test_interactions,test_BE19_quick_analysis_validation[meds2],PASS,PASS,0.008
+tests.test_ocr_ai,test_BE30_ocr_workflow,PASS,PASS,0.106
+tests.test_ocr_ai,test_BE31_ocr_cache,PASS,PASS,0.060
+tests.test_ocr_ai,test_BE32_package_and_history_filters,PASS,PASS,0.062
+tests.test_ocr_ai,test_BE33_bad_upload[test-text/plain-400-/api/v1/ocr/scan],PASS,PASS,0.013
+tests.test_ocr_ai,test_BE33_bad_upload[test-text/plain-400-/api/v1/medicines/identify-by-image],PASS,PASS,0.011
+tests.test_ocr_ai,test_BE33_bad_upload[-image/png-400-/api/v1/ocr/scan],PASS,PASS,0.012
+tests.test_ocr_ai,test_BE33_bad_upload[-image/png-400-/api/v1/medicines/identify-by-image],PASS,PASS,0.012
+tests.test_ocr_ai,test_BE34_upload_size_limit[/api/v1/ocr/scan],PASS,PASS,0.014
+tests.test_ocr_ai,test_BE34_upload_size_limit[/api/v1/medicines/identify-by-image],PASS,PASS,0.095
+tests.test_ocr_ai,test_BE35_provider_failure[429-stop-],PASS,PASS,0.023
+tests.test_ocr_ai,test_BE35_provider_failure[200-length-content1],PASS,PASS,0.019
+tests.test_ocr_ai,test_BE35_provider_failure[200-stop-],PASS,PASS,0.018
+tests.test_ocr_ai,test_BE36_timeout,PASS,PASS,0.018
+tests.test_ocr_ai,test_BE37_no_key,PASS,PASS,0.015
+tests.test_ocr_ai,test_BE38_disease_hint_evidence,PASS,PASS,0.037
+tests.test_ocr_ai,test_BE39_disease_hint_no_evidence,PASS,PASS,0.021
+tests.test_ocr_ai,test_BE40_disease_hint_failure,PASS,PASS,0.023
+tests.test_services,test_UT01_vn_fold[\u0110\u1eacM test-dam test],PASS,PASS,0.002
+tests.test_services,test_UT01_vn_fold[Thu\u1ed1c-thuoc],PASS,PASS,0.001
+tests.test_services,test_UT01_vn_fold[None-],PASS,PASS,0.001
+tests.test_services,"test_UT02_strength[5,00 mg-5mg]",PASS,PASS,0.001
+tests.test_services,test_UT02_strength[250 \xb5g-250mcg],PASS,PASS,0.001
+tests.test_services,test_UT02_strength[4200 UI-4200iu],PASS,PASS,0.001
+tests.test_services,test_UT02_strength[kh\xf4ng r\xf5-None],PASS,PASS,0.002
+tests.test_services,test_UT03_strength_missing_units[10 mg-10mg],PASS,PASS,0.001
+tests.test_services,test_UT03_strength_missing_units[325 + 37.5-None],PASS,PASS,0.002
+tests.test_services,test_UT03_strength_missing_units[10-None],PASS,PASS,0.001
+tests.test_services,test_UT03_strength_missing_units[2mg + 5mg-2mg+5mg],PASS,PASS,0.001
+tests.test_services,test_UT04_date[Ng\xe0y 17 th\xe1ng 12 n\u0103m 2026-2026-12-17],PASS,PASS,0.001
+tests.test_services,test_UT04_date[29/02/2024-2024-02-29],FAIL,PASS,0.001
+tests.test_services,test_UT04_date[01-12-2026-2026-12-01],FAIL,PASS,0.001
+tests.test_services,test_UT04_date[30/02/2026-None],PASS,PASS,0.001
+tests.test_services,test_UT04_date[Kh\xf4ng r\xf5-None],PASS,PASS,0.001
+tests.test_services,test_UT05_schedule,PASS,PASS,0.001
+tests.test_services,test_UT06_package_strength_signatures,PASS,PASS,0.004
+tests.test_services,test_UT07_processing_mode,PASS,PASS,0.001
+tests.test_services,test_UT08_profile_window_and_duplicate,PASS,PASS,0.001
+tests.test_services,test_UT09_cross_pairs_only,PASS,PASS,0.001
+tests.test_services,test_UT10_risk_summary[data0-contraindicated],PASS,PASS,0.001
+tests.test_services,test_UT10_risk_summary[data1-caution],PASS,PASS,0.001
+tests.test_services,test_UT10_risk_summary[data2-incomplete],PASS,PASS,0.001
+tests.test_services,test_UT10_risk_summary[data3-none_found],PASS,PASS,0.001
+tests.test_services,test_UT10_risk_summary[data4-unavailable],PASS,PASS,0.001
+tests.test_services,test_UT11_migration_preserves_old_data,PASS,PASS,0.003
+tests.test_services,test_UT12_missing_db_migration,PASS,PASS,0.001
+tests.test_services,test_UT13_cache_recovery,PASS,PASS,0.003
+tests.test_services,test_UT14_leaflet_mention,PASS,PASS,0.001
+tests.test_services,test_UT15_groq_mime,PASS,PASS,0.001
+tests.test_services,test_UT16_unknown_package_fields,PASS,PASS,0.002
