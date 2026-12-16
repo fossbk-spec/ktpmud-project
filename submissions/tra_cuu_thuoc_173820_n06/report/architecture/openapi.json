@@ -1,0 +1,1719 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Drug Prescription & AI Recognition API",
+    "description": "\nBackend tra cứu thuốc, quét đơn thuốc bằng Groq Vision hoặc PaddleOCR\nkết hợp Ollama/Qwen chạy local, và kiểm tra tương tác thuốc.\n\n**Lưu ý quan trọng**\n- Chỉ mang tính tham khảo, **không thay thế bác sĩ hoặc dược sĩ**.\n- Kết quả OCR có thể sai: mọi mục `needs_review` / `warnings` phải được đối chiếu với đơn gốc.\n- Danh mục tương tác hiện chỉ gồm các cặp **chống chỉ định** theo QĐ 5948/QĐ-BYT (xem `data_scope`).\n  \"Không thấy cặp nào\" **không có nghĩa là an toàn**; thuốc nằm trong `not_analyzed_medicines` chưa được kiểm tra.\n",
+    "version": "2.1.0"
+  },
+  "paths": {
+    "/medicines/history/list": {
+      "get": {
+        "tags": [
+          "Medicines"
+        ],
+        "summary": "Get Search History",
+        "operationId": "get_search_history_medicines_history_list_get",
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/medicines/history/{history_id}": {
+      "delete": {
+        "tags": [
+          "Medicines"
+        ],
+        "summary": "Delete Search History",
+        "operationId": "delete_search_history_medicines_history__history_id__delete",
+        "parameters": [
+          {
+            "name": "history_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "History Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/medicines": {
+      "get": {
+        "tags": [
+          "Medicines"
+        ],
+        "summary": "Get Medicines",
+        "operationId": "get_medicines_medicines_get",
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Tìm theo tên thuốc hoặc hoạt chất",
+              "title": "Name"
+            },
+            "description": "Tìm theo tên thuốc hoặc hoạt chất"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/medicines/{medicine_id}/detail-with-alternatives": {
+      "get": {
+        "tags": [
+          "Medicines"
+        ],
+        "summary": "Get Medicine Detail With Alternatives",
+        "operationId": "get_medicine_detail_with_alternatives_medicines__medicine_id__detail_with_alternatives_get",
+        "parameters": [
+          {
+            "name": "medicine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Medicine Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/medicines/{medicine_id}": {
+      "get": {
+        "tags": [
+          "Medicines"
+        ],
+        "summary": "Get Medicine",
+        "operationId": "get_medicine_medicines__medicine_id__get",
+        "parameters": [
+          {
+            "name": "medicine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Medicine Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ocr/scan": {
+      "post": {
+        "tags": [
+          "OCR & AI Recognition"
+        ],
+        "summary": "Scan Prescription",
+        "operationId": "scan_prescription_api_v1_ocr_scan_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_scan_prescription_api_v1_ocr_scan_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/medicines/identify-by-image": {
+      "post": {
+        "tags": [
+          "OCR & AI Recognition"
+        ],
+        "summary": "Identify Medicine By Image",
+        "operationId": "identify_medicine_by_image_api_v1_medicines_identify_by_image_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_identify_medicine_by_image_api_v1_medicines_identify_by_image_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/history": {
+      "get": {
+        "tags": [
+          "OCR & AI Recognition"
+        ],
+        "summary": "Get Image Processing History",
+        "operationId": "get_image_processing_history_api_v1_history_get",
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "operation_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Operation Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/history/{history_id}": {
+      "get": {
+        "tags": [
+          "OCR & AI Recognition"
+        ],
+        "summary": "Get Image Processing History Detail",
+        "operationId": "get_image_processing_history_detail_api_v1_history__history_id__get",
+        "parameters": [
+          {
+            "name": "history_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "History Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "OCR & AI Recognition"
+        ],
+        "summary": "Delete Image Processing History",
+        "operationId": "delete_image_processing_history_api_v1_history__history_id__delete",
+        "parameters": [
+          {
+            "name": "history_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "History Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/history/{history_id}/image": {
+      "get": {
+        "tags": [
+          "OCR & AI Recognition"
+        ],
+        "summary": "Get Image Processing History Image",
+        "operationId": "get_image_processing_history_image_api_v1_history__history_id__image_get",
+        "parameters": [
+          {
+            "name": "history_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "History Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/interactions/check-multiple-prescriptions": {
+      "post": {
+        "tags": [
+          "OCR & AI Recognition"
+        ],
+        "summary": "Check Multiple Prescriptions",
+        "operationId": "check_multiple_prescriptions_api_v1_interactions_check_multiple_prescriptions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_check_multiple_prescriptions_api_v1_interactions_check_multiple_prescriptions_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/history/{history_id}/disease-hint": {
+      "post": {
+        "tags": [
+          "OCR & AI Recognition"
+        ],
+        "summary": "Disease Hint",
+        "operationId": "disease_hint_api_v1_history__history_id__disease_hint_post",
+        "parameters": [
+          {
+            "name": "history_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "History Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles": {
+      "get": {
+        "tags": [
+          "Profiles & Prescription History"
+        ],
+        "summary": "List Profiles",
+        "operationId": "list_profiles_api_v1_profiles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Profiles & Prescription History"
+        ],
+        "summary": "Create Profile",
+        "operationId": "create_profile_api_v1_profiles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}": {
+      "patch": {
+        "tags": [
+          "Profiles & Prescription History"
+        ],
+        "summary": "Update Profile",
+        "operationId": "update_profile_api_v1_profiles__profile_id__patch",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Profiles & Prescription History"
+        ],
+        "summary": "Get Profile",
+        "operationId": "get_profile_api_v1_profiles__profile_id__get",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Profile Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Profiles & Prescription History"
+        ],
+        "summary": "Delete Profile",
+        "operationId": "delete_profile_api_v1_profiles__profile_id__delete",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Profile Id"
+            }
+          },
+          {
+            "name": "delete_histories",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "true: xóa luôn các đơn (và ảnh) của hồ sơ; false: chỉ gỡ đơn khỏi hồ sơ",
+              "default": false,
+              "title": "Delete Histories"
+            },
+            "description": "true: xóa luôn các đơn (và ảnh) của hồ sơ; false: chỉ gỡ đơn khỏi hồ sơ"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/history/{history_id}/profile": {
+      "patch": {
+        "tags": [
+          "Profiles & Prescription History"
+        ],
+        "summary": "Assign History To Profile",
+        "operationId": "assign_history_to_profile_api_v1_history__history_id__profile_patch",
+        "parameters": [
+          {
+            "name": "history_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "History Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileAssign"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/interaction-check": {
+      "get": {
+        "tags": [
+          "Profiles & Prescription History"
+        ],
+        "summary": "Check Profile Interactions",
+        "operationId": "check_profile_interactions_api_v1_profiles__profile_id__interaction_check_get",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Profile Id"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 3650,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ so sánh đơn trong N ngày gần nhất (theo ngày kê đơn nếu đọc được, không thì ngày quét). 0 = tất cả. Mặc định theo CROSS_CHECK_DAYS (90).",
+              "title": "Days"
+            },
+            "description": "Chỉ so sánh đơn trong N ngày gần nhất (theo ngày kê đơn nếu đọc được, không thì ngày quét). 0 = tất cả. Mặc định theo CROSS_CHECK_DAYS (90)."
+          },
+          {
+            "name": "explain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "true: thêm phần giải thích bằng Qwen (chậm). Mặc định tóm tắt do luật sinh.",
+              "default": false,
+              "title": "Explain"
+            },
+            "description": "true: thêm phần giải thích bằng Qwen (chậm). Mặc định tóm tắt do luật sinh."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/history/{history_id}/medicines": {
+      "put": {
+        "tags": [
+          "Profiles & Prescription History"
+        ],
+        "summary": "Update History Medicines",
+        "description": "Người dùng sửa danh sách thuốc (tên, hàm lượng, số lượng, sản phẩm đúng...) sau khi quét.\n\nHệ thống khớp lại với CSDL, tính lại tương tác của đơn này và lưu đè kết quả của lịch sử đó\n(đánh dấu user_verified). Các so sánh liên đơn về sau sẽ dùng danh sách đã sửa.",
+        "operationId": "update_history_medicines_api_v1_history__history_id__medicines_put",
+        "parameters": [
+          {
+            "name": "history_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "History Id"
+            }
+          },
+          {
+            "name": "explain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "true: thêm phần giải thích bằng Qwen (chậm)",
+              "default": false,
+              "title": "Explain"
+            },
+            "description": "true: thêm phần giải thích bằng Qwen (chậm)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicinesUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/history/{history_id}/reanalyze": {
+      "post": {
+        "tags": [
+          "Profiles & Prescription History"
+        ],
+        "summary": "Reanalyze History",
+        "operationId": "reanalyze_history_api_v1_history__history_id__reanalyze_post",
+        "parameters": [
+          {
+            "name": "history_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "History Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/history/{history_id}/medicines/append": {
+      "post": {
+        "tags": [
+          "Profiles & Prescription History"
+        ],
+        "summary": "Append History Medicine",
+        "operationId": "append_history_medicine_api_v1_history__history_id__medicines_append_post",
+        "parameters": [
+          {
+            "name": "history_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "History Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicineEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drugs/suggest": {
+      "get": {
+        "tags": [
+          "Manual entry & Suggestions"
+        ],
+        "summary": "Suggest Drugs",
+        "description": "Gợi ý khi gõ: hoạt chất trước, rồi nhóm biệt dược; chịu được gõ sai chính tả nhẹ (metphormin -> Metformin).",
+        "operationId": "suggest_drugs_api_v1_drugs_suggest_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "description": "Chuỗi đang gõ",
+              "title": "Q"
+            },
+            "description": "Chuỗi đang gõ"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 30,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/interactions/analyze": {
+      "post": {
+        "tags": [
+          "Manual entry & Suggestions"
+        ],
+        "summary": "Analyze Without Saving",
+        "description": "Kiểm tra tương tác nhanh cho danh sách thuốc tự nhập; không lưu vào lịch sử.",
+        "operationId": "analyze_without_saving_api_v1_interactions_analyze_post",
+        "parameters": [
+          {
+            "name": "ai_explain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Ai Explain"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickCheck"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prescriptions/manual": {
+      "post": {
+        "tags": [
+          "Manual entry & Suggestions"
+        ],
+        "summary": "Create Manual Prescription",
+        "description": "Nhập đơn thuốc bằng tay: phân tích, lưu vào lịch sử (và hồ sơ nếu có) như một đơn quét.",
+        "operationId": "create_manual_prescription_api_v1_prescriptions_manual_post",
+        "parameters": [
+          {
+            "name": "ai_explain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "true: thêm phần giải thích bằng Qwen (chậm)",
+              "default": false,
+              "title": "Ai Explain"
+            },
+            "description": "true: thêm phần giải thích bằng Qwen (chậm)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualPrescription"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/interactions/check": {
+      "post": {
+        "tags": [
+          "Drug Interactions"
+        ],
+        "summary": "Check Drug Interactions",
+        "operationId": "check_drug_interactions_api_v1_interactions_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InteractionCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health",
+        "description": "Trạng thái hệ thống. Trả về 503 nếu CSDL chưa sẵn sàng.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_check_multiple_prescriptions_api_v1_interactions_check_multiple_prescriptions_post": {
+        "properties": {
+          "history_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "History Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "history_ids"
+        ],
+        "title": "Body_check_multiple_prescriptions_api_v1_interactions_check_multiple_prescriptions_post"
+      },
+      "Body_identify_medicine_by_image_api_v1_medicines_identify_by_image_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_identify_medicine_by_image_api_v1_medicines_identify_by_image_post"
+      },
+      "Body_scan_prescription_api_v1_ocr_scan_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id",
+            "description": "Hồ sơ người dùng thuốc: nếu có, đơn được lưu vào hồ sơ và so sánh tương tác với các đơn cũ."
+          },
+          "llm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm",
+            "description": "Chế độ AI: off (mặc định, chỉ luật + từ điển) | fallback (AI khi văn bản quá lỗi) | on (luôn dùng AI, chậm)."
+          },
+          "ai_explain": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Explain",
+            "description": "true: thêm phần giải thích bằng Qwen (chậm). Mặc định giải thích do luật sinh."
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_scan_prescription_api_v1_ocr_scan_post"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InteractionCheckRequest": {
+        "properties": {
+          "medicine_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Medicine Ids",
+            "description": "Danh sách 1-100 ID thuốc cần kiểm tra, có thể lấy từ nhiều đơn/lịch sử khác nhau."
+          }
+        },
+        "type": "object",
+        "required": [
+          "medicine_ids"
+        ],
+        "title": "InteractionCheckRequest"
+      },
+      "ManualPrescription": {
+        "properties": {
+          "medicines": {
+            "items": {
+              "$ref": "#/components/schemas/MedicineEdit"
+            },
+            "type": "array",
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Medicines"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id",
+            "description": "Lưu vào hồ sơ và so sánh tương tác với các đơn cũ"
+          },
+          "prescription_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prescription Date",
+            "description": "Ngày kê đơn dạng yyyy-mm-dd"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "medicines"
+        ],
+        "title": "ManualPrescription"
+      },
+      "MedicineEdit": {
+        "properties": {
+          "prescription_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prescription Name"
+          },
+          "brand_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand Name"
+          },
+          "active_ingredient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Ingredient"
+          },
+          "name_alternatives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Name Alternatives"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strength"
+          },
+          "strength_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strength Raw"
+          },
+          "dosage_form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dosage Form"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "quantity_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity Unit"
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usage"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "user_verified": {
+            "type": "boolean",
+            "title": "User Verified",
+            "default": false
+          },
+          "skip_product_matching": {
+            "type": "boolean",
+            "title": "Skip Product Matching",
+            "default": false
+          },
+          "confirmed_medicine_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed Medicine Id",
+            "description": "id sản phẩm trong CSDL nếu người dùng đã xác nhận đúng sản phẩm"
+          }
+        },
+        "type": "object",
+        "title": "MedicineEdit"
+      },
+      "MedicinesUpdate": {
+        "properties": {
+          "medicines": {
+            "items": {
+              "$ref": "#/components/schemas/MedicineEdit"
+            },
+            "type": "array",
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Medicines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "medicines"
+        ],
+        "title": "MedicinesUpdate"
+      },
+      "ProfileAssign": {
+        "properties": {
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id",
+            "description": "null để bỏ đơn khỏi hồ sơ"
+          }
+        },
+        "type": "object",
+        "title": "ProfileAssign"
+      },
+      "ProfileCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Tên gọi hồ sơ (có thể là biệt danh)"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ProfileCreate"
+      },
+      "QuickCheck": {
+        "properties": {
+          "medicines": {
+            "items": {
+              "$ref": "#/components/schemas/MedicineEdit"
+            },
+            "type": "array",
+            "maxItems": 60,
+            "minItems": 2,
+            "title": "Medicines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "medicines"
+        ],
+        "title": "QuickCheck"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

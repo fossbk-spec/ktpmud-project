@@ -1,0 +1,15 @@
+RX02 — Trích kết quả giao diện do người dùng cung cấp (không phải log API gốc).
+
+Danh sách thuốc (3)
+#1 Augmentin — 250mg
+Có ứng viên; Hoạt chất chưa xác minh
+#2 Alphachymotrypsine — 4.2mg
+Đã xác minh hoạt chất: Chymotrypsine
+#3 Multivitamin — Chưa rõ hàm lượng
+Có ứng viên; Hoạt chất chưa xác minh
+
+Kết quả rà soát tương tác
+1/3 thuốc xác định hoạt chất
+0 cặp đã tra cứu
+0 mục cần lưu ý
+Chưa đủ thông tin để rà soát

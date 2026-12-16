@@ -1,0 +1,6 @@
+ID,Expected rows,Returned rows,Correct names,Recall (%),Precision (%),Correct strength fields,Eligible strength fields,Notes
+RX01,2,2,1,50.00,50.00,2,2,Name error
+RX02,3,3,3,100.00,100.00,2,2,Volume not strength
+RX03,4,5,4,100.00,80.00,4,4,Duplicate unnumbered line
+RX04,4,1,1,25.00,100.00,0,0,Three omitted rows; volume not strength
+TOTAL,13,11,9,69.23,81.82,8,8,Four unique images
