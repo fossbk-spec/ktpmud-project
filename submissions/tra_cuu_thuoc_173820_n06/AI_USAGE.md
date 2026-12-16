@@ -107,3 +107,10 @@ Kết quả kiểm thử ngày 16/12/2026:
 ## 5. Cam kết
 
 Nhóm công khai các công cụ AI và phạm vi sử dụng, ghi nhận cả kết quả đạt và hạn chế, không trình bày kết quả AI như dữ liệu đã được xác thực khi chưa có căn cứ. Nhóm rà soát mã nguồn, số liệu, tài liệu và dữ liệu demo trước khi công bố bản nộp cuối kỳ.
+
+## 6. Bổ sung khai báo AI khi chuẩn bị bài kiểm tra 3 (16/12/2026)
+
+- ChatGPT hỗ trợ đối chiếu đề đánh giá cuối kỳ với tài liệu và mã nguồn đã cung cấp, soạn bản dự thảo trả lời 10 câu, tổ chức minh chứng, soạn bổ sung Project Charter/Backlog, ADR hồi cứu, ERD và từ điển dữ liệu v1.1.
+- ChatGPT hỗ trợ viết và chạy script tái lập schema/query plan trên SQLite giả lập; không dùng kết quả đó để khẳng định hiệu năng trên cơ sở dữ liệu production.
+- Bản trả lời trên Teams phải được hai thành viên đọc, kiểm tra các đường dẫn, xác nhận đóng góp cá nhân, điền SHA chính thức và ký xác nhận trước khi nộp. Chỉ bản nộp riêng trên Teams chứa thông tin thành viên theo mẫu đề; không đưa bản đó vào repo công khai.
+- Không coi văn bản AI soạn là minh chứng độc lập cho kết quả thực nghiệm. Số liệu và đường dẫn đối chiếu với log, mã nguồn, tài liệu, phản hồi khảo sát; ghi rõ các nội dung chưa kiểm chứng.
