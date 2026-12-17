@@ -103,7 +103,7 @@ function render() {
   const isNT = user.role === 'nhomt';
   const myTasks = tasks.filter(t=>t.assignee===user.id);
   const done = myTasks.filter(t=>t.status==='done').length;
-  const overdue = tasks.filter(t=>t.status!=='done'&&t.deadline&&new Date(t.deadline)<new Date());
+  const overdue = tasks.filter(t => isTaskOverdue(t));
 
   el.innerHTML = `
     <div class="page-header-row">
@@ -164,7 +164,7 @@ function escHtml(s) {
 
 function renderTaskCard(t, members) {
   const assignee = members.find(m=>m.id===t.assignee);
-  const isOver = t.status!=='done' && t.deadline && new Date(t.deadline) < new Date();
+  const isOver = isTaskOverdue(t);
   const pri = {high:'',medium:'',low:''}[t.priority]||'';
   return `<div class="kanban-card ${isOver?'overdue':''}" 
     id="card-${t.id}"
@@ -183,17 +183,18 @@ function renderTaskCard(t, members) {
 // ── Drag & Drop ──
 let draggedId = null;
 window.dragStart = (e,id) => { draggedId=id; e.dataTransfer.effectAllowed='move'; };
-window.dropTask = (e,status) => {
+window.dropTask = async (e, status) => {
   e.preventDefault();
   if (!draggedId) return;
-  const t = DB.findTask(draggedId);
-  if (!t || t.status===status) return;
-  if (user.role==='sinhvien' && t.assignee!==user.id) { showToast('Bạn chỉ có thể di chuyển công việc của mình!','error'); return; }
-  const updates = { id:draggedId, status };
-  if (status==='done') updates.doneAt = new Date().toISOString();
-  DB.updateTask(updates);
-  showToast(`Đã chuyển sang ${COLS.find(c=>c.id===status)?.label}`, 'success');
-  draggedId=null;
+  const tid = draggedId;
+  draggedId = null;
+  const t = DB.findTask(tid);
+  if (!t || t.status === status) return;
+  if (user.role === 'sinhvien' && t.assignee !== user.id) { showToast('Bạn chỉ có thể di chuyển công việc của mình!', 'error'); return; }
+  const updates = { id: tid, status, doneAt: status === 'done' ? new Date().toISOString() : null };
+  const res = await DB.updateTask(updates);
+  if (res && res.success === false) return;
+  showToast(`Đã chuyển sang ${COLS.find(c => c.id === status)?.label}`, 'success');
   render();
 };
 
@@ -203,7 +204,7 @@ window.viewTask = function(id) {
   if (!t) return;
   const assignee = DB.findUserById(t.assignee);
   const creator  = DB.findUserById(t.createdBy);
-  const isOver   = t.status!=='done' && t.deadline && new Date(t.deadline)<new Date();
+  const isOver   = isTaskOverdue(t);
   const isNT     = user.role==='nhomt';
   const canEdit  = isNT || t.assignee===user.id;
 
@@ -264,7 +265,7 @@ window.openTaskModal = function(id='', defaultStatus='todo') {
   openModal('m-task');
 };
 
-window.saveTask = function(e) {
+window.saveTask = async function(e) {
   e.preventDefault();
   const id       = document.getElementById('task-id').value;
   const title    = document.getElementById('task-title').value.trim();
@@ -272,17 +273,21 @@ window.saveTask = function(e) {
   const status   = document.getElementById('task-status').value;
   if (!title)    { showToast('Vui lòng nhập tiêu đề!','error'); return; }
   if (!assignee) { showToast('Vui lòng chọn người thực hiện!','error'); return; }
+  const existing = id ? DB.findTask(id) : null;
+  const doneAt   = status === 'done' ? (existing?.doneAt || new Date().toISOString()) : null;
   const obj = {
-    groupId:group.id, title,
+    groupId: group.id, title,
     desc: document.getElementById('task-desc').value.trim(),
     assignee, deadline: document.getElementById('task-deadline').value,
-    status, priority: document.getElementById('task-priority').value,
+    status, doneAt, priority: document.getElementById('task-priority').value,
   };
   if (id) {
-    DB.updateTask({id,...obj});
+    const res = await DB.updateTask({ id, ...obj });
+    if (res && res.success === false) return;
     showToast('Đã cập nhật công việc!','success');
   } else {
-    DB.addTask({id:uid(),...obj,createdBy:user.id,createdAt:new Date().toISOString(),doneAt:null});
+    const res = await DB.addTask({ id: uid(), ...obj, createdBy: user.id, createdAt: new Date().toISOString() });
+    if (res && res.success === false) return;
     showToast('Đã thêm công việc!','success');
   }
   closeModal('m-task');

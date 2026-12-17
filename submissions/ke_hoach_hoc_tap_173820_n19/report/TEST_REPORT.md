@@ -18,7 +18,7 @@
 
 ---
 
-## 2. Kết quả kiểm thử tự động (20/20 PASS)
+## 2. Kết quả kiểm thử tự động (27/27 PASS)
 
 | Mã TC | Nhóm chức năng | Mô tả kịch bản kiểm thử | Kết quả | Thời gian |
 |:---:|---|---|---:|---:|
@@ -42,8 +42,15 @@
 | `TC-18` | Restore Password Hash | Giảng viên gọi `POST /api/restore` giữ nguyên mật khẩu đã băm `scrypt` | **PASS** | 2ms |
 | `TC-19` | Demo 2-Way Workflow | Nhóm bấm **Đã sửa xong** (`updated`) đổi được trạng thái, nhưng không tự duyệt (`approved`) | **PASS** | 4ms |
 | `TC-20` | Pending User Isolation | Tài khoản chờ duyệt chỉ thấy chính mình trong `/api/bootstrap` và bị chặn tạo nhóm (**`403`**) | **PASS** | 76ms |
+| `TC-21` | Google Auth Exact Match | Email khớp chính xác (kể cả viết hoa) vào đúng lớp; email lạ vào chờ duyệt với mật khẩu ngẫu nhiên | **PASS** | 65ms |
+| `TC-22` | Google Auth No Spoofing | Trùng họ tên GV/SV, trùng phần trước `@`, hoặc email chứa MSSV đều phải chờ duyệt | **PASS** | 137ms |
+| `TC-23` | Google Auth After Import | Tài khoản đang chờ sau khi giảng viên cập nhật email vào lớp đăng nhập lại vào được lớp | **PASS** | 2ms |
+| `TC-24` | Timestamp & Report Lock | Login không tăng `updatedAt`; SV sửa báo cáo đã nộp OK nhưng bị chặn **`403`** nếu đã chấm | **PASS** | 6ms |
+| `TC-25` | Group Join & Transfer | SV tạo nhóm atomically thành `nhomt`, SV cùng lớp join (**`200`**) và `transfer-leader` (**`200`**) | **PASS** | 137ms |
+| `TC-26` | Kanban doneAt & VN Deadline | Chuyển Done lưu `done_at`, chuyển khỏi Done xóa `done_at`; deadline hôm nay theo giờ VN không trễ | **PASS** | 58ms |
+| `TC-27` | Demo Comment Validation | Gửi nhận xét demo khi nhóm chưa gắn link trả **`400`** thay vì `500` | **PASS** | 1ms |
 
-**Tổng kết:** `20 passed, 0 failed (Total: 20)` — **100% PASS**.
+**Tổng kết:** `27 passed, 0 failed (Total: 27)` — **100% PASS**.
 
 ---
 
@@ -52,7 +59,7 @@
 | Tệp nguồn | Line Coverage | Branch Coverage | Function Coverage |
 |---|---:|---:|---:|
 | `src/db.js` | **97.67%** | 44.00% | **100.00%** |
-| `src/server.js` | **50.61%** | 43.35% | **53.03%** |
-| **Tổng hợp (`all files`)** | **68.31%** | **51.42%** | **71.17%** |
+| `src/server.js` | **64.82%** | 54.75% | **62.12%** |
+| **Tổng hợp (`all files`)** | **78.51%** | **59.19%** | **74.42%** |
 
 *(Ghi chú: Các dòng chưa bao phủ ở `server.js` chủ yếu là các nhánh xử lý lỗi `500` và một số route CRUD phụ như `/api/classes`, `/api/products`, `/api/upload` được kiểm thử thủ công qua giao diện web).*

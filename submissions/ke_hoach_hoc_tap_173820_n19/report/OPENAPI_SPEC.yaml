@@ -134,6 +134,25 @@ paths:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses:
         '200': { description: Đã xóa nhóm }
+  /api/groups/{id}/join:
+    post:
+      summary: Sinh viên cùng lớp và chưa có nhóm tự tham gia nhóm
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Tham gia nhóm thành công }
+        '400': { description: Sinh viên đã thuộc một nhóm khác }
+        '403': { description: Khác lớp hoặc tài khoản chưa được duyệt vào lớp }
+  /api/groups/{id}/transfer-leader:
+    post:
+      summary: Chuyển quyền nhóm trưởng trong một transaction
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Đã chuyển quyền nhóm trưởng }
+        '403': { description: Chỉ nhóm trưởng hiện tại hoặc giảng viên được phép }
   /api/tasks:
     post:
       summary: Tạo công việc Kanban mới

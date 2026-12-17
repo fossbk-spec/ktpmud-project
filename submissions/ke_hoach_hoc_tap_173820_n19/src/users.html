@@ -144,8 +144,8 @@
             </tr>
           </table>
           <div style="font-size:11px;color:#78350f;margin-top:6px;line-height:1.5">
-            • <strong>Tài khoản & Cập nhật bổ sung:</strong>Hỗ trợ import cả sinh viên <strong>đã có email</strong>lẫn sinh viên <strong>chưa điền email</strong>. Khi bạn cập nhật bổ sung email vào file Excel và import lại, hệ thống sẽ <strong>tự động đối chiếu với danh sách chờ</strong>để ghép và kích hoạt tài khoản đăng nhập ngay!<br/>
-            • <strong>Đăng nhập Google:</strong>Sinh viên dùng Google có email/MSSV/họ tên khớp với danh sách lớp đã import sẽ được tự động cho vào lớp ngay lập tức.<br/>
+            • <strong>Tài khoản & Cập nhật bổ sung:</strong>Hỗ trợ import cả sinh viên <strong>đã có email</strong> lẫn sinh viên <strong>chưa điền email</strong>. Khi bạn cập nhật bổ sung email vào file Excel và import lại, hệ thống đối chiếu theo <strong>MSSV</strong> để cập nhật đúng sinh viên, và đối chiếu theo <strong>email</strong> để gộp tài khoản chờ duyệt.<br/>
+            • <strong>Đăng nhập Google:</strong>Sinh viên dùng Google có <strong>email khớp chính xác</strong> với email trong danh sách lớp đã import sẽ được tự động cho vào lớp ngay lập tức.<br/>
             • <strong>Phân quyền & Nhóm:</strong>Người xuất hiện <strong>đầu tiên</strong>trong mỗi nhóm sẽ là <strong>Nhóm trưởng</strong>, các bạn phía sau là <strong>Thành viên</strong>.
           </div>
         </div>
@@ -553,7 +553,7 @@ window.onApproveClassChange = function(cid, selectedGroupId = '') {
     groups.map(g => `<option value="${g.id}" ${selectedGroupId === g.id ? 'selected' : ''}>${g.name} – ${g.project}</option>`).join('');
 };
 
-window.confirmApproveUser = function(e) {
+window.confirmApproveUser = async function(e) {
   e.preventDefault();
   const uid = document.getElementById('appr-uid').value;
   const classId = document.getElementById('appr-class-select').value;
@@ -565,14 +565,43 @@ window.confirmApproveUser = function(e) {
   const cls = DB.findClass(classId);
   const clsName = cls ? cls.name : classId;
 
+  // Nếu lớp đã có sinh viên cùng MSSV và chưa có email thật -> gộp tài khoản chờ vào sinh viên đó, giữ nguyên nhóm
+  const targetMssv = (u.mssv || '').trim();
+  const classDup = targetMssv ? DB.users().find(x =>
+    x.id !== uid && x.role !== 'giaovien' && DB.userClassId(x) === classId &&
+    x.mssv && x.mssv.trim() === targetMssv && (!x.email || x.email.endsWith('@noemail.local'))
+  ) : null;
+
+  if (classDup) {
+    const mergedEmail = u.originalEmail || u.email;
+    const updRes = await DB.updateUser({
+      id: classDup.id,
+      email: mergedEmail,
+      originalEmail: mergedEmail
+    });
+    if (updRes && updRes.success === false) return;
+    if (groupId) {
+      const grp = DB.findGroup(groupId);
+      if (grp && !grp.members.includes(classDup.id)) {
+        await DB.updateGroup({ id: grp.id, members: [...grp.members, classDup.id] });
+      }
+    }
+    await DB.deleteUser(uid);
+    closeModal('m-approve-user');
+    showToast(`Đã gộp tài khoản chờ vào sinh viên ${classDup.name} (MSSV ${targetMssv}) trong lớp ${clsName}!`, 'success');
+    updateTableAndFilters();
+    return;
+  }
+
   // Cập nhật lớp học và xóa trạng thái chờ duyệt
   const upd = { ...u, classId: classId, requestedClassId: null };
-  DB.updateUser(upd);
+  const updRes = await DB.updateUser(upd);
+  if (updRes && updRes.success === false) return;
 
   // Gỡ khỏi nhóm cũ nếu nhóm cũ khác nhóm mới chọn
   const curGrp = DB.groupOfUser(uid);
   if (curGrp && curGrp.id !== groupId) {
-    DB.updateGroup({ id: curGrp.id, members: curGrp.members.filter(m =>m !== uid) });
+    await DB.updateGroup({ id: curGrp.id, members: curGrp.members.filter(m =>m !== uid) });
   }
 
   // Nếu chọn nhóm, thêm sinh viên vào nhóm
@@ -580,7 +609,7 @@ window.confirmApproveUser = function(e) {
     const grp = DB.findGroup(groupId);
     if (grp) {
       const newMembers = grp.members.includes(uid) ? grp.members : [...grp.members, uid];
-      DB.updateGroup({ id: grp.id, members: newMembers });
+      await DB.updateGroup({ id: grp.id, members: newMembers });
     }
   }
 
@@ -884,17 +913,15 @@ window.handleImportFile = function(file) {
           const originalEmail = email;
           if (!email) noEmailCount++;
 
-          const targetNorm = normImportName(name);
           const allUsers = DB.users();
-          const matchedPending = allUsers.find(u => !DB.userClassId(u) && u.role !== 'giaovien' && (
+          // matchedPending chỉ khớp theo email có trong file Excel (ô email trống -> không khớp, không lấy email tài khoản chờ)
+          const matchedPending = email ? allUsers.find(u => !DB.userClassId(u) && u.role !== 'giaovien' && (
+            (u.email && u.email.toLowerCase() === email) || (u.originalEmail && u.originalEmail.toLowerCase() === email)
+          )) : undefined;
+          // Nhận ra sinh viên đã có trong lớp theo email hoặc MSSV (để import lại file bổ sung email cập nhật đúng người)
+          const matchedInClass = allUsers.find(u => DB.userClassId(u) && u.role !== 'giaovien' && (
             (email && ((u.email && u.email.toLowerCase() === email) || (u.originalEmail && u.originalEmail.toLowerCase() === email))) ||
-            (mssv && u.mssv && u.mssv === mssv) ||
-            (targetNorm && normImportName(u.name) === targetNorm && (!mssv || !u.mssv || u.mssv === mssv))
-          ));
-          const matchedInClass = allUsers.find(u =>DB.userClassId(u) && u.role !== 'giaovien' && (
-            (email && ((u.email && u.email.toLowerCase() === email) || (u.originalEmail && u.originalEmail.toLowerCase() === email))) ||
-            (mssv && u.mssv && u.mssv === mssv) ||
-            (targetClassId && u.classId === targetClassId && targetNorm && normImportName(u.name) === targetNorm)
+            (mssv && u.mssv && u.mssv.trim() === mssv)
           ));
           const exists = Boolean(matchedInClass);
           const matchPending = Boolean(matchedPending);
@@ -992,37 +1019,31 @@ window.confirmImport = function() {
   const classId = document.getElementById('import-class').value;
   if (!classId) { showToast('Vui lòng chọn lớp học!', 'error'); return; }
 
-  function normImportName(str) {
-    if (!str) return '';
-    return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]/g, ' ').trim().split(/\s+/).filter(Boolean).sort().join(' ');
-  }
-
   const cls = DB.findClass(classId);
   const createdList = [];
   let matchedPendingCount = 0;
 
-  // Bước 1: Tạo/Cập nhật tài khoản sinh viên & tự động đối chiếu danh sách chờ
+  // Bước 1: Tạo/Cập nhật tài khoản sinh viên & đối chiếu danh sách chờ (CHỈ khớp theo email)
   importRows.forEach(r => {
     const allUsers = DB.users();
-    const targetNorm = normImportName(r.name);
+    const rowEmail = (r.email || '').trim().toLowerCase();
 
-    const userInClass = allUsers.find(u =>DB.userClassId(u) && u.role !== 'giaovien' && (
-      (r.email && ((u.email && u.email.toLowerCase() === r.email.toLowerCase()) || (u.originalEmail && u.originalEmail.toLowerCase() === r.email.toLowerCase()))) ||
-      (r.mssv && u.mssv && u.mssv === r.mssv) ||
-      (u.classId === classId && targetNorm && normImportName(u.name) === targetNorm)
+    const userInClass = allUsers.find(u => DB.userClassId(u) && u.role !== 'giaovien' && (
+      (rowEmail && ((u.email && u.email.toLowerCase() === rowEmail) || (u.originalEmail && u.originalEmail.toLowerCase() === rowEmail))) ||
+      (r.mssv && u.mssv && u.mssv.trim() === r.mssv)
     ));
 
-    const pendingUser = allUsers.find(u => !DB.userClassId(u) && u.role !== 'giaovien' && (
-      (r.email && ((u.email && u.email.toLowerCase() === r.email.toLowerCase()) || (u.originalEmail && u.originalEmail.toLowerCase() === r.email.toLowerCase()))) ||
-      (r.mssv && u.mssv && u.mssv === r.mssv) ||
-      (targetNorm && normImportName(u.name) === targetNorm && (!r.mssv || !u.mssv || r.mssv === u.mssv))
-    ));
+    // pendingUser chỉ khớp theo email trong file Excel (ô email trống -> không khớp pendingUser)
+    const pendingUser = rowEmail ? allUsers.find(u => !DB.userClassId(u) && u.role !== 'giaovien' && (
+      (u.email && u.email.toLowerCase() === rowEmail) || (u.originalEmail && u.originalEmail.toLowerCase() === rowEmail)
+    )) : undefined;
 
-    let finalEmail = r.email;
+    let finalEmail = rowEmail;
+    let exportPwd = '(Giữ mật khẩu hiện tại)';
 
     if (userInClass && pendingUser && userInClass.id !== pendingUser.id) {
-      // Cả 2 đều tồn tại (VD: trước đó import chưa có email, SV đã đăng nhập Google tạo bản ghi chờ) ->Gộp và kích hoạt!
-      const googleEmail = r.email || pendingUser.originalEmail || pendingUser.email;
+      // Cả 2 đều tồn tại (VD: trước đó import chưa có email theo MSSV, SV đã đăng nhập Google tạo bản ghi chờ với email này) -> Gộp và kích hoạt!
+      const googleEmail = rowEmail || pendingUser.originalEmail || pendingUser.email;
       DB.deleteUser(pendingUser.id);
       const updEmail = (userInClass.email && userInClass.email.endsWith('@noemail.local')) ? googleEmail : userInClass.email;
       DB.updateUser({
@@ -1038,12 +1059,12 @@ window.confirmImport = function() {
       finalEmail = googleEmail;
       matchedPendingCount++;
     } else if (pendingUser) {
-      // SV đã đăng nhập Google và nằm trong hàng chờ ->Cập nhật lớp, MSSV, vai trò để vào hệ thống ngay!
-      const googleEmail = r.email || pendingUser.originalEmail || pendingUser.email;
+      // Import có email trùng tài khoản đang chờ -> gộp vào tài khoản đó, không tạo 2 người
+      const googleEmail = rowEmail || pendingUser.originalEmail || pendingUser.email;
       DB.updateUser({
         id:               pendingUser.id,
         name:             r.name || pendingUser.name,
-        email:            r.email || pendingUser.email,
+        email:            rowEmail || pendingUser.email,
         role:             r.role,
         classId:          classId,
         mssv:             r.mssv || pendingUser.mssv || null,
@@ -1054,8 +1075,8 @@ window.confirmImport = function() {
       finalEmail = googleEmail;
       matchedPendingCount++;
     } else if (userInClass) {
-      // Cập nhật SV đã có trong lớp (bổ sung email, MSSV, vai trò)
-      const updEmail = (r.email && userInClass.email && userInClass.email.endsWith('@noemail.local')) ? r.email : userInClass.email;
+      // Cập nhật SV đã có trong lớp theo MSSV/email (bổ sung email, vai trò)
+      const updEmail = (rowEmail && userInClass.email && userInClass.email.endsWith('@noemail.local')) ? rowEmail : userInClass.email;
       DB.updateUser({
         id:            userInClass.id,
         name:          r.name || userInClass.name,
@@ -1063,26 +1084,28 @@ window.confirmImport = function() {
         role:          r.role,
         classId:       classId,
         mssv:          r.mssv || userInClass.mssv || null,
-        originalEmail: r.email || userInClass.originalEmail || null
+        originalEmail: rowEmail || userInClass.originalEmail || null
       });
       r.finalUserId = userInClass.id;
-      finalEmail = r.email || (userInClass.email && !userInClass.email.endsWith('@noemail.local') ? userInClass.email : 'Chưa có email');
+      finalEmail = rowEmail || (userInClass.email && !userInClass.email.endsWith('@noemail.local') ? userInClass.email : 'Chưa có email');
     } else {
-      // Tạo mới hoàn toàn (kể cả khi chưa điền email trong Excel)
+      // Tạo mới hoàn toàn (nếu ô email trống -> tạo với @noemail.local, ghi "Chưa có email")
       const userId = uid();
-      const safeEmail = r.email || `pending_${r.mssv || userId}@noemail.local`;
+      const safeEmail = rowEmail || `pending_${r.mssv || userId}@noemail.local`;
+      const generatedPwd = 'sv-' + Math.random().toString(36).slice(2, 8);
       DB.addUser({
         id:            userId,
         name:          r.name,
         email:         safeEmail,
-        password:      ('demo-' + Math.random().toString(36).slice(2, 8)),
+        password:      generatedPwd,
         role:          r.role,
         classId:       classId,
         mssv:          r.mssv || null,
-        originalEmail: r.email || null
+        originalEmail: rowEmail || null
       });
       r.finalUserId = userId;
-      finalEmail = r.email || 'Chưa có email';
+      finalEmail = rowEmail || 'Chưa có email';
+      exportPwd = generatedPwd;
     }
 
     createdList.push({
@@ -1090,7 +1113,7 @@ window.confirmImport = function() {
       mssv:          r.mssv,
       originalEmail: finalEmail !== 'Chưa có email' ? finalEmail : '—',
       email:         finalEmail,
-      password:      ('demo-' + Math.random().toString(36).slice(2, 8)),
+      password:      exportPwd,
       role:          r.role === 'nhomt' ? 'Nhóm trưởng' : 'Sinh viên',
       groupName:     r.groupName || 'Chưa phân nhóm',
       projectName:   r.projectName || '—',
@@ -1174,8 +1197,8 @@ function exportAccountsExcel(list, className) {
   if (!window.XLSX) { showToast('Thư viện XLSX chưa sẵn sàng!', 'error'); return; }
 
   const wsData = [
-    ['STT', 'Họ và tên', 'MSSV', 'Tài khoản (@gmail.com)', 'Email gốc', 'Vai trò', 'Số nhóm', 'Tên đề tài', 'Lớp học', 'Mật khẩu mặc định'],
-    ...list.map((r, i) => [i + 1, r.name, r.mssv || '—', r.email, r.originalEmail || '—', r.role === 'nhomt' ? 'Nhóm trưởng' : 'Sinh viên', r.groupName || '—', r.projectName || '—', r.classId, r.password || ('demo-' + Math.random().toString(36).slice(2, 8))])
+    ['STT', 'Họ và tên', 'MSSV', 'Tài khoản (@gmail.com)', 'Email gốc', 'Vai trò', 'Số nhóm', 'Tên đề tài', 'Lớp học', 'Mật khẩu đã tạo'],
+    ...list.map((r, i) => [i + 1, r.name, r.mssv || '—', r.email, r.originalEmail || '—', r.role === 'nhomt' || r.role === 'Nhóm trưởng' ? 'Nhóm trưởng' : 'Sinh viên', r.groupName || '—', r.projectName || '—', r.classId, r.password || '—'])
   ];
 
   const ws = XLSX.utils.aoa_to_sheet(wsData);
@@ -1221,7 +1244,7 @@ window.exportCurrentUsers = function() {
 
   const roleLabel = r =>r === 'nhomt' ? 'Nhóm trưởng' : 'Sinh viên';
   const wsData = [
-    ['STT', 'Họ và tên', 'MSSV', 'Tài khoản (@gmail.com)', 'Email gốc', 'Vai trò', 'Lớp học', 'Số nhóm', 'Tên đề tài', 'Mật khẩu'],
+    ['STT', 'Họ và tên', 'MSSV', 'Tài khoản (@gmail.com)', 'Email gốc', 'Vai trò', 'Lớp học', 'Số nhóm', 'Tên đề tài'],
     ...users.map((u, i) => {
       const cls = DB.findClass(DB.userClassId(u));
       const grp = DB.groupOfUser(u.id);
@@ -1234,15 +1257,14 @@ window.exportCurrentUsers = function() {
         roleLabel(u.role),
         cls?.name || '—',
         grp?.name || 'Chưa có nhóm',
-        grp?.project || '—',
-        u.password || ('demo-' + Math.random().toString(36).slice(2, 8))
+        grp?.project || '—'
       ];
     })
   ];
 
   const ws = XLSX.utils.aoa_to_sheet(wsData);
   ws['!cols'] = [
-    { wch: 5 }, { wch: 25 }, { wch: 14 }, { wch: 28 }, { wch: 28 }, { wch: 14 }, { wch: 22 }, { wch: 14 }, { wch: 30 }, { wch: 12 }
+    { wch: 5 }, { wch: 25 }, { wch: 14 }, { wch: 28 }, { wch: 28 }, { wch: 14 }, { wch: 22 }, { wch: 14 }, { wch: 30 }
   ];
 
   const wb = XLSX.utils.book_new();

@@ -82,7 +82,7 @@ function render() {
         const mTasks = tasks.filter(t =>t.assignee === m.id);
         const done = mTasks.filter(t =>t.status === 'done').length;
         const doing = mTasks.filter(t =>t.status === 'doing').length;
-        const overdue = mTasks.filter(t =>t.status !== 'done' && t.deadline && new Date(t.deadline) < now).length;
+        const overdue = mTasks.filter(t => isTaskOverdue(t)).length;
         const pct = mTasks.length >0 ? Math.round((done / mTasks.length) * 100) : 0;
 
         return `
@@ -199,22 +199,19 @@ window.removeMember = function(userId) {
   render();
 };
 
-window.transferLeader = function(userId) {
+window.transferLeader = async function(userId) {
   const u = DB.findUserById(userId);
   if (!confirm(`Bạn có chắc muốn chuyển quyền nhóm trưởng cho ${u?.name || 'thành viên này'}?`)) return;
 
   const group = DB.groupOfUser(user.id);
   if (!group) return;
 
-  // Update current user to sinhvien if needed, target to nhomt
-  DB.updateUser({ id: user.id, role: 'sinhvien' });
-  DB.updateUser({ id: userId, role: 'nhomt' });
-  DB.updateGroup({ id: group.id, leaderId: userId });
+  const res = await DB.transferLeader(group.id, userId);
+  if (res && res.success === false) return;
 
   // Update session
   const cur = DB.session();
-  cur.role = 'sinhvien';
-  DB.setSession(cur);
+  if (cur) { cur.role = 'sinhvien'; DB.setSession(cur); }
 
   showToast(`Đã chuyển quyền nhóm trưởng cho ${u?.name}!`, 'success');
   navigate('mygroup.html');

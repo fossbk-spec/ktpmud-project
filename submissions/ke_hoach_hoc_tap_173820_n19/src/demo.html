@@ -246,14 +246,14 @@ window.sendSvReply = function(e, groupId) {
   submitReply(groupId, 'comment', null);
 };
 
-window.submitReply = function(groupId, actionType, newStatus) {
+window.submitReply = async function(groupId, actionType, newStatus) {
   const txtEl = document.getElementById('sv-reply-text');
   const content = (txtEl?.value || '').trim();
   if (!content) {
     showToast('Vui lòng nhập nội dung tin nhắn trước khi gửi!', 'warning');
     return;
   }
-  DB.addDemoComment({
+  const res = await DB.addDemoComment({
     groupId,
     authorId: user.id,
     authorName: user.name,
@@ -262,6 +262,7 @@ window.submitReply = function(groupId, actionType, newStatus) {
     actionType,
     newStatus
   });
+  if (res && res.success === false) return;
   showToast(newStatus === 'updated' ? 'Đã báo lại Thầy: Nhóm đã sửa xong!' : 'Đã gửi phản hồi!', 'success');
   render();
 };
@@ -398,7 +399,7 @@ window.onDemoSearch = function(val) {
   }
 };
 
-window.sendGvFeedback = function(groupId, actionType, newStatus) {
+window.sendGvFeedback = async function(groupId, actionType, newStatus) {
   const txtEl = document.getElementById('gv-msg-' + groupId);
   let content = (txtEl?.value || '').trim();
   if (!content) {
@@ -410,7 +411,7 @@ window.sendGvFeedback = function(groupId, actionType, newStatus) {
     }
   }
 
-  DB.addDemoComment({
+  const res = await DB.addDemoComment({
     groupId,
     authorId: user.id,
     authorName: user.name,
@@ -419,6 +420,7 @@ window.sendGvFeedback = function(groupId, actionType, newStatus) {
     actionType,
     newStatus
   });
+  if (res && res.success === false) return;
 
   const msg = actionType === 'request_fix'
     ? 'Đã gửi yêu cầu chỉnh sửa cho nhóm!'

@@ -346,7 +346,7 @@ function renderCreateGroupStudentList(cid) {
     `).join('');
 }
 
-window.createNewGroup = function(e) {
+window.createNewGroup = async function(e) {
   e.preventDefault();
   const name = document.getElementById('cg-name').value.trim();
   const classId = document.getElementById('cg-class').value;
@@ -362,12 +362,7 @@ window.createNewGroup = function(e) {
   const checkedIds = Array.from(document.querySelectorAll('.cg-mem-cb:checked')).map(cb =>cb.value);
   const members = [user.id, ...checkedIds];
 
-  // Cập nhật user hiện tại thành Nhóm trưởng
-  DB.updateUser({ id: user.id, role: 'nhomt', classId });
-  const sess = DB.session();
-  if (sess) { sess.role = 'nhomt'; sess.classId = classId; DB.setSession(sess); }
-
-  DB.addGroup({
+  const res = await DB.addGroup({
     id: uid(),
     classId,
     name,
@@ -378,19 +373,23 @@ window.createNewGroup = function(e) {
     members,
     createdAt: new Date().toISOString()
   });
+  if (res && res.success === false) return;
+
+  const sess = DB.session();
+  if (sess) { sess.role = 'nhomt'; sess.classId = classId; DB.setSession(sess); }
 
   showToast(`Đã tạo ${name} thành công với ${members.length} thành viên!`, 'success');
   closeModal('m-create-group');
   location.reload();
 };
 
-window.joinGroup = function(gid) {
+window.joinGroup = async function(gid) {
   const g = DB.findGroup(gid);
   if (!g) return;
   if (!confirm(`Bạn muốn tham gia vào ${g.name} (${g.project})?`)) return;
 
-  const updated = [...g.members, user.id];
-  DB.updateGroup({ id: gid, members: updated });
+  const res = await DB.joinGroup(gid);
+  if (res && res.success === false) return;
   showToast(`Bạn đã tham gia ${g.name}!`, 'success');
   render();
 };

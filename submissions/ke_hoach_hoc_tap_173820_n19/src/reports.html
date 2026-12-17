@@ -412,17 +412,26 @@ window.submitReport = async function(e) {
   });
 
   const group = DB.groupOfUser(user.id);
+  const existingRep = rid ? DB.reports().find(x => x.id === rid) : null;
+  if (existingRep && existingRep.status === 'graded' && user.role !== 'giaovien') {
+    showToast('Báo cáo đã chấm điểm không thể chỉnh sửa!', 'error');
+    return;
+  }
+
   const obj = {
     week, groupId: group.id, summary, plan, files: uploadedFiles,
     submittedAt: new Date().toISOString(), submittedBy: user.id,
-    status: 'submitted', grade: null, feedback: null, gradedAt: null
+    status: 'submitted'
   };
 
+  let saveRes = null;
   if (rid) {
-    DB.updateReport({ id: rid, ...obj });
+    saveRes = await DB.updateReport({ id: rid, ...obj });
+    if (saveRes && saveRes.success === false) return;
     showToast(`Đã cập nhật báo cáo tuần ${week}!`, 'success');
   } else {
-    DB.addReport({ id: uid(), ...obj });
+    saveRes = await DB.addReport({ id: uid(), ...obj });
+    if (saveRes && saveRes.success === false) return;
     showToast(`Đã nộp báo cáo tuần ${week}!`, 'success');
   }
   pendingFiles = [];

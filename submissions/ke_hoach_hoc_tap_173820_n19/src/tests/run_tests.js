@@ -194,6 +194,18 @@ function httpReq(port, method, reqPath, body = null, token = '') {
 }
 
 (async () => {
+  const mockGoogleTokens = new Map();
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => {
+    if (String(url).startsWith('https://oauth2.googleapis.com/tokeninfo')) {
+      const tok = new URL(String(url)).searchParams.get('id_token');
+      const info = mockGoogleTokens.get(tok);
+      if (!info) return { ok: false, status: 401, json: async () => ({ error: 'invalid_token' }) };
+      return { ok: true, status: 200, json: async () => info };
+    }
+    return origFetch(url, opts);
+  };
+
   const server = await new Promise(res => {
     const s = app.listen(0, '127.0.0.1', () => res(s));
   });
@@ -314,6 +326,116 @@ function httpReq(port, method, reqPath, body = null, token = '') {
         mssv: '20269999', requestedClassId: 'c1'
       }, pToken);
       assert.strictEqual(pReq.status, 200);
+    }],
+    ['TC-21', 'Google Auth Exact Match', 'Email trong danh sách (kể cả viết hoa) vào đúng lớp; email lạ vào chờ duyệt', async () => {
+      mockGoogleTokens.set('tok_u3_upper', { email: 'USER1@EXAMPLE.COM', email_verified: true, name: 'Any Name' });
+      const resOk = await httpReq(port, 'POST', '/api/auth/google', { credential: 'tok_u3_upper' });
+      assert.strictEqual(resOk.status, 200);
+      assert.strictEqual(resOk.body.user.id, 'u3');
+      assert.strictEqual(resOk.body.user.classId, 'c1');
+
+      mockGoogleTokens.set('tok_stranger', { email: 'stranger.new@gmail.com', email_verified: true, name: 'Nguoi La' });
+      const resWait = await httpReq(port, 'POST', '/api/auth/google', { credential: 'tok_stranger' });
+      assert.strictEqual(resWait.status, 200);
+      assert.strictEqual(resWait.body.user.classId, null);
+      assert.strictEqual(resWait.body.user.role, 'sinhvien');
+      const dbUser = appDb.prepare('SELECT password FROM users WHERE email = ?').get('stranger.new@gmail.com');
+      assert(dbUser && !appDb.verifyPassword('TestDemo#2026', dbUser.password), 'New Google user must not use DEMO_PASSWORD');
+    }],
+    ['TC-22', 'Google Auth No Spoofing', 'Trùng họ tên GV/SV, trùng phần trước @, hoặc email chứa MSSV đều phải chờ duyệt', async () => {
+      mockGoogleTokens.set('tok_same_gv_name', { email: 'imposter1@gmail.com', email_verified: true, name: 'Giang vien 01' });
+      const r1 = await httpReq(port, 'POST', '/api/auth/google', { credential: 'tok_same_gv_name' });
+      assert.strictEqual(r1.status, 200);
+      assert.strictEqual(r1.body.user.role, 'sinhvien');
+      assert.strictEqual(r1.body.user.classId, null);
+
+      mockGoogleTokens.set('tok_same_sv_name', { email: 'imposter2@gmail.com', email_verified: true, name: 'Nhom truong 01' });
+      const r2 = await httpReq(port, 'POST', '/api/auth/google', { credential: 'tok_same_sv_name' });
+      assert.strictEqual(r2.status, 200);
+      assert.strictEqual(r2.body.user.classId, null);
+
+      mockGoogleTokens.set('tok_same_prefix', { email: 'gv1@gmail.com', email_verified: true, name: 'Fake Prefix' });
+      const r3 = await httpReq(port, 'POST', '/api/auth/google', { credential: 'tok_same_prefix' });
+      assert.strictEqual(r3.status, 200);
+      assert.strictEqual(r3.body.user.role, 'sinhvien');
+      assert.strictEqual(r3.body.user.classId, null);
+
+      mockGoogleTokens.set('tok_mssv_in_email', { email: '20260002.hacker@gmail.com', email_verified: true, name: 'Hacker' });
+      const r4 = await httpReq(port, 'POST', '/api/auth/google', { credential: 'tok_mssv_in_email' });
+      assert.strictEqual(r4.status, 200);
+      assert.strictEqual(r4.body.user.classId, null);
+    }],
+    ['TC-23', 'Google Auth After Import', 'Tài khoản đang chờ sau khi giảng viên cập nhật email vào lớp đăng nhập lại vào được lớp', async () => {
+      const pendingId = appDb.prepare('SELECT id FROM users WHERE email = ?').get('stranger.new@gmail.com').id;
+      const upd = await httpReq(port, 'PUT', `/api/users/${pendingId}`, { classId: 'c1', mssv: '20268888' }, gvToken);
+      assert.strictEqual(upd.status, 200);
+      const resAgain = await httpReq(port, 'POST', '/api/auth/google', { credential: 'tok_stranger' });
+      assert.strictEqual(resAgain.status, 200);
+      assert.strictEqual(resAgain.body.user.classId, 'c1');
+    }],
+    ['TC-24', 'Timestamp & Report Lock', 'Login không tăng updatedAt; SV sửa báo cáo đã nộp OK nhưng bị chặn 403 nếu đã chấm', async () => {
+      const tsBefore = appDb.getUpdatedAt();
+      await httpReq(port, 'POST', '/api/auth/login', { email: 'gv1@example.com', password: 'TestDemo#2026' });
+      await httpReq(port, 'POST', '/api/auth/google', { credential: 'tok_u3_upper' });
+      assert.strictEqual(appDb.getUpdatedAt(), tsBefore, 'Login must not bump server updatedAt');
+
+      const cr = await httpReq(port, 'POST', '/api/reports', {
+        id: 'rep_edit_1', groupId: 'g_nhom_01', week: 3, summary: 'Ban dau', plan: 'Ke hoach'
+      }, svToken);
+      assert.strictEqual(cr.status, 200);
+      const ed = await httpReq(port, 'PUT', '/api/reports/rep_edit_1', {
+        summary: 'Da cap nhat', plan: 'Ke hoach moi', status: 'submitted'
+      }, svToken);
+      assert.strictEqual(ed.status, 200);
+      await httpReq(port, 'PUT', '/api/reports/rep_edit_1', { status: 'graded', grade: 9, feedback: 'Tot' }, gvToken);
+      const edAfterGrade = await httpReq(port, 'PUT', '/api/reports/rep_edit_1', { summary: 'Sua lai' }, svToken);
+      assert.strictEqual(edAfterGrade.status, 403);
+    }],
+    ['TC-25', 'Group Join, Create & Transfer', 'SV tạo nhóm atomically thành nhomt, SV cùng lớp join (200), và transfer-leader (200)', async () => {
+      await httpReq(port, 'POST', '/api/users', { id: 'u_free1', name: 'SV Free 1', email: 'free1@example.com', password: 'TestDemo#2026', role: 'sinhvien', classId: 'c1' }, gvToken);
+      await httpReq(port, 'POST', '/api/users', { id: 'u_free2', name: 'SV Free 2', email: 'free2@example.com', password: 'TestDemo#2026', role: 'sinhvien', classId: 'c1' }, gvToken);
+      const l1 = await httpReq(port, 'POST', '/api/auth/login', { email: 'free1@example.com', password: 'TestDemo#2026' });
+      const l2 = await httpReq(port, 'POST', '/api/auth/login', { email: 'free2@example.com', password: 'TestDemo#2026' });
+      const tok1 = l1.body.token, tok2 = l2.body.token;
+
+      const cg = await httpReq(port, 'POST', '/api/groups', { id: 'g_sv_new', classId: 'c1', name: 'Nhom SV Tu Tao', project: 'Demo App' }, tok1);
+      assert.strictEqual(cg.status, 200);
+      assert.strictEqual(appDb.prepare('SELECT role FROM users WHERE id = ?').get('u_free1').role, 'nhomt');
+
+      const jRes = await httpReq(port, 'POST', '/api/groups/g_sv_new/join', {}, tok2);
+      assert.strictEqual(jRes.status, 200);
+
+      const badTrans = await httpReq(port, 'POST', '/api/groups/g_sv_new/transfer-leader', { newLeaderId: 'u_free2' }, tok2);
+      assert.strictEqual(badTrans.status, 403);
+      const okTrans = await httpReq(port, 'POST', '/api/groups/g_sv_new/transfer-leader', { newLeaderId: 'u_free2' }, tok1);
+      assert.strictEqual(okTrans.status, 200);
+      assert.strictEqual(appDb.prepare('SELECT role FROM users WHERE id = ?').get('u_free1').role, 'sinhvien');
+      assert.strictEqual(appDb.prepare('SELECT role FROM users WHERE id = ?').get('u_free2').role, 'nhomt');
+      assert.strictEqual(appDb.prepare('SELECT leader_id FROM groups WHERE id = ?').get('g_sv_new').leader_id, 'u_free2');
+    }],
+    ['TC-26', 'Kanban doneAt & Deadline VN', 'Chuyển Done lưu done_at, chuyển khỏi Done xóa done_at; deadline hôm nay không trễ', async () => {
+      const doneRes = await httpReq(port, 'PUT', '/api/tasks/tk_http_1', { status: 'done' }, gvToken);
+      assert.strictEqual(doneRes.status, 200);
+      assert(appDb.prepare('SELECT done_at FROM tasks WHERE id = ?').get('tk_http_1').done_at, 'done_at must be set');
+
+      const undoRes = await httpReq(port, 'PUT', '/api/tasks/tk_http_1', { status: 'doing' }, gvToken);
+      assert.strictEqual(undoRes.status, 200);
+      assert.strictEqual(appDb.prepare('SELECT done_at FROM tasks WHERE id = ?').get('tk_http_1').done_at, null);
+
+      const vmCtx = { localStorage: { getItem: () => null, setItem: () => {} }, sessionStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, location: { protocol: 'file:' }, window: { addEventListener: () => {} }, document: { addEventListener: () => {}, getElementById: () => null } };
+      const dataCode = fs.readFileSync(path.join(__dirname, '..', 'data.js'), 'utf8');
+      const fn = new Function('window', 'document', 'localStorage', 'sessionStorage', 'location', dataCode + '; return { vnDateStr, isTaskOverdue };');
+      const { vnDateStr, isTaskOverdue } = fn(vmCtx.window, vmCtx.document, vmCtx.localStorage, vmCtx.sessionStorage, vmCtx.location);
+      const todayVN = vnDateStr();
+      const yestVN = vnDateStr(new Date(Date.now() - 86400000));
+      assert.strictEqual(isTaskOverdue({ status: 'todo', deadline: todayVN }), false, 'Deadline today in VN must NOT be overdue');
+      assert.strictEqual(isTaskOverdue({ status: 'todo', deadline: yestVN }), true, 'Yesterday deadline in VN must be overdue');
+    }],
+    ['TC-27', 'Demo Comment Validation', 'Gửi nhận xét demo khi nhóm chưa gắn link trả 400 thay vì 500', async () => {
+      const noLinkRes = await httpReq(port, 'POST', '/api/demos/comments', {
+        groupId: 'g_sv_new', content: 'Nhan xet khi chua co link'
+      }, gvToken);
+      assert.strictEqual(noLinkRes.status, 400);
     }]
   ];
 

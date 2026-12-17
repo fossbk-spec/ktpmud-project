@@ -61,17 +61,22 @@ const _getToken = () => sessionStorage.getItem('ktpmud_token') || '';
 const _setToken = t => { if (t) sessionStorage.setItem('ktpmud_token', t); else sessionStorage.removeItem('ktpmud_token'); };
 let _apiWriteQueue = Promise.resolve();
 let _serverSynced = false;
+let _pendingWrites = 0;
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', e => {
+    if (_pendingWrites > 0) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+}
 
 const _api = (url, method = 'GET', body = null) => {
   if (!location.protocol.startsWith('http')) return Promise.resolve(null);
   const isAuth = url.includes('/auth/');
   const isMutation = method !== 'GET' && !isAuth && !url.includes('/restore');
   const runRequest = async () => {
-    let localTs = 0;
-    if (isMutation) {
-      localTs = Date.now();
-      localStorage.setItem(K.UPDATED_AT, String(localTs));
-    }
     try {
       const headers = { 'Content-Type': 'application/json' };
       const token = _getToken();
@@ -79,17 +84,37 @@ const _api = (url, method = 'GET', body = null) => {
       const opts = { method, headers };
       if (body) opts.body = JSON.stringify(body);
       const res = await fetch(url, opts);
-      const json = await res.json();
-      if (isMutation && json && json.updatedAt) {
-        const cur = Number(localStorage.getItem(K.UPDATED_AT) || 0);
-        localStorage.setItem(K.UPDATED_AT, String(Math.max(cur, Number(json.updatedAt))));
+      let json = null;
+      try { json = await res.json(); } catch {}
+      if (isMutation) {
+        if (!res.ok || (json && json.success === false)) {
+          const msg = json?.message || `Lỗi máy chủ (${res.status})`;
+          if (typeof showToast === 'function') showToast(msg, 'error');
+          if (typeof syncFromSQLite === 'function') {
+            syncFromSQLite(true).then(() => {
+              if (typeof window.render === 'function') { try { window.render(); } catch {} }
+              if (typeof window.updateTableAndFilters === 'function') { try { window.updateTableAndFilters(); } catch {} }
+            });
+          }
+          return json || { success: false, status: res.status, message: msg };
+        }
+        if (json && json.updatedAt) {
+          const cur = Number(localStorage.getItem(K.UPDATED_AT) || 0);
+          localStorage.setItem(K.UPDATED_AT, String(Math.max(cur, Number(json.updatedAt))));
+        }
       }
       return json;
     } catch (e) {
+      if (isMutation) {
+        if (typeof showToast === 'function') showToast('Không kết nối được tới máy chủ!', 'error');
+      }
       return null;
+    } finally {
+      if (isMutation) _pendingWrites = Math.max(0, _pendingWrites - 1);
     }
   };
   if (method !== 'GET' && !isAuth) {
+    if (isMutation) _pendingWrites++;
     _apiWriteQueue = _apiWriteQueue.then(runRequest, runRequest);
     return _apiWriteQueue;
   }
@@ -144,13 +169,13 @@ const DB = {
   },
   addUser(u) {
     const arr = this.users(); arr.push(u); _set(K.USERS, arr);
-    _api('/api/users', 'POST', u);
+    return _api('/api/users', 'POST', u);
   },
   updateUser(upd) {
     const arr = this.users();
     const i = arr.findIndex(u =>u.id === upd.id);
     if (i >= 0) { arr[i] = {...arr[i], ...upd}; _set(K.USERS, arr); }
-    _api(`/api/users/${upd.id}`, 'PUT', upd);
+    return _api(`/api/users/${upd.id}`, 'PUT', upd);
   },
   deleteUser(id) {
     _set(K.USERS, this.users().filter(u =>u.id !== id));
@@ -170,7 +195,7 @@ const DB = {
       return changed ? { ...g, members: newMembers, leaderId: newLeader } : g;
     });
     _set(K.GROUPS, updatedGroups);
-    _api(`/api/users/${id}`, 'DELETE');
+    return _api(`/api/users/${id}`, 'DELETE');
   },
 
   // ─ Classes ─
@@ -217,7 +242,7 @@ const DB = {
       const uArr = this.users().map(u =>g.members.includes(u.id) ? {...u, classId: g.classId} : u);
       _set(K.USERS, uArr);
     }
-    _api('/api/groups', 'POST', g);
+    return _api('/api/groups', 'POST', g);
   },
   updateGroup(upd) {
     const arr = this.groups();
@@ -231,13 +256,42 @@ const DB = {
         _set(K.USERS, uArr);
       }
     }
-    _api(`/api/groups/${upd.id}`, 'PUT', upd);
+    return _api(`/api/groups/${upd.id}`, 'PUT', upd);
+  },
+  joinGroup(gid) {
+    const cur = this.session();
+    if (cur) {
+      const arr = this.groups();
+      const i = arr.findIndex(g => g.id === gid);
+      if (i >= 0 && !arr[i].members.includes(cur.id)) {
+        arr[i] = { ...arr[i], members: [...arr[i].members, cur.id] };
+        _set(K.GROUPS, arr);
+      }
+    }
+    return _api(`/api/groups/${gid}/join`, 'POST', {});
+  },
+  transferLeader(gid, newLeaderId) {
+    const arr = this.groups();
+    const i = arr.findIndex(g => g.id === gid);
+    let oldLeaderId = null;
+    if (i >= 0) {
+      oldLeaderId = arr[i].leaderId;
+      arr[i] = { ...arr[i], leaderId: newLeaderId };
+      _set(K.GROUPS, arr);
+    }
+    const uArr = this.users().map(u => {
+      if (oldLeaderId && u.id === oldLeaderId && u.role !== 'giaovien') return { ...u, role: 'sinhvien' };
+      if (u.id === newLeaderId && u.role !== 'giaovien') return { ...u, role: 'nhomt' };
+      return u;
+    });
+    _set(K.USERS, uArr);
+    return _api(`/api/groups/${gid}/transfer-leader`, 'POST', { newLeaderId });
   },
   deleteGroup(id) {
     _set(K.GROUPS, this.groups().filter(g =>g.id !== id));
     _set(K.REPORTS, this.reports().filter(r =>r.groupId !== id));
     _set(K.TASKS, this.tasks().filter(t =>t.groupId !== id));
-    _api(`/api/groups/${id}`, 'DELETE');
+    return _api(`/api/groups/${id}`, 'DELETE');
   },
 
   // ─ Reports ─
@@ -246,13 +300,13 @@ const DB = {
   reportByGroupWeek(gid, w) { return this.reports().find(r =>r.groupId === gid && r.week === w); },
   addReport(r) {
     const arr = this.reports(); arr.push(r); _set(K.REPORTS, arr);
-    _api('/api/reports', 'POST', r);
+    return _api('/api/reports', 'POST', r);
   },
   updateReport(upd) {
     const arr = this.reports();
     const i = arr.findIndex(r =>r.id === upd.id);
     if (i >= 0) { arr[i] = {...arr[i], ...upd}; _set(K.REPORTS, arr); }
-    _api(`/api/reports/${upd.id}`, 'PUT', upd);
+    return _api(`/api/reports/${upd.id}`, 'PUT', upd);
   },
 
   // ─ Tasks (Kanban) ─
@@ -261,17 +315,17 @@ const DB = {
   findTask(id) { return this.tasks().find(t =>t.id === id); },
   addTask(t) {
     const arr = this.tasks(); arr.push(t); _set(K.TASKS, arr);
-    _api('/api/tasks', 'POST', t);
+    return _api('/api/tasks', 'POST', t);
   },
   updateTask(upd) {
     const arr = this.tasks();
     const i = arr.findIndex(t =>t.id === upd.id);
     if (i >= 0) { arr[i] = {...arr[i], ...upd}; _set(K.TASKS, arr); }
-    _api(`/api/tasks/${upd.id}`, 'PUT', upd);
+    return _api(`/api/tasks/${upd.id}`, 'PUT', upd);
   },
   deleteTask(id) {
     _set(K.TASKS, this.tasks().filter(t =>t.id !== id));
-    _api(`/api/tasks/${id}`, 'DELETE');
+    return _api(`/api/tasks/${id}`, 'DELETE');
   },
 
   // ─ Products ─
@@ -279,13 +333,13 @@ const DB = {
   productByGroup(gid) { return this.products().find(p =>p.groupId === gid); },
   addProduct(p) {
     const arr = this.products(); arr.push(p); _set(K.PRODUCTS, arr);
-    _api('/api/products', 'POST', p);
+    return _api('/api/products', 'POST', p);
   },
   updateProduct(upd) {
     const arr = this.products();
     const i = arr.findIndex(p =>p.id === upd.id);
     if (i >= 0) { arr[i] = {...arr[i], ...upd}; _set(K.PRODUCTS, arr); }
-    _api(`/api/products/${upd.id}`, 'PUT', upd);
+    return _api(`/api/products/${upd.id}`, 'PUT', upd);
   },
 
   // ─ Grades ─
@@ -297,7 +351,7 @@ const DB = {
     if (i >= 0) { arr[i] = {...arr[i], ...upd}; }
     else { arr.push(upd); }
     _set(K.GRADES, arr);
-    _api('/api/grades', 'POST', upd);
+    return _api('/api/grades', 'POST', upd);
   },
 
   // ─ Sản phẩm Demo & Trao đổi 2 chiều ─
@@ -311,7 +365,7 @@ const DB = {
     if (i >= 0) { arr[i] = { ...arr[i], ...rec }; }
     else { arr.push(rec); }
     _set(K.DEMOS, arr);
-    _api('/api/demos', 'POST', rec);
+    return _api('/api/demos', 'POST', rec);
   },
   demoComments(gid) {
     const all = _get(K.DEMO_COMMENTS);
@@ -334,7 +388,7 @@ const DB = {
       }
       _set(K.DEMOS, demos);
     }
-    _api('/api/demos/comments', 'POST', rec);
+    return _api('/api/demos/comments', 'POST', rec);
   },
 
   // ─ Session (sessionStorage để mỗi tab là một tài khoản riêng biệt) ─
@@ -812,19 +866,33 @@ function currentWeek(classOrId) {
   return Math.max(1, Math.min(diffWeeks, 16));
 }
 
-// Hạn nộp báo cáo: Tuần 1 là 7 ngày sau ngày tạo/bắt đầu lớp (lúc 23:59:59 của ngày thứ 7)
-// Tuần w: start + w * 7 ngày (lúc 23:59:59)
+function vnDateStr(date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(date);
+}
+
+function isTaskOverdue(t) {
+  if (!t || t.status === 'done' || !t.deadline) return false;
+  const due = String(t.deadline).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return false;
+  return due < vnDateStr();
+}
+
+// Hạn nộp báo cáo: Tuần 1 là 7 ngày sau ngày tạo/bắt đầu lớp (lúc 23:59:59 theo giờ Việt Nam)
+// Tuần w: start + w * 7 ngày (lúc 23:59:59 +07:00)
 function weekDeadline(w, classOrId) {
   const start = classStartDate(classOrId);
-  // Tuần 1 = start + 7 ngày; Tuần w = start + w * 7 ngày
   const d = new Date(start.getTime() + (w * 7) * 24 * 3600 * 1000);
-  d.setHours(23, 59, 59, 999);
-  return d;
+  return new Date(`${vnDateStr(d)}T23:59:59.999+07:00`);
 }
 
 function isLate(submittedAt, w, classOrId) {
   if (!submittedAt) return false;
-  return new Date(submittedAt) >weekDeadline(w, classOrId);
+  return new Date(submittedAt) > weekDeadline(w, classOrId);
 }
 
 // Auth guard

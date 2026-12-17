@@ -77,7 +77,7 @@
       <form onsubmit="doLogin(event)">
         <div class="form-group">
           <label>Email đăng nhập</label>
-          <input id="email" type="text" placeholder="user1@example.com hoặc MSSV" autocomplete="email" required/>
+          <input id="email" type="text" placeholder="user1@example.com" autocomplete="email" required/>
         </div>
         <div class="form-group">
           <label>Mật khẩu</label>
@@ -133,7 +133,7 @@
       const googleEmail = payload.email.toLowerCase().trim();
       const googleName  = payload.name || '';
 
-      // 1. Thử gửi lên SQLite Server (nếu đang online)
+      // 1. Bắt buộc xác thực qua SQLite Server khi chạy trên HTTP/HTTPS (không fallback dữ liệu trình duyệt)
       if (location.protocol.startsWith('http')) {
         const res = await _api('/api/auth/google', 'POST', { credential: response.credential });
         if (res && res.success && res.user) {
@@ -144,11 +144,10 @@
           DB.setSession(res.user);
           window.location.href = 'dashboard.html';
           return;
-        } else if (res && res.message) {
-          errEl.textContent = res.message;
-          errEl.classList.add('show');
-          return;
         }
+        errEl.textContent = (res && res.message) ? res.message : 'Không kết nối được máy chủ để đăng nhập Google!';
+        errEl.classList.add('show');
+        return;
       }
 
       // 2. Fallback xử lý offline / local database: Bất kỳ ai cũng có thể tạo tài khoản qua Google
@@ -190,7 +189,7 @@
       const errEl = document.getElementById('err');
       errEl.classList.remove('show');
       
-      // Gửi yêu cầu xác thực mật khẩu lên SQLite Server
+      // Gửi yêu cầu xác thực mật khẩu lên SQLite Server (không fallback dữ liệu trình duyệt khi chạy HTTP/HTTPS)
       if (location.protocol.startsWith('http')) {
         const res = await _api('/api/auth/login', 'POST', { email, password: pwd });
         if (res && res.success && res.user) {
@@ -202,6 +201,9 @@
           window.location.href = 'dashboard.html';
           return;
         }
+        errEl.textContent = (res && res.message) ? res.message : 'Không kết nối được máy chủ để đăng nhập!';
+        errEl.classList.add('show');
+        return;
       }
 
       let u = DB.findUser(email);

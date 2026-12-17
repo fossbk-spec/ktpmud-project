@@ -228,7 +228,7 @@ function renderSV(el) {
   const myTasks = tasks.filter(t=>t.assignee===user.id);
   const doneTasks = myTasks.filter(t=>t.status==='done').length;
   const myProgress = myTasks.length >0 ? Math.round(doneTasks/myTasks.length*100) : 0;
-  const overdue = myTasks.filter(t=>t.status!=='done'&&t.deadline&&new Date(t.deadline)<new Date()).length;
+  const overdue = myTasks.filter(t => isTaskOverdue(t)).length;
 
   el.innerHTML = `
     <div class="page-header-row">
@@ -319,36 +319,19 @@ window.submitClassRequest = async function(e) {
   const btn = document.getElementById('btn-submit-req');
   if (btn) btn.innerHTML = 'Đang xử lý...';
 
-  // 1. Kiểm tra xem MSSV này có trùng với sinh viên/nhóm trưởng nào đã có trên hệ thống không
-  const allStudents = DB.users().filter(u =>u.role !== 'giaovien' && u.id !== user.id);
-  const matchedStudent = allStudents.find(s =>s.mssv && s.mssv.trim() === mssv && DB.userClassId(s))
-                      || allStudents.find(s =>s.mssv && s.mssv.trim() === mssv);
-
-  if (matchedStudent) {
-    // Tự động gộp / liên kết tài khoản luôn!
-    matchedStudent.originalEmail = user.email;
-    if (!matchedStudent.classId && classId) {
-      matchedStudent.classId = classId;
-    }
-    DB.updateUser(matchedStudent);
-    if (user.id !== matchedStudent.id) {
-      DB.deleteUser(user.id);
-    }
-    DB.setSession(matchedStudent);
-    showToast(`Đã nhận diện thành công sinh viên ${matchedStudent.name}! Đang chuyển vào lớp...`, 'success');
-    setTimeout(() =>location.reload(), 800);
+  // Chỉ lưu MSSV và lớp xin vào để Giảng viên xem xét phê duyệt (không tự gộp tài khoản)
+  const upd = { ...user, mssv, requestedClassId: classId };
+  const res = await DB.updateUser(upd);
+  if (res && res.success === false) {
+    if (btn) btn.innerHTML = 'Gửi yêu cầu xin vào lớp';
     return;
   }
-
-  // 2. Nếu là sinh viên mới, lưu MSSV và requestedClassId để Giảng viên nhìn thấy rõ lớp xin vào
-  const upd = { ...user, mssv, requestedClassId: classId };
-  DB.updateUser(upd);
   DB.setSession(upd);
   showToast('Đã gửi yêu cầu vào lớp thành công! Vui lòng chờ Giảng viên hoặc Nhóm trưởng phê duyệt.', 'success');
   const msgEl = document.getElementById('req-success-msg');
   if (msgEl) {
     const cls = DB.findClass(classId);
-    msgEl.innerHTML = `Bạn đã gửi yêu cầu xin vào lớp <strong>${cls ? cls.name : ''}</strong>(MSSV: <strong>${mssv}</strong>). Vui lòng chờ Giảng viên phê duyệt hoặc báo Nhóm trưởng thêm bạn vào nhóm!`;
+    msgEl.innerHTML = `Bạn đã gửi yêu cầu xin vào lớp <strong>${escHtml(cls ? cls.name : '')}</strong>(MSSV: <strong>${escHtml(mssv)}</strong>). Vui lòng chờ Giảng viên phê duyệt hoặc báo Nhóm trưởng thêm bạn vào nhóm!`;
     msgEl.style.display = 'block';
   }
   if (btn) btn.innerHTML = 'Cập nhật yêu cầu vào lớp';
