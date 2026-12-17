@@ -18,7 +18,7 @@
 
 ---
 
-## 2. Kết quả kiểm thử tự động (27/27 PASS)
+## 2. Kết quả kiểm thử tự động (28/28 PASS)
 
 | Mã TC | Nhóm chức năng | Mô tả kịch bản kiểm thử | Kết quả | Thời gian |
 |:---:|---|---|---:|---:|
@@ -49,8 +49,9 @@
 | `TC-25` | Group Join & Transfer | SV tạo nhóm atomically thành `nhomt`, SV cùng lớp join (**`200`**) và `transfer-leader` (**`200`**) | **PASS** | 137ms |
 | `TC-26` | Kanban doneAt & VN Deadline | Chuyển Done lưu `done_at`, chuyển khỏi Done xóa `done_at`; deadline hôm nay theo giờ VN không trễ | **PASS** | 58ms |
 | `TC-27` | Demo Comment Validation | Gửi nhận xét demo khi nhóm chưa gắn link trả **`400`** thay vì `500` | **PASS** | 1ms |
+| `TC-28` | Excel Gmail Parser | Chuẩn hóa `an @gmail.com` / `an@gmail,com` / `an@gmail`, nhận diện Outlook/mail trường và ô trống | **PASS** | 3ms |
 
-**Tổng kết:** `27 passed, 0 failed (Total: 27)` — **100% PASS**.
+**Tổng kết:** `28 passed, 0 failed (Total: 28)` — **100% PASS**.
 
 ---
 
@@ -60,6 +61,6 @@
 |---|---:|---:|---:|
 | `src/db.js` | **97.67%** | 44.00% | **100.00%** |
 | `src/server.js` | **64.82%** | 54.75% | **62.12%** |
-| **Tổng hợp (`all files`)** | **78.51%** | **59.19%** | **74.42%** |
+| **Tổng hợp (`all files`)** | **78.67%** | **59.30%** | **74.62%** |
 
 *(Ghi chú: Các dòng chưa bao phủ ở `server.js` chủ yếu là các nhánh xử lý lỗi `500` và một số route CRUD phụ như `/api/classes`, `/api/products`, `/api/upload` được kiểm thử thủ công qua giao diện web).*

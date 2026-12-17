@@ -436,6 +436,19 @@ function httpReq(port, method, reqPath, body = null, token = '') {
         groupId: 'g_sv_new', content: 'Nhan xet khi chua co link'
       }, gvToken);
       assert.strictEqual(noLinkRes.status, 400);
+    }],
+    ['TC-28', 'Excel Gmail Parser', 'Chuẩn hóa an @gmail.com / an@gmail,com / an@gmail, nhận diện Outlook/mail trường và ô trống', async () => {
+      const usersHtml = fs.readFileSync(path.join(__dirname, '..', 'users.html'), 'utf8');
+      const m = usersHtml.match(/function parseExcelEmail\(rawVal\) \{[\s\S]*?\n      \}/);
+      assert(m, 'parseExcelEmail function must exist in users.html');
+      const parseExcelEmail = new Function('return ' + m[0])();
+      assert.deepStrictEqual(parseExcelEmail('an@gmail.com'), { email: 'an@gmail.com', status: 'gmail', corrected: false });
+      assert.strictEqual(parseExcelEmail('an @gmail.com').email, 'an@gmail.com');
+      assert.strictEqual(parseExcelEmail('an@gmail,com').email, 'an@gmail.com');
+      assert.strictEqual(parseExcelEmail('an@gmail').email, 'an@gmail.com');
+      assert.strictEqual(parseExcelEmail('an@outlook.com').status, 'non_gmail');
+      assert.strictEqual(parseExcelEmail('an@sis.hust.edu.vn').status, 'non_gmail');
+      assert.strictEqual(parseExcelEmail('').status, 'empty');
     }]
   ];
 
