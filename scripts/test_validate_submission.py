@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from validate_submission import BKT_ARTIFACT_FILES, validate_folder
+from validate_submission import BKT_ARTIFACT_FILES, CASE_STUDY_IDS, VALID_CASE_STUDY_SLUGS, BKT_SLUGS, validate_folder
 
 
 GOOD_README = "\n".join(
@@ -30,7 +30,7 @@ class ValidateSubmissionTests(unittest.TestCase):
         (folder / "submission.json").write_text(
             json.dumps({
                 "case_study_slug": slug,
-                "case_study_id": "BKT-1" if bkt else "CS-1",
+                "case_study_id": "BKT-1" if bkt else CASE_STUDY_IDS.get(slug, "CS-1"),
                 "group_code": "nhom01",
                 "members": ["12345678"],
                 "scenario": "khong_ap_dung",
@@ -140,6 +140,25 @@ class ValidateSubmissionTests(unittest.TestCase):
         folder = self.make_submission("may_day", bkt=False)
         (folder / "README.md").write_text("# a\n", encoding="utf-8")
         self.assertTrue(any("quá ngắn" in e for e in validate_folder(folder)))
+
+    def test_wrong_case_study_id_fails(self):
+        folder = self.make_submission("cho_bk", bkt=False)
+        manifest = json.loads((folder / "submission.json").read_text(encoding="utf-8"))
+        manifest["case_study_id"] = "CS-10"
+        (folder / "submission.json").write_text(json.dumps(manifest), encoding="utf-8")
+        errors = validate_folder(folder)
+        self.assertTrue(any("case_study_id" in e and "CS-13" in e for e in errors), errors)
+
+    def test_free_text_case_study_id_fails(self):
+        folder = self.make_submission("suy_tim", bkt=False)
+        manifest = json.loads((folder / "submission.json").read_text(encoding="utf-8"))
+        manifest["case_study_id"] = "khong_ap_dung"
+        (folder / "submission.json").write_text(json.dumps(manifest), encoding="utf-8")
+        self.assertTrue(any("case_study_id" in e and "CS-2" in e for e in validate_folder(folder)))
+
+    def test_every_non_bkt_slug_has_unique_id(self):
+        self.assertEqual(set(CASE_STUDY_IDS), VALID_CASE_STUDY_SLUGS - BKT_SLUGS)
+        self.assertEqual(len(set(CASE_STUDY_IDS.values())), len(CASE_STUDY_IDS))
 
     def test_invalid_slug_fails(self):
         self.assertTrue(any("case_study_slug" in error and "không hợp lệ" in error

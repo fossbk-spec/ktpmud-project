@@ -118,6 +118,7 @@ Chỉ `git add` thư mục của nhóm mình — không sửa file nào khác c�
 |---|---|
 | Thiếu file `submission.json` / `README.md` | Tạo đủ hai file ngay trong thư mục nhóm (không nằm trong `report/`) |
 | `case_study_slug` không hợp lệ | Dùng đúng một slug trong danh sách ở mục 1 |
+| `case_study_id` không khớp slug | Ghi đúng mã CS của slug theo bảng ở trang Nộp Bài Đồ Án (ví dụ `cho_bk` → `CS-13`); không ghi chữ tự do như `khong_ap_dung` |
 | Tên thư mục không đúng quy ước | Chỉ chữ thường, số, gạch dưới: `dai_thao_duong_173820_n01` |
 | PR sửa file ngoài `submissions/` | Bỏ thay đổi ở file khác (README gốc, scripts…) khỏi nhánh |
 | PR đụng nhiều thư mục nộp bài | Mỗi PR chỉ cho đúng một nhóm |

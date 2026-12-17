@@ -37,6 +37,33 @@ TEMPLATE_NAME = "_TEMPLATE"
 REQUIRED_SUBMISSION_FIELDS = ["case_study_slug", "case_study_id", "group_code", "members"]
 VALID_CASE_STUDY_SLUGS = {"may_day", "suy_tim", "alzheimer", "dreye", "dai_thao_duong", "nha_cho_thue", "ban_do_lich_su", "ke_hoach_hoc_tap", "quan_ly_thiet_bi_y_te", "may_day_sprint", "hoang_mai_toan", "tra_cuu_thuoc", "quan_ly_cua_hang_sach", "quan_ly_ky_tuc_xa", "cho_bk", "phan_chia_cong_viec_phong_tro", "quan_ly_hieu_thuoc", "ghep_san_cau_long", "dat_lich_nha_khoa", "dat_san_bong_da", "dat_phong_tt", "trao_doi_tai_lieu_hoc_tap", "do_go_noi_that", "che_do_an", "linh_kien", "quan_ly_trang_trai"}
 BKT_SLUGS = {"may_day_sprint", "hoang_mai_toan"}
+# Mã case study đúng của từng slug (nguồn: bảng slug–CS ở trang Nộp Bài Đồ Án của KTPMUD).
+CASE_STUDY_IDS = {
+    "may_day": "CS-1",
+    "suy_tim": "CS-2",
+    "alzheimer": "CS-3",
+    "dreye": "CS-4",
+    "dai_thao_duong": "CS-5",
+    "nha_cho_thue": "CS-6",
+    "ban_do_lich_su": "CS-7",
+    "ke_hoach_hoc_tap": "CS-8",
+    "quan_ly_thiet_bi_y_te": "CS-9",
+    "tra_cuu_thuoc": "CS-10",
+    "quan_ly_cua_hang_sach": "CS-11",
+    "quan_ly_ky_tuc_xa": "CS-12",
+    "cho_bk": "CS-13",
+    "phan_chia_cong_viec_phong_tro": "CS-14",
+    "quan_ly_hieu_thuoc": "CS-15",
+    "ghep_san_cau_long": "CS-16",
+    "dat_lich_nha_khoa": "CS-17",
+    "dat_san_bong_da": "CS-18",
+    "dat_phong_tt": "CS-19",
+    "trao_doi_tai_lieu_hoc_tap": "CS-20",
+    "do_go_noi_that": "CS-21",
+    "che_do_an": "CS-22",
+    "linh_kien": "CS-23",
+    "quan_ly_trang_trai": "CS-24",
+}
 BKT_SOURCE_REF_FIELDS = ("starter_repo", "starter_commit", "fork_url", "final_commit", "release_tag", "ci_run_url")
 BKT_ARTIFACT_FILES = ("REQUIREMENTS.md", "DECISIONS.md", "TEST_REPORT.md", "SECURITY_PRIVACY_CHECKLIST.md", "AI_USE.md", "CONTRIBUTIONS.md")
 MAX_FILE_SIZE_MB = 10
@@ -151,6 +178,14 @@ def validate_folder(folder: Path) -> list[str]:
                 f"'submission.json' trường 'case_study_slug' = '{slug}' không hợp lệ — "
                 f"phải là 1 trong {sorted(VALID_CASE_STUDY_SLUGS)}."
             )
+        elif slug in CASE_STUDY_IDS:
+            case_id = manifest.get("case_study_id")
+            # Giá trị mẫu đã được báo ở trên; chỉ báo thêm khi đã điền nhưng sai.
+            if case_id and not is_placeholder(case_id) and case_id != CASE_STUDY_IDS[slug]:
+                errors.append(
+                    f"'submission.json' trường 'case_study_id' = '{case_id}' không khớp slug '{slug}' "
+                    f"— phải là '{CASE_STUDY_IDS[slug]}'."
+                )
 
     readme_path = folder / "README.md"
     if not readme_path.exists():
