@@ -282,6 +282,38 @@ function httpReq(port, method, reqPath, body = null, token = '') {
       assert.strictEqual(rRes.status, 200);
       const u1 = appDb.prepare('SELECT password FROM users WHERE id = ?').get('u1');
       assert(u1 && u1.password.startsWith('scrypt$'), 'Restored user must keep scrypt hash');
+    }],
+    ['TC-19', 'Demo 2-Way Workflow', 'Nhóm bấm Đã sửa xong (updated) đổi được trạng thái, nhưng không tự duyệt (approved)', async () => {
+      const fixRes = await httpReq(port, 'POST', '/api/demos/comments', {
+        groupId: 'g_nhom_01', content: 'Nhóm đã sửa xong theo góp ý', actionType: 'fixed_report', newStatus: 'updated'
+      }, svToken);
+      assert.strictEqual(fixRes.status, 200);
+      const demoRow1 = appDb.prepare('SELECT status FROM demos WHERE group_id = ?').get('g_nhom_01');
+      assert.strictEqual(demoRow1.status, 'updated');
+      await httpReq(port, 'POST', '/api/demos/comments', {
+        groupId: 'g_nhom_01', content: 'Tự duyệt', actionType: 'approve', newStatus: 'approved'
+      }, svToken);
+      const demoRow2 = appDb.prepare('SELECT status FROM demos WHERE group_id = ?').get('g_nhom_01');
+      assert.strictEqual(demoRow2.status, 'updated');
+    }],
+    ['TC-20', 'Pending User Isolation', 'Tài khoản chờ duyệt chỉ thấy mình trong /api/bootstrap và bị chặn tạo nhóm (403)', async () => {
+      await httpReq(port, 'POST', '/api/users', {
+        id: 'u_pending_1', name: 'Pending Outsider', email: 'outsider@example.com', password: 'TestDemo#2026', role: 'sinhvien', classId: null
+      }, gvToken);
+      const pLogin = await httpReq(port, 'POST', '/api/auth/login', { email: 'outsider@example.com', password: 'TestDemo#2026' });
+      const pToken = pLogin.body.token;
+      const pBoot = await httpReq(port, 'GET', '/api/bootstrap', null, pToken);
+      assert.strictEqual(pBoot.status, 200);
+      assert.strictEqual(pBoot.body.data.users.length, 1);
+      assert.strictEqual(pBoot.body.data.groups.length, 0);
+      const pGrp = await httpReq(port, 'POST', '/api/groups', {
+        id: 'g_hack', classId: 'c1', name: 'Hack Group'
+      }, pToken);
+      assert.strictEqual(pGrp.status, 403);
+      const pReq = await httpReq(port, 'PUT', '/api/users/u_pending_1', {
+        mssv: '20269999', requestedClassId: 'c1'
+      }, pToken);
+      assert.strictEqual(pReq.status, 200);
     }]
   ];
 

@@ -138,6 +138,9 @@
         const res = await _api('/api/auth/google', 'POST', { credential: response.credential });
         if (res && res.success && res.user) {
           if (res.token) _setToken(res.token);
+          const lu = DB.users().filter(x => x.id !== res.user.id);
+          lu.push(res.user);
+          _set(K.USERS, lu);
           DB.setSession(res.user);
           window.location.href = 'dashboard.html';
           return;
@@ -192,6 +195,9 @@
         const res = await _api('/api/auth/login', 'POST', { email, password: pwd });
         if (res && res.success && res.user) {
           if (res.token) _setToken(res.token);
+          const lu = DB.users().filter(x => x.id !== res.user.id);
+          lu.push(res.user);
+          _set(K.USERS, lu);
           DB.setSession(res.user);
           window.location.href = 'dashboard.html';
           return;

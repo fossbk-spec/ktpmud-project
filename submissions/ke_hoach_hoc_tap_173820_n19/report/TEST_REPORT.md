@@ -18,7 +18,7 @@
 
 ---
 
-## 2. Kết quả kiểm thử tự động (18/18 PASS)
+## 2. Kết quả kiểm thử tự động (20/20 PASS)
 
 | Mã TC | Nhóm chức năng | Mô tả kịch bản kiểm thử | Kết quả | Thời gian |
 |:---:|---|---|---:|---:|
@@ -40,8 +40,10 @@
 | `TC-16` | RBAC Hardening API | Chặn SV leo thang `role` (**`403`**), sửa user khác (**`403`**), chấm báo cáo (**`403`**), xóa nhóm (**`403`**), restore (**`403`**) | **PASS** | 3ms |
 | `TC-17` | Validation API | Trả **`400`** khi thiếu tiêu đề task, sai nhóm hoặc điểm `99` ngoài khoảng `0–10` | **PASS** | 2ms |
 | `TC-18` | Restore Password Hash | Giảng viên gọi `POST /api/restore` giữ nguyên mật khẩu đã băm `scrypt` | **PASS** | 2ms |
+| `TC-19` | Demo 2-Way Workflow | Nhóm bấm **Đã sửa xong** (`updated`) đổi được trạng thái, nhưng không tự duyệt (`approved`) | **PASS** | 4ms |
+| `TC-20` | Pending User Isolation | Tài khoản chờ duyệt chỉ thấy chính mình trong `/api/bootstrap` và bị chặn tạo nhóm (**`403`**) | **PASS** | 76ms |
 
-**Tổng kết:** `18 passed, 0 failed (Total: 18)` — **100% PASS**.
+**Tổng kết:** `20 passed, 0 failed (Total: 20)` — **100% PASS**.
 
 ---
 
@@ -50,7 +52,7 @@
 | Tệp nguồn | Line Coverage | Branch Coverage | Function Coverage |
 |---|---:|---:|---:|
 | `src/db.js` | **97.67%** | 44.00% | **100.00%** |
-| `src/server.js` | **46.90%** | 38.95% | **50.00%** |
-| **Tổng hợp (`all files`)** | **65.89%** | **49.00%** | **69.16%** |
+| `src/server.js` | **50.61%** | 43.35% | **53.03%** |
+| **Tổng hợp (`all files`)** | **68.31%** | **51.42%** | **71.17%** |
 
 *(Ghi chú: Các dòng chưa bao phủ ở `server.js` chủ yếu là các nhánh xử lý lỗi `500` và một số route CRUD phụ như `/api/classes`, `/api/products`, `/api/upload` được kiểm thử thủ công qua giao diện web).*

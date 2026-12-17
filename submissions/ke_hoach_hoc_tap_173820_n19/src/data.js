@@ -60,6 +60,7 @@ function escUrl(u) {
 const _getToken = () => sessionStorage.getItem('ktpmud_token') || '';
 const _setToken = t => { if (t) sessionStorage.setItem('ktpmud_token', t); else sessionStorage.removeItem('ktpmud_token'); };
 let _apiWriteQueue = Promise.resolve();
+let _serverSynced = false;
 
 const _api = (url, method = 'GET', body = null) => {
   if (!location.protocol.startsWith('http')) return Promise.resolve(null);
@@ -355,8 +356,8 @@ const DB = {
         (u.originalEmail && u.originalEmail.toLowerCase() === s.email?.toLowerCase())
       );
 
-      // Nếu hệ thống đã tải danh sách tài khoản mà tài khoản này không còn tồn tại (đã bị xóa)
-      if (allUsers.length >0 && candidates.length === 0 && s.role !== 'giaovien') {
+      // Chỉ tự động đăng xuất khi đã đồng bộ thật từ Server và xác nhận tài khoản bị xóa
+      if (_serverSynced && allUsers.length >0 && candidates.length === 0 && s.role !== 'giaovien') {
         this.clearSession();
         return null;
       }
@@ -993,6 +994,7 @@ async function syncFromSQLite(silent = false) {
   try {
     const res = await _api('/api/bootstrap');
     if (res && res.success && res.data) {
+      _serverSynced = true;
       const serverTs = Number(res.updatedAt || 0);
       const localTs = Number(localStorage.getItem(K.UPDATED_AT) || 0);
 
@@ -1019,9 +1021,8 @@ async function syncFromSQLite(silent = false) {
       }));
       _set(K.USERS, normalizedLocalUsers);
 
-      // Nếu Server vừa thức dậy sau ngủ đông (serverTs < localTs) và trình duyệt đang giữ bản lưu mới hơn:
-      // Tự động đẩy ngược dữ liệu từ trình duyệt lên khôi phục lại SQLite Server!
-      if (localTs >serverTs && normalizedLocalUsers.length >0) {
+      // Chỉ Giảng viên mới có quyền đẩy khôi phục dữ liệu lên Server khi Server vừa ngủ dậy
+      if (DB.session()?.role === 'giaovien' && localTs >serverTs && normalizedLocalUsers.length >0) {
         await _api('/api/restore', 'POST', {
           updatedAt: localTs,
           data: {
