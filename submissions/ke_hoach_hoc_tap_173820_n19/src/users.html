@@ -465,13 +465,13 @@ function updateTableAndFilters() {
       <td class="text-muted">${idx + 1}</td>
       <td>
         <div class="flex items-center gap-2">
-          <div class="avatar" style="width:28px;height:28px;font-size:10px;background:${avatarBg(u.name)}">${getInitials(u.name)}</div>
-          <span class="font-semibold text-sm">${u.name}</span>
+          <div class="avatar" style="width:28px;height:28px;font-size:10px;background:${avatarBg(u.name)}">${escHtml(getInitials(u.name))}</div>
+          <span class="font-semibold text-sm">${escHtml(u.name)}</span>
           ${u.id === user.id ? '<span class="badge badge-black" style="font-size:9px">Bạn</span>' : ''}
         </div>
       </td>
-      <td>${u.mssv ? `<span class="badge badge-gray" style="font-family:monospace">${u.mssv}</span>` : '<span class="text-muted">—</span>'}</td>
-      <td class="td-muted" style="font-family:monospace;font-size:12px">${u.email && u.email.endsWith('@noemail.local') ? '<span style="color:#d97706;font-style:italic">Chưa có email</span>' : u.email}</td>
+      <td>${u.mssv ? `<span class="badge badge-gray" style="font-family:monospace">${escHtml(u.mssv)}</span>` : '<span class="text-muted">—</span>'}</td>
+      <td class="td-muted" style="font-family:monospace;font-size:12px">${u.email && u.email.endsWith('@noemail.local') ? '<span style="color:#d97706;font-style:italic">Chưa có email</span>' : escHtml(u.email)}</td>
       <td>
         ${u.role === 'giaovien' ? '<span class="badge badge-black">GV</span>' :
           u.role === 'nhomt' ? '<span class="badge badge-gray font-bold">NT</span>' :
@@ -480,19 +480,19 @@ function updateTableAndFilters() {
       <td>
         ${u.role === 'giaovien'
           ? '<span class="text-xs text-muted">Giảng viên</span>'
-          : (cls ? `<span class="badge badge-outline">${cls.name}</span>` : 
+          : (cls ? `<span class="badge badge-outline">${escHtml(cls.name)}</span>` : 
              (u.requestedClassId && DB.findClass(u.requestedClassId) 
-               ? `<span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;font-weight:700">Xin vào: ${DB.findClass(u.requestedClassId).name}</span>`
+               ? `<span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;font-weight:700">Xin vào: ${escHtml(DB.findClass(u.requestedClassId).name)}</span>`
                : '<span class="badge badge-warning" style="font-weight:700">Chờ duyệt lớp</span>'))}
       </td>
       <td>${statusBadge}</td>
       <td>
-        ${group ? `<span class="chip font-bold">${group.name}</span>` : '<span class="text-muted">Chưa có nhóm</span>'}
+        ${group ? `<span class="chip font-bold">${escHtml(group.name)}</span>` : '<span class="text-muted">Chưa có nhóm</span>'}
       </td>
-      <td style="font-size:12px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${group?.project || ''}">
-        ${group?.project ? group.project : '<span class="text-muted">—</span>'}
+      <td style="font-size:12px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escHtml(group?.project || '')}">
+        ${group?.project ? escHtml(group.project) : '<span class="text-muted">—</span>'}
       </td>
-      <td style="font-size:12px;color:var(--text-secondary)">${u.originalEmail || '<span class="text-muted">—</span>'}</td>
+      <td style="font-size:12px;color:var(--text-secondary)">${u.originalEmail ? escHtml(u.originalEmail) : '<span class="text-muted">—</span>'}</td>
       <td><span class="chip" style="font-family:monospace;letter-spacing:1px">••••••</span></td>
       <td>
         <div class="flex gap-1" style="flex-wrap:wrap">
@@ -968,14 +968,14 @@ function renderImportPreview(noEmailCount = 0) {
   document.getElementById('import-preview-body').innerHTML = importRows.map((r, i) => `
     <tr class="${r.exists ? 'row-dup' : 'row-ok'}">
       <td class="text-muted">${i + 1}</td>
-      <td><strong>${r.name}</strong></td>
-      <td style="font-family:monospace">${r.mssv || '—'}</td>
-      <td style="font-family:monospace">${r.email ? r.email : (r.pendingEmail ? `<span style="color:#7c3aed" title="Lấy từ tài khoản Google đang chờ">${r.pendingEmail}</span>` : '<span style="color:#d97706;font-style:italic">Chưa có email</span>')}</td>
-      <td>${r.groupName ? `<span class="chip font-bold">${r.groupName}</span>` : '<span class="text-muted">—</span>'}</td>
+      <td><strong>${escHtml(r.name)}</strong></td>
+      <td style="font-family:monospace">${escHtml(r.mssv || '—')}</td>
+      <td style="font-family:monospace">${r.email ? escHtml(r.email) : (r.pendingEmail ? `<span style="color:#7c3aed" title="Lấy từ tài khoản Google đang chờ">${escHtml(r.pendingEmail)}</span>` : '<span style="color:#d97706;font-style:italic">Chưa có email</span>')}</td>
+      <td>${r.groupName ? `<span class="chip font-bold">${escHtml(r.groupName)}</span>` : '<span class="text-muted">—</span>'}</td>
       <td>${r.role === 'nhomt'
         ? '<span class="badge badge-black">Nhóm trưởng</span>'
         : '<span class="badge badge-outline">Thành viên</span>'}</td>
-      <td style="font-size:11px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.projectName}">${r.projectName || '—'}</td>
+      <td style="font-size:11px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escHtml(r.projectName)}">${escHtml(r.projectName || '—')}</td>
       <td>${r.matchPending
         ? '<span class="badge-new" style="background:#ede9fe;color:#6d28d9">Khớp chờ duyệt</span>'
         : (r.exists ? '<span class="badge-dup">Cập nhật</span>' : '<span class="badge-new">Mới</span>')}</td>

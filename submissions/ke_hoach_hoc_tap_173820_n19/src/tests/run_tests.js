@@ -208,11 +208,9 @@ function httpReq(port, method, reqPath, body = null, token = '') {
       assert.strictEqual(r1.status, 403);
       assert.strictEqual(r2.status, 403);
     }],
-    ['TC-12', 'Security', 'GET /api/bootstrap không trả password & chặn API ghi khi chưa có token (401)', async () => {
+    ['TC-12', 'Security', 'Chặn GET /api/bootstrap và API ghi khi chưa có token (401)', async () => {
       const boot = await httpReq(port, 'GET', '/api/bootstrap');
-      assert.strictEqual(boot.status, 200);
-      assert(boot.body.data.users.length > 0);
-      assert(!('password' in boot.body.data.users[0]), 'Password must not be returned in bootstrap');
+      assert.strictEqual(boot.status, 401);
       const unauth = await httpReq(port, 'POST', '/api/tasks', { id: 'tk_unauth', groupId: 'g_nhom_01', title: 'X', status: 'todo', assignee: 'u3' });
       assert.strictEqual(unauth.status, 401);
     }],
@@ -243,11 +241,47 @@ function httpReq(port, method, reqPath, body = null, token = '') {
       }, gvToken);
       assert.strictEqual(cRes.status, 200);
     }],
-    ['TC-15', 'Google Auth API', 'POST /api/auth/google đối chiếu thành công và cấp token', async () => {
-      const gRes = await httpReq(port, 'POST', '/api/auth/google', { email: 'user1@example.com', name: 'Nhom truong 01' });
-      assert.strictEqual(gRes.status, 200);
-      assert(gRes.body.token);
-      assert.strictEqual(gRes.body.user.classId, 'c1');
+    ['TC-15', 'Auth Hardening API', 'Chặn /api/auth/google giả mạo email (400) và /api/bootstrap chưa đăng nhập (401)', async () => {
+      const gRes = await httpReq(port, 'POST', '/api/auth/google', { email: 'lecturer@example.com', name: 'Fake GV' });
+      assert.strictEqual(gRes.status, 400);
+      const bUnauth = await httpReq(port, 'GET', '/api/bootstrap');
+      assert.strictEqual(bUnauth.status, 401);
+      const bAuth = await httpReq(port, 'GET', '/api/bootstrap', null, svToken);
+      assert.strictEqual(bAuth.status, 200);
+      assert(!('password' in bAuth.body.data.users[0]), 'Password must not be returned in bootstrap');
+    }],
+    ['TC-16', 'RBAC Hardening API', 'Chặn SV leo thang role (403), sửa user khác (403), chấm báo cáo (403), xóa nhóm (403), restore (403)', async () => {
+      const escRole = await httpReq(port, 'PUT', '/api/users/u3', { role: 'giaovien' }, svToken);
+      assert.strictEqual(escRole.status, 403);
+      const editOther = await httpReq(port, 'PUT', '/api/users/u1', { name: 'Hacked' }, svToken);
+      assert.strictEqual(editOther.status, 403);
+      const gradeRep = await httpReq(port, 'POST', '/api/reports', {
+        id: 'rep_sv_hack', groupId: 'g_nhom_01', week: 1, summary: 'test', grade: 10
+      }, svToken);
+      assert.strictEqual(gradeRep.status, 403);
+      const delGrp = await httpReq(port, 'DELETE', '/api/groups/g_nhom_01', null, svToken);
+      assert.strictEqual(delGrp.status, 403);
+      const svRestore = await httpReq(port, 'POST', '/api/restore', { updatedAt: Date.now() + 1000, data: {} }, svToken);
+      assert.strictEqual(svRestore.status, 403);
+    }],
+    ['TC-17', 'Validation API', 'Trả 400 khi thiếu tiêu đề task, sai nhóm hoặc điểm 99 ngoài khoảng 0-10', async () => {
+      const badTask = await httpReq(port, 'POST', '/api/tasks', { id: 'tk_bad', groupId: 'g_nhom_01', title: '   ' }, gvToken);
+      assert.strictEqual(badTask.status, 400);
+      const badGrpTask = await httpReq(port, 'POST', '/api/tasks', { id: 'tk_bad2', groupId: 'g_not_exist', title: 'OK' }, gvToken);
+      assert.strictEqual(badGrpTask.status, 400);
+      const badGrade = await httpReq(port, 'POST', '/api/grades', { groupId: 'g_nhom_01', totalScore: 99 }, gvToken);
+      assert.strictEqual(badGrade.status, 400);
+    }],
+    ['TC-18', 'Restore Password Hash', 'Giảng viên /api/restore giữ nguyên mật khẩu đã băm scrypt', async () => {
+      const rRes = await httpReq(port, 'POST', '/api/restore', {
+        updatedAt: Date.now() + 50000,
+        data: {
+          users: [{ id: 'u1', name: 'Giang vien 01', email: 'lecturer@example.com', role: 'giaovien' }]
+        }
+      }, gvToken);
+      assert.strictEqual(rRes.status, 200);
+      const u1 = appDb.prepare('SELECT password FROM users WHERE id = ?').get('u1');
+      assert(u1 && u1.password.startsWith('scrypt$'), 'Restored user must keep scrypt hash');
     }]
   ];
 

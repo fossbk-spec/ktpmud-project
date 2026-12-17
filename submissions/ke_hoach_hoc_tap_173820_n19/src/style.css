@@ -172,7 +172,7 @@ img { max-width: 100%; }
 }
 
 /* ── MAIN ── */
-.main { margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-height: 100vh; }
+.main { margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-height: 100vh; min-width: 0; max-width: 100%; }
 
 /* ── TOPBAR ── */
 .topbar {
@@ -346,7 +346,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 .file-item .fi-remove:hover { color: var(--danger); }
 
 /* ── TABLE ── */
-.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+.table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: var(--radius); }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 thead { background: var(--gray-50); }
 th {
@@ -511,11 +511,20 @@ tbody tr:hover { background: var(--gray-50); }
 .bg-subtle{background:var(--bg-subtle)} .bg-muted{background:var(--bg-muted)}
 
 /* ── RESPONSIVE ── */
+html, body { max-width: 100%; overflow-x: hidden; }
+.content, .card { min-width: 0; max-width: 100%; }
+.card { overflow-x: auto; }
+@media(max-width:1024px){
+  .grid-3,.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kanban{grid-template-columns:1fr}
+}
 @media(max-width:900px){
   .sidebar{transform:translateX(-100%)}
   .sidebar.open{transform:translateX(0)}
   .main{margin-left:0}
-  .grid-2,.grid-3,.kanban{grid-template-columns:1fr}
+  .topbar{height:auto;min-height:var(--topbar-h);flex-wrap:wrap;gap:8px;padding:10px 14px}
+  .content{padding:14px}
+  .grid-2,.grid-3,.grid-4,.kanban{grid-template-columns:1fr}
   .form-row{grid-template-columns:1fr}
 }
 

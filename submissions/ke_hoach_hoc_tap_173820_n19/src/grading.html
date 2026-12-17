@@ -107,8 +107,8 @@ function render() {
             const leader = DB.findUserById(g.leaderId);
             return `<tr>
               <td class="text-muted">${i+1}</td>
-              <td><div class="font-bold">${g.name}</div><div class="td-muted">NT: ${leader?.name||'—'} · ${g.members.length} SV</div></td>
-              <td><div style="font-size:12px;max-width:160px">${g.project}</div></td>
+              <td><div class="font-bold">${escHtml(g.name)}</div><div class="td-muted">NT: ${escHtml(leader?.name||'—')} · ${g.members.length} SV</div></td>
+              <td><div style="font-size:12px;max-width:160px">${escHtml(g.project)}</div></td>
               <td>${avg?`<span class="font-bold ${scoreClass(parseFloat(avg))}">${avg}</span>`:'<span class="text-muted">—</span>'}</td>
               <td>${grade?.processScore!=null?`<span style="font-weight:700">${grade.processScore}</span>`:'<span class="text-muted">—</span>'}</td>
               <td>${grade?.midtermScore!=null?`<span style="font-weight:700">${grade.midtermScore}</span>`:'<span class="text-muted">—</span>'}</td>
@@ -148,9 +148,9 @@ window.openGradeModal = function(gid) {
   const leader = DB.findUserById(g.leaderId);
   document.getElementById('m-grade-info').innerHTML = `
     <div class="card card-sm" style="background:var(--gray-50)">
-      <div class="font-bold mb-1">${g.name} – ${g.project}</div>
+      <div class="font-bold mb-1">${escHtml(g.name)} – ${escHtml(g.project)}</div>
       <div class="flex gap-3 text-xs text-muted flex-wrap">
-        <span>${leader?.name||'—'}</span>
+        <span>${escHtml(leader?.name||'—')}</span>
         <span>${g.members.length} thành viên</span>
         <span>${reps.length} báo cáo đã chấm</span>
         ${avg?`<span>TB BC: <strong>${avg}/10</strong></span>`:''}

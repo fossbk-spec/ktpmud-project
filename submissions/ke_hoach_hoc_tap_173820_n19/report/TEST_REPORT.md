@@ -18,7 +18,7 @@
 
 ---
 
-## 2. Kết quả kiểm thử tự động (15/15 PASS)
+## 2. Kết quả kiểm thử tự động (18/18 PASS)
 
 | Mã TC | Nhóm chức năng | Mô tả kịch bản kiểm thử | Kết quả | Thời gian |
 |:---:|---|---|---:|---:|
@@ -33,12 +33,15 @@
 | `TC-09` | Integrity | Xóa tài khoản tự động dọn dẹp liên kết `group_members` (`ON DELETE CASCADE`) | **PASS** | 1ms |
 | `TC-10` | Compliance | Kiểm tra cấu trúc gói nộp bài `submission.json` và `README.md` | **PASS** | 1ms |
 | `TC-11` | HTTP Security | Gọi `GET /database.sqlite` và `GET /server.js` trả về **`403 Forbidden`** | **PASS** | 15ms |
-| `TC-12` | HTTP Auth Guard | `GET /api/bootstrap` không trả trường `password`; gọi `POST /api/tasks` không token trả **`401`** | **PASS** | 13ms |
-| `TC-13` | HTTP Login & scrypt | Kiểm tra mật khẩu trong SQLite lưu dạng `scrypt$...`; `POST /api/auth/login` trả **`200`** + `token` | **PASS** | 38ms |
-| `TC-14` | HTTP RBAC & CRUD | Sinh viên gọi `DELETE /api/users/u5` bị chặn **`403`**; Giảng viên tạo task/demo/comment trả **`200`** | **PASS** | 56ms |
-| `TC-15` | HTTP Google Auth | `POST /api/auth/google` đối chiếu đúng tài khoản lớp và cấp `token` | **PASS** | 4ms |
+| `TC-12` | HTTP Auth Guard | Chặn `GET /api/bootstrap` và `POST /api/tasks` khi chưa có token (**`401`**) | **PASS** | 12ms |
+| `TC-13` | HTTP Login & scrypt | Kiểm tra mật khẩu trong SQLite lưu dạng `scrypt$...`; `POST /api/auth/login` trả **`200`** + `token` | **PASS** | 40ms |
+| `TC-14` | HTTP RBAC & CRUD | Sinh viên gọi `DELETE /api/users/u5` bị chặn **`403`**; Giảng viên tạo task/demo/comment trả **`200`** | **PASS** | 40ms |
+| `TC-15` | Auth Hardening API | Chặn `/api/auth/google` giả mạo email (**`400`**) và `/api/bootstrap` chưa đăng nhập (**`401`**) | **PASS** | 4ms |
+| `TC-16` | RBAC Hardening API | Chặn SV leo thang `role` (**`403`**), sửa user khác (**`403`**), chấm báo cáo (**`403`**), xóa nhóm (**`403`**), restore (**`403`**) | **PASS** | 3ms |
+| `TC-17` | Validation API | Trả **`400`** khi thiếu tiêu đề task, sai nhóm hoặc điểm `99` ngoài khoảng `0–10` | **PASS** | 2ms |
+| `TC-18` | Restore Password Hash | Giảng viên gọi `POST /api/restore` giữ nguyên mật khẩu đã băm `scrypt` | **PASS** | 2ms |
 
-**Tổng kết:** `15 passed, 0 failed (Total: 15)` — **100% PASS**.
+**Tổng kết:** `18 passed, 0 failed (Total: 18)` — **100% PASS**.
 
 ---
 
@@ -46,8 +49,8 @@
 
 | Tệp nguồn | Line Coverage | Branch Coverage | Function Coverage |
 |---|---:|---:|---:|
-| `src/db.js` | **97.67%** | 45.83% | **100.00%** |
-| `src/server.js` | **40.69%** | 46.38% | 39.13% |
-| **Tổng hợp (`all files`)** | **63.98%** | **59.15%** | **66.28%** |
+| `src/db.js` | **97.67%** | 44.00% | **100.00%** |
+| `src/server.js` | **46.90%** | 38.95% | **50.00%** |
+| **Tổng hợp (`all files`)** | **65.89%** | **49.00%** | **69.16%** |
 
 *(Ghi chú: Các dòng chưa bao phủ ở `server.js` chủ yếu là các nhánh xử lý lỗi `500` và một số route CRUD phụ như `/api/classes`, `/api/products`, `/api/upload` được kiểm thử thủ công qua giao diện web).*

@@ -169,8 +169,8 @@ function renderGV(el) {
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">${g.name}</div>
-                <div class="card-subtitle">NT: ${leader?.name || '—'} · ${g.members?.length || 0} SV</div>
+                <div class="card-title">${escHtml(g.name)}</div>
+                <div class="card-subtitle">NT: ${escHtml(leader?.name || '—')} · ${g.members?.length || 0} SV</div>
               </div>
               <div>
                 ${p ? (
@@ -182,16 +182,16 @@ function renderGV(el) {
             </div>
 
             <div class="text-xs text-muted mb-1">Đề tài:</div>
-            <div class="font-bold text-sm mb-2">${g.project}</div>
+            <div class="font-bold text-sm mb-2">${escHtml(g.project)}</div>
 
             ${p ? `
               <div style="background:var(--gray-50);padding:10px;border-radius:var(--radius-sm);margin-bottom:12px">
-                <div class="font-semibold text-xs mb-1">${p.name}</div>
-                <p class="text-xs text-secondary mb-2" style="max-height:55px;overflow:hidden;line-height:1.5">${p.description}</p>
+                <div class="font-semibold text-xs mb-1">${escHtml(p.name)}</div>
+                <p class="text-xs text-secondary mb-2" style="max-height:55px;overflow:hidden;line-height:1.5">${escHtml(p.description)}</p>
                 <div class="flex gap-2 flex-wrap">
-                  ${p.github ? `<a href="${p.github}" target="_blank" class="chip">GitHub</a>` : ''}
-                  ${p.demo ? `<a href="${p.demo}" target="_blank" class="chip">Live Demo</a>` : ''}
-                  ${p.video ? `<a href="${p.video}" target="_blank" class="chip">Video</a>` : ''}
+                  ${p.github ? `<a href="${escUrl(p.github)}" target="_blank" rel="noopener noreferrer" class="chip">GitHub</a>` : ''}
+                  ${p.demo ? `<a href="${escUrl(p.demo)}" target="_blank" rel="noopener noreferrer" class="chip">Live Demo</a>` : ''}
+                  ${p.video ? `<a href="${escUrl(p.video)}" target="_blank" rel="noopener noreferrer" class="chip">Video</a>` : ''}
                 </div>
                 ${p.files ? renderProductFiles(p.files) : ''}
               </div>
@@ -229,8 +229,8 @@ function renderGroup(el) {
   el.innerHTML = `
     <div class="page-header-row">
       <div>
-        <h1>Sản phẩm cuối kỳ – ${group.name}</h1>
-        <p class="page-desc">${cls ? cls.name + ' · ' : ''}Hạn nộp sản phẩm & nghiệm thu: ${fmtDate(deadline)}</p>
+        <h1>Sản phẩm cuối kỳ – ${escHtml(group.name)}</h1>
+        <p class="page-desc">${cls ? escHtml(cls.name) + ' · ' : ''}Hạn nộp sản phẩm & nghiệm thu: ${fmtDate(deadline)}</p>
       </div>
       ${isNT && !p ? `
         <button class="btn btn-primary" onclick="openProductModal()">Nộp sản phẩm ngay</button>
@@ -269,14 +269,14 @@ function renderGroup(el) {
             <div class="card-title">Thông tin sản phẩm</div>
             ${isNT ? `<button class="btn btn-secondary btn-sm" onclick="openProductModal('${p.id}')">Cập nhật</button>` : ''}
           </div>
-          <div style="font-size:16px;font-weight:800;margin-bottom:8px">${p.name}</div>
-          <p style="font-size:13px;color:var(--text-secondary);line-height:1.7;margin-bottom:16px;white-space:pre-wrap">${p.description}</p>
+          <div style="font-size:16px;font-weight:800;margin-bottom:8px">${escHtml(p.name)}</div>
+          <p style="font-size:13px;color:var(--text-secondary);line-height:1.7;margin-bottom:16px;white-space:pre-wrap">${escHtml(p.description)}</p>
 
           <div class="card-label">LIÊN KẾT DỰ ÁN</div>
           <div class="flex gap-2 flex-wrap mb-3">
-            ${p.github ? `<a href="${p.github}" target="_blank" class="btn btn-secondary btn-sm">GitHub / Source Code</a>` : ''}
-            ${p.demo ? `<a href="${p.demo}" target="_blank" class="btn btn-secondary btn-sm">Trực tiếp Demo</a>` : ''}
-            ${p.video ? `<a href="${p.video}" target="_blank" class="btn btn-secondary btn-sm">Video Thuyết trình</a>` : ''}
+            ${p.github ? `<a href="${escUrl(p.github)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">GitHub / Source Code</a>` : ''}
+            ${p.demo ? `<a href="${escUrl(p.demo)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Trực tiếp Demo</a>` : ''}
+            ${p.video ? `<a href="${escUrl(p.video)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Video Thuyết trình</a>` : ''}
           </div>
 
           ${p.files ? renderProductFiles(p.files) : ''}
@@ -289,7 +289,7 @@ function renderGroup(el) {
                 <div class="card-title">Kết quả chấm điểm cuối kỳ</div>
                 <span class="font-black ${scoreClass(p.grade)}" style="font-size:22px">${p.grade}/10</span>
               </div>
-              <p style="font-size:13px;color:var(--text-secondary);line-height:1.7;margin-top:6px">${p.feedback || 'Không có nhận xét thêm.'}</p>
+              <p style="font-size:13px;color:var(--text-secondary);line-height:1.7;margin-top:6px">${escHtml(p.feedback || 'Không có nhận xét thêm.')}</p>
               <div class="text-xs text-muted mt-2">Chấm lúc: ${fmtDateTime(p.gradedAt)}</div>
             </div>
           ` : ''}
@@ -299,7 +299,7 @@ function renderGroup(el) {
             <div style="font-size:13px;line-height:2">
               <div class="flex justify-between">
                 <span class="text-muted">Người nộp:</span>
-                <strong>${DB.findUserById(p.submittedBy)?.name || '—'}</strong>
+                <strong>${escHtml(DB.findUserById(p.submittedBy)?.name || '—')}</strong>
               </div>
               <div class="flex justify-between">
                 <span class="text-muted">Thời gian:</span>

@@ -175,8 +175,8 @@ function render() {
           return `<div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">${g.name}</div>
-                <div class="card-subtitle">${cls?.name || ''} · NT: <strong>${leader?.name || 'Chưa chọn'}</strong></div>
+                <div class="card-title">${escHtml(g.name)}</div>
+                <div class="card-subtitle">${escHtml(cls?.name || '')} · NT: <strong>${escHtml(leader?.name || 'Chưa chọn')}</strong></div>
               </div>
               <div class="flex gap-1">
                 ${pending >0 ? `<span class="badge badge-warning" title="${pending} báo cáo tuần của nhóm đang chờ Giảng viên chấm điểm">${pending} BC chờ chấm</span>` : ''}
@@ -184,8 +184,8 @@ function render() {
               </div>
             </div>
 
-            <div class="text-sm font-semibold mb-1 truncate" title="${g.project}">${g.project}</div>
-            <div class="chip mb-3" style="font-size:11px">${g.tech || 'Chưa cập nhật'}</div>
+            <div class="text-sm font-semibold mb-1 truncate" title="${escHtml(g.project)}">${escHtml(g.project)}</div>
+            <div class="chip mb-3" style="font-size:11px">${escHtml(g.tech || 'Chưa cập nhật')}</div>
 
             <!-- Danh sách thành viên hiển thị rõ tên -->
             <div style="background:var(--gray-50);padding:8px 10px;border-radius:var(--radius-sm);margin-bottom:12px">
@@ -196,7 +196,7 @@ function render() {
               <div style="display:flex;flex-wrap:wrap;gap:4px">
                 ${members.map(m => `
                   <span class="chip" style="background:#fff;border:1px solid var(--border);font-size:11px">
-                    ${m.id === g.leaderId ? '' : ''}${m.name}
+                    ${m.id === g.leaderId ? '' : ''}${escHtml(m.name)}
                   </span>
                 `).join('') || '<span class="text-xs text-muted">Chưa có thành viên</span>'}
               </div>
@@ -400,10 +400,10 @@ window.openMembersModal = function(gid) {
         return `
           <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--gray-50);border-radius:var(--radius-sm);border:1px solid var(--border)">
             <div class="flex items-center gap-2">
-              <div class="avatar" style="width:28px;height:28px;font-size:10px;background:${avatarBg(m.name)}">${getInitials(m.name)}</div>
+              <div class="avatar" style="width:28px;height:28px;font-size:10px;background:${avatarBg(m.name)}">${escHtml(getInitials(m.name))}</div>
               <div>
-                <div class="font-semibold text-sm">${m.name} ${isLeader ? '<span class="badge badge-black" style="margin-left:4px">NT</span>' : ''}</div>
-                <div class="text-xs text-muted">${m.email}</div>
+                <div class="font-semibold text-sm">${escHtml(m.name)} ${isLeader ? '<span class="badge badge-black" style="margin-left:4px">NT</span>' : ''}</div>
+                <div class="text-xs text-muted">${escHtml(m.email)}</div>
               </div>
             </div>
             <div class="flex gap-1">
@@ -420,10 +420,10 @@ window.openMembersModal = function(gid) {
   // Chỉ lấy sinh viên thuộc đúng lớp của nhóm này (g.classId)
   const available = DB.studentsByClass(g.classId).filter(u => !g.members.includes(u.id));
   const sel = document.getElementById('mem-add-sel');
-  sel.innerHTML = `<option value="">-- Chọn sinh viên lớp ${cls?.name || ''} để thêm --</option>` +
+  sel.innerHTML = `<option value="">-- Chọn sinh viên lớp ${escHtml(cls?.name || '')} để thêm --</option>` +
     available.map(u => {
       const curGrp = DB.groupOfUser(u.id);
-      return `<option value="${u.id}">${u.name} (${u.email})${curGrp ? ' - Đang ở ' + curGrp.name : ' - Chưa có nhóm'}</option>`;
+      return `<option value="${u.id}">${escHtml(u.name)} (${escHtml(u.email)})${curGrp ? ' - Đang ở ' + escHtml(curGrp.name) : ' - Chưa có nhóm'}</option>`;
     }).join('');
 
   openModal('m-members');

@@ -87,9 +87,9 @@ function renderGV(el) {
             const members=g.members.map(id=>DB.findUserById(id)).filter(Boolean);
             return `<tr>
               <td class="text-muted">${i+1}</td>
-              <td class="font-bold">${g.name}</td>
-              <td><div style="font-size:12px;max-width:160px">${g.project}</div></td>
-              <td><div class="flex gap-1">${members.slice(0,3).map(m=>`<div class="avatar" title="${m.name}" style="width:22px;height:22px;font-size:8px;background:${avatarBg(m.name)}">${getInitials(m.name)}</div>`).join('')}${members.length>3?`<span class="text-xs text-muted">+${members.length-3}</span>`:''}</div></td>
+              <td class="font-bold">${escHtml(g.name)}</td>
+              <td><div style="font-size:12px;max-width:160px">${escHtml(g.project)}</div></td>
+              <td><div class="flex gap-1">${members.slice(0,3).map(m=>`<div class="avatar" title="${escHtml(m.name)}" style="width:22px;height:22px;font-size:8px;background:${avatarBg(m.name)}">${escHtml(getInitials(m.name))}</div>`).join('')}${members.length>3?`<span class="text-xs text-muted">+${members.length-3}</span>`:''}</div></td>
               <td>${avg?`<span class="font-bold ${scoreClass(parseFloat(avg))}">${avg}</span>`:'—'}</td>
               <td>${grade?.processScore!=null?grade.processScore:'—'}</td>
               <td>${grade?.midtermScore!=null?grade.midtermScore:'—'}</td>
@@ -112,10 +112,10 @@ function renderGV(el) {
             ${(()=>{let rows=[],i=0; groups.forEach(g=>{const grade=DB.gradeByGroup(g.id); g.members.forEach(mid=>{const m=DB.findUserById(mid);if(!m)return; i++;
               rows.push(`<tr>
                 <td class="text-muted">${i}</td>
-                <td><div class="flex items-center gap-2"><div class="avatar" style="width:24px;height:24px;font-size:9px;background:${avatarBg(m.name)}">${getInitials(m.name)}</div><span class="font-semibold text-sm">${m.name}</span></div></td>
-                <td class="td-muted">${m.email}</td>
+                <td><div class="flex items-center gap-2"><div class="avatar" style="width:24px;height:24px;font-size:9px;background:${avatarBg(m.name)}">${escHtml(getInitials(m.name))}</div><span class="font-semibold text-sm">${escHtml(m.name)}</span></div></td>
+                <td class="td-muted">${escHtml(m.email)}</td>
                 <td>${m.role==='nhomt'?'<span class="badge badge-gray font-bold">NT</span>':'<span class="badge badge-outline">SV</span>'}</td>
-                <td class="font-semibold">${g.name}</td>
+                <td class="font-semibold">${escHtml(g.name)}</td>
                 <td>${grade?.processScore??'—'}</td>
                 <td>${grade?.midtermScore??'—'}</td>
                 <td>${grade?.finalScore??'—'}</td>
@@ -140,7 +140,7 @@ function renderSV(el) {
   const cls = DB.findClass(group.classId);
 
   el.innerHTML = `
-    <div class="page-header"><h1>Điểm số – ${group.name}</h1><p class="page-desc">${cls?.name||''}</p></div>
+    <div class="page-header"><h1>Điểm số – ${escHtml(group.name)}</h1><p class="page-desc">${escHtml(cls?.name||'')}</p></div>
     <div class="grid-2">
       <div class="card">
         <div class="card-label">ĐIỂM TỔNG KẾT</div>
@@ -157,7 +157,7 @@ function renderSV(el) {
               ${grade.totalScore?`<div style="font-size:18px;font-weight:800;margin-top:2px">${gradeLetterFromScore(grade.totalScore)}</div>`:''}
             </div>
           </div>
-          ${grade.note?`<div class="card card-sm" style="background:var(--gray-50)"><div class="text-xs text-muted mb-1">Nhận xét giảng viên</div><div class="text-sm">${grade.note}</div></div>`:''}
+          ${grade.note?`<div class="card card-sm" style="background:var(--gray-50)"><div class="text-xs text-muted mb-1">Nhận xét giảng viên</div><div class="text-sm">${escHtml(grade.note)}</div></div>`:''}
         ` : `<div class="empty" style="padding:32px"><div class="empty-icon"></div><h3>Chưa có điểm tổng kết</h3><p>Giảng viên chưa nhập điểm</p></div>`}
       </div>
       <div class="card">

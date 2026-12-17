@@ -135,8 +135,7 @@
 
       // 1. Thử gửi lên SQLite Server (nếu đang online)
       if (location.protocol.startsWith('http')) {
-        await syncFromSQLite();
-        const res = await _api('/api/auth/google', 'POST', { email: googleEmail, name: googleName });
+        const res = await _api('/api/auth/google', 'POST', { credential: response.credential });
         if (res && res.success && res.user) {
           if (res.token) _setToken(res.token);
           DB.setSession(res.user);
@@ -188,9 +187,8 @@
       const errEl = document.getElementById('err');
       errEl.classList.remove('show');
       
-      // Đồng bộ & khôi phục dữ liệu (nếu server vừa thức dậy) trước khi xác thực
+      // Gửi yêu cầu xác thực mật khẩu lên SQLite Server
       if (location.protocol.startsWith('http')) {
-        await syncFromSQLite();
         const res = await _api('/api/auth/login', 'POST', { email, password: pwd });
         if (res && res.success && res.user) {
           if (res.token) _setToken(res.token);

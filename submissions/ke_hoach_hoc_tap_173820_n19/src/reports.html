@@ -218,10 +218,10 @@ function renderGV(el) {
     rTbody.innerHTML = filtered.map(r => {
       const g = DB.findGroup(r.groupId);
       return `<tr>
-        <td><div class="font-semibold">${g?.name}</div><div class="td-muted">${g?.project?.slice(0,25) || ''}…</div></td>
+        <td><div class="font-semibold">${escHtml(g?.name)}</div><div class="td-muted">${escHtml(g?.project?.slice(0,25) || '')}…</div></td>
         <td><span class="badge badge-gray">Tuần ${r.week}</span></td>
-        <td><div style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px">${r.summary || '—'}</div></td>
-        <td>${(r.files||[]).map(f=>`<span class="chip" style="margin:2px">${fileIcon(f.name)} ${f.name.split('.').pop().toUpperCase()}</span>`).join('')||'<span class="text-muted text-xs">—</span>'}</td>
+        <td><div style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px">${escHtml(r.summary || '—')}</div></td>
+        <td>${(r.files||[]).map(f=>`<span class="chip" style="margin:2px">${fileIcon(f.name)} ${escHtml((f.name||'').split('.').pop().toUpperCase())}</span>`).join('')||'<span class="text-muted text-xs">—</span>'}</td>
         <td class="td-muted">${fmtDateTime(r.submittedAt)}</td>
         <td>${r.status==='graded'?'<span class="badge badge-success">Đã chấm</span>':'<span class="badge badge-warning">Chờ chấm</span>'}</td>
         <td>${r.grade!==null&&r.grade!==undefined?`<span class="font-bold ${scoreClass(r.grade)}">${r.grade}</span>`:'<span class="text-muted">—</span>'}</td>
@@ -255,7 +255,7 @@ function renderGroup(el) {
 
   el.innerHTML = `
     <div class="page-header-row">
-      <div><h1>Báo cáo tuần – ${group.name}</h1>
+      <div><h1>Báo cáo tuần – ${escHtml(group.name)}</h1>
         <p class="page-desc">${reports.filter(r=>r.status!=='draft').length}/${week} tuần đã nộp · Điểm TB: ${avg??'—'}</p></div>
       ${isNT?`<button class="btn btn-primary" onclick="openSubmit(${week})">Nộp báo cáo tuần ${week}</button>`:''}
     </div>
@@ -444,13 +444,13 @@ window.viewReport = function(rid) {
         ${r.status==='graded'?'<span class="badge badge-success">Đã chấm</span>':'<span class="badge badge-warning">Chờ chấm</span>'}
         ${r.submittedAt&&isLate(r.submittedAt,r.week,g?.classId)?'<span class="badge badge-danger">Nộp muộn</span>':''}
       </div>
-      <span class="text-xs text-muted">Nộp bởi ${sub?.name} · ${fmtDateTime(r.submittedAt)}</span>
+      <span class="text-xs text-muted">Nộp bởi ${escHtml(sub?.name)} · ${fmtDateTime(r.submittedAt)}</span>
     </div>
     <div class="form-group">
       <label class="form-label">Nội dung báo cáo</label>
-      <div class="card card-sm" style="white-space:pre-wrap;font-size:13px;line-height:1.7;background:var(--gray-50)">${r.summary}</div>
+      <div class="card card-sm" style="white-space:pre-wrap;font-size:13px;line-height:1.7;background:var(--gray-50)">${escHtml(r.summary)}</div>
     </div>
-    ${r.plan?`<div class="form-group"><label class="form-label">Kế hoạch tuần tới</label><div class="card card-sm" style="white-space:pre-wrap;font-size:13px;line-height:1.7;background:var(--gray-50)">${r.plan}</div></div>`:''}
+    ${r.plan?`<div class="form-group"><label class="form-label">Kế hoạch tuần tới</label><div class="card card-sm" style="white-space:pre-wrap;font-size:13px;line-height:1.7;background:var(--gray-50)">${escHtml(r.plan)}</div></div>`:''}
     ${r.files?.length ? `
       <div class="form-group">
         <label class="form-label">File đính kèm (${r.files.length})</label>
@@ -465,7 +465,7 @@ window.viewReport = function(rid) {
           <span class="font-bold text-sm">Điểm & Nhận xét giảng viên</span>
           <span class="font-black ${scoreClass(r.grade)}" style="font-size:20px">${r.grade}/10</span>
         </div>
-        <p style="font-size:13px;color:var(--text-secondary);line-height:1.6">${r.feedback}</p>
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.6">${escHtml(r.feedback)}</p>
         <div class="text-xs text-muted mt-2">Chấm lúc: ${fmtDateTime(r.gradedAt)}</div>
       </div>`:''}
     ${user.role==='giaovien'&&r.status!=='graded'?`
@@ -488,9 +488,9 @@ window.openGrade = function(rid) {
   document.getElementById('grade-suggest').value = suggest.toFixed(1);
   document.getElementById('m-grade-preview').innerHTML = `
     <div class="card card-sm" style="background:var(--gray-50)">
-      <div class="font-semibold text-sm mb-1">${g?.name} – Tuần ${r.week}</div>
-      <div class="text-xs text-secondary" style="max-height:60px;overflow:hidden">${r.summary}</div>
-      ${r.files?.length?`<div class="text-xs text-muted mt-1">${r.files.length} file: ${r.files.map(f=>f.name).join(', ')}</div>`:''}
+      <div class="font-semibold text-sm mb-1">${escHtml(g?.name)} – Tuần ${r.week}</div>
+      <div class="text-xs text-secondary" style="max-height:60px;overflow:hidden">${escHtml(r.summary)}</div>
+      ${r.files?.length?`<div class="text-xs text-muted mt-1">${r.files.length} file: ${r.files.map(f=>escHtml(f.name)).join(', ')}</div>`:''}
     </div>`;
   openModal('m-grade');
 };

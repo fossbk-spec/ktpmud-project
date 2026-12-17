@@ -43,6 +43,24 @@ function requireRole(...roles) {
   };
 }
 
+function isGroupMember(groupId, userId) {
+  if (!groupId || !userId) return false;
+  const member = db.prepare('SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ?').get(groupId, userId);
+  if (member) return true;
+  const grp = db.prepare('SELECT leader_id FROM groups WHERE id = ?').get(groupId);
+  return Boolean(grp && grp.leader_id === userId);
+}
+
+function isValidScore(val) {
+  if (val === undefined || val === null || val === '') return true;
+  const n = Number(val);
+  return Number.isFinite(n) && n >= 0 && n <= 10;
+}
+
+function groupExists(groupId) {
+  return Boolean(groupId && db.prepare('SELECT 1 FROM groups WHERE id = ?').get(groupId));
+}
+
 // Thư mục uploads
 const uploadsDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
@@ -105,8 +123,8 @@ function getFullGroups() {
   }));
 }
 
-// 1. Bootstrap: Lấy toàn bộ dữ liệu ban đầu cho client (không trả password)
-app.get('/api/bootstrap', (req, res) => {
+// 1. Bootstrap: Lấy toàn bộ dữ liệu ban đầu cho client (yêu cầu xác thực, không trả password)
+app.get('/api/bootstrap', requireAuth, (req, res) => {
   try {
     const users = db.prepare('SELECT id, name, email, role, class_id as classId, mssv, original_email as originalEmail, requested_class_id as requestedClassId, last_login as lastLogin FROM users').all();
     const classes = db.prepare('SELECT id, name, code, semester, lecturer_id as lecturerId, total_weeks as totalWeeks, sem_start as semStart, active, created_at as createdAt FROM classes').all()
@@ -130,8 +148,8 @@ app.get('/api/bootstrap', (req, res) => {
   }
 });
 
-// 1b. Auto-Restore: Tự động khôi phục dữ liệu từ client nếu server vừa thức dậy sau ngủ đông
-app.post('/api/restore', requireAuth, (req, res) => {
+// 1b. Auto-Restore: Tự động khôi phục dữ liệu từ client (chỉ giảng viên, giữ/băm mật khẩu)
+app.post('/api/restore', requireAuth, requireRole('giaovien'), (req, res) => {
   try {
     const { updatedAt, data } = req.body || {};
     const clientTs = Number(updatedAt) || 0;
@@ -144,25 +162,36 @@ app.post('/api/restore', requireAuth, (req, res) => {
     db.exec('BEGIN');
     try {
       if (Array.isArray(data.users) && data.users.length > 0) {
-        // Lưu lại các tài khoản đăng ký qua Google hoặc chưa có trong danh sách phục hồi của client
+        // Lưu lại mật khẩu đã băm và các tài khoản Google chưa có trong bản khôi phục của client
         const clientIds = new Set(data.users.map(u => u.id));
         const clientEmails = new Set(data.users.map(u => (u.email || '').toLowerCase()));
+        const existingPwdMap = new Map();
         let preservedUsers = [];
         try {
           const currentDbUsers = db.prepare('SELECT id, name, email, password, role, class_id as classId, mssv, original_email as originalEmail, requested_class_id as requestedClassId FROM users').all();
-          preservedUsers = currentDbUsers.filter(u => 
+          currentDbUsers.forEach(u => {
+            if (u.password) existingPwdMap.set(u.id, u.password);
+          });
+          preservedUsers = currentDbUsers.filter(u =>
             !clientIds.has(u.id) && !clientEmails.has((u.email || '').toLowerCase())
           );
         } catch {}
 
+        const resolvePassword = (u) => {
+          if (u.password && String(u.password).startsWith('scrypt$')) return u.password;
+          if (u.password) return db.hashPassword(String(u.password));
+          if (existingPwdMap.has(u.id)) return existingPwdMap.get(u.id);
+          return db.hashPassword(process.env.DEMO_PASSWORD || ('demo-' + crypto.randomBytes(6).toString('hex')));
+        };
+
         db.prepare('DELETE FROM users').run();
         const insU = db.prepare('INSERT INTO users (id, name, email, password, role, class_id, mssv, original_email, requested_class_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
-        data.users.forEach(u => insU.run(u.id, u.name, u.email, u.password || (process.env.DEMO_PASSWORD || 'demo-' + Math.random().toString(36).slice(2, 8)), u.role, u.classId || null, u.mssv || null, u.originalEmail || null, u.requestedClassId || null));
+        data.users.forEach(u => insU.run(u.id, u.name, u.email, resolvePassword(u), u.role, u.classId || null, u.mssv || null, u.originalEmail || null, u.requestedClassId || null));
 
         // Khôi phục lại các tài khoản Google đã đăng ký trên server mà client chưa kịp tải về
         preservedUsers.forEach(u => {
           try {
-            insU.run(u.id, u.name, u.email, u.password || (process.env.DEMO_PASSWORD || 'demo-' + Math.random().toString(36).slice(2, 8)), u.role, u.classId || null, u.mssv || null, u.originalEmail || null, u.requestedClassId || null);
+            insU.run(u.id, u.name, u.email, resolvePassword(u), u.role, u.classId || null, u.mssv || null, u.originalEmail || null, u.requestedClassId || null);
           } catch {}
         });
       }
@@ -270,11 +299,34 @@ app.post('/api/auth/login', (req, res) => {
   }
 });
 
-// 2b. Auth: Đăng nhập Google OAuth (Xác thực bằng Google email)
-app.post('/api/auth/google', (req, res) => {
+// 2b. Auth: Đăng nhập Google OAuth (Xác thực chữ ký Google ID token qua tokeninfo)
+app.post('/api/auth/google', async (req, res) => {
   try {
-    const { email, name } = req.body;
-    if (!email) return res.status(400).json({ success: false, message: 'Thiếu thông tin email từ Google' });
+    const { credential } = req.body || {};
+    if (!credential || typeof credential !== 'string') {
+      return res.status(400).json({ success: false, message: 'Thiếu Google ID token (credential)' });
+    }
+
+    let info = null;
+    try {
+      const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+      if (!verifyRes.ok) {
+        return res.status(401).json({ success: false, message: 'Token Google không hợp lệ hoặc đã hết hạn' });
+      }
+      info = await verifyRes.json();
+    } catch {
+      return res.status(502).json({ success: false, message: 'Không thể kết nối máy chủ xác thực Google' });
+    }
+
+    if (!info || !info.email || !(info.email_verified === true || info.email_verified === 'true')) {
+      return res.status(401).json({ success: false, message: 'Tài khoản Google chưa xác thực email' });
+    }
+    if (process.env.GOOGLE_CLIENT_ID && info.aud !== process.env.GOOGLE_CLIENT_ID) {
+      return res.status(401).json({ success: false, message: 'Google Client ID không khớp' });
+    }
+
+    const email = info.email;
+    const name = info.name || '';
 
     function normalizeName(str) {
       if (!str) return '';
@@ -410,7 +462,14 @@ app.post('/api/users', requireAuth, requireRole('giaovien'), (req, res) => {
 
 app.put('/api/users/:id', requireAuth, (req, res) => {
   try {
-    const { name, email, password, role, classId, mssv, originalEmail, requestedClassId } = req.body;
+    const isLecturer = req.authUser.role === 'giaovien';
+    if (!isLecturer && req.authUser.id !== req.params.id) {
+      return res.status(403).json({ success: false, message: 'Chỉ giảng viên mới có quyền sửa tài khoản khác' });
+    }
+    const { name, email, password, role, classId, mssv, originalEmail, requestedClassId } = req.body || {};
+    if (!isLecturer && ((role !== undefined && role !== req.authUser.role) || (classId !== undefined && classId !== req.authUser.classId))) {
+      return res.status(403).json({ success: false, message: 'Không có quyền tự thay đổi vai trò hoặc lớp học' });
+    }
     const hashed = password ? db.hashPassword(password) : null;
     db.prepare(`
       UPDATE users 
@@ -423,7 +482,17 @@ app.put('/api/users/:id', requireAuth, (req, res) => {
           original_email = COALESCE(?, original_email),
           requested_class_id = ?
       WHERE id = ?
-    `).run(name ?? null, email ?? null, hashed, role ?? null, classId ?? null, mssv ?? null, originalEmail ?? null, requestedClassId ?? null, req.params.id);
+    `).run(
+      name ?? null,
+      email ?? null,
+      hashed,
+      isLecturer ? (role ?? null) : null,
+      isLecturer ? (classId ?? null) : null,
+      mssv ?? null,
+      originalEmail ?? null,
+      requestedClassId ?? null,
+      req.params.id
+    );
     const ts = db.setUpdatedAt();
     res.json({ success: true, updatedAt: ts });
   } catch (err) {
@@ -494,7 +563,18 @@ app.delete('/api/classes/:id', requireAuth, requireRole('giaovien'), (req, res) 
 // 5. Groups CRUD
 app.post('/api/groups', requireAuth, (req, res) => {
   try {
-    const { id, classId, name, project, tech, leaderId, description, createdAt, members } = req.body;
+    const { id, classId, name, project, tech, leaderId, description, createdAt, members } = req.body || {};
+    if (!id || !name || !classId) {
+      return res.status(400).json({ success: false, message: 'Thiếu thông tin id, tên nhóm hoặc mã lớp' });
+    }
+    const cls = db.prepare('SELECT 1 FROM classes WHERE id = ?').get(classId);
+    if (!cls) {
+      return res.status(400).json({ success: false, message: 'Lớp học không tồn tại' });
+    }
+    const isLecturer = req.authUser.role === 'giaovien';
+    if (!isLecturer && req.authUser.classId && req.authUser.classId !== classId) {
+      return res.status(403).json({ success: false, message: 'Không thể tạo nhóm ngoài lớp của mình' });
+    }
     db.prepare('INSERT INTO groups (id, class_id, name, project, tech, leader_id, description, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .run(id, classId, name, project || '', tech || '', leaderId || null, description || '', createdAt || new Date().toISOString());
 
@@ -517,19 +597,23 @@ app.post('/api/groups', requireAuth, (req, res) => {
 
 app.put('/api/groups/:id', requireAuth, (req, res) => {
   try {
-    const { name, project, tech, leaderId, description, members, classId } = req.body;
+    const grpRow = db.prepare('SELECT id, class_id FROM groups WHERE id = ?').get(req.params.id);
+    if (!grpRow) return res.status(404).json({ success: false, message: 'Không tìm thấy nhóm' });
+    if (req.authUser.role !== 'giaovien' && !isGroupMember(req.params.id, req.authUser.id)) {
+      return res.status(403).json({ success: false, message: 'Chỉ giảng viên hoặc thành viên nhóm mới được sửa nhóm này' });
+    }
+    const { name, project, tech, leaderId, description, members, classId } = req.body || {};
     db.prepare('UPDATE groups SET name = COALESCE(?, name), project = COALESCE(?, project), tech = COALESCE(?, tech), leader_id = COALESCE(?, leader_id), description = COALESCE(?, description), class_id = COALESCE(?, class_id) WHERE id = ?')
-      .run(name ?? null, project ?? null, tech ?? null, leaderId ?? null, description ?? null, classId ?? null, req.params.id);
+      .run(name ?? null, project ?? null, tech ?? null, leaderId ?? null, description ?? null, req.authUser.role === 'giaovien' ? (classId ?? null) : null, req.params.id);
 
     if (Array.isArray(members)) {
       db.prepare('DELETE FROM group_members WHERE group_id = ?').run(req.params.id);
       const ins = db.prepare('INSERT OR IGNORE INTO group_members (group_id, user_id) VALUES (?, ?)');
-      const grpRow = db.prepare('SELECT class_id FROM groups WHERE id = ?').get(req.params.id);
       const updU = db.prepare('UPDATE users SET class_id = ? WHERE id = ?');
       members.forEach(m => {
         if (m) {
           ins.run(req.params.id, m);
-          if (grpRow?.class_id) updU.run(grpRow.class_id, m);
+          if (grpRow.class_id) updU.run(grpRow.class_id, m);
         }
       });
     }
@@ -540,7 +624,7 @@ app.put('/api/groups/:id', requireAuth, (req, res) => {
   }
 });
 
-app.delete('/api/groups/:id', requireAuth, (req, res) => {
+app.delete('/api/groups/:id', requireAuth, requireRole('giaovien'), (req, res) => {
   try {
     db.prepare('DELETE FROM groups WHERE id = ?').run(req.params.id);
     db.prepare('DELETE FROM group_members WHERE group_id = ?').run(req.params.id);
@@ -556,9 +640,18 @@ app.delete('/api/groups/:id', requireAuth, (req, res) => {
 // 6. Tasks (Kanban) CRUD
 app.post('/api/tasks', requireAuth, (req, res) => {
   try {
-    const { id, groupId, title, desc, status, assignee, deadline, createdBy, createdAt, doneAt, priority } = req.body;
+    const { id, groupId, title, desc, status, assignee, deadline, createdBy, createdAt, doneAt, priority } = req.body || {};
+    if (!id || !groupId || !title || !String(title).trim()) {
+      return res.status(400).json({ success: false, message: 'Thiếu tiêu đề hoặc mã nhóm của công việc' });
+    }
+    if (!groupExists(groupId)) {
+      return res.status(400).json({ success: false, message: 'Nhóm không tồn tại' });
+    }
+    if (req.authUser.role !== 'giaovien' && !isGroupMember(groupId, req.authUser.id)) {
+      return res.status(403).json({ success: false, message: 'Không có quyền tạo công việc cho nhóm khác' });
+    }
     db.prepare('INSERT INTO tasks (id, group_id, title, desc, status, assignee, deadline, created_by, created_at, done_at, priority) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(id, groupId, title, desc ?? '', status || 'todo', assignee || '', deadline ?? null, createdBy ?? '', createdAt || new Date().toISOString(), doneAt ?? null, priority || 'medium');
+      .run(id, groupId, String(title).trim(), desc ?? '', status || 'todo', assignee || '', deadline ?? null, createdBy ?? req.authUser.id, createdAt || new Date().toISOString(), doneAt ?? null, priority || 'medium');
     const ts = db.setUpdatedAt();
     res.json({ success: true, updatedAt: ts });
   } catch (err) {
@@ -568,9 +661,17 @@ app.post('/api/tasks', requireAuth, (req, res) => {
 
 app.put('/api/tasks/:id', requireAuth, (req, res) => {
   try {
-    const { title, desc, status, assignee, deadline, doneAt, priority } = req.body;
+    const task = db.prepare('SELECT id, group_id as groupId FROM tasks WHERE id = ?').get(req.params.id);
+    if (!task) return res.status(404).json({ success: false, message: 'Không tìm thấy công việc' });
+    if (req.authUser.role !== 'giaovien' && !isGroupMember(task.groupId, req.authUser.id)) {
+      return res.status(403).json({ success: false, message: 'Không có quyền sửa công việc của nhóm khác' });
+    }
+    const { title, desc, status, assignee, deadline, doneAt, priority } = req.body || {};
+    if (title !== undefined && !String(title).trim()) {
+      return res.status(400).json({ success: false, message: 'Tiêu đề công việc không được để trống' });
+    }
     db.prepare('UPDATE tasks SET title = COALESCE(?, title), desc = COALESCE(?, desc), status = COALESCE(?, status), assignee = COALESCE(?, assignee), deadline = COALESCE(?, deadline), done_at = COALESCE(?, done_at), priority = COALESCE(?, priority) WHERE id = ?')
-      .run(title ?? null, desc ?? null, status ?? null, assignee ?? null, deadline ?? null, doneAt ?? null, priority ?? null, req.params.id);
+      .run(title !== undefined ? String(title).trim() : null, desc ?? null, status ?? null, assignee ?? null, deadline ?? null, doneAt ?? null, priority ?? null, req.params.id);
     const ts = db.setUpdatedAt();
     res.json({ success: true, updatedAt: ts });
   } catch (err) {
@@ -580,6 +681,11 @@ app.put('/api/tasks/:id', requireAuth, (req, res) => {
 
 app.delete('/api/tasks/:id', requireAuth, (req, res) => {
   try {
+    const task = db.prepare('SELECT id, group_id as groupId FROM tasks WHERE id = ?').get(req.params.id);
+    if (!task) return res.status(404).json({ success: false, message: 'Không tìm thấy công việc' });
+    if (req.authUser.role !== 'giaovien' && !isGroupMember(task.groupId, req.authUser.id)) {
+      return res.status(403).json({ success: false, message: 'Không có quyền xóa công việc của nhóm khác' });
+    }
     db.prepare('DELETE FROM tasks WHERE id = ?').run(req.params.id);
     const ts = db.setUpdatedAt();
     res.json({ success: true, updatedAt: ts });
@@ -591,9 +697,25 @@ app.delete('/api/tasks/:id', requireAuth, (req, res) => {
 // 7. Reports CRUD
 app.post('/api/reports', requireAuth, (req, res) => {
   try {
-    const { id, groupId, week, summary, plan, files, submittedAt, submittedBy, status, grade, feedback, gradedAt } = req.body;
+    const { id, groupId, week, summary, plan, files, submittedAt, submittedBy, status, grade, feedback, gradedAt } = req.body || {};
+    if (!id || !groupId || week === undefined || week === null) {
+      return res.status(400).json({ success: false, message: 'Thiếu thông tin báo cáo (id, groupId, week)' });
+    }
+    if (!groupExists(groupId)) {
+      return res.status(400).json({ success: false, message: 'Nhóm không tồn tại' });
+    }
+    const isLecturer = req.authUser.role === 'giaovien';
+    if (!isLecturer && !isGroupMember(groupId, req.authUser.id)) {
+      return res.status(403).json({ success: false, message: 'Không có quyền nộp báo cáo cho nhóm khác' });
+    }
+    if (!isLecturer && (grade !== undefined && grade !== null || feedback !== undefined && feedback !== null || gradedAt !== undefined && gradedAt !== null)) {
+      return res.status(403).json({ success: false, message: 'Chỉ giảng viên mới có quyền chấm điểm và nhận xét' });
+    }
+    if (!isValidScore(grade)) {
+      return res.status(400).json({ success: false, message: 'Điểm báo cáo phải nằm trong khoảng 0 - 10' });
+    }
     db.prepare('INSERT INTO reports (id, group_id, week, summary, plan, files, submitted_at, submitted_by, status, grade, feedback, graded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(id, groupId, week, summary || '', plan || '', JSON.stringify(files || []), submittedAt || new Date().toISOString(), submittedBy || '', status || 'submitted', grade ?? null, feedback ?? null, gradedAt ?? null);
+      .run(id, groupId, week, summary || '', plan || '', JSON.stringify(files || []), submittedAt || new Date().toISOString(), submittedBy || req.authUser.id, isLecturer ? (status || 'submitted') : 'submitted', isLecturer ? (grade ?? null) : null, isLecturer ? (feedback ?? null) : null, isLecturer ? (gradedAt ?? null) : null);
     const ts = db.setUpdatedAt();
     res.json({ success: true, updatedAt: ts });
   } catch (err) {
@@ -603,9 +725,21 @@ app.post('/api/reports', requireAuth, (req, res) => {
 
 app.put('/api/reports/:id', requireAuth, (req, res) => {
   try {
-    const { summary, plan, files, status, grade, feedback, gradedAt } = req.body;
+    const rep = db.prepare('SELECT id, group_id as groupId FROM reports WHERE id = ?').get(req.params.id);
+    if (!rep) return res.status(404).json({ success: false, message: 'Không tìm thấy báo cáo' });
+    const isLecturer = req.authUser.role === 'giaovien';
+    if (!isLecturer && !isGroupMember(rep.groupId, req.authUser.id)) {
+      return res.status(403).json({ success: false, message: 'Không có quyền sửa báo cáo của nhóm khác' });
+    }
+    const { summary, plan, files, status, grade, feedback, gradedAt } = req.body || {};
+    if (!isLecturer && (grade !== undefined || feedback !== undefined || gradedAt !== undefined || status === 'graded')) {
+      return res.status(403).json({ success: false, message: 'Chỉ giảng viên mới có quyền chấm điểm và nhận xét báo cáo' });
+    }
+    if (!isValidScore(grade)) {
+      return res.status(400).json({ success: false, message: 'Điểm báo cáo phải nằm trong khoảng 0 - 10' });
+    }
     db.prepare('UPDATE reports SET summary = COALESCE(?, summary), plan = COALESCE(?, plan), files = COALESCE(?, files), status = COALESCE(?, status), grade = COALESCE(?, grade), feedback = COALESCE(?, feedback), graded_at = COALESCE(?, graded_at) WHERE id = ?')
-      .run(summary ?? null, plan ?? null, files ? JSON.stringify(files) : null, status ?? null, grade ?? null, feedback ?? null, gradedAt ?? null, req.params.id);
+      .run(summary ?? null, plan ?? null, files ? JSON.stringify(files) : null, isLecturer ? (status ?? null) : null, isLecturer ? (grade ?? null) : null, isLecturer ? (feedback ?? null) : null, isLecturer ? (gradedAt ?? null) : null, req.params.id);
     const ts = db.setUpdatedAt();
     res.json({ success: true, updatedAt: ts });
   } catch (err) {
@@ -616,9 +750,25 @@ app.put('/api/reports/:id', requireAuth, (req, res) => {
 // 8. Products CRUD
 app.post('/api/products', requireAuth, (req, res) => {
   try {
-    const { id, groupId, name, description, github, demo, video, selfScore, files, submittedAt, submittedBy, grade, feedback, gradedAt } = req.body;
+    const { id, groupId, name, description, github, demo, video, selfScore, files, submittedAt, submittedBy, grade, feedback, gradedAt } = req.body || {};
+    if (!id || !groupId || !name || !String(name).trim()) {
+      return res.status(400).json({ success: false, message: 'Thiếu tên sản phẩm hoặc mã nhóm' });
+    }
+    if (!groupExists(groupId)) {
+      return res.status(400).json({ success: false, message: 'Nhóm không tồn tại' });
+    }
+    const isLecturer = req.authUser.role === 'giaovien';
+    if (!isLecturer && !isGroupMember(groupId, req.authUser.id)) {
+      return res.status(403).json({ success: false, message: 'Không có quyền nộp sản phẩm cho nhóm khác' });
+    }
+    if (!isLecturer && (grade !== undefined && grade !== null || feedback !== undefined && feedback !== null || gradedAt !== undefined && gradedAt !== null)) {
+      return res.status(403).json({ success: false, message: 'Chỉ giảng viên mới có quyền chấm điểm sản phẩm' });
+    }
+    if (!isValidScore(selfScore) || !isValidScore(grade)) {
+      return res.status(400).json({ success: false, message: 'Điểm sản phẩm phải nằm trong khoảng 0 - 10' });
+    }
     db.prepare('INSERT INTO products (id, group_id, name, description, github, demo, video, self_score, files, submitted_at, submitted_by, grade, feedback, graded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(id, groupId, name, description || '', github || '', demo || '', video || '', selfScore ?? null, files ? (typeof files === 'string' ? files : JSON.stringify(files)) : '[]', submittedAt || new Date().toISOString(), submittedBy || '', grade ?? null, feedback ?? null, gradedAt ?? null);
+      .run(id, groupId, String(name).trim(), description || '', github || '', demo || '', video || '', selfScore ?? null, files ? (typeof files === 'string' ? files : JSON.stringify(files)) : '[]', submittedAt || new Date().toISOString(), submittedBy || req.authUser.id, isLecturer ? (grade ?? null) : null, isLecturer ? (feedback ?? null) : null, isLecturer ? (gradedAt ?? null) : null);
     const ts = db.setUpdatedAt();
     res.json({ success: true, updatedAt: ts });
   } catch (err) {
@@ -628,9 +778,21 @@ app.post('/api/products', requireAuth, (req, res) => {
 
 app.put('/api/products/:id', requireAuth, (req, res) => {
   try {
-    const { name, description, github, demo, video, selfScore, files, grade, feedback, gradedAt } = req.body;
+    const prod = db.prepare('SELECT id, group_id as groupId FROM products WHERE id = ?').get(req.params.id);
+    if (!prod) return res.status(404).json({ success: false, message: 'Không tìm thấy sản phẩm' });
+    const isLecturer = req.authUser.role === 'giaovien';
+    if (!isLecturer && !isGroupMember(prod.groupId, req.authUser.id)) {
+      return res.status(403).json({ success: false, message: 'Không có quyền sửa sản phẩm của nhóm khác' });
+    }
+    const { name, description, github, demo, video, selfScore, files, grade, feedback, gradedAt } = req.body || {};
+    if (!isLecturer && (grade !== undefined || feedback !== undefined || gradedAt !== undefined)) {
+      return res.status(403).json({ success: false, message: 'Chỉ giảng viên mới có quyền chấm điểm và nhận xét sản phẩm' });
+    }
+    if (!isValidScore(selfScore) || !isValidScore(grade)) {
+      return res.status(400).json({ success: false, message: 'Điểm sản phẩm phải nằm trong khoảng 0 - 10' });
+    }
     db.prepare('UPDATE products SET name = COALESCE(?, name), description = COALESCE(?, description), github = COALESCE(?, github), demo = COALESCE(?, demo), video = COALESCE(?, video), self_score = COALESCE(?, self_score), files = COALESCE(?, files), grade = COALESCE(?, grade), feedback = COALESCE(?, feedback), graded_at = COALESCE(?, graded_at) WHERE id = ?')
-      .run(name ?? null, description ?? null, github ?? null, demo ?? null, video ?? null, selfScore ?? null, files ? (typeof files === 'string' ? files : JSON.stringify(files)) : null, grade ?? null, feedback ?? null, gradedAt ?? null, req.params.id);
+      .run(name ?? null, description ?? null, github ?? null, demo ?? null, video ?? null, selfScore ?? null, files ? (typeof files === 'string' ? files : JSON.stringify(files)) : null, isLecturer ? (grade ?? null) : null, isLecturer ? (feedback ?? null) : null, isLecturer ? (gradedAt ?? null) : null, req.params.id);
     const ts = db.setUpdatedAt();
     res.json({ success: true, updatedAt: ts });
   } catch (err) {
@@ -641,7 +803,13 @@ app.put('/api/products/:id', requireAuth, (req, res) => {
 // 9. Grades CRUD
 app.post('/api/grades', requireAuth, requireRole('giaovien'), (req, res) => {
   try {
-    const { groupId, processScore, midtermScore, finalScore, totalScore, note, gradedBy, gradedAt } = req.body;
+    const { groupId, processScore, midtermScore, finalScore, totalScore, note, gradedBy, gradedAt } = req.body || {};
+    if (!groupExists(groupId)) {
+      return res.status(400).json({ success: false, message: 'Nhóm không tồn tại' });
+    }
+    if (!isValidScore(processScore) || !isValidScore(midtermScore) || !isValidScore(finalScore) || !isValidScore(totalScore)) {
+      return res.status(400).json({ success: false, message: 'Điểm phải là số trong khoảng 0 - 10' });
+    }
     const exists = db.prepare('SELECT group_id FROM grades WHERE group_id = ?').get(groupId);
     if (exists) {
       db.prepare('UPDATE grades SET process_score = ?, midterm_score = ?, final_score = ?, total_score = ?, note = ?, graded_by = ?, graded_at = ? WHERE group_id = ?')
@@ -660,16 +828,21 @@ app.post('/api/grades', requireAuth, requireRole('giaovien'), (req, res) => {
 // 9b. Sản phẩm Demo & Trao đổi 2 chiều (Thầy <-> Nhóm)
 app.post('/api/demos', requireAuth, (req, res) => {
   try {
-    const { id, groupId, demoUrl, repoUrl, title, status, updatedAt, updatedBy } = req.body;
-    if (!groupId) return res.status(400).json({ success: false, message: 'Thiếu groupId' });
+    const { id, groupId, demoUrl, repoUrl, title, status, updatedAt, updatedBy } = req.body || {};
+    if (!groupId || !groupExists(groupId)) return res.status(400).json({ success: false, message: 'Thiếu hoặc sai groupId' });
+    const isLecturer = req.authUser.role === 'giaovien';
+    if (!isLecturer && !isGroupMember(groupId, req.authUser.id)) {
+      return res.status(403).json({ success: false, message: 'Không có quyền cập nhật demo của nhóm khác' });
+    }
     const now = updatedAt || new Date().toISOString();
-    const exists = db.prepare('SELECT id FROM demos WHERE group_id = ?').get(groupId);
+    const exists = db.prepare('SELECT id, status FROM demos WHERE group_id = ?').get(groupId);
+    const safeStatus = isLecturer ? (status || 'pending') : (exists?.status || 'pending');
     if (exists) {
       db.prepare('UPDATE demos SET demo_url = ?, repo_url = ?, title = ?, status = ?, updated_at = ?, updated_by = ? WHERE group_id = ?')
-        .run(demoUrl || '', repoUrl || '', title || '', status || 'pending', now, updatedBy || '', groupId);
+        .run(demoUrl || '', repoUrl || '', title || '', safeStatus, now, updatedBy || req.authUser.id, groupId);
     } else {
       db.prepare('INSERT INTO demos (id, group_id, demo_url, repo_url, title, status, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-        .run(id || ('demo_' + Date.now()), groupId, demoUrl || '', repoUrl || '', title || '', status || 'pending', now, updatedBy || '');
+        .run(id || ('demo_' + Date.now()), groupId, demoUrl || '', repoUrl || '', title || '', safeStatus, now, updatedBy || req.authUser.id);
     }
     const ts = db.setUpdatedAt();
     res.json({ success: true, updatedAt: ts });
@@ -680,19 +853,25 @@ app.post('/api/demos', requireAuth, (req, res) => {
 
 app.post('/api/demos/comments', requireAuth, (req, res) => {
   try {
-    const { id, groupId, authorId, authorName, authorRole, content, actionType, newStatus, createdAt } = req.body;
-    if (!groupId || !content) return res.status(400).json({ success: false, message: 'Thiếu thông tin bình luận' });
+    const { id, groupId, authorId, authorName, authorRole, content, actionType, newStatus, createdAt } = req.body || {};
+    if (!groupId || !groupExists(groupId) || !content || !String(content).trim()) {
+      return res.status(400).json({ success: false, message: 'Thiếu thông tin bình luận hoặc sai groupId' });
+    }
+    const isLecturer = req.authUser.role === 'giaovien';
+    if (!isLecturer && !isGroupMember(groupId, req.authUser.id)) {
+      return res.status(403).json({ success: false, message: 'Không có quyền bình luận vào demo của nhóm khác' });
+    }
     const now = createdAt || new Date().toISOString();
     db.prepare('INSERT INTO demo_comments (id, group_id, author_id, author_name, author_role, content, action_type, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(id || ('dc_' + Date.now()), groupId, authorId || '', authorName || '', authorRole || 'sinhvien', content, actionType || 'comment', now);
+      .run(id || ('dc_' + Date.now()), groupId, req.authUser.id, authorName || '', req.authUser.role, String(content), actionType || 'comment', now);
 
-    if (newStatus) {
+    if (newStatus && isLecturer) {
       const exists = db.prepare('SELECT id FROM demos WHERE group_id = ?').get(groupId);
       if (exists) {
         db.prepare('UPDATE demos SET status = ?, updated_at = ? WHERE group_id = ?').run(newStatus, now, groupId);
       } else {
         db.prepare('INSERT INTO demos (id, group_id, demo_url, repo_url, title, status, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-          .run('demo_' + Date.now(), groupId, '', '', '', newStatus, now, authorId || '');
+          .run('demo_' + Date.now(), groupId, '', '', '', newStatus, now, req.authUser.id);
       }
     }
     const ts = db.setUpdatedAt();

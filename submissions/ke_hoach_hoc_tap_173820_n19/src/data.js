@@ -45,34 +45,54 @@ const _ssGet = k => { try { return JSON.parse(sessionStorage.getItem(k)) || null
 const _ssSet = (k, v) =>sessionStorage.setItem(k, JSON.stringify(v));
 const _ssDel = k =>sessionStorage.removeItem(k);
 
+// ── HTML Escape & URL Sanitizer (Chống XSS dùng chung) ──────
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function escUrl(u) {
+  const s = String(u ?? '').trim();
+  if (!s) return '#';
+  if (/^(https?:|mailto:|\/|\.)/i.test(s)) return escHtml(s);
+  return '#';
+}
+
 // ── Server API sync helper ──────────────────────────────────
 const _getToken = () => sessionStorage.getItem('ktpmud_token') || '';
 const _setToken = t => { if (t) sessionStorage.setItem('ktpmud_token', t); else sessionStorage.removeItem('ktpmud_token'); };
+let _apiWriteQueue = Promise.resolve();
 
-const _api = async (url, method = 'GET', body = null) => {
-  if (!location.protocol.startsWith('http')) return null;
-  const isMutation = method !== 'GET' && !url.includes('/auth/') && !url.includes('/restore');
-  let localTs = 0;
-  if (isMutation) {
-    localTs = Date.now();
-    localStorage.setItem(K.UPDATED_AT, String(localTs));
-  }
-  try {
-    const headers = { 'Content-Type': 'application/json' };
-    const token = _getToken();
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    const opts = { method, headers };
-    if (body) opts.body = JSON.stringify(body);
-    const res = await fetch(url, opts);
-    const json = await res.json();
-    if (isMutation && json && json.updatedAt) {
-      const cur = Number(localStorage.getItem(K.UPDATED_AT) || 0);
-      localStorage.setItem(K.UPDATED_AT, String(Math.max(cur, Number(json.updatedAt))));
+const _api = (url, method = 'GET', body = null) => {
+  if (!location.protocol.startsWith('http')) return Promise.resolve(null);
+  const isAuth = url.includes('/auth/');
+  const isMutation = method !== 'GET' && !isAuth && !url.includes('/restore');
+  const runRequest = async () => {
+    let localTs = 0;
+    if (isMutation) {
+      localTs = Date.now();
+      localStorage.setItem(K.UPDATED_AT, String(localTs));
     }
-    return json;
-  } catch (e) {
-    return null;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      const token = _getToken();
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const opts = { method, headers };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const json = await res.json();
+      if (isMutation && json && json.updatedAt) {
+        const cur = Number(localStorage.getItem(K.UPDATED_AT) || 0);
+        localStorage.setItem(K.UPDATED_AT, String(Math.max(cur, Number(json.updatedAt))));
+      }
+      return json;
+    } catch (e) {
+      return null;
+    }
+  };
+  if (method !== 'GET' && !isAuth) {
+    _apiWriteQueue = _apiWriteQueue.then(runRequest, runRequest);
+    return _apiWriteQueue;
   }
+  return runRequest();
 };
 
 // ── DB API ──────────────────────────────────────────────────
@@ -969,6 +989,7 @@ function seedIfNeeded(force = false) {
 // Đồng bộ dữ liệu 2 chiều thông minh giữa Trình duyệt và SQLite Server
 async function syncFromSQLite(silent = false) {
   if (typeof window === 'undefined' || !location.protocol.startsWith('http')) return;
+  if (!_getToken()) return false;
   try {
     const res = await _api('/api/bootstrap');
     if (res && res.success && res.data) {
