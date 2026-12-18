@@ -1,0 +1,516 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HaHa Farm API (source nền)",
+    "version": "2.3.2",
+    "description": "Đặc tả tóm tắt từ mã nguồn nền, chưa kiểm thử HTTP đầy đủ; không mô tả API đa loài bản triển khai mới."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8787"
+    }
+  ],
+  "paths": {
+    "/api/register": {
+      "post": {
+        "summary": "Đăng ký",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Đầu vào không hợp lệ"
+          },
+          "401": {
+            "description": "Không xác thực"
+          },
+          "403": {
+            "description": "Không có quyền"
+          },
+          "409": {
+            "description": "Xung đột"
+          },
+          "503": {
+            "description": "Dịch vụ chưa cấu hình"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "farmCode",
+                  "username",
+                  "password",
+                  "farmName",
+                  "fullName"
+                ],
+                "properties": {
+                  "farmCode": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  },
+                  "farmName": {
+                    "type": "string"
+                  },
+                  "fullName": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "summary": "Đăng nhập",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Đầu vào không hợp lệ"
+          },
+          "401": {
+            "description": "Không xác thực"
+          },
+          "403": {
+            "description": "Không có quyền"
+          },
+          "409": {
+            "description": "Xung đột"
+          },
+          "503": {
+            "description": "Dịch vụ chưa cấu hình"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "farmCode",
+                  "username",
+                  "password"
+                ],
+                "properties": {
+                  "farmCode": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "summary": "Đăng xuất",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Đầu vào không hợp lệ"
+          },
+          "401": {
+            "description": "Không xác thực"
+          },
+          "403": {
+            "description": "Không có quyền"
+          },
+          "409": {
+            "description": "Xung đột"
+          },
+          "503": {
+            "description": "Dịch vụ chưa cấu hình"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/state": {
+      "get": {
+        "summary": "Đọc state",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Đầu vào không hợp lệ"
+          },
+          "401": {
+            "description": "Không xác thực"
+          },
+          "403": {
+            "description": "Không có quyền"
+          },
+          "409": {
+            "description": "Xung đột"
+          },
+          "503": {
+            "description": "Dịch vụ chưa cấu hình"
+          }
+        }
+      }
+    },
+    "/api/action": {
+      "post": {
+        "summary": "Thao tác nghiệp vụ",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Đầu vào không hợp lệ"
+          },
+          "401": {
+            "description": "Không xác thực"
+          },
+          "403": {
+            "description": "Không có quyền"
+          },
+          "409": {
+            "description": "Xung đột"
+          },
+          "503": {
+            "description": "Dịch vụ chưa cấu hình"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "revision",
+                  "action"
+                ],
+                "properties": {
+                  "revision": {
+                    "type": "integer"
+                  },
+                  "action": {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "payload"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "payload": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/staff": {
+      "post": {
+        "summary": "Lưu nhân viên",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Đầu vào không hợp lệ"
+          },
+          "401": {
+            "description": "Không xác thực"
+          },
+          "403": {
+            "description": "Không có quyền"
+          },
+          "409": {
+            "description": "Xung đột"
+          },
+          "503": {
+            "description": "Dịch vụ chưa cấu hình"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/password": {
+      "post": {
+        "summary": "Đổi mật khẩu",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Đầu vào không hợp lệ"
+          },
+          "401": {
+            "description": "Không xác thực"
+          },
+          "403": {
+            "description": "Không có quyền"
+          },
+          "409": {
+            "description": "Xung đột"
+          },
+          "503": {
+            "description": "Dịch vụ chưa cấu hình"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/worker-password": {
+      "post": {
+        "summary": "Đổi mật khẩu nhân viên",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Đầu vào không hợp lệ"
+          },
+          "401": {
+            "description": "Không xác thực"
+          },
+          "403": {
+            "description": "Không có quyền"
+          },
+          "409": {
+            "description": "Xung đột"
+          },
+          "503": {
+            "description": "Dịch vụ chưa cấu hình"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sample": {
+      "get": {
+        "summary": "Đọc mẫu",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Đầu vào không hợp lệ"
+          },
+          "401": {
+            "description": "Không xác thực"
+          },
+          "403": {
+            "description": "Không có quyền"
+          },
+          "409": {
+            "description": "Xung đột"
+          },
+          "503": {
+            "description": "Dịch vụ chưa cấu hình"
+          }
+        }
+      }
+    },
+    "/api/sample-login": {
+      "post": {
+        "summary": "Mở chỉnh mẫu",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Đầu vào không hợp lệ"
+          },
+          "401": {
+            "description": "Không xác thực"
+          },
+          "403": {
+            "description": "Không có quyền"
+          },
+          "409": {
+            "description": "Xung đột"
+          },
+          "503": {
+            "description": "Dịch vụ chưa cấu hình"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sample-action": {
+      "post": {
+        "summary": "Sửa mẫu",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Đầu vào không hợp lệ"
+          },
+          "401": {
+            "description": "Không xác thực"
+          },
+          "403": {
+            "description": "Không có quyền"
+          },
+          "409": {
+            "description": "Xung đột"
+          },
+          "503": {
+            "description": "Dịch vụ chưa cấu hình"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "revision",
+                  "action"
+                ],
+                "properties": {
+                  "revision": {
+                    "type": "integer"
+                  },
+                  "action": {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "payload"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "payload": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sample-logout": {
+      "post": {
+        "summary": "Thoát chỉnh mẫu",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "400": {
+            "description": "Đầu vào không hợp lệ"
+          },
+          "401": {
+            "description": "Không xác thực"
+          },
+          "403": {
+            "description": "Không có quyền"
+          },
+          "409": {
+            "description": "Xung đột"
+          },
+          "503": {
+            "description": "Dịch vụ chưa cấu hình"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
