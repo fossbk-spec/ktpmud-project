@@ -1,0 +1,25 @@
+{
+  "name": "ban-do-lich-su",
+  "version": "2.0.0",
+  "description": "Ban do Lich su Viet Nam - Nhom 02 (Ky thuat phan mem ung dung - DHBK Ha Noi)",
+  "author": "Nhóm 02 - Kỹ thuật phần mềm ứng dụng (Đại học Bách khoa Hà Nội)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "db:schema": "node scripts/db-cli.js schema",
+    "db:sample": "node scripts/db-cli.js sample",
+    "db:seed": "node scripts/db-cli.js seed"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.3",
+    "express": "^4.22.1",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.2",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "mysql2": "^3.15.3"
+  }
+}
