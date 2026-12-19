@@ -25,7 +25,7 @@ Repo công khai nên thành viên được ghi bằng mã `TV1–TV3` và tài k
 | Báo cáo cuối kỳ | **Chính** (biên tập) | Phần kỹ thuật ch. 4–6 | Phần giao diện ch. 5 |
 | Slide bảo vệ | Hỗ trợ | Hỗ trợ | **Chính** |
 | Video demo | Kịch bản 3 luồng demo | **Chính** (quay, dựng, tải lên) | Kiểm tra giao diện trước khi quay |
-| Review chéo nhóm khác (PHAN_BIEN.md, hạn 25/12) | **Chính** (yêu cầu, tài liệu, tổng hợp) | Mã nguồn, API, CSDL | Giao diện, trải nghiệm người dùng |
+| Review chéo nhóm khác ([`PEER_REVIEW_N07.md`](report/PEER_REVIEW_N07.md), PHAN_BIEN.md hạn 25/12) | Yêu cầu, tài liệu, tổng hợp | **Chính** (đọc PR, soạn bài review) | Giao diện, trải nghiệm người dùng |
 
 ## Tỷ lệ đóng góp (nhóm tự đánh giá, thống nhất)
 

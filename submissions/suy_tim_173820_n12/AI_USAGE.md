@@ -13,7 +13,8 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 | C | Claude (Anthropic) trong Claude Projects, Claude Opus 5.5 | TV2 | 19/12/2026 | Sửa báo cáo theo nhận xét của giảng viên; chạy 7 ca kiểm thử trên bản demo, chụp ảnh giao diện | TV1 (báo cáo), TV2 (kiểm thử) |
 | D | Claude (Anthropic) trong Claude Projects + Claude Code, Claude Opus 5.5 | TV2 | 19–20/12/2026 | Sửa lỗi, test tự động, CI, OpenAPI, ERD sinh tự động, tài liệu nộp bài cuối kỳ (thư mục này), bản nháp phiếu trả lời | TV2 (mã), cả nhóm (tài liệu) |
 | E | ChatGPT (OpenAI) | TV1 | 2026 | Hỗ trợ phần phân tích, tài liệu `[TV1 BỔ SUNG: việc cụ thể, phần giữ/bỏ, cách kiểm chứng]` | TV1 |
-| F | `[TV3 ĐIỀN: công cụ AI nếu có, hoặc "không dùng"]` | TV3 | | | TV3 |
+| F | Claude (Anthropic) trong Claude Projects, Claude Opus 5.5 | TV2 | 19/12/2026 | Đọc PR #98 của nhóm 07, soạn bản nháp review chéo ([`report/PEER_REVIEW_N07.md`](report/PEER_REVIEW_N07.md)) | TV2 |
+| G | `[TV3 ĐIỀN: công cụ AI nếu có, hoặc "không dùng"]` | TV3 | | | TV3 |
 
 ## 2. Chi tiết
 
@@ -50,6 +51,12 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
   - Số liệu (coverage, benchmark, số bảng, số endpoint, số commit): lấy từ lệnh chạy thật, lệnh ghi trong [TEST_REPORT.md](report/TEST_REPORT.md).
   - Tài liệu: mỗi thành viên đọc phần liên quan đến mình `[NHÓM XÁC NHẬN]`.
 - **Hạn chế/lỗi AI phát hiện:** test đồng thời TC-API-07 vẫn qua trên mã cũ (không chứng minh được race condition); AI ban đầu đếm sai số cột bảng `visits` và số FR mức Must, đã sửa sau khi đối chiếu lại với mã và SRS.
+
+### F. Review chéo nhóm 07 (19/12)
+
+- **Prompt:** "viết bài review chéo cho PR #98 của nhóm 07 theo 10 câu của đề cuối kỳ, có minh chứng file/dòng"; sau đó "giảm bớt giọng phê bình, giữ đúng sự thật".
+- **Đầu ra dùng:** [`report/PEER_REVIEW_N07.md`](report/PEER_REVIEW_N07.md). Bài không chép lại mật khẩu, họ tên, MSSV của nhóm 07.
+- **Kiểm chứng:** từng nhận xét gắn với đường dẫn file và số dòng trong commit `370bd65` của PR #98; TV2 đọc lại trước khi nộp. Chưa chạy thử bản deploy của nhóm 07, bài ghi rõ giới hạn này.
 
 ## 3. Dữ liệu đã đưa vào AI
 
