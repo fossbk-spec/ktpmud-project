@@ -24,9 +24,11 @@ paths:
         '200': { description: Server hoạt động bình thường }
   /api/bootstrap:
     get:
-      summary: Lấy toàn bộ dữ liệu khởi tạo hệ thống (không trả trường password)
+      summary: Lấy dữ liệu khởi tạo hệ thống theo quyền người dùng (không trả trường password)
+      security: [{ bearerAuth: [] }]
       responses:
         '200': { description: Trả về users, classes, groups, tasks, reports, products, grades, demos, demoComments }
+        '401': { description: Chưa xác thực hoặc phiên đăng nhập hết hạn }
   /api/restore:
     post:
       summary: Khôi phục đồng bộ dữ liệu SQLite khi client có timestamp mới hơn
@@ -52,20 +54,22 @@ paths:
         '401': { description: Sai email hoặc mật khẩu }
   /api/auth/google:
     post:
-      summary: Đăng nhập Google OAuth & tự đối chiếu danh sách lớp (email, MSSV, họ tên chuẩn hóa)
+      summary: Đăng nhập Google OAuth (xác minh token và chỉ khớp chính xác email/original_email)
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [email]
+              required: [credential]
               properties:
-                email: { type: string, example: user1@example.com }
-                name: { type: string, example: Sinh vien 01 }
+                credential: { type: string, example: "<Google ID token>" }
       responses:
         '200': { description: Thành công, trả về user, lastLogin và token }
-        '400': { description: Thiếu email từ Google }
+        '400': { description: Thiếu Google ID token (credential) }
+        '401': { description: Token sai, hết hạn, email chưa xác thực hoặc sai Client ID }
+        '502': { description: Không kết nối được máy chủ xác thực Google }
+        '500': { description: Lỗi máy chủ }
   /api/users:
     post:
       summary: Tạo mới người dùng (chỉ Giảng viên)
@@ -222,7 +226,9 @@ paths:
       security: [{ bearerAuth: [] }]
       responses:
         '200': { description: Lưu bình luận và cập nhật trạng thái Demo }
-        '400': { description: Thiếu thông tin bình luận }
+        '400': { description: Thiếu thông tin bình luận, sai groupId hoặc nhóm chưa gắn link Demo }
+        '401': { description: Chưa xác thực }
+        '403': { description: Không thuộc nhóm hoặc không phải giảng viên }
   /api/upload:
     post:
       summary: Tải lên tối đa 10 tệp đính kèm (.docx, .pptx, .pdf, .xlsx, .zip, .rar)

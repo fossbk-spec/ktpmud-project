@@ -22,7 +22,7 @@
 
 | Mã FR | User Story | Yêu cầu chức năng | Bảng DB | Endpoint API | Mã nguồn | Test Case |
 |---|---|---|---|---|---|---|
-| `FR-01` | `US-04` | Đăng nhập thường (`scrypt`), Google OAuth & phân quyền GV/NT/SV | `users` | `/api/auth/login`, `/api/auth/google` | `server.js`, `login.html` | `TC-04`, `TC-13`, `TC-15` |
+| `FR-01` | `US-04` | Đăng nhập thường (`scrypt`), Google OAuth (khớp chính xác email) & phân quyền GV/NT/SV *(đạt một phần, chưa thử Gmail thật)* | `users` | `/api/auth/login`, `/api/auth/google` | `server.js`, `login.html` | `TC-04`, `TC-13`, `TC-15`, `TC-21`, `TC-22`, `TC-23` |
 | `FR-02` | `US-05` | Khởi tạo nhóm dự án, quản lý thành viên theo lớp | `classes`, `groups`, `group_members` | `/api/classes`, `/api/groups` | `groups.html`, `mygroup.html` | `TC-03`, `TC-09` |
 | `FR-03` | `US-02` | Phân công công việc cho từng thành viên kèm deadline | `tasks` | `POST /api/tasks` | `kanban.html` | `TC-06`, `TC-14` |
 | `FR-04` | `US-01` | Kéo thả và cập nhật trạng thái công việc trên Kanban | `tasks` | `PUT /api/tasks/:id` | `kanban.html` | `TC-06` |
@@ -31,7 +31,7 @@
 | `FR-07` | `US-08` | Cảnh báo công việc trễ hạn & chuông thông báo trong ứng dụng | `tasks`, `demos` | `GET /api/bootstrap` | `kanban.html`, `layout.js` | `TC-02` |
 | `FR-08` | `US-03` | Giảng viên xem tổng quan tiến độ tất cả các nhóm theo lớp | `groups`, `reports` | `GET /api/bootstrap` | `groups.html`, `dashboard.html` | `TC-02` |
 | `FR-09` | `US-03` | Nhập điểm ĐQT/ĐGK/ĐCK & xuất bảng điểm Excel (`.xlsx`) | `grades` | `POST /api/grades` | `grading.html`, `gradebook.html` | `TC-02` |
-| `FR-10` | `US-04` | Import Excel linh hoạt (kể cả thiếu email) & ghép tài khoản Google chờ duyệt | `users` | `POST /api/users`, `PUT /api/users/:id` | `users.html`, `server.js` | `TC-05` |
+| `FR-10` | `US-04` | Import Excel linh hoạt (kể cả thiếu Gmail), cập nhật theo MSSV/email; đăng nhập Google chỉ cho vào lớp khi Gmail khớp chính xác | `users` | `POST /api/users`, `PUT /api/users/:id` | `users.html`, `server.js` | `TC-05`, `TC-28` |
 | `FR-11` | `US-06` | Xem trực tiếp tài liệu (`.docx`, `.pdf`, `.xlsx`) ngay trên web | `reports`, `products` | `GET /uploads/*` | `data.js` | `TC-07` |
 | `FR-12` | `US-08` | Gắn link Sản phẩm Demo & trao đổi sửa lỗi hai chiều | `demos`, `demo_comments` | `/api/demos`, `/api/demos/comments` | `demo.html`, `layout.js` | `TC-08`, `TC-14` |
 
@@ -44,10 +44,10 @@
 - **Quyết định:** Xây dựng Backend Express + SQLite (`WAL`, `11` bảng, khóa ngoại tường minh) kết hợp `POST /api/restore` dựa trên `meta.updated_at`.
 - **Tác động:** Dữ liệu dùng chung ổn định giữa các vai trò và tự khôi phục khi server khởi động lại.
 
-### ADR-02: Import Excel không bắt buộc email & ghép tài khoản Google chờ duyệt
-- **Bối cảnh:** Giảng viên thường có danh sách lớp (Họ tên, MSSV, Nhóm) trước khi thu thập đủ email cá nhân của sinh viên; bộ lọc cũ bỏ qua dòng thiếu email khiến sinh viên bị kẹt ở màn hình chờ.
-- **Quyết định:** Cho phép import sinh viên chưa có email với định danh tạm `@noemail.local`, tự động đối chiếu theo Email → MSSV → Họ tên chuẩn hóa khi sinh viên đăng nhập Google hoặc khi giảng viên import bổ sung Excel.
-- **Tác động:** Giảm thao tác duyệt tay và tránh tạo tài khoản trùng lặp.
+### ADR-02: Import Excel không bắt buộc Gmail & quy tắc khớp chính xác khi đăng nhập Google
+- **Bối cảnh:** Giảng viên thường có danh sách lớp (Họ tên, MSSV, Nhóm) trước khi thu thập đủ Gmail của sinh viên; bộ lọc cũ bỏ qua dòng thiếu email hoặc từng ghép theo họ tên/MSSV dễ dẫn tới nhận nhầm người.
+- **Quyết định:** Vẫn cho phép import dòng thiếu Gmail với định danh tạm `@noemail.local`, nhưng khi đăng nhập Google chỉ Gmail trùng khớp hoàn toàn với `email`/`original_email` trong danh sách lớp mới vào lớp (còn lại ở hàng chờ duyệt).
+- **Lý do & Tác động:** Tránh người khác trùng họ tên hoặc MSSV vào nhầm tài khoản, đảm bảo an toàn phân quyền; sinh viên thiếu Gmail sẽ vào lớp sau khi giảng viên bổ sung Gmail qua Excel hoặc duyệt thủ công.
 
 ### ADR-03: Bổ sung xem tài liệu trực tiếp, Sản phẩm Demo 2 chiều & vá bảo mật lớp API
 - **Bối cảnh:** Phản hồi khảo sát người dùng (`C7: 4.09/5`, `C6: 4.18/5`) cho thấy cần xem trực tiếp `.docx` không cần tải và có kênh trao đổi demo giữa kỳ; đồng thời rà soát bảo mật phát hiện lộ file tĩnh và thiếu xác thực API.

@@ -23,11 +23,12 @@
 
 ### 1.4. Hạn chế còn tồn tại (Nợ kỹ thuật)
 1. **Lưu trữ phiên trong bộ nhớ (`sessions` Map):** Token hiện lưu trên RAM của tiến trình Node.js nên khi máy chủ khởi động lại, người dùng cần đăng nhập lại để lấy token mới.
-2. **Phạm vi Escape XSS:** Đã xử lý triệt để ở các màn hình tương tác chính của sinh viên/giảng viên (`kanban.html`, `demo.html`, trình xem tài liệu), tuy nhiên một số bảng quản trị phụ vẫn cần rà soát bổ sung hàm `escHtml` đồng loạt ở giai đoạn bảo trì tiếp theo.
+2. **Chặn tệp CSDL qua đường dẫn mã hóa ký tự:** Middleware lọc tệp tĩnh hiện so khớp `req.path`, nên tệp CSDL (`database.sqlite`) vẫn có thể bị tải về khi đường dẫn bị mã hóa ký tự (ví dụ `/database%2Esqlite`).
+3. **Phạm vi Escape XSS:** Đã bổ sung `escHtml`/`escUrl` dùng chung trong `data.js` và áp dụng cho các màn hình chính, nhưng vẫn cần tiếp tục rà soát các màn hình phụ khi bảo trì.
 
 ---
 
 ## Phần 2. Đánh Giá Sử Dụng Công Cụ AI Trong Dự Án
 
-- **Công cụ & phạm vi:** Nhóm sử dụng trợ lý AI hỗ trợ gợi ý cấu trúc Backend/Frontend, rà soát lỗ hổng bảo mật (`scrypt`, static guard, XSS), viết bộ test tích hợp HTTP API và chuẩn hóa tài liệu. Chi tiết từng mục được khai báo đầy đủ trong `AI_USAGE.md`.
-- **Kiểm chứng đầu ra:** Mọi đoạn mã do AI đề xuất đều được nhóm tự chạy kiểm tra cú pháp, kiểm chứng qua `15/15` kịch bản trong `tests/run_tests.js` (kèm báo cáo coverage thực tế) và sửa lại các lỗi phát sinh trước khi đóng gói nộp bài.
+- **Công cụ & phạm vi:** Nhóm sử dụng hai công cụ AI là **Antigravity IDE (Gemini)** (gợi ý cấu trúc Backend/Frontend, hỗ trợ viết test, đặc tả API và sơ đồ) và **Claude (Anthropic)** (rà soát bài nộp và mã nguồn, chỉ ra lỗi, đề xuất và viết một phần mã sửa lỗi, chạy kịch bản kiểm thử, chụp ảnh, vẽ lại sơ đồ, soạn báo cáo và slide cuối kỳ). Chi tiết từng mục được khai báo đầy đủ trong `AI_USAGE.md`.
+- **Kiểm chứng đầu ra:** Mọi đoạn mã do AI đề xuất đều được nhóm tự chạy kiểm tra cú pháp, kiểm chứng qua `28/28` ca kiểm thử trong `tests/run_tests.js` (kèm báo cáo coverage thực tế) và sửa lại các lỗi phát sinh trước khi đóng gói nộp bài.

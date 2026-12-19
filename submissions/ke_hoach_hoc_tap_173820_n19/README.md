@@ -14,30 +14,37 @@
   - Giải quyết bài toán theo dõi tiến độ đồ án nhóm dài tuần trong môi trường đại học, giảm tình trạng phân công không rõ ràng, công việc chồng chéo và đánh giá đóng góp không đồng đều giữa các thành viên.
   - Người dùng đích gồm 3 vai trò: **Giảng viên** (quản lý lớp, duyệt nhóm, theo dõi tiến độ, nhận xét Demo, chấm điểm), **Nhóm trưởng** (khởi tạo đề tài, chia việc Kanban, nộp báo cáo, báo cáo Demo), và **Sinh viên** (nhận việc, cập nhật trạng thái, xem điểm).
 - **Tính năng chính của MVP:**
-  1. **Xác thực & phân quyền (GV / NT / SV):** Đăng nhập tài khoản hệ thống (`scrypt` hash + Bearer token) và Google OAuth tự đối chiếu danh sách lớp.
-  2. **Quản lý đa lớp & Import Excel linh hoạt:** Import danh sách sinh viên kể cả khi chưa điền email, tự động ghép với tài khoản Google chờ duyệt và theo dõi trạng thái đăng nhập.
+  1. **Xác thực & phân quyền (GV / NT / SV):** Đăng nhập tài khoản hệ thống (`scrypt` hash + Bearer token) và Google OAuth (chỉ Gmail trùng khớp hoàn toàn với Gmail trong danh sách lớp mới vào lớp, còn lại ở hàng chờ giảng viên duyệt).
+  2. **Quản lý đa lớp & Import Excel linh hoạt:** Import danh sách sinh viên kể cả khi chưa điền Gmail và theo dõi trạng thái đăng nhập; chỉ Gmail trùng khớp hoàn toàn với Gmail trong danh sách lớp mới vào lớp, còn lại ở hàng chờ giảng viên duyệt.
   3. **Bảng Kanban trực quan:** Kéo thả công việc (`Todo`, `Doing`, `Review`, `Done`), cảnh báo trễ hạn và tự động tính % đóng góp từng thành viên.
   4. **Báo cáo tuần & xem trực tiếp trên web:** Nộp tệp đính kèm và xem trực tiếp `.docx`, `.pdf`, `.xlsx` ngay trong trình duyệt (kèm nút tải về).
   5. **Sản phẩm Demo hai chiều & Bảng điểm Excel:** Gắn link chạy thử để giảng viên nhận xét, yêu cầu sửa và nhóm báo lại; tổng hợp điểm ĐQT/ĐGK/ĐCK và xuất `.xlsx`.
-- **Demo:** Video demo 3–5 phút (đang hoàn thiện link Google Drive trước 20/12) · **Sơ đồ kiến trúc & CSDL:** `report/erd_11_bang.png`, `report/seq_import_google.png`, `report/seq_demo_feedback.png`.
+- **Demo:** [Video demo 3–5 phút (Google Drive)](https://drive.google.com/file/d/1e4f5OGMK6ATfbCgoizt3PB6G9whvVWe2/view?usp=sharing) · **Sơ đồ kiến trúc & CSDL:** `report/erd_11_bang.png`, `report/seq_import_google.png`, `report/seq_demo_feedback.png`.
+- **Báo cáo & Slide cuối kỳ:** `report/BaoCao_CuoiKy.docx`, `slides/Slide_CuoiKy.pptx`.
 
 ---
 
 ## 2. Phạm vi MVP
 | Trạng thái | Nội dung |
 |---|---|
-| ✅ Đã làm | Đăng nhập hệ thống (băm mật khẩu `scrypt`, Bearer token) & Google OAuth tự đối chiếu lớp |
-| ✅ Đã làm | Import danh sách Excel linh hoạt (kể cả chưa có email), tự ghép tài khoản chờ duyệt & theo dõi trạng thái đăng nhập |
+| ✅ Đã làm | Đăng nhập hệ thống (băm mật khẩu `scrypt`, Bearer token) & Google OAuth (chỉ Gmail trùng khớp hoàn toàn với Gmail trong danh sách lớp mới vào lớp, còn lại ở hàng chờ giảng viên duyệt) |
+| ✅ Đã làm | Import danh sách Excel linh hoạt (kể cả khi thiếu Gmail), cập nhật theo MSSV/email & theo dõi trạng thái đăng nhập |
 | ✅ Đã làm | Quản lý đa lớp học, nhóm dự án và thành viên theo phân quyền 3 vai trò |
 | ✅ Đã làm | Bảng Kanban 4 trạng thái kèm đo lường tỷ lệ đóng góp & chống XSS (`escHtml`) |
 | ✅ Đã làm | Nộp báo cáo tuần 1–16 & xem trực tiếp `.docx`, `.pdf`, `.xlsx` ngay trên web |
 | ✅ Đã làm | Mục Sản phẩm Demo với luồng trao đổi sửa lỗi hai chiều giữa Giảng viên và Nhóm trưởng |
 | ✅ Đã làm | Chấm điểm thành phần (ĐQT 30%, ĐGK 20%, ĐCK 50%) & xuất bảng điểm Excel (`.xlsx`) |
-| ✅ Đã làm | Bộ kiểm thử tự động `src/tests/run_tests.js` (15/15 PASS, gồm test HTTP API & coverage) |
-| ✅ Đã làm | Hoàn thiện hồ sơ: `DATABASE_DESIGN.md`, `OPENAPI_SPEC.yaml`, `SRS_RTM_ADR.md`, `SURVEY_REPORT.md`, `SECURITY_AND_AI_REPORT.md`, `PEER_REVIEW.md`, `AI_USAGE.md` |
-| 🚧 Đang làm | Quay video demo 3–5 phút, hoàn thiện slide bảo vệ (`slides/`) và gắn tag `v1.0` |
+| ✅ Đã làm | Bộ kiểm thử tự động `src/tests/run_tests.js` (28/28 PASS, gồm test HTTP API & coverage) |
+| ✅ Đã làm | Hoàn thiện hồ sơ (`DATABASE_DESIGN.md`, `OPENAPI_SPEC.yaml`, `SRS_RTM_ADR.md`, `SURVEY_REPORT.md`, `SECURITY_AND_AI_REPORT.md`, `PEER_REVIEW.md`, `AI_USAGE.md`, `report/BaoCao_CuoiKy.docx`), slide bảo vệ (`slides/Slide_CuoiKy.pptx`) và video demo 3–5 phút |
+| 🚧 Đang làm | Gắn tag `v1.0` khi chốt nộp |
 | ⬜ Chưa làm | Tích hợp xác thực Single Sign-On (SSO) trực tiếp qua cổng thông tin trường |
 | 🚫 Ngoài phạm vi | Hệ thống gọi video hoặc chat thời gian thực dạng WebSocket |
+
+### Hạn chế đã biết
+- Tệp CSDL chưa được chặn hoàn toàn khi đường dẫn bị mã hóa ký tự.
+- Duyệt tài khoản chờ trùng MSSV với sinh viên đã có trong lớp có thể báo lỗi 500.
+- Render miễn phí không lưu tệp khi khởi động lại.
+- Chưa kiểm thử đăng nhập bằng Gmail thật trên bản mới nhất, chưa thử trên Edge và Firefox.
 
 ---
 
@@ -81,7 +88,7 @@ DEMO_PASSWORD=YourDemoPass node server.js
 # $env:DEMO_PASSWORD="YourDemoPass"; node server.js
 # Ứng dụng chạy tại: http://localhost:3000
 
-# 4. Chạy bộ kiểm thử tự động (15 test cases) kèm đo coverage
+# 4. Chạy bộ kiểm thử tự động (28 test cases) kèm đo coverage
 node --test --experimental-test-coverage tests/run_tests.js
 ```
 
@@ -104,7 +111,7 @@ node --test --experimental-test-coverage tests/run_tests.js
 | 12 | Kiểm thử & tích hợp | Xây dựng `tests/run_tests.js` và hoàn thành Test Report v1 | 202414324 | `report/TEST_REPORT.md` | ✅ |
 | 13 | Bảo mật, hiệu năng & AI | Rà soát bảo mật (scrypt, token, RBAC, XSS, chặn tải DB), đo `EXPLAIN QUERY PLAN`, đánh giá AI | 202414288 | `report/SECURITY_AND_AI_REPORT.md` | ✅ |
 | 14 | Review chéo & code freeze | Đóng băng mã nguồn (`src/`), review chéo nhóm `173820_n03`, hoàn thiện hồ sơ kỹ thuật & khảo sát | 202414324, 202414288 | `PEER_REVIEW.md`, `src/`, `SURVEY_REPORT.md`, `AI_USAGE.md` | ✅ |
-| 15 | Nghiệm thu & bảo vệ | Quay video demo 3–5 phút, tổng hợp slide (`slides/`), nộp bản cuối tag `v1.0` | 202414324, 202414288 | Slide & link video hoàn chỉnh, bảo vệ thành công | 🚧 |
+| 15 | Nghiệm thu & bảo vệ | Quay video demo 3–5 phút, tổng hợp slide (`slides/`), nộp bản cuối tag `v1.0` | 202414324, 202414288 | Slide & link video hoàn chỉnh, sẵn sàng bảo vệ | ✅ |
 
 ---
 
@@ -115,4 +122,4 @@ node --test --experimental-test-coverage tests/run_tests.js
   - `202414288` – Thành viên (Giao diện Frontend, Kanban, Báo cáo tuần, Sản phẩm Demo, khảo sát & tài liệu).
 - **Zero PII/PHI:** Toàn bộ dữ liệu trong mã nguồn và tài liệu nộp là dữ liệu giả lập (synthetic), không chứa email thật, mật khẩu thật hay thông tin cá nhân sinh viên lớp.
 - **Công cụ AI đã dùng & phạm vi:** Chi tiết khai báo đầy đủ trong [AI_USAGE.md](AI_USAGE.md).
-- **Dữ liệu lớn (>10MB):** Không có tệp vượt quá 10MB trong Git; video demo sẽ lưu trên Google Drive.
+- **Dữ liệu lớn (>10MB):** Không có tệp vượt quá 10MB trong Git; video demo lưu tại [Google Drive](https://drive.google.com/file/d/1e4f5OGMK6ATfbCgoizt3PB6G9whvVWe2/view?usp=sharing).

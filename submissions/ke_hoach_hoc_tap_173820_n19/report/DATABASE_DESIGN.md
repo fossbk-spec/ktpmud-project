@@ -29,7 +29,7 @@
 - **Quan hệ `users` ↔ `groups` qua bảng trung gian `group_members(group_id, user_id)`:**
   - *Lý do:* Thay vì lưu danh sách `members` dạng chuỗi JSON bên trong bảng `groups` (khó truy vấn ngược, dễ sai lệch khi xóa tài khoản), bảng `group_members` với khóa chính ghép `(group_id, user_id)` đảm bảo mỗi sinh viên không bị thêm trùng hai lần vào cùng nhóm và dễ dàng dọn dẹp liên kết khi xóa tài khoản (`DELETE FROM group_members WHERE user_id = ?`).
 - **Xử lý lịch sử & sinh viên chưa có email (`@noemail.local`):**
-  - Do `users.email` có ràng buộc `UNIQUE NOT NULL`, sinh viên được import từ Excel khi chưa điền email sẽ nhận định danh tạm `pending_<mssv>@noemail.local` (`original_email = NULL`), và tự động cập nhật sang email thật khi sinh viên đăng nhập Google hoặc khi giảng viên import bổ sung file Excel.
+  - Do `users.email` có ràng buộc `UNIQUE NOT NULL`, sinh viên được import từ Excel khi chưa điền email sẽ nhận định danh tạm `pending_<mssv>@noemail.local` (`original_email = NULL`), và cập nhật khi giảng viên bổ sung Gmail bằng Excel hoặc duyệt tài khoản chờ.
 
 ---
 
