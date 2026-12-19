@@ -1,0 +1,108 @@
+# MEMS — Hệ thống Quản lý Thiết bị Y tế (`quan_ly_thiet_bi_y_te_173820_n49`)
+
+> Ứng dụng web quản lý tập trung vòng đời trang thiết bị y tế (hồ sơ, phân bổ khoa/phòng, báo cáo sự cố, lịch bảo trì/kiểm định và khấu hao tài sản) dành cho bệnh viện và cơ sở khám chữa bệnh.
+
+## 1. Giới thiệu sản phẩm
+
+- **Case study:** CS-9 — Hệ thống Quản lý Thiết bị Y tế (`quan_ly_thiet_bi_y_te`)
+- **Bài toán / người dùng đích:** Số hóa quy trình quản lý trang thiết bị y tế vốn thực hiện thủ công bằng sổ sách/Excel tại các cơ sở y tế, phục vụ 3 nhóm người dùng: **Quản trị viên (Admin)**, **Nhân viên Kỹ thuật (Technical Staff)** và **Cán bộ Y tế / Bác sĩ (Medical Staff)**.
+- **Tính năng chính của MVP:**
+  1. **Xác thực & Phân quyền RBAC:** Đăng nhập JWT với 3 vai trò (`ADMIN`, `KY_THUAT`, `BAC_SI`), kiểm soát truy cập ở mức API.
+  2. **Quản lý Hồ sơ & Danh mục Thiết bị:** Thêm/sửa/tra cứu thiết bị theo số Serial, loại thiết bị, khoa/phòng, trạng thái vòng đời (`ACTIVE`, `BROKEN`, `MAINTENANCE`, `LIQUIDATED`) và cảnh báo hết hạn bảo hành.
+  3. **Báo cáo Sự cố & Tự động cập nhật trạng thái:** Cán bộ y tế lập phiếu sự cố theo mức ưu tiên (`THAP`, `TRUNG_BINH`, `KHAN_CAP`); hệ thống tự động chuyển trạng thái thiết bị sang `BROKEN`/`HONG`.
+  4. **Lập lịch Bảo trì & Kiểm định:** Kỹ thuật viên ghi nhận nhật ký bảo dưỡng định kỳ/sửa chữa/kiểm định (`maintenance_logs`), chi phí sửa chữa và khôi phục trạng thái hoạt động.
+  5. **Quản lý Hồ sơ Chứng từ & Thống kê:** Đính kèm tài liệu HDSD, hóa đơn, giấy kiểm định (`documents` qua Object Storage S3/MinIO) và xuất báo cáo danh sách/khấu hao thiết bị.
+- **Video Demo (3–5 phút):** `[CẬP_NHẬT_LINK_VIDEO_DEMO_TAI_DAY]` *(xem hướng dẫn cập nhật và kiểm tra quyền xem ở [DEMO_VIDEO.md](DEMO_VIDEO.md) — đảm bảo mở quyền công khai/không công khai và kiểm tra bằng tab ẩn danh).*
+
+## 2. Phạm vi MVP
+
+| Trạng thái | Nội dung |
+|---|---|
+| ✅ Đã làm | Phân tích bài toán, đặc tả SRS v1.0, thiết kế kiến trúc C4, mô hình CSDL 3NF (6 bảng), đặc tả OpenAPI 3.0, kịch bản kiểm thử BDD/Unit/E2E & Ma trận RTM, báo cáo bảo mật & đánh giá AI, báo cáo & slide thuyết trình đã ẩn danh. |
+| 🚧 Đang làm | Cập nhật link video demo 3–5 phút (tự gắn vào `README.md` và `DEMO_VIDEO.md`), thực hiện bài Review chéo ngay khi giảng viên xác nhận nhóm phân công cho N49. |
+| ⬜ Chưa làm | Đóng gói hoàn chỉnh Docker Compose kèm seed data mẫu chạy trực tiếp trong `src/` cho bản nghiệm thu cuối. |
+| 🚫 Ngoài phạm vi | Điều khiển phần cứng thiết bị y tế từ xa, quản lý hồ sơ bệnh án điện tử (EMR/HIS), lập hóa đơn kế toán nội bộ bệnh viện. |
+
+## 3. Kiến trúc & công nghệ
+
+Hệ thống áp dụng kiến trúc **Modular Monolith** kết hợp **Layered Architecture** (`Controller -> Service -> Repository`), tách biệt Frontend và Backend qua RESTful API (chuẩn OpenAPI 3.0):
+
+```mermaid
+flowchart LR
+    User["Người dùng (Admin / Kỹ thuật / Cán bộ Y tế)"] -->|HTTPS| FE["Web Frontend (ReactJS + TypeScript)"]
+    FE -->|RESTful API / JSON + JWT| BE["Backend API (Java Spring Boot + Spring Security)"]
+    BE -->|JDBC / Hibernate ACID| DB[("PostgreSQL 3NF Database")]
+    BE -->|S3 API| S3[("MinIO / Amazon S3 File Storage")]
+```
+
+- **Backend:** Java + Spring Boot (Spring Security + JWT, Spring Data JPA/Hibernate, `@Transactional`)
+- **Frontend:** ReactJS + TypeScript (Ant Design / MUI)
+- **Cơ sở dữ liệu:** PostgreSQL (chuẩn hóa 3NF gồm 6 bảng: `users`, `departments`, `equipment_categories`, `equipments`, `maintenance_logs`, `documents`)
+- **Lưu trữ file:** MinIO / Amazon S3 (lưu PDF HDSD, giấy kiểm định < 10MB)
+- **Kiểm thử & Chất lượng:** JUnit 5 + Mockito (Backend Unit Test), Postman/Swagger (API Integration Test), Cypress (E2E UI Test), ESLint/Prettier/Checkstyle/SonarQube.
+
+## 4. Cài đặt & cách sử dụng
+
+**Yêu cầu môi trường:**
+- JDK 17+ & Maven 3.9+ (Backend Spring Boot)
+- Node.js 20+ & npm/pnpm (Frontend React + TypeScript)
+- PostgreSQL 15+ (hoặc Docker Desktop + Docker Compose)
+
+```bash
+# 1. Kiểm tra tính hợp lệ của thư mục bài nộp cục bộ
+python scripts/validate_submission.py submissions/quan_ly_thiet_bi_y_te_173820_n49
+
+# 2. Thiết lập biến môi trường cục bộ từ cấu hình mẫu (không commit file .env)
+#    DB_URL=jdbc:postgresql://localhost:5432/mems_synthetic
+#    JWT_SECRET=<khóa bí mật cục bộ>
+
+# 3. Khởi chạy Backend / Frontend và bộ test tự động (khi bổ sung mã nguồn đầy đủ vào src/)
+# cd src/backend && mvn test && mvn spring-boot:run
+# cd src/frontend && npm install && npm run dev
+```
+
+**Dữ liệu/tài khoản mẫu (100% synthetic — không dùng dữ liệu thật):**
+- Quản trị viên: `admin.demo@mems.local` / mật khẩu cấu hình trong seed cục bộ
+- Kỹ thuật viên: `tech.demo@mems.local` / mật khẩu cấu hình trong seed cục bộ
+- Cán bộ y tế: `staff.demo@mems.local` / mật khẩu cấu hình trong seed cục bộ
+
+**Kịch bản sử dụng chính:**
+1. **Tra cứu & thêm mới thiết bị (Admin):** Đăng nhập bằng tài khoản `ADMIN` → Mở danh mục Thiết bị → Thêm thiết bị mới kèm số Serial duy nhất, loại thiết bị, khoa/phòng và hạn bảo hành → Thiết bị hiển thị ở trạng thái `ACTIVE`.
+2. **Báo cáo sự cố hỏng hóc (Cán bộ Y tế):** Đăng nhập bằng tài khoản `BAC_SI` → Chọn thiết bị tại khoa/phòng đang quản lý → Tạo phiếu báo sự cố kèm mô tả và mức ưu tiên `KHAN_CAP` → Hệ thống tự động chuyển trạng thái thiết bị sang `BROKEN` và ghi nhận log.
+3. **Bảo trì & nghiệm thu hoạt động (Kỹ thuật viên):** Đăng nhập bằng tài khoản `KY_THUAT` → Tiếp nhận sự cố, nhập kết quả sửa chữa & chi phí vào `maintenance_logs` → Hoàn tất bảo trì → Thiết bị chuyển lại trạng thái `ACTIVE` và cập nhật chi phí vòng đời.
+
+## 5. Hướng phát triển Tuần 11–15
+
+| Tuần | Mục tiêu | Đầu việc chính | Phụ trách | Tiêu chí hoàn thành | Trạng thái |
+|:---:|---|---|---|---|:---:|
+| 11 (từ 18/11) | Chốt thiết kế & cấu trúc nộp bài | Hoàn thiện SRS v1.0, ERD 3NF, chuẩn hóa thư mục nộp bài `quan_ly_thiet_bi_y_te_173820_n49` | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | `validate_submission.py` PASS | ✅ |
+| 12 | Kiểm thử & ma trận RTM | Hoàn thiện bộ kịch bản Unit Test (Mockito), E2E (Cypress), Ma trận RTM & `report/TEST_REPORT.md` | `173820_n49_tv2`, `173820_n49_tv3` | Độ phủ yêu cầu 100%, ghi nhận kết quả kiểm thử | ✅ |
+| 13 | Bảo mật, ẩn danh & đánh giá AI | Ẩn danh toàn bộ MSSV/họ tên/email/điểm trên repo, lập `SECURITY_AND_AI_EVALUATION.md` và `AI_USAGE.md` | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | Zero PII/PHI trên toàn bộ PR & tài liệu đính kèm | ✅ |
+| 14 | Review chéo & Video demo | Nhận phân công nhóm review chéo từ giảng viên, hoàn thiện `report/ReviewCheo_N<xx>.md`, quay & gắn link video demo 3–5 phút | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | Link video mở được ẩn danh, nộp đủ báo cáo review chéo | 🚧 |
+| 15 | Nghiệm thu & bảo vệ | Chốt PR bản cuối, nộp bản PDF kèm bảng đối chiếu mã thành viên riêng trên MS Teams Assignment | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | CI xanh, hoàn tất bảo vệ | ⬜ |
+
+## 6. Nhóm & tuân thủ
+
+- **Mã nhóm:** `173820_n49` (Lớp `173820`, Nhóm `N49`)
+- **Thành viên (mã ẩn danh theo quy định repo công khai):**
+  - `173820_n49_tv1` — Product Owner / Phân tích nghiệp vụ & Fullstack
+  - `173820_n49_tv2` — Scrum Master / Backend & Kiểm thử
+  - `173820_n49_tv3` — Frontend / QA & DevOps
+  - *Bảng đối chiếu mã thành viên với họ tên và MSSV đầy đủ được nộp riêng trong file PDF trên MS Teams Assignment, không lưu trên GitHub.*
+- **Zero PII/PHI:** Xác nhận 100% dữ liệu thiết bị, tài khoản và kịch bản kiểm thử trong bài nộp là dữ liệu tổng hợp (synthetic); không chứa dữ liệu bệnh nhân thật, không chứa MSSV, email cá nhân hay điểm số thành viên.
+- **Công cụ AI đã dùng & phạm vi:** Xem chi tiết khai báo minh bạch tại [AI_USAGE.md](AI_USAGE.md) và đánh giá rủi ro tại [report/SECURITY_AND_AI_EVALUATION.md](report/SECURITY_AND_AI_EVALUATION.md).
+- **Dữ liệu lớn (>10MB):** Không commit file >10MB vào repo; báo cáo `.docx` (4.83 MB) và slide `.pptx` (8.63 MB) đã được ẩn danh và tối ưu dung lượng trực tiếp trong PR.
+
+## Cấu trúc thư mục bài nộp
+
+- `submission.json` — Metadata chuẩn hóa nhóm `173820_n49`, case study `CS-9` (`quan_ly_thiet_bi_y_te`), mã thành viên ẩn danh
+- `README.md` — Tài liệu tổng quan (đủ 6 mục chuẩn CI) & vị trí gắn link video demo 3–5 phút
+- `DEMO_VIDEO.md` — File mẫu gắn link video demo và checklist kiểm tra quyền truy cập
+- `AI_USAGE.md` — Báo cáo minh bạch việc sử dụng công cụ AI
+- `report/BaoCao_QuanLyThietBiYTe_N49.docx` — Báo cáo đầy đủ của nhóm (đã ẩn danh MSSV/họ tên/điểm)
+- `report/SRS_v1.0.md` — Tài liệu đặc tả yêu cầu phần mềm (SRS) dạng Markdown
+- `report/TEST_REPORT.md` — Kế hoạch, kết quả kiểm thử và Ma trận truy vết yêu cầu (RTM)
+- `report/SECURITY_AND_AI_EVALUATION.md` — Báo cáo bảo mật & đánh giá sử dụng AI
+- `report/review_cheo/ReviewCheo_Nxx.md` — Thư mục & mẫu báo cáo review chéo (cập nhật và đổi tên thành `report/ReviewCheo_N<nhóm>.md` khi có phân công)
+- `slides/Slide_QuanLyThietBiYTe_N49.pptx` — Slide thuyết trình bản cuối (đã ẩn danh và tối ưu < 10MB)
+- `src/` — Mô tả cấu trúc mã nguồn & hướng dẫn triển khai
