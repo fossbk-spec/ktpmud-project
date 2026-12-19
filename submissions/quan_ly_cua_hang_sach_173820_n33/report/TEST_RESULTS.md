@@ -25,7 +25,7 @@ Lệnh `npm test` thực hiện `node --test tests/runtime.test.js`, sau đó ch
 
 ## 3. Kết quả CI đã ghi nhận
 
-<badge>PASS – kết quả lịch sử</badge>
+**PASS – kết quả CI lịch sử (không phải xác nhận cho commit nộp hiện tại).**
 
 | Thuộc tính | Kết quả |
 |---|---|
