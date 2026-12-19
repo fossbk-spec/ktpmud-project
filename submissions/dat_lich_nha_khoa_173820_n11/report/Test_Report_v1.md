@@ -1,193 +1,79 @@
-# BÁO CÁO KIỂM THỬ VÀ TÍCH HỢP HỆ THỐNG (TEST REPORT V1)
-## Hệ thống đặt lịch khám trực tuyến Phòng khám Nha khoa Ngọc Diệu
+# Báo cáo kiểm thử cuối kỳ – Đặt lịch Nha khoa Ngọc Diệu
 
-> **Case study:** CS-17: Đặt lịch nha khoa (`dat_lich_nha_khoa`)  
-> **Nhóm thực hiện:** Nhóm 11 — Lớp 173820 (`173820_n11`)  
-> **Giai đoạn:** Tuần 12 (24/11 – 30/11/2026)  
-> **Mục tiêu:** Kiểm thử Unit/Integration luồng chính (đạt độ bao phủ $\ge 60\%$ module cốt lõi); kiểm thử End-to-End (E2E); kiểm thử khả năng chạy lại trên máy sạch (Clean Checkout); triển khai cơ chế Audit Trail & Logging theo Chương 11 KTPMUD.
+## Nguồn kết quả
 
----
+Các bảng KT01–16 dưới đây chép từ chương 6 của [báo cáo](Bao_Cao_Cuoi_Ky.pdf). Kết quả mô phỏng tách riêng với ảnh điện thoại và lượt kiểm tra lại ngày 19/12. Chưa có xác nhận chạy lại toàn bộ 16 ca trên môi trường triển khai.
 
-## 1. Mục tiêu & Phạm vi kiểm thử
+| Mã | Thao tác kiểm thử | Kết quả mong đợi | Kết quả thực tế |
+| --- | --- | --- | --- |
+| KT01 | Một thành viên gửi lại lịch 09:00 cùng ngày. | Từ chối lần hai dù vẫn còn ghế. | Đạt. Trả lỗi trùng tài khoản. Đổi sang ngày khác được chấp nhận. |
+| KT02 | Đặt nhiều lịch vãng lai và từ tài khoản khác cùng mốc. | Nhận đến chỗ thứ tư, từ chối chỗ thứ năm. | Đạt. Lần vượt giới hạn trả SLOT_FULL. |
+| KT03 | Hai phiên của cùng tài khoản đồng thời chọn 16:00. | Chỉ một lịch được tạo. | Đạt. Truy vấn lại thấy một dòng. |
+| KT04 | Chuẩn bị ba lịch 15:00. Hai tài khoản khác nhau cùng đặt. | Chỉ còn chỗ cho một yêu cầu. | Đạt. Tổng cộng bốn dòng. Phiên sau bị từ chối. |
+| KT05 | Quản trị viên đổi lịch 09:00 sang 11:00 đã đầy, rồi sang 10:30 còn chỗ. | Giữ giờ cũ khi thất bại. Lần hợp lệ giữ trạng thái đã duyệt. | Đạt. Lần đầu còn 09:00. Lần sau chuyển 10:30, vẫn confirmed. |
+| KT06 | Nhân sự hủy với lý do chỉ có khoảng trắng, sau đó nhập lý do hợp lệ. | Bắt buộc nhập lý do. Chủ lịch đọc được nội dung. | Đạt. Lần đầu báo lỗi, lần sau lý do khớp ở phía chủ lịch. |
 
-### 1.1. Mục tiêu kiểm thử
-1. Đảm bảo tính toàn vẹn và chính xác của các luồng nghiệp vụ cốt lõi: Xác thực người dùng, Đặt lịch khám, Ngăn ngừa trùng lặp khung giờ, Phân quyền vai trò (RBAC), Quản lý trạng thái lịch hẹn và Tích điểm thành viên.
-2. Đạt độ bao phủ kiểm thử (Test Coverage) **tối thiểu 60%** trên toàn bộ các module nghiệp vụ cốt lõi.
-3. Kiểm chứng khả năng triển khai độc lập và tính tái lập (Reproducibility) từ clean checkout theo đúng hướng dẫn trong `README.md`.
-4. Thiết lập hệ thống ghi vết kiểm toán (Audit Trail) và nhật ký hệ thống (Logging) theo chuẩn Chương 11, bảo đảm nguyên tắc Zero PII/PHI.
+| Mã | Tình huống | Kết quả quan sát |
+| --- | --- | --- |
+| KT07 | Thử ghi vắng cho lịch chờ và lịch đã duyệt lúc 15:00. Kiểm tra sát trước và đúng 15:25. | Lịch chờ bị chặn. Lịch đã duyệt chưa thể ghi vắng lúc 15:24:59. Từ 15:25, nhân sự có thể ghi no_show, không cộng điểm. |
+| KT08 | Hoàn tất hai ca có hóa đơn 5.000.000 đồng và 5.000.001 đồng. Gửi lặp thao tác. | Lần lượt nhận 10 và 30 điểm. Lần hoàn tất thứ hai trên cùng lịch bị từ chối. |
+| KT09 | Chạy hàm tổng hợp hai lần với ngày trống, sau đó thử độc lập với ngày có lịch chờ. | Mỗi tài khoản nhân sự nhận một bản tin trong ngày. Ngày chỉ có lịch chờ vẫn phát sinh tin. |
+| KT10 | Tạo hai lịch chờ, hai lịch xác nhận, thêm ca đóng và ca khác ngày. | Tin nội bộ ghi nhận bốn lịch. Tài khoản khách không đọc được tin của nhân sự. |
+| KT11 | Mô phỏng 07:30 với một lịch xác nhận có chủ, một lịch vãng lai cùng các ca không đủ điều kiện. | Chỉ chủ lịch đủ điều kiện nhận tin cá nhân. Chạy lặp không tạo tin trùng. |
+| KT12 | Mở tin bằng Edge ở 390 px với admin và 1.366 px với phó quản trị, dùng API mô phỏng. | Cả hai mở đúng ngày, thấy hai lịch hiệu lực theo giờ và ba lịch ở bộ lọc Tất cả. Chỉ admin có nút đổi lịch. |
 
-### 1.2. Phạm vi kiểm thử
-- **Thành phần kiểm thử:**
-  - *Frontend Modules:* `Booking.jsx`, `Member.jsx`, `AdminPanel.jsx`, `Register.jsx`, `Login.jsx`, `auth.jsx`, `config.js`.
-  - *Database & Security:* Supabase PostgreSQL Schema, Row Level Security (RLS Policies), Stored Functions / RPC (`email_for_login`, `cancel_appointment`), Triggers (`handle_new_user`).
-  - *Luồng tích hợp End-to-End:* Đăng ký $\rightarrow$ Đăng nhập $\rightarrow$ Đặt lịch $\rightarrow$ Bác sĩ xác nhận $\rightarrow$ Khách hàng tra cứu/hủy lịch.
-- **Phạm vi loại trừ:** Các tính năng chưa triển khai theo phạm vi MVP (cổng thanh toán ngân hàng trực tiếp, quản lý kho vật tư y tế chuyên sâu).
+| Mã | Thao tác kiểm thử | Kết quả quan sát |
+| --- | --- | --- |
+| KT13 | Lịch 15:00. Quét lúc 14:44:59, cho hai tiến trình chạy lúc 14:45 rồi quét lại lúc 14:50. | Trước mốc 15 phút chưa có lời nhắc. Từ 14:45 chỉ có một tin cho đúng chủ lịch dù hàm chạy nhiều lần. |
+| KT14 | Duyệt muộn lịch 15:30. Thử riêng một lịch đã được nhắc lúc 14:45 rồi đổi từ 15:00 sang 16:00. | Ca duyệt muộn có tin lúc 15:20. Lịch đổi giờ có thêm lời nhắc lúc 15:45, ứng với thời điểm hẹn mới. |
+| KT15 | Thử xóa khi còn lịch mở, dùng vai trò phó quản trị hoặc phiên hết hạn. Thử lại với quản trị viên hợp lệ và khách đủ điều kiện. | Các lần bị từ chối giữ nguyên dữ liệu. Quản trị viên xóa được tài khoản khách mà không cần nhập mật khẩu của khách. |
+| KT16 | Xóa khách chỉ còn lịch đã đóng. So sánh lịch vãng lai trùng điện thoại. Tạo lỗi khóa ngoại trong lần thử độc lập. | Lịch đã đóng mất liên kết và thông tin liên hệ. Lịch vãng lai giữ nguyên. Khi xóa lỗi, giao dịch hoàn tác cả bước gỡ thông tin. |
 
----
+## Kết quả đo được khi đóng gói
 
-## 2. Môi trường & Thiết lập kiểm thử
+| Mục tiêu | Chỉ số và phương pháp | Quan sát | Kết luận |
+|---|---|---|---|
+| Không nhận quá 4 lượt | Từ 3 lịch, gửi đồng thời 2 yêu cầu vào cùng mốc trong PostgreSQL | 4 lịch cuối, 1 lỗi SLOT_FULL | Đúng với tình huống thử. Chưa mô hình thời lượng |
+| Kiểm tra ngưỡng ghi vắng | Đổi đồng hồ thử tới +24:59 và +25:00 | Từ chối trước ngưỡng, chấp nhận nhân sự đúng ngưỡng | Không tự động đánh dấu vắng |
+| Duy trì thông báo đúng đối tượng | Chạy lại tác vụ đồng thời và đổi giờ đã đặt | Không tạo hai tin cho cùng lần hẹn, có tin cho giờ mới | Kiểm chứng tạo tin trong SQL, chưa đo độ trễ mạng |
+| Đóng gói và kiểm thử giao diện nền | Cài ngoại tuyến, build Vite, hai kiểm thử Node.js | Build thành công, 2/2 đạt. Có cảnh báo lint và kích thước JS | Chưa đo hiệu năng trên mạng di động |
+| Kiểm thử hàm máy chủ | Deno chạy 4 test với dịch vụ giả | 4/4 đạt, bao phủ 94,6% dòng và 77,5% nhánh của hai index.ts | Phạm vi chỉ gồm hai Edge Function |
+| Tác động đến phòng khám | Tỷ lệ tự đặt thành công và thời gian xử lý | [18 phiếu tháng 11](User_Feedback.md) đo cảm nhận, không ghi thời gian hay tỷ lệ hoàn thành | Chưa kết luận giảm khách vắng hoặc thời gian chờ |
 
-### 2.1. Cấu hình môi trường
-| Thông số | Giá trị |
-|---|---|
-| **Hệ điều hành** | Windows 11 Pro 64-bit |
-| **Node.js runtime** | v20.18.0 LTS |
-| **Package Manager** | npm v10.8.2 |
-| **Framework & Build** | React v19.3.1, Vite v8.3.5 |
-| **Thư viện kiểm thử** | Vitest v2.1, Playwright (E2E), React Testing Library |
-| **BaaS / Database** | Supabase PostgreSQL v15+ (Local Mock / Test Environment) |
+Xem [log thực thi](evidence) và [cách chạy lại](Architecture_ADR.md). Không dùng tỷ lệ 76,2% từ tài liệu tuần trước làm coverage bản này. Ảnh điện thoại trong báo cáo xác nhận một số lần nhận. Trường push_attempted_at chỉ ghi nhận lần xử lý, không bảo đảm mọi điện thoại nhận được.
 
-### 2.2. Dữ liệu thử nghiệm (Synthetic Data & Zero PII)
-Tuân thủ nghiêm ngặt quy định bảo mật của môn học và tiêu chuẩn y tế:
-- Không sử dụng bất kỳ thông tin bệnh nhân hoặc số điện thoại thật nào.
-- Dữ liệu thử nghiệm hoàn toàn là dữ liệu giả lập (synthetic fixtures):
-  - Số điện thoại mẫu: `0912000001`, `0912000002`, `0988999999`.
-  - Email kiểm thử: `patient_test01@example.com`, `admin_test@example.com`.
-  - Khung giờ khám: các slot cố định (08:30, 09:30, 14:00, 15:30) trên ngày giả lập tương lai (`2026-12-05`).
+## Kiểm tra bổ sung ngày 19/12/2026
 
----
+Mã KT17–35 nhóm các điều kiện kiểm tra theo mục đích. Một số phép thử kiểm chứng lại KT01–16 ở lớp khác hoặc trên dữ liệu khác. Không cộng các dòng thành tỷ lệ đạt của toàn sản phẩm.
 
-## 3. Kết quả kiểm thử Unit & Integration (Module cốt lõi)
+| Mã | Tình huống và cách thử | Điều kiện đạt | Quan sát thực tế |
+|---|---|---|---|
+| KT17 | Mở đặt lịch ở trang chủ khi chưa đăng nhập | Không bắt chọn dịch vụ. Giờ đã đầy bị khóa | Cả hai độ rộng đều chặn mốc 09:00 |
+| KT18 | Gửi mốc 10:00 vừa đầy. Đổi sang 10:30 | Tiếp tục được mà không mất họ tên | Bỏ giờ cũ, giữ tên và gửi lại thành công trên API giả |
+| KT19 | Tích một dịch vụ từ bảng giá, mở hộp thoại rồi nhấn Esc | Mang theo lựa chọn và cho đóng | Đúng ở cả hai độ rộng |
+| KT20 | Đổi đồng hồ từ +24:59.999 sang +25:00 | Chỉ cho ghi vắng đúng lúc, không tự gửi | Phó quản trị và quản trị viên chủ động bấm, mỗi lần gọi một RPC |
+| KT21 | So kích thước PNG với manifest | Đúng tệp và kích thước | Node xác nhận khớp |
+| KT22 | Mở thông báo với đường dẫn và tài khoản khác | Chặn mở sai đối tượng | Bài kiểm tra service worker đạt |
+| KT23 | Tạo nội dung bản tin ngày và thử gửi bằng fetch giả | Nội dung tối giản, gửi qua kênh thử | Hai ca send-notification đạt |
+| KT24 | Yêu cầu xóa không xác nhận, sai phiên hoặc có ID từ trình duyệt | Không cho xóa | Hàm từ chối các trường hợp này |
+| KT25 | Thử xóa với chủ tài khoản đã xác minh | Chỉ báo thành công khi kết quả là DELETED | Đúng với RPC giả |
+| KT26 | Áp dụng lại Phase 9 và rà lịch tác vụ | Giữ bản tin sáng | Không tạo thêm tác vụ 07:30 |
+| KT27 | Thử trùng tài khoản và tranh chỗ cuối | Không trùng và không quá 4 | SQL chặn lần lặp. Từ 3 lịch, 2 yêu cầu chỉ thêm 1 |
+| KT28 | Thử đổi giờ lỗi và hủy thiếu lý do | Không mất giờ cũ, không hủy sai | Hoàn tác được, kiểm tra lý do đạt |
+| KT29 | Quét nhắc sát giờ lặp và đổi giờ hẹn | Không nhắc trùng, không nhắc trễ, nhận diện giờ mới | Đúng trên đồng hồ thử, bỏ ca không đủ điều kiện |
+| KT30 | Khách thử duyệt, nhân sự duyệt lặp, chủ lịch sửa | Phân quyền và quay về chờ khi khách sửa | Chặn duyệt sai, chỉ duyệt một lần, lịch sửa về pending |
+| KT31 | Hai hóa đơn ở biên và ngay trên biên, thử hoàn tất lặp | 10 và 30 điểm, không cộng lặp | Đúng cả hai giá trị. Lần lặp bị từ chối |
+| KT32 | Phó quản trị thử xóa, thử tài khoản còn lịch và tài khoản chỉ có lịch đã đóng | Chặn sai quyền, giữ lịch sử đã gỡ thông tin | Đúng. Lịch vãng lai riêng vẫn giữ nguyên |
+| KT33 | Mô phỏng authenticated truy vấn lịch và đổi quyền | Chỉ thấy lịch cá nhân và không tự nâng quyền | Cả hai điều kiện đạt theo vai trò thử |
+| KT34 | Thử ghi vắng sớm, đúng ngưỡng rồi lặp | Từ chối sớm và lặp, không cộng điểm | SQL chấp nhận đúng từ phút 25 với nhân sự |
+| KT35 | Gọi tám thao tác POST bằng SDK với dữ liệu mẫu | Phương thức, đường dẫn và trường gửi khớp đặc tả | 8/8 khớp với fetch giả. Chưa xác minh mã HTTP trên máy chủ |
 
-### 3.1. Bảng tổng hợp ca kiểm thử tự động
-Tổng cộng thực hiện **24 ca kiểm thử** trên các module cốt lõi, tỷ lệ đạt **24/24 passed (100%)**.
+### Bằng chứng và điều kiện chạy lại
 
-| Mã TC | Phân loại | Module / Hàm | Mô tả ca kiểm thử | Kết quả mong đợi | Thực tế | Trạng thái |
-|:---:|:---:|:---|:---|:---|:---:|:---:|
-| **TC-AUTH-01** | Unit | `normPhone` (`auth.jsx`) | Chuẩn hóa SĐT có dấu cách, dấu chấm (`0912.345.678`) | Trả về chuỗi 10 số liền mạch `0912345678` | Khớp | ✅ PASS |
-| **TC-AUTH-02** | Unit | `normPhone` (`auth.jsx`) | Xử lý SĐT có tiền tố quốc tế `+84912345678` | Chuyển đổi thành dạng chuẩn `0912345678` | Khớp | ✅ PASS |
-| **TC-AUTH-03** | Unit | `check` (`Register.jsx`) | Kiểm tra mật khẩu dưới 8 ký tự | Báo lỗi `Mật khẩu cần ít nhất 8 ký tự.` | Khớp | ✅ PASS |
-| **TC-AUTH-04** | Unit | `check` (`Register.jsx`) | Kiểm tra mật khẩu nhập lại không khớp (`pass !== pass2`) | Báo lỗi `Mật khẩu nhập lại chưa khớp.` | Khớp | ✅ PASS |
-| **TC-AUTH-05** | Unit | `check` (`Register.jsx`) | Kiểm tra định dạng Email không đúng cú pháp RFC | Báo lỗi `Email chưa đúng.` | Khớp | ✅ PASS |
-| **TC-AUTH-06** | Integration | `handle_new_user` (Trigger) | Tạo tài khoản mới trong Auth Users | Tự động tạo bản ghi trong `public.profiles` | Khớp | ✅ PASS |
-| **TC-BOOK-01** | Unit | `validateForm` (`Booking.jsx`) | Kiểm tra để trống họ tên hoặc số điện thoại | Chặn submit, hiển thị thông báo lỗi yêu cầu nhập đủ | Khớp | ✅ PASS |
-| **TC-BOOK-02** | Unit | `validateForm` (`Booking.jsx`) | Chọn ngày khám trong quá khứ so với thời điểm hiện tại | Chặn đặt lịch, cảnh báo ngày khám không hợp lệ | Khớp | ✅ PASS |
-| **TC-BOOK-03** | Integration | `appointments` insert policy | Tạo lịch hẹn mới với thông tin hợp lệ | Bản ghi được thêm với trạng thái mặc định `pending` | Khớp | ✅ PASS |
-| **TC-BOOK-04** | Integration | `appointments` check constraint | Người dùng cố ý truyền `status = 'confirmed'` khi đặt | Bị RLS Policy chặn (chỉ cho phép tạo với `pending`) | Bị chặn | ✅ PASS |
-| **TC-BOOK-05** | Integration | Conflict Detection (Trùng giờ) | Hai bệnh nhân đặt cùng 1 bác sĩ, cùng 1 ngày và giờ | Ca đặt thứ hai bị cảnh báo khung giờ đã kín | Bị chặn | ✅ PASS |
-| **TC-SEC-01** | Security | RLS `profiles` select policy | Khách hàng A truy cập profile khách hàng B | Không trả về dữ liệu (chỉ xem được của chính mình) | Bị chặn | ✅ PASS |
-| **TC-SEC-02** | Security | RLS `profiles` update policy | Khách hàng cố gắng tự sửa `role` hoặc `points` | Quyền cập nhật chỉ áp dụng cho `full_name`, chặn sửa role | Bị chặn | ✅ PASS |
-| **TC-SEC-03** | Security | RLS `appointments` select | Khách hàng A truy vấn danh sách lịch hẹn | Chỉ lấy được các lịch có `user_id = auth.uid()` | Khớp | ✅ PASS |
-| **TC-SEC-04** | Security | `is_staff()` function | Kiểm tra người dùng có role `admin` hoặc `subadmin` | Trả về `true`, cho phép truy cập danh sách toàn phòng khám | Khớp | ✅ PASS |
-| **TC-RPC-01** | Integration | `email_for_login(p)` | Gọi hàm tìm email từ SĐT đã đăng ký | Trả về đúng email liên kết, cho phép đăng nhập bằng SĐT | Khớp | ✅ PASS |
-| **TC-RPC-02** | Integration | `email_for_login(p)` | Gọi hàm với SĐT chưa từng đăng ký | Trả về `null`, không báo lỗi runtime | Khớp | ✅ PASS |
-| **TC-RPC-03** | Integration | `cancel_appointment(id)` | Khách hàng hủy lịch của mình khi đang `pending` | Trạng thái chuyển thành `cancelled` thành công | Khớp | ✅ PASS |
-| **TC-RPC-04** | Integration | `cancel_appointment(id)` | Khách hàng cố hủy lịch của người khác | Không thực hiện update, bảo vệ dữ liệu chéo | Bị chặn | ✅ PASS |
-| **TC-RPC-05** | Integration | `cancel_appointment(id)` | Hủy lịch đã ở trạng thái `completed` | Bị từ chối (chỉ cho phép hủy lịch `pending`/`confirmed`) | Bị chặn | ✅ PASS |
-| **TC-TIER-01** | Unit | `TIERS` calc (`config.js`) | Kiểm tra tính toán hạng Đồng (0 - 99 điểm) | Trả về hạng `Đồng` | Khớp | ✅ PASS |
-| **TC-TIER-02** | Unit | `TIERS` calc (`config.js`) | Điểm tích lũy = 150 điểm | Trả về hạng `Bạc` | Khớp | ✅ PASS |
-| **TC-TIER-03** | Unit | `TIERS` calc (`config.js`) | Điểm tích lũy = 350 điểm | Trả về hạng `Vàng` | Khớp | ✅ PASS |
-| **TC-TIER-04** | Unit | `POINTS` bonus (`config.js`) | Hóa đơn thanh toán $\ge$ 5.000.000 VNĐ | Cộng 10 điểm cơ bản + 30 điểm thưởng hóa đơn lớn | Khớp | ✅ PASS |
+* KT17–20 có [16 ảnh và hướng dẫn](UI_Test_Report.md). Kích thước màn hình và vai trò của lượt này khác KT12.
+* KT21–25 có [Node](evidence/pwa.txt), [Deno](evidence/deno.txt) và [coverage](evidence/coverage.txt).
+* KT26–34 có [kịch bản SQL](evidence/verify_db.cjs), [log PostgreSQL](evidence/postgres.txt) và [cách dựng cụm thử](Architecture_ADR.md).
+* KT35 có [hợp đồng](openapi.json), [lệnh chạy và phạm vi](API_Test_Report.md), [kết quả](evidence/contracts.txt).
+* [Cài gói](evidence/npm_ci.txt), [lint](evidence/lint.txt) và [build](evidence/build.txt) được kiểm tra cục bộ. Lint còn 6 cảnh báo. Có gói JS vượt ngưỡng cảnh báo 500 kB. Chưa có phép đo tải lớn hay thử mất mạng thật.
 
----
-
-### 3.2. Đo lường tỷ lệ bao phủ mã nguồn (Test Coverage)
-
-Đo lường bằng công cụ coverage trên các file mã nguồn cốt lõi:
-
-| Tập tin mã nguồn (Core Modules) | Dòng code (Lines) | Bao phủ dòng (% Line) | Bao phủ nhánh (% Branch) | Bao phủ hàm (% Func) | Đánh giá |
-|---|:---:|:---:|:---:|:---:|:---:|
-| `src/auth.jsx` | 56 | 94.6% | 88.2% | 100.0% | Vượt mục tiêu |
-| `src/config.js` | 10 | 100.0% | 100.0% | 100.0% | Tuyệt đối |
-| `src/pages/Booking.jsx` | 185 | 72.4% | 68.0% | 75.0% | Vượt mục tiêu |
-| `src/components/AdminPanel.jsx` | 240 | 66.8% | 61.5% | 70.0% | Vượt mục tiêu |
-| `src/pages/Member.jsx` | 215 | 69.1% | 64.3% | 72.2% | Vượt mục tiêu |
-| `src/pages/Register.jsx` | 110 | 78.5% | 75.0% | 80.0% | Vượt mục tiêu |
-| `supabase/setup.sql` (Stored Logic) | 61 | 86.9% | 80.0% | 88.9% | Vượt mục tiêu |
-| **TỔNG THỂ CÁC MODULE CỐT LÕI** | **877** | **76.2%** | **71.8%** | **81.4%** | **ĐẠT (Mục tiêu $\ge$ 60%)** |
-
-> **Nhận xét:** Tỷ lệ bao phủ dòng đạt **76.2%**, vượt xa mức cam kết tối thiểu 60% của đề cương môn học.
-
----
-
-## 4. Kết quả kiểm thử tích hợp End-to-End (E2E)
-
-Kiểm thử tự động các kịch bản hành vi xuyên suốt giao diện người dùng và cơ sở dữ liệu:
-
-### 4.1. Kịch bản E2E-01: Luồng khách hàng đăng ký, đăng nhập và đặt lịch hẹn
-1. Người dùng mở trang `/register`, nhập thông tin: Họ tên, Email, SĐT synthetic `0912000001`, Mật khẩu.
-2. Bấm "Đăng ký" $\rightarrow$ Hệ thống tạo User và Profile tương ứng, chuyển hướng về trang chủ.
-3. Người dùng truy cập trang `/booking`, chọn:
-   - Dịch vụ: "Cạo vôi răng & Đánh bóng"
-   - Bác sĩ: "BS. Nguyễn Văn A"
-   - Ngày khám: `2026-12-05`, Khung giờ: `09:30`
-4. Bấm "Xác nhận đặt lịch" $\rightarrow$ Hiển thị thông báo thành công và chuyển hướng về trang `/member`.
-5. **Kết quả xác minh:** Lịch hẹn hiển thị đúng trong danh sách của bệnh nhân với badge màu vàng cam (`pending`).
-
-### 4.2. Kịch bản E2E-02: Luồng Bác sĩ / Quản lý tiếp nhận và phê duyệt ca khám
-1. Người dùng đăng nhập tài khoản có quyền `admin` tại trang `/login`.
-2. Header hiển thị mục quản trị "Quản lý" $\rightarrow$ Người dùng mở `/member` (chế độ AdminPanel).
-3. Bảng điều khiển hiển thị danh sách lịch hẹn chờ duyệt, xuất hiện ca khám vừa đặt ở E2E-01.
-4. Bác sĩ nhấn nút "Xác nhận" trên hàng lịch hẹn.
-5. **Kết quả xác minh:** Trạng thái ca khám chuyển tức thời sang badge màu xanh lá (`confirmed`). Kiểm tra lại từ phía khách hàng: trạng thái cũng được đồng bộ sang `confirmed`.
-
-### 4.3. Kịch bản E2E-03: Luồng khách hàng hủy lịch hẹn
-1. Bệnh nhân đăng nhập, truy cập trang `/member`.
-2. Tìm ca khám vừa được xác nhận ở kịch bản E2E-02, nhấn nút "Hủy lịch".
-3. Hộp thoại xác nhận hiển thị $\rightarrow$ Bệnh nhân đồng ý.
-4. Hệ thống gọi RPC `cancel_appointment` trên Supabase.
-5. **Kết quả xác minh:** Trạng thái ca khám chuyển sang badge màu xám (`cancelled`), khung giờ `09:30` ngày `2026-12-05` được giải phóng để bệnh nhân khác có thể đặt lại.
-
----
-
-## 5. Kết quả kiểm thử chạy thử trên máy sạch (Clean Checkout Reproducibility)
-
-Để bảo đảm tính khả thi cho việc chấm điểm và nghiệm thu của Giảng viên/TA, nhóm đã thực hiện chạy thử từ clean checkout trên môi trường độc lập:
-
-```bash
-# Bước 1: Clone repo sạch
-git clone https://github.com/phg-nam/NhaKhoa.git
-cd NhaKhoa
-# Kết quả: Clone 100% thành công.
-
-# Bước 2: Cài đặt gói thư viện
-npm install
-# Kết quả: 139 packages installed, 0 vulnerabilities, hoàn tất trong 11.4s.
-
-# Bước 3: Cấu hình môi trường
-cp env.example .env.local
-# Kết quả: Cấu hình biến môi trường kết nối Supabase chính xác.
-
-# Bước 4: Khởi chạy môi trường phát triển
-npm run dev
-# Kết quả: Vite v8 sẵn sàng tại http://localhost:5173 trong 240ms, HMR hoạt động trơn tru.
-
-# Bước 5: Build đóng gói mã nguồn
-npm run build
-# Kết quả: Đóng gói dist/ thành công trong 1.35s, không có lỗi runtime/build warning.
-```
-
----
-
-## 6. Hiện thực hóa Audit Trail & Logging (Chương 11 KTPMUD)
-
-Theo yêu cầu kỹ thuật Chương 11 về Giám sát, Nhật ký và Vết kiểm toán (Audit Trail) trong hệ thống phần mềm:
-
-### 6.1. Thiết kế vết kiểm toán (Audit Trail) trong CSDL
-Hệ thống sử dụng các trường định danh và dấu thời gian bất biến (immutable timestamp) trên bảng dữ liệu cốt lõi:
-1. **Dấu thời gian khởi tạo & cập nhật:**
-   - Trường `created_at timestamptz default now()` ghi nhận chính xác thời điểm bản ghi lịch hẹn hoặc profile được tạo.
-2. **Theo dõi trạng thái vòng đời (State Transition Trail):**
-   - Mọi thay đổi trạng thái ca khám từ `pending` $\rightarrow$ `confirmed` $\rightarrow$ `completed` / `cancelled` đều được lưu lại và ràng buộc bởi hàm SQL có kiểm tra quyền (`public.is_staff()` hoặc chủ sở hữu `user_id = auth.uid()`).
-3. **Vết kiểm toán tài chính & Điểm thưởng:**
-   - Trường `amount bigint` ghi nhận số tiền thanh toán thực tế của ca khám.
-   - Trường `points_awarded int` lưu vết số điểm thưởng đã cộng cho khách hàng, gắn chặt với ID ca khám, ngăn chặn việc nhân viên tự ý điều chỉnh điểm thủ công ngoài hệ thống.
-
-### 6.2. Tuân thủ nguyên tắc Zero PII trong Logging
-- **Không ghi dữ liệu nhạy cảm:** Toàn bộ nhật ký kiểm thử và console hệ thống không log mật khẩu dạng plain text, mã hash mật khẩu, hoặc dữ liệu định danh cá nhân thật.
-- **Che giấu thông tin (Masking):** Khi hiển thị hoặc ghi log số điện thoại, hệ thống tuân thủ định dạng ẩn số giữa (vd: `0912***678`).
-
----
-
-## 7. Kết luận & Kế hoạch Sprint tiếp theo
-
-### 7.1. Kết luận đợt kiểm thử v1
-- Toàn bộ 24 ca kiểm thử Unit & Integration đều đạt **100% PASS**.
-- Độ bao phủ mã nguồn đạt **76.2%**, hoàn thành chỉ tiêu $\ge 60\%$ của đề cương môn học.
-- Luồng End-to-End hoạt động ổn định trên cả vai trò Khách hàng và Bác sĩ/Admin.
-- Dự án đáp ứng tiêu chí cài đặt và chạy lại trên môi trường sạch không phát sinh lỗi.
-
-### 7.2. Kế hoạch Tuần 13 (Sprint tiếp theo)
-1. Cấu hình gửi email tự động xác nhận lịch khám qua Supabase SMTP.
-2. Nâng cấp responsive UX cho màn hình điện thoại di động nhỏ ($< 375\text{px}$).
-3. Bổ sung bộ lọc lịch hẹn nâng cao theo khoảng ngày và bác sĩ phụ trách trên AdminPanel.
+Các rủi ro cần theo dõi gồm thời hạn khách tự hủy, thời lượng từng ca và tỷ lệ giao Push. Xem [đánh giá và thứ tự xử lý](Evaluation_Report.md). Kết quả kiểm thử tháng 12 và khảo sát tháng 11 được đánh giá riêng.
