@@ -1,6 +1,6 @@
 # Báo cáo kiểm thử — CRE-HINT
 
-Hai lớp kiểm thử: (1) 7 ca thủ công TC-01…TC-07 chạy trên bản triển khai ngày 19/12/2026; (2) 14 test tự động chạy trên CI cho mỗi pull request từ ngày 19/12/2026.
+Hai lớp kiểm thử: (1) 7 ca thủ công TC-01…TC-07 chạy trên bản triển khai ngày 19/12/2026; (2) 15 test tự động chạy trên CI cho mỗi pull request từ ngày 19/12/2026.
 
 ## 1. Môi trường
 
@@ -15,13 +15,13 @@ Hai lớp kiểm thử: (1) 7 ca thủ công TC-01…TC-07 chạy trên bản tr
 Tái lập:
 
 ```bash
-cd src/backend && npm ci && npm test              # 14 test
+cd src/backend && npm ci && npm test              # 15 test
 npm run test:coverage                              # độ phủ
 npm run bench                                      # benchmark truy vấn hàng đợi
 cd ../frontend && npm ci && npm run lint && npm run build
 ```
 
-## 2. Test tự động (19/12/2026)
+## 2. Test tự động (19/12/2026, nhánh `main` sau khi gộp PR #2)
 
 | ID | Nội dung | Yêu cầu | Kết quả |
 |---|---|---|---|
@@ -36,6 +36,7 @@ cd ../frontend && npm ci && npm run lint && npm run build
 | TC-API-09 | AI-CDSS: thiếu HIS → 400, `simulated = true`, từ chối thiếu lý do → 400, accept-all → `accepted` | FR-2.x, 3.x | Pass |
 | TC-API-10 | Ghi liều: thuốc người khác 404, bỏ liều thiếu lý do 400, đã uống 200 | FR-5.5 (đề xuất) | Pass |
 | TC-API-11 | Giao dịch: lỗi sau khi ghi → rollback, số phiên bản không đổi | FR-4.5 | Pass |
+| TC-API-12 | Lượt đã tiếp nhận cho ngày khác: hàng đợi bác sĩ hôm nay báo số lượt chờ ở ngày đó; xem đúng ngày thì thấy lượt | FR-1.3, FR-1.4 | Pass |
 | TC-UNIT-01 | `normalizeItems` chuẩn hoá dòng thuốc, lọc buổi lạ | FR-4.1 | Pass |
 | TC-UNIT-02 | `normalizeItems` từ chối thiếu tên, thiếu buổi, số ngày ngoài 1–365 | FR-4.1 | Pass |
 | TC-UNIT-03 | `addDays` qua tháng, qua năm | — | Pass |
@@ -43,28 +44,29 @@ cd ../frontend && npm ci && npm run lint && npm run build
 Đầu ra thực tế:
 
 ```
-✔ TC-API-01 health check trả 200 (1106.732879ms)
-✔ TC-API-02 đăng nhập bằng mã bệnh nhân; sai mật khẩu trả 401 (94.750871ms)
-✔ TC-API-03 /api/me trả thông tin người dùng (hồi quy lỗi 500 cũ) (4.962701ms)
-✔ TC-API-04 sửa hồ sơ bệnh nhân cần đăng nhập và đúng chủ hồ sơ (8.140503ms)
-✔ TC-API-05 phân quyền: bệnh nhân không xem được danh sách bệnh nhân hay chỉ số người khác (8.873245ms)
-✔ TC-API-06 tiếp nhận: kiểm tra sinh hiệu, cấp số, chặn tiếp nhận hai lần (21.335469ms)
-✔ TC-API-07 hai quầy tiếp nhận cùng lúc không cấp trùng số thứ tự (22.927789ms)
-✔ TC-API-08 Privacy Gate: bệnh nhân không thấy bản nháp, chỉ thấy sau khi công bố (25.293904ms)
-✔ TC-API-09 AI-CDSS: bác sĩ từ chối gợi ý phải ghi lý do (20.361121ms)
-✔ TC-API-10 bệnh nhân ghi nhận liều thuốc của mình; không ghi được thuốc người khác (11.80683ms)
-✔ TC-API-11 giao dịch công bố: lỗi giữa chừng thì không ghi gì (rollback) (1.775946ms)
-✔ TC-UNIT-01 normalizeItems nhận dòng thuốc hợp lệ và lọc buổi uống lạ (2.077057ms)
-✔ TC-UNIT-02 normalizeItems từ chối thiếu tên thuốc, thiếu buổi uống, số ngày ngoài 1-365 (0.257786ms)
-✔ TC-UNIT-03 addDays cộng ngày theo UTC, qua tháng (0.285607ms)
-ℹ tests 14
+✔ TC-API-01 health check trả 200 (774.801964ms)
+✔ TC-API-02 đăng nhập bằng mã bệnh nhân; sai mật khẩu trả 401 (89.569012ms)
+✔ TC-API-03 /api/me trả thông tin người dùng (hồi quy lỗi 500 cũ) (4.674916ms)
+✔ TC-API-04 sửa hồ sơ bệnh nhân cần đăng nhập và đúng chủ hồ sơ (9.139502ms)
+✔ TC-API-05 phân quyền: bệnh nhân không xem được danh sách bệnh nhân hay chỉ số người khác (5.870322ms)
+✔ TC-API-06 tiếp nhận: kiểm tra sinh hiệu, cấp số, chặn tiếp nhận hai lần (12.473301ms)
+✔ TC-API-07 hai quầy tiếp nhận cùng lúc không cấp trùng số thứ tự (15.144849ms)
+✔ TC-API-08 Privacy Gate: bệnh nhân không thấy bản nháp, chỉ thấy sau khi công bố (17.788934ms)
+✔ TC-API-09 AI-CDSS: bác sĩ từ chối gợi ý phải ghi lý do (13.451813ms)
+✔ TC-API-10 bệnh nhân ghi nhận liều thuốc của mình; không ghi được thuốc người khác (9.858762ms)
+✔ TC-API-11 giao dịch công bố: lỗi giữa chừng thì không ghi gì (rollback) (1.304602ms)
+✔ TC-API-12 lượt khám ngày khác đã tiếp nhận: hàng đợi bác sĩ báo ngày còn bệnh nhân chờ (13.770041ms)
+✔ TC-UNIT-01 normalizeItems nhận dòng thuốc hợp lệ và lọc buổi uống lạ (1.394569ms)
+✔ TC-UNIT-02 normalizeItems từ chối thiếu tên thuốc, thiếu buổi uống, số ngày ngoài 1-365 (0.220321ms)
+✔ TC-UNIT-03 addDays cộng ngày theo UTC, qua tháng (0.315648ms)
+ℹ tests 15
 ℹ suites 0
-ℹ pass 14
+ℹ pass 15
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1631.534114
+ℹ duration_ms 1169.823318
 ```
 
 **Kiểm chứng test bắt được lỗi:** chạy cùng bộ test trên `server.js` cũ (commit `5fb867e`, chỉ thêm phần export để test được): TC-API-03 và TC-API-04 **thất bại**, đúng hai lỗi BUG-01 và BUG-04. Các ca còn lại qua.

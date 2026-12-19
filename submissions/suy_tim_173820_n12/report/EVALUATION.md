@@ -15,7 +15,7 @@ Mục tiêu ban đầu lấy từ SRS v1.0 (báo cáo mục 3) và kế hoạch 
 
 | Mục tiêu | Chỉ số | Phương pháp đo | Kết quả | Kết luận |
 |---|---|---|---|---|
-| Không hồi quy khi sửa | Test tự động pass trên CI | GitHub Actions trên PR #2 | 14/14 pass; frontend lint + build pass | Đạt (từ 19/12) |
+| Không hồi quy khi sửa | Test tự động pass trên CI | GitHub Actions trên PR #2 | 15/15 pass; frontend lint + build pass | Đạt (từ 19/12) |
 | Độ phủ mã backend | % dòng | `npm run test:coverage` | `server.js` 59,5%, `medications.js` 95,8%, `database.js` 91,0% | Luồng chính được phủ; chức năng phụ chưa |
 | NFR-01 hiệu năng | p95 API hàng đợi, danh sách BN < 500 ms | `scripts/bench-api.js`, 200 lượt, cục bộ | p95 4,5 ms và 6,6 ms (cục bộ) | Đạt cục bộ; **chưa đo trên Render/Turso** nên không kết luận cho production |
 | Khả năng mở rộng truy vấn | Thời gian truy vấn hàng đợi theo số lượt khám | `npm run bench` | 100.000 lượt: 0,17 ms có index, 6,9 ms không index | Index có tác dụng rõ (≈ 40 lần) |

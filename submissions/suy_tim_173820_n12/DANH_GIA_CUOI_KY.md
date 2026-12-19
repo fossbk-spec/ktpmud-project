@@ -22,7 +22,7 @@ Nhóm đi qua 8 giai đoạn, không theo thác nước thuần mà lặp ở ph
 | Yêu cầu (T5–6) | UC1–6, FR/NFR MoSCoW, RTM | TV1, TV2 | Privacy Gate bắt buộc; AI chỉ gợi ý | [SRS_RTM.md](report/SRS_RTM.md) |
 | Thiết kế (T7–8) | C4, DFD, ERD, ADR | TV2 | Monolith + SQLite/libSQL, JWT, phiên bản bệnh án | [adr/](report/adr/), [ERD.md](report/ERD.md) |
 | Lập trình (T6–12) | Repo CRE-HINT | TV1 (demo đầu), TV3 (UI), TV2 (backend) | Đổi sang Turso (09/11); sinh hiệu do nhân viên nhập (25/11); đơn thuốc có cấu trúc | [`cea862c`](https://github.com/truonghoanglong364/CRE-HINT/commit/cea862c), [PR #1](https://github.com/truonghoanglong364/CRE-HINT/pull/1), [`c6c60ba`](https://github.com/truonghoanglong364/CRE-HINT/commit/c6c60ba), [`6cd3e4e`](https://github.com/truonghoanglong364/CRE-HINT/commit/6cd3e4e) |
-| Kiểm thử (T14–15) | 7 ca thủ công, 14 test tự động, coverage, benchmark | TV1, TV2 | Sửa lỗi bảo mật trước khi nộp; thêm CI | [TEST_REPORT.md](report/TEST_REPORT.md), [PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2) |
+| Kiểm thử (T14–15) | 7 ca thủ công, 15 test tự động, coverage, benchmark | TV1, TV2 | Sửa lỗi bảo mật trước khi nộp; thêm CI | [TEST_REPORT.md](report/TEST_REPORT.md), [PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2) |
 | Triển khai (T9→) | Render + Turso, CI | TV2 | Một dịch vụ cho API + SPA | `src/render.yaml`, https://cre-hint.onrender.com |
 | Đánh giá (T14–15) | Bảng chỉ số, khảo sát, backlog | Cả nhóm | Công khai giới hạn thay vì suy diễn | [EVALUATION.md](report/EVALUATION.md), [BACKLOG_ROADMAP.md](report/BACKLOG_ROADMAP.md) |
 
@@ -58,7 +58,7 @@ RTM đầy đủ 25 FR (endpoint, dòng mã, bảng, test, commit, trạng thái
 - **CI:** [`ci.yml`](src/.github/workflows/ci.yml) cài từ đầu trên máy sạch và chạy test backend + lint/build frontend; xanh trên [PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2).
 - **Commit hash:** mã trong `src/` = CRE-HINT tại commit ghi trong README; bản PR chấm = commit ở đầu bài.
 - **Ba kịch bản tái hiện** (README §4): tiếp nhận + hàng đợi; khám + AI mô phỏng + Privacy Gate; dùng thuốc. Mỗi kịch bản có test tự động tương ứng và ca thủ công có ảnh. Video: [Google Drive](https://drive.google.com/file/d/12l2FLTwja_LVEJzjqDhibc7sgyDbjvDN/view?usp=sharing).
-- **Test report:** [TEST_REPORT.md](report/TEST_REPORT.md) — 14/14 pass, coverage, benchmark, 7/7 ca thủ công.
+- **Test report:** [TEST_REPORT.md](report/TEST_REPORT.md) — 15/15 pass, coverage, benchmark, 7/7 ca thủ công.
 - **Lỗi còn tồn tại và giới hạn:** BUG-03, BUG-05 chưa sửa; bản Render ngủ khi không dùng (lần đầu ~1 phút); AI là mô phỏng; chưa có test giao diện; chưa đo p95 trên production; chưa diễn tập khôi phục sao lưu. Biến môi trường production (`TURSO_*`, `JWT_SECRET`, `VITE_DEMO_PASSWORD`) đều được liệt kê trong `.env.example` và `render.yaml`.
 
 ## Câu 5. Đánh giá kết quả project (10 điểm)
@@ -69,7 +69,7 @@ Bảng mục tiêu – chỉ số – phương pháp – kết quả – kết l
 |---|---|---|---|
 | Chức năng | FR mức Must đạt | 20/21 (FR-5.3 thay đổi có chủ đích) | Đạt |
 | Chức năng | Ca kiểm thử luồng chính | 7/7 trên bản demo | Đạt |
-| Kỹ thuật | Test tự động / coverage | 14/14; `server.js` 59,5% dòng | Luồng chính được phủ |
+| Kỹ thuật | Test tự động / coverage | 15/15; `server.js` 59,5% dòng | Luồng chính được phủ |
 | Kỹ thuật | p95 API hàng đợi (NFR-01 < 500 ms) | 4,5 ms cục bộ; chưa đo production | Chỉ kết luận cho môi trường cục bộ |
 | Kỹ thuật | Truy vấn hàng đợi 100.000 lượt | 0,17 ms có index / 6,9 ms không index | Index hiệu quả |
 | Kỹ thuật | Lỗ hổng phụ thuộc | 6 → 0 sau cập nhật | Đạt |

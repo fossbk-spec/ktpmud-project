@@ -42,7 +42,7 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 ### D. Chuẩn bị bài nộp cuối kỳ (19–20/12)
 
 - **Prompt:** "chuẩn bị PR nộp bài theo đề cuối kỳ: README, OpenAPI từ mã thật, ERD, SRS/RTM, AI_USAGE, ADR, báo cáo kiểm thử, bảng phân công, bản nháp trả lời 10 câu; thêm test + CI, sửa lỗi API hồ sơ không xác thực và /api/me; không commit MSSV, email, mật khẩu, .env, điểm".
-- **Đầu ra dùng:** [CRE-HINT PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2) (sửa lỗi, giao dịch công bố, bỏ mật khẩu cứng, cập nhật phụ thuộc, 14 test, CI, OpenAPI, schema), các tệp trong `report/`, README, tệp này, [`DANH_GIA_CUOI_KY.md`](DANH_GIA_CUOI_KY.md), các GitHub Issue backlog #3–#16.
+- **Đầu ra dùng:** [CRE-HINT PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2) (sửa lỗi, giao dịch công bố, bỏ mật khẩu cứng, cập nhật phụ thuộc, 15 test, CI, OpenAPI, schema), các tệp trong `report/`, README, tệp này, [`DANH_GIA_CUOI_KY.md`](DANH_GIA_CUOI_KY.md), các GitHub Issue backlog #3–#16.
 - **Đầu ra bị loại / sửa:** các ô cần dữ liệu thật (khảo sát, video, lý do commit lạ, bài học cá nhân) để trống cho nhóm điền thay vì để AI đoán.
 - **Kiểm chứng:**
   - Mã: CI xanh; chạy bộ test trên mã cũ để xác nhận test bắt được BUG-01 và BUG-04; TV2 review diff trước khi gộp PR #2.

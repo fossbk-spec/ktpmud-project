@@ -6,7 +6,7 @@
 |---|---|
 | Bản demo | https://cre-hint.onrender.com (Render gói miễn phí: lần mở đầu có thể mất khoảng 1 phút) |
 | Mã nguồn gốc | https://github.com/truonghoanglong364/CRE-HINT · bản chụp trong [`src/`](src/) |
-| Commit mã nguồn dùng để chấm | `0ba806a` (sẽ cập nhật thành commit trên `main` sau khi gộp [CRE-HINT PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2)) |
+| Commit mã nguồn dùng để chấm | [`534ff10`](https://github.com/truonghoanglong364/CRE-HINT/commit/534ff10) (nhánh `main`, đã gộp [PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2)) |
 | Video demo | [Video demo (Google Drive)](https://drive.google.com/file/d/12l2FLTwja_LVEJzjqDhibc7sgyDbjvDN/view?usp=sharing) |
 | Phiếu trả lời 10 câu | [`DANH_GIA_CUOI_KY.md`](DANH_GIA_CUOI_KY.md) (bản PDF kèm bảng thông tin nộp trên MS Teams) |
 | Form khảo sát | https://docs.google.com/forms/d/1s9JXo7042qOLiGgBT28jEIW7aiACJ5QBTvFMHfblQeA/viewform |
@@ -27,8 +27,8 @@ Bảng "Đã làm / Chưa làm" đối chiếu với SRS ([`report/SRS_RTM.md`](
 
 | Trạng thái | Nội dung |
 |---|---|
-| ✅ Đã làm | Đăng ký/đăng nhập JWT, phân quyền 3 vai trò (FR-6.1, 6.2) · Mã bệnh nhân BNxxxx (FR-1.1) · Đặt lịch, tạo lượt tại quầy (FR-1.2) · Tiếp nhận, đo sinh hiệu, cấp số (FR-1.3) · Vòng đời lượt khám (FR-1.4) · Tra cứu, xuất bệnh án (FR-1.5) · Dữ liệu HIS/EMR mô phỏng, kiểm tra thiếu/trùng (FR-2.x) · AI-CDSS mô phỏng 4 khối + duyệt từng khối (FR-3.x) · Nháp, phiên bản, khôi phục, mẫu kết quả, công bố (FR-4.x) · Privacy Gate, thông báo (FR-5.1, 5.2, 5.4) · Đơn thuốc điện tử, nhật ký dùng thuốc, tỉ lệ tuân thủ · Lịch làm việc bác sĩ, ICD-10, SOAP, chỉ định xét nghiệm, tương tác thuốc, ký xác nhận · 14 test tự động + CI · OpenAPI 55 endpoint · Triển khai Render + Turso |
-| 🚧 Đang làm | Cải tiến từ khảo sát: ngưỡng cảnh báo, thông báo đẩy, biểu đồ xu hướng ([`report/SURVEY.md`](report/SURVEY.md) §5) · Gộp CRE-HINT PR #2 (sửa lỗi bảo mật, test, CI) |
+| ✅ Đã làm | Đăng ký/đăng nhập JWT, phân quyền 3 vai trò (FR-6.1, 6.2) · Mã bệnh nhân BNxxxx (FR-1.1) · Đặt lịch, tạo lượt tại quầy (FR-1.2) · Tiếp nhận, đo sinh hiệu, cấp số (FR-1.3) · Vòng đời lượt khám (FR-1.4) · Tra cứu, xuất bệnh án (FR-1.5) · Dữ liệu HIS/EMR mô phỏng, kiểm tra thiếu/trùng (FR-2.x) · AI-CDSS mô phỏng 4 khối + duyệt từng khối (FR-3.x) · Nháp, phiên bản, khôi phục, mẫu kết quả, công bố (FR-4.x) · Privacy Gate, thông báo (FR-5.1, 5.2, 5.4) · Đơn thuốc điện tử, nhật ký dùng thuốc, tỉ lệ tuân thủ · Lịch làm việc bác sĩ, ICD-10, SOAP, chỉ định xét nghiệm, tương tác thuốc, ký xác nhận · 15 test tự động + CI · OpenAPI 55 endpoint · Triển khai Render + Turso |
+| 🚧 Đang làm | Cải tiến từ khảo sát: ngưỡng cảnh báo, thông báo đẩy, biểu đồ xu hướng ([`report/SURVEY.md`](report/SURVEY.md) §5) |
 | ⬜ Chưa làm | Bệnh nhân tự gửi sinh hiệu tại nhà (FR-5.3 bị thay bằng nhân viên y tế nhập, xem [ADR-005](report/adr/ADR-005-sinh-hieu-do-nhan-vien-nhap.md)) · Quản trị tài khoản/danh mục qua giao diện (UC6, phần quản trị viên) · Khoá tự đăng ký vai trò bác sĩ/nhân viên · Phân trang, rate limit · Kiểm thử tải trên bản triển khai · Quy trình khôi phục sao lưu đã diễn tập |
 | 🚫 Ngoài phạm vi | Mô hình AI thật và kiểm định lâm sàng · Kết nối HIS/LIS/FHIR thật · Thiết bị đo tại nhà · Dữ liệu bệnh nhân thật |
 
@@ -89,7 +89,7 @@ npm start                           # API: http://localhost:3000
 cd ../frontend && npm run dev       # giao diện: http://localhost:5173
 
 # kiểm thử
-cd ../backend && npm test           # 14 test (11 API tích hợp + 3 đơn vị)
+cd ../backend && npm test           # 15 test (12 API tích hợp + 3 đơn vị)
 npm run test:coverage               # kèm độ phủ
 npm run bench                       # truy vấn hàng đợi trên 20.000 lượt khám giả lập
 cd ../frontend && npm run lint && npm run build
@@ -107,7 +107,7 @@ cd ../frontend && npm run lint && npm run build
 |:---:|---|---|---|---|:---:|
 | 11 (từ 18/11) | Chốt MVP & CI | Thiết kế UI mới (PR #1), chuyển nhập sinh hiệu sang nhân viên y tế, seed dữ liệu demo | TV3, TV2 | Luồng tiếp nhận → khám → công bố chạy trên Render | ✅ |
 | 12 | Kiểm thử & tích hợp | Đơn thuốc điện tử, nhật ký dùng thuốc, duyệt từng khối AI; báo cáo cuối kỳ v1 | TV2, TV1 | Bác sĩ thấy tỉ lệ tuân thủ; báo cáo nộp Drive 05/12 | ✅ |
-| 13 | Bảo mật, hiệu năng & AI | Sửa API hồ sơ không xác thực, `/api/me`, giao dịch công bố, index + benchmark; tuyên bố giới hạn AI | TV2, TV1 | 14 test pass trên CI; benchmark có số liệu | ✅ |
+| 13 | Bảo mật, hiệu năng & AI | Sửa API hồ sơ không xác thực, `/api/me`, giao dịch công bố, index + benchmark; tuyên bố giới hạn AI | TV2, TV1 | 15 test pass trên CI; benchmark có số liệu | ✅ |
 | 14 | Review chéo & code freeze | Chạy 7 ca kiểm thử trên bản demo, ảnh giao diện, review chéo nhóm khác, khảo sát | TV1, TV3 | Bảng 6.1 có kết quả thực tế; bài review chéo nộp | 🚧 |
 | 15 | Nghiệm thu & bảo vệ | Video demo, slide bảo vệ, PR cuối kỳ, PHAN_BIEN.md | Cả nhóm | PR có CI xanh, nộp PDF trên Teams | 🚧 |
 
