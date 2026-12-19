@@ -105,17 +105,14 @@
                 </div>
 
                 <nav class="mt-2 space-y-1">
-                    <!-- Chỉ hiển thị cho Cô Quản lý -->
                     <button onclick="showSection('dashboard')" id="nav-dashboard" class="w-full text-left px-5 py-3 hover:bg-red-800 transition flex items-center space-x-3 tab-active">
                         <i class="fas fa-chart-pie w-5"></i><span>Tổng quan & Thống kê</span>
                     </button>
 
-                    <!-- Hiển thị cho cả 2 (Quản lý TK hoặc Hồ sơ cá nhân) -->
                     <button onclick="showSection('accounts')" id="nav-accounts" class="w-full text-left px-5 py-3 hover:bg-red-800 transition flex items-center space-x-3">
                         <i class="fas fa-users-cog w-5"></i><span id="label-accounts">Quản lý Tài khoản & SV</span>
                     </button>
 
-                    <!-- Chỉ hiển thị cho Cô Quản lý -->
                     <button onclick="showSection('rooms')" id="nav-rooms" class="w-full text-left px-5 py-3 hover:bg-red-800 transition flex items-center space-x-3">
                         <i class="fas fa-door-open w-5"></i><span>Phòng & Cơ sở vật chất</span>
                     </button>
@@ -164,9 +161,8 @@
             </div>
         </header>
 
-        <!-- MAIN CONTENT (Cuộn độc lập bên phải) -->
+        <!-- MAIN CONTENT -->
         <main id="mainScrollArea" class="flex-1 p-3.5 md:p-6 md:h-screen overflow-y-auto pb-24 md:pb-8">
-            <!-- Top Bar -->
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 bg-white p-3 md:p-4 rounded-xl shadow-sm border border-gray-200 gap-2">
                 <div>
                     <h2 id="pageTitle" class="text-base md:text-xl font-bold text-gray-800 leading-snug">Tổng quan & Báo cáo Thống kê</h2>
@@ -185,7 +181,7 @@
                 </div>
             </div>
 
-            <!-- 1. DASHBOARD & THỐNG KÊ (Chỉ dành cho Cô Quản lý) -->
+            <!-- 1. DASHBOARD & THỐNG KÊ -->
             <section id="sec-dashboard" class="space-y-4 md:space-y-6">
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-4">
                     <div class="bg-white p-3 md:p-4 rounded-xl shadow-sm border-l-4 border-blue-600">
@@ -226,7 +222,7 @@
                 </div>
             </section>
 
-            <!-- 2. QUẢN LÝ TÀI KHOẢN SINH VIÊN (CÔ QUẢN LÝ) / HỒ SƠ CÁ NHÂN (SINH VIÊN) -->
+            <!-- 2. QUẢN LÝ TÀI KHOẢN / HỒ SƠ -->
             <section id="sec-accounts" class="hidden space-y-4 md:space-y-5">
                 <div id="managerAccountPanel" class="space-y-4">
 
@@ -255,7 +251,7 @@
                                 <span>Chọn File Excel để Cập nhật ngay</span>
                             </button>
                             <span class="text-[11px] text-gray-500 text-center sm:text-left">
-                                Hỗ trợ các cột: <b>MSSV, HoTen, LopKhoa, MaPhong, SDT, Email, MatKhau</b>
+                                Hỗ trợ các cột: <b>MSSV, HoTen, LopKhoa, MaPhong, SDT, Email, MatKhau</b> (để trống MatKhau sẽ tự sinh ngẫu nhiên cho SV mới)
                             </span>
                         </div>
                     </div>
@@ -271,23 +267,23 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
                             <div>
                                 <label class="text-gray-500 font-semibold block mb-0.5">Mã số SV (MSSV) *</label>
-                                <input id="accMSSV" oninput="syncUsernameFromMSSV()" placeholder="VD: 202415001" class="w-full border rounded-lg p-2 text-xs">
+                                <input id="accMSSV" oninput="syncUsernameFromMSSV()" placeholder="VD: SV_DEMO_101" class="w-full border rounded-lg p-2 text-xs">
                             </div>
                             <div>
                                 <label class="text-gray-500 font-semibold block mb-0.5">Họ và tên Sinh viên *</label>
-                                <input id="accName" placeholder="VD: Nguyễn Văn A" class="w-full border rounded-lg p-2 text-xs">
+                                <input id="accName" placeholder="VD: Nguyễn Văn Mẫu" class="w-full border rounded-lg p-2 text-xs">
                             </div>
                             <div>
                                 <label class="text-gray-500 font-semibold block mb-0.5">Email Sinh viên</label>
-                                <input id="accEmail" type="email" placeholder="VD: sv@sis.hust.edu.vn" class="w-full border rounded-lg p-2 text-xs">
+                                <input id="accEmail" type="email" placeholder="VD: sv101@example.com" class="w-full border rounded-lg p-2 text-xs">
                             </div>
                             <div>
                                 <label class="text-gray-500 font-semibold block mb-0.5">Lớp / Khóa</label>
-                                <input id="accClass" placeholder="VD: Điện tử 10-K69" class="w-full border rounded-lg p-2 text-xs">
+                                <input id="accClass" placeholder="VD: Điện tử 01-K69" class="w-full border rounded-lg p-2 text-xs">
                             </div>
                             <div>
                                 <label class="text-gray-500 font-semibold block mb-0.5">Số điện thoại</label>
-                                <input id="accPhone" placeholder="VD: 0987654321" class="w-full border rounded-lg p-2 text-xs">
+                                <input id="accPhone" placeholder="VD: DEMO_PHONE_101" class="w-full border rounded-lg p-2 text-xs">
                             </div>
                             <div>
                                 <label class="text-gray-500 font-semibold block mb-0.5">Phân bổ Phòng *</label>
@@ -300,8 +296,8 @@
                             <div>
                                 <label class="text-gray-500 font-semibold block mb-0.5">Mật khẩu ban đầu *</label>
                                 <div class="flex">
-                                    <input id="accPassword" value="sv123456" placeholder="Mật khẩu..." class="w-full border border-blue-400 bg-blue-50/40 rounded-l-lg p-2 text-xs font-mono">
-                                    <button type="button" onclick="generateRandomPass()" title="Tạo ngẫu nhiên" class="bg-gray-200 hover:bg-gray-300 px-2.5 rounded-r-lg text-xs">
+                                    <input id="accPassword" value="" placeholder="Tự sinh ngẫu nhiên..." class="w-full border border-blue-400 bg-blue-50/40 rounded-l-lg p-2 text-xs font-mono">
+                                    <button type="button" onclick="generateRandomPass()" title="Tạo mật khẩu ngẫu nhiên" class="bg-gray-200 hover:bg-gray-300 px-2.5 rounded-r-lg text-xs">
                                         <i class="fas fa-dice"></i>
                                     </button>
                                 </div>
@@ -404,7 +400,7 @@
                 </div>
             </section>
 
-            <!-- 3. QUẢN LÝ PHÒNG (Chỉ dành cho Cô Quản lý) -->
+            <!-- 3. QUẢN LÝ PHÒNG -->
             <section id="sec-rooms" class="hidden space-y-4">
                 <div class="bg-white p-3 rounded-xl shadow-sm flex flex-col sm:flex-row gap-2 justify-between items-stretch sm:items-center">
                     <div class="flex gap-2">
@@ -500,7 +496,7 @@
                     <h3 class="font-bold text-gray-800 mb-2 text-xs md:text-sm"><i class="fas fa-plus-circle text-red-600 mr-1.5"></i>Lập hóa đơn thu phí</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
                         <select id="billRoom" class="border rounded-lg p-2"></select>
-                        <input type="text" id="billMonth" value="10/2026" placeholder="Kỳ" class="border rounded-lg p-2">
+                        <input type="text" id="billMonth" value="11/2026" placeholder="Kỳ" class="border rounded-lg p-2">
                         <input type="number" id="billRoomFee" value="800000" placeholder="Tiền phòng" class="border rounded-lg p-2">
                         <input type="number" id="billUtilFee" value="350000" placeholder="Điện nước" class="border rounded-lg p-2">
                         <button type="button" onclick="createBill()" class="hust-red hover:bg-red-800 text-white font-semibold rounded-lg py-2 text-xs">
@@ -571,12 +567,12 @@
         </nav>
     </div>
 
-    <!-- ==================== MODAL THANH TOÁN VIETQR (CHỈ SINH VIÊN DÙNG) ==================== -->
+    <!-- ==================== MODAL THANH TOÁN VIETQR (DEMO) ==================== -->
     <div id="vietqrModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl p-5 w-full max-w-xs shadow-2xl text-center max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b pb-2 mb-3">
                 <h3 class="font-bold text-sm text-gray-800">
-                    <i class="fas fa-qrcode text-red-700 mr-1"></i>Thanh toán VietQR
+                    <i class="fas fa-qrcode text-red-700 mr-1"></i>Thanh toán VietQR (Demo)
                 </h3>
                 <button onclick="closeVietQRModal()" class="text-gray-400 hover:text-gray-600 p-1">
                     <i class="fas fa-times"></i>
@@ -584,12 +580,12 @@
             </div>
 
             <div class="bg-gray-50 p-2 rounded-xl border border-gray-200 mb-2.5">
-                <img id="vietqrImg" src="" alt="Mã VietQR" class="w-48 max-w-full mx-auto rounded-lg shadow-sm border bg-white p-1">
+                <img id="vietqrImg" src="" alt="Mã VietQR Demo" class="w-48 max-w-full mx-auto rounded-lg shadow-sm border bg-white p-1">
             </div>
 
             <div class="text-[11px] text-left bg-red-50 p-2.5 rounded-lg border border-red-100 space-y-1 text-gray-700 mb-3">
-                <p><b>Ngân hàng:</b> MB Bank</p>
-                <p><b>Số TK:</b> <span class="font-mono font-bold text-red-700">0041106300306</span></p>
+                <p><b>Ngân hàng:</b> MB Bank (Demo)</p>
+                <p><b>Số TK:</b> <span class="font-mono font-bold text-red-700">0000000000000</span></p>
                 <p><b>Số tiền:</b> <span id="qrAmountText" class="font-bold text-red-700"></span></p>
                 <p><b>Nội dung:</b> <span id="qrContentText" class="font-mono font-bold text-blue-700 text-[10px] break-all"></span></p>
             </div>
@@ -630,13 +626,13 @@
 
             <form onsubmit="handleForgotPassword(event)" class="space-y-3 text-xs">
                 <p class="text-gray-600 leading-relaxed text-[11px]">
-                    Nhập địa chỉ Email của bạn đã liên kết trên hệ thống KTX B5 để nhận lại mật khẩu đăng nhập.
+                    Nhập địa chỉ Email của bạn đã liên kết trên hệ thống KTX B5 để nhận lại thông tin khôi phục mật khẩu.
                 </p>
 
                 <div id="forgotAlert" class="hidden p-2.5 rounded-lg text-xs font-medium"></div>
 
                 <div>
-                    <label class="block font-bold text-gray-700 uppercase mb-1">Email nhận mật khẩu *</label>
+                    <label class="block font-bold text-gray-700 uppercase mb-1">Email nhận khôi phục *</label>
                     <input type="email" id="forgotEmailInput" required placeholder="Nhập địa chỉ email..."
                         class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-red-600">
                 </div>
@@ -647,7 +643,7 @@
                     </button>
                     <button type="submit" id="btnSendForgot" class="px-4 py-1.5 hust-red hover:bg-red-800 text-white rounded-lg text-xs font-bold shadow flex items-center space-x-1">
                         <i class="fas fa-paper-plane"></i>
-                        <span>Gửi mật khẩu</span>
+                        <span>Gửi yêu cầu</span>
                     </button>
                 </div>
             </form>
@@ -686,7 +682,7 @@
             <h3 class="font-bold text-sm mb-3"><i class="fas fa-key text-red-700 mr-1.5"></i>Đổi mật khẩu</h3>
             <div class="space-y-2.5 text-xs">
                 <input type="password" id="oldPassInput" placeholder="Mật khẩu hiện tại..." class="w-full border rounded p-2">
-                <input type="password" id="newPassInput" placeholder="Mật khẩu mới..." class="w-full border rounded p-2">
+                <input type="password" id="newPassInput" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)..." class="w-full border rounded p-2">
             </div>
             <div class="mt-4 flex justify-end space-x-2">
                 <button onclick="closeChangePassModal()" class="px-3 py-1.5 border rounded text-xs">Hủy</button>
@@ -700,16 +696,16 @@
 
         const VIETQR_CONFIG = Object.freeze({
             bankId: 'MB',
-            accountNo: '0041106300306',
-            accountName: 'BAN QUAN LY KTX B5 HUST'
+            accountNo: '0000000000000',
+            accountName: 'TAI KHOAN DEMO KTX B5'
         });
 
+        // Không lưu mật khẩu hoặc email thật trong mã nguồn frontend
         const defaultData = {
             managerAccount: {
-                username: 'quanly_b5',
-                password: 'AdminB5@2026',
-                email: 'huy.lv2414174@sis.hust.edu.vn',
-                name: 'Cô Quản lý Tòa nhà B5',
+                username: '',
+                email: '',
+                name: 'Ban Quản lý Tòa nhà B5',
                 role: 'manager'
             },
             rooms: [],
@@ -728,6 +724,23 @@
         let activeBillIdForQR = null;
         let roomChartInstance = null;
         let repairChartInstance = null;
+
+        function generateDemoPassword(length = 12) {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+            const values = new Uint32Array(length);
+            if (typeof window.crypto !== 'undefined' && window.crypto.getRandomValues) {
+                window.crypto.getRandomValues(values);
+            } else {
+                for (let i = 0; i < length; i++) {
+                    values[i] = Math.floor(Math.random() * 0xffffffff);
+                }
+            }
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars[values[i] % chars.length];
+            }
+            return result;
+        }
 
         function compareRoomAsc(roomA, roomB) {
             return String(roomA || '').localeCompare(String(roomB || ''), 'vi', { numeric: true, sensitivity: 'base' });
@@ -820,9 +833,9 @@
         // ============================================================================
         function downloadExcelTemplate() {
             const sampleData = [
-                { "MSSV": "202415888", "HoTen": "Đỗ Hoàng Long", "LopKhoa": "Điện tử 05-K69", "MaPhong": "B5-101", "SDT": "0988111222", "Email": "long.dh2415888@sis.hust.edu.vn", "TenDangNhap": "202415888", "MatKhau": "sv123456" },
-                { "MSSV": "202415999", "HoTen": "Trần Quỳnh Nga", "LopKhoa": "Vật lý Kỹ thuật 02-K69", "MaPhong": "B5-102", "SDT": "0977333444", "Email": "nga.tq2415999@sis.hust.edu.vn", "TenDangNhap": "202415999", "MatKhau": "sv123456" },
-                { "MSSV": "202414174", "HoTen": "Lê Văn Huy", "LopKhoa": "Điện tử 10-K69", "MaPhong": "B5-101", "SDT": "0988123456", "Email": "huy.lv2414174@sis.hust.edu.vn", "TenDangNhap": "202414174", "MatKhau": "sv123456" }
+                { "MSSV": "SV_DEMO_101", "HoTen": "Nguyễn Văn Mẫu A", "LopKhoa": "Lớp Mẫu 01-K69", "MaPhong": "B5-101", "SDT": "DEMO_PHONE_101", "Email": "sv101@example.com", "TenDangNhap": "SV_DEMO_101", "MatKhau": generateDemoPassword(12) },
+                { "MSSV": "SV_DEMO_102", "HoTen": "Trần Thị Mẫu B", "LopKhoa": "Lớp Mẫu 02-K69", "MaPhong": "B5-102", "SDT": "DEMO_PHONE_102", "Email": "sv102@example.com", "TenDangNhap": "SV_DEMO_102", "MatKhau": generateDemoPassword(12) },
+                { "MSSV": "SV_DEMO_103", "HoTen": "Lê Văn Mẫu C", "LopKhoa": "Lớp Mẫu 03-K69", "MaPhong": "B5-101", "SDT": "DEMO_PHONE_103", "Email": "sv103@example.com", "TenDangNhap": "SV_DEMO_103", "MatKhau": generateDemoPassword(12) }
             ];
 
             if (typeof XLSX !== 'undefined') {
@@ -850,6 +863,7 @@
             }
             let insertedCount = 0;
             let updatedCount = 0;
+            let autoPassCount = 0;
 
             rows.forEach(row => {
                 const mssv = String(row["MSSV"] || row["mssv"] || row["Mã số SV"] || row["MaSoSV"] || "").trim();
@@ -859,9 +873,9 @@
                 const className = String(row["LopKhoa"] || row["Lớp"] || row["Lop"] || row["Khoa"] || "K69 - HUST").trim();
                 const room = String(row["MaPhong"] || row["Phòng"] || row["Phong"] || "B5-101").trim();
                 const phone = String(row["SDT"] || row["Số điện thoại"] || row["Phone"] || "Chưa cập nhật").trim();
-                const email = String(row["Email"] || row["email"] || `${mssv}@sis.hust.edu.vn`).trim();
+                const email = String(row["Email"] || row["email"] || `${mssv.toLowerCase()}@example.com`).trim();
                 const username = String(row["TenDangNhap"] || row["Tên đăng nhập"] || row["Username"] || mssv).trim();
-                const password = String(row["MatKhau"] || row["Mật khẩu"] || row["Password"] || "sv123456").trim();
+                const rawPassword = String(row["MatKhau"] || row["Mật khẩu"] || row["Password"] || "").trim();
 
                 const existingIdx = db.students.findIndex(s => s.mssv === mssv || s.username === username);
                 if (existingIdx >= 0) {
@@ -870,12 +884,14 @@
                     db.students[existingIdx].room = room;
                     db.students[existingIdx].phone = phone;
                     db.students[existingIdx].email = email;
-                    if (password) db.students[existingIdx].password = password;
+                    if (rawPassword) db.students[existingIdx].password = rawPassword;
                     updatedCount++;
                 } else {
+                    const assignedPassword = rawPassword || generateDemoPassword(12);
+                    if (!rawPassword) autoPassCount++;
                     db.students.push({
                         mssv, name, className, room, phone, email,
-                        username, password,
+                        username, password: assignedPassword,
                         status: 'Đang ở'
                     });
                     insertedCount++;
@@ -883,7 +899,10 @@
             });
 
             saveDB();
-            alert(`CẬP NHẬT TỪ FILE EXCEL THÀNH CÔNG!\n- Thêm mới: ${insertedCount} sinh viên\n- Cập nhật: ${updatedCount} sinh viên\n- Đã lưu lên Backend và sắp xếp phòng tăng dần.`);
+            const passNote = autoPassCount > 0
+                ? `\n- Đã sinh mật khẩu ngẫu nhiên cho ${autoPassCount} SV mới chưa điền cột MatKhau.`
+                : '';
+            alert(`CẬP NHẬT TỪ FILE EXCEL THÀNH CÔNG!\n- Thêm mới: ${insertedCount} sinh viên\n- Cập nhật: ${updatedCount} sinh viên${passNote}\n- Đã lưu lên Backend và sắp xếp phòng tăng dần.`);
         }
 
         function handleExcelUpload(e) {
@@ -943,7 +962,7 @@
                 "SDT": s.phone,
                 "Email": s.email || '',
                 "TenDangNhap": s.username,
-                "MatKhau": s.password,
+                "MatKhau": s.password || '',
                 "TrangThai": s.status
             }));
 
@@ -1104,7 +1123,7 @@
                 alertBox.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i class="fas fa-paper-plane"></i><span>Gửi mật khẩu</span>`;
+                btn.innerHTML = `<i class="fas fa-paper-plane"></i><span>Gửi yêu cầu</span>`;
             }
         }
 
@@ -1194,6 +1213,7 @@
             document.getElementById('repairSubmitBox').classList.toggle('hidden', isManager);
             document.getElementById('feedbackSubmitBox').classList.toggle('hidden', isManager);
 
+            if (isManager) generateRandomPass();
             showSection(isManager ? 'dashboard' : 'accounts', true);
             renderAll();
         }
@@ -1221,14 +1241,18 @@
         function saveNewPassword() {
             const oldP = document.getElementById('oldPassInput').value;
             const newP = document.getElementById('newPassInput').value.trim();
-            if (!newP || newP.length < 4) return alert('Mật khẩu mới phải có ít nhất 4 ký tự!');
+            if (!newP || newP.length < 6) return alert('Mật khẩu mới phải có ít nhất 6 ký tự!');
 
             if (currentUser.role === 'manager') {
-                if (oldP !== db.managerAccount.password) return alert('Mật khẩu hiện tại không đúng!');
+                if (!db.managerAccount || !db.managerAccount.password || oldP !== db.managerAccount.password) {
+                    return alert('Mật khẩu hiện tại không đúng!');
+                }
                 db.managerAccount.password = newP;
             } else {
                 const stu = db.students.find(s => s.username === currentUser.username);
-                if (!stu || oldP !== stu.password) return alert('Mật khẩu hiện tại không đúng!');
+                if (!stu || !stu.password || oldP !== stu.password) {
+                    return alert('Mật khẩu hiện tại không đúng!');
+                }
                 stu.password = newP;
             }
             saveDB();
@@ -1284,7 +1308,7 @@
             document.getElementById('accUsername').value = document.getElementById('accMSSV').value.trim();
         }
         function generateRandomPass() {
-            document.getElementById('accPassword').value = 'sv' + Math.floor(100000 + Math.random() * 900000);
+            document.getElementById('accPassword').value = generateDemoPassword(12);
         }
         function toggleRowPassword(username) {
             visiblePasswords[username] = !visiblePasswords[username];
@@ -1295,7 +1319,7 @@
             if (currentUser.role !== 'manager') return;
             const mssv = document.getElementById('accMSSV').value.trim();
             const name = document.getElementById('accName').value.trim();
-            const email = document.getElementById('accEmail').value.trim() || `${mssv}@sis.hust.edu.vn`;
+            const email = document.getElementById('accEmail').value.trim() || `${mssv.toLowerCase()}@example.com`;
             const className = document.getElementById('accClass').value.trim() || 'K69 - HUST';
             const phone = document.getElementById('accPhone').value.trim() || 'Chưa cập nhật';
             const room = document.getElementById('accRoom').value;
@@ -1305,7 +1329,10 @@
             if (!mssv || !name || !username || !password) {
                 return alert('Vui lòng nhập đầy đủ MSSV, Họ tên, Tên đăng nhập và Mật khẩu!');
             }
-            if (username === db.managerAccount.username || db.students.some(s => s.username === username)) {
+            if (password.length < 6) {
+                return alert('Mật khẩu phải có ít nhất 6 ký tự!');
+            }
+            if ((db.managerAccount && username === db.managerAccount.username) || db.students.some(s => s.username === username)) {
                 return alert('Tên đăng nhập này đã tồn tại!');
             }
             if (db.students.some(s => s.mssv === mssv)) {
@@ -1404,7 +1431,7 @@
             filtered.forEach((s, index) => {
                 const stColor = s.status === 'Đang ở' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700';
                 const isShown = !!visiblePasswords[s.username];
-                const displayPass = isShown ? s.password : '••••••';
+                const displayPass = isShown ? (s.password || '(đã ẩn)') : '••••••';
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-red-50/40 transition">
@@ -1435,10 +1462,13 @@
             if (currentUser.role !== 'manager') return;
             const stu = db.students.find(s => s.username === username);
             if (!stu) return;
-            const newPass = prompt(`Cập nhật Mật khẩu mới cho SV ${stu.name} (Tên ĐN: ${stu.username}):`, stu.password);
-            if (!newPass) return;
+            const suggested = generateDemoPassword(12);
+            const newPass = prompt(`Nhập mật khẩu mới cho SV ${stu.name} (Tên ĐN: ${stu.username}) — gợi ý ngẫu nhiên:`, suggested);
+            if (newPass === null) return;
+            const trimmed = newPass.trim();
+            if (trimmed.length < 6) return alert('Mật khẩu mới phải có ít nhất 6 ký tự!');
 
-            stu.password = newPass.trim();
+            stu.password = trimmed;
             saveDB();
             alert(`Đã cập nhật mật khẩu cho SV ${stu.name}!`);
         }
