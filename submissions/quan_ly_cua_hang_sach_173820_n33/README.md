@@ -167,6 +167,7 @@ Nội dung báo cáo và slide đã được đưa vào trực tiếp thư mục
 - **Nội dung thuyết trình:** [slides/NOI_DUNG_THUYET_TRINH.md](slides/NOI_DUNG_THUYET_TRINH.md)
 - **Tài liệu phân tích và thiết kế:** xem các tệp trong thư mục [report/](report/)
 - **Dàn ý slide:** [slides/OUTLINE.md](slides/OUTLINE.md)
+- **Kết quả kiểm thử:** [report/TEST_RESULTS.md](report/TEST_RESULTS.md)
 - **Đánh giá chéo Nhóm 26:** [CROSS_REVIEW.md](CROSS_REVIEW.md)
 
 Hai tệp Markdown là bản nội dung để tra cứu trong GitHub; các hình ảnh, sơ đồ và bố cục trình chiếu vẫn nằm trong bản PDF/DOCX gốc đã hiệu đính.
