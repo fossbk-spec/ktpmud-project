@@ -5,7 +5,7 @@
 | **Mã lớp** | 173820 | **Nhóm** | N12 |
 | **Tên project** | CRE-HINT — Quản lý bệnh nhân suy tim ngoại trú | **Case study** | CS-2 `suy_tim` |
 | **Thành viên** | TV1, TV2, TV3 (họ tên, MSSV ghi trong bản PDF trên MS Teams) | **Ngày kiểm tra** | 20/12/2026 |
-| **Link Pull Request** | `[ĐIỀN SAU KHI MỞ PR]` | **Commit hash dùng để chấm** | `[ĐIỀN COMMIT CUỐI CỦA NHÁNH PR]` |
+| **Link Pull Request** | [fossbk-spec/ktpmud-project#109](https://github.com/fossbk-spec/ktpmud-project/pull/109) | **Commit hash dùng để chấm** | commit mới nhất của PR #109 tại hạn nộp (tab Commits) |
 
 Mọi đường dẫn tương đối bên dưới trỏ vào thư mục `submissions/suy_tim_173820_n12/` trong PR. Mã nguồn được chụp trong [`src/`](src/) tại commit CRE-HINT ghi ở [README](README.md).
 
