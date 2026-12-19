@@ -52,6 +52,6 @@ Số dòng không phản ánh công sức: bản demo đầu và PR giao diện 
 
 7 commit ngày 09/11/2026 ([`0c848fd`](https://github.com/truonghoanglong364/CRE-HINT/commit/0c848fd) đến [`f68aa05`](https://github.com/truonghoanglong364/CRE-HINT/commit/f68aa05)) mang tên tác giả `nguyentien111203`, không gắn tài khoản GitHub nào và **không phải thành viên nhóm N12** (nhóm chỉ có 3 người). Nội dung: chuyển CSDL sang libSQL/Turso, cấu hình Render, một số chức năng bác sĩ, favicon, lưu phiên đăng nhập (+1.046 / −745 dòng).
 
-`[NHÓM ĐIỀN: giải thích nguồn gốc các commit này, ví dụ máy hoặc cấu hình git dùng chung, mã được lấy từ đâu, ai trong nhóm đã kiểm tra và tiếp quản phần này]`
+Người này không có liên hệ gì với nhóm và không tham gia project; không thành viên nào viết các commit này. Nhóm không xác định được vì sao chúng xuất hiện trong lịch sử repo.
 
 Nhóm không tính các commit này vào tỷ lệ đóng góp của ai. Các quyết định kỹ thuật trong đó (ADR-002) đã được nhóm tiếp nhận, giải thích và kiểm thử lại.

@@ -48,7 +48,7 @@ RTM đầy đủ 25 FR (endpoint, dòng mã, bảng, test, commit, trạng thái
 **Thay đổi 2 — Chuyển CSDL từ `better-sqlite3` sang libSQL/Turso** ([ADR-002](report/adr/ADR-002-sqlite-libsql-turso.md), commit [`0c848fd`](https://github.com/truonghoanglong364/CRE-HINT/commit/0c848fd), 09/11).
 - Nguyên nhân: Render gói miễn phí không có ổ đĩa bền, file SQLite mất sau mỗi lần khởi động lại.
 - Tác động: *kiến trúc* mọi truy cập CSDL thành bất đồng bộ (787 dòng `server.js` thay đổi), migration phải tự chạy khi khởi động; *chất lượng* phát sinh rủi ro ghi đồng thời qua mạng (cấp số trùng) → xử lý ngày 19/12 bằng UPDATE nguyên tử; nợ kỹ thuật bảng `users_legacy`.
-- Kiểm soát: lưu ý các commit này mang tên tác giả ngoài nhóm ([CONTRIBUTIONS.md](CONTRIBUTIONS.md#commit-khong-thuoc-thanh-vien)); nhóm tiếp nhận và kiểm thử lại.
+- Kiểm soát: lưu ý các commit này mang tên một tác giả không liên quan đến nhóm ([CONTRIBUTIONS.md](CONTRIBUTIONS.md#commit-khong-thuoc-thanh-vien)); nhóm tiếp nhận và kiểm thử lại.
 
 (Thay đổi phạm vi thứ ba: đơn thuốc có cấu trúc + theo dõi tuân thủ — [ADR-006](report/adr/ADR-006-don-thuoc-co-cau-truc.md).) Nợ kỹ thuật không che giấu: [BACKLOG_ROADMAP.md](report/BACKLOG_ROADMAP.md#nợ-kỹ-thuật-đã-ghi-nhận).
 
