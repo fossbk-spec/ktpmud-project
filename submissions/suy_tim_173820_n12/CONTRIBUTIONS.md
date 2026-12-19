@@ -10,8 +10,6 @@ Repo công khai nên thành viên được ghi bằng mã `TV1–TV3` và tài k
 
 ## Phân công theo giai đoạn
 
-`[NHÓM KIỂM TRA: bảng dưới được dựng từ vai trò trong báo cáo mục 1 và lịch sử git; sửa ô nào chưa đúng thực tế rồi xoá dòng này]`
-
 | Giai đoạn / sản phẩm | TV1 | TV2 | TV3 |
 |---|---|---|---|
 | Chọn đề tài, stakeholder, quy trình nghiệp vụ (báo cáo ch. 2) | **Chính** | Hỗ trợ | Hỗ trợ |
@@ -26,8 +24,8 @@ Repo công khai nên thành viên được ghi bằng mã `TV1–TV3` và tài k
 | Kiểm thử thủ công 7 ca, ảnh giao diện | **Chính** | Hỗ trợ | |
 | Báo cáo cuối kỳ | **Chính** (biên tập) | Phần kỹ thuật ch. 4–6 | Phần giao diện ch. 5 |
 | Slide bảo vệ | Hỗ trợ | Hỗ trợ | **Chính** |
-| Video demo | `[NHÓM ĐIỀN]` | `[NHÓM ĐIỀN]` | `[NHÓM ĐIỀN]` |
-| Review chéo nhóm khác | `[NHÓM ĐIỀN]` | `[NHÓM ĐIỀN]` | `[NHÓM ĐIỀN]` |
+| Video demo | Kịch bản 3 luồng demo | **Chính** (quay, dựng, tải lên) | Kiểm tra giao diện trước khi quay |
+| Review chéo nhóm khác (PHAN_BIEN.md, hạn 25/12) | **Chính** (yêu cầu, tài liệu, tổng hợp) | Mã nguồn, API, CSDL | Giao diện, trải nghiệm người dùng |
 
 ## Tỷ lệ đóng góp (nhóm tự đánh giá, thống nhất)
 

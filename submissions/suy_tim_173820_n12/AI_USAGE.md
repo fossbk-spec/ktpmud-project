@@ -12,7 +12,8 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 | B | Claude (Anthropic) trong Claude Projects, Claude Opus 5.5 | TV2 | 15/12/2026 | Đối chiếu báo cáo với yêu cầu cuối kỳ, lập danh sách thiếu | TV2, TV1 |
 | C | Claude (Anthropic) trong Claude Projects, Claude Opus 5.5 | TV2 | 19/12/2026 | Sửa báo cáo theo nhận xét của giảng viên; chạy 7 ca kiểm thử trên bản demo, chụp ảnh giao diện | TV1 (báo cáo), TV2 (kiểm thử) |
 | D | Claude (Anthropic) trong Claude Projects + Claude Code, Claude Opus 5.5 | TV2 | 19–20/12/2026 | Sửa lỗi, test tự động, CI, OpenAPI, ERD sinh tự động, tài liệu nộp bài cuối kỳ (thư mục này), bản nháp phiếu trả lời | TV2 (mã), cả nhóm (tài liệu) |
-| E | `[TV1, TV3 ĐIỀN: công cụ AI khác nếu có, ví dụ dùng để viết báo cáo, vẽ sơ đồ, thiết kế giao diện PR #1, làm slide; nếu không dùng thì ghi "không dùng"]` | | | | |
+| E | ChatGPT (OpenAI) | TV1 | 2026 | Hỗ trợ phần phân tích, tài liệu `[TV1 BỔ SUNG: việc cụ thể, phần giữ/bỏ, cách kiểm chứng]` | TV1 |
+| F | `[TV3 ĐIỀN: công cụ AI nếu có, hoặc "không dùng"]` | TV3 | | | TV3 |
 
 ## 2. Chi tiết
 
