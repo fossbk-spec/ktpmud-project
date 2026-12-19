@@ -1,6 +1,6 @@
 # Báo Cáo Review Chéo (Peer Review) — Tuần 15
 
-- **Nhóm thực hiện review:** `173820_n19` (MSSV: `202414324`, `202414288`)
+- **Nhóm thực hiện review:** `173820_n19` (`Thành viên 1`, `Thành viên 2`)
 - **Nhóm được review:** `173820_n03` (`submissions/ke_hoach_hoc_tap_173820_n03/`)
 - **Đề tài nhóm bạn:** CS-8 — Hệ thống hỗ trợ theo dõi tiến độ và lập kế hoạch học tập cho sinh viên
 
