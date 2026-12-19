@@ -1,0 +1,147 @@
+[
+ {
+  "file": "real_01_th_truemilk.png",
+  "product": "Sữa tươi TH true MILK (trên 100 ml)",
+  "seconds": 1.04,
+  "scored": 4,
+  "correct": 0,
+  "fields": {
+   "calories": {
+    "truth": 73.2,
+    "ok": false
+   },
+   "protein": {
+    "truth": 2.9,
+    "ok": false
+   },
+   "fat": {
+    "truth": 3.2,
+    "ok": false
+   },
+   "carbs": {
+    "truth": 8.2,
+    "ok": false
+   }
+  },
+  "warnings": [],
+  "text": "yh\nPo ey\nSake 3\n=.\n= a\n= ấy\n= as\nSis ge\n=“=_.-\nSeer\namas\nBi\nEniatree\na\nSet\n\nEen\n\nSE Hi me\nEee\n\nSE Hee\nEn\n\ns\nStee\nesac\n\nee\n"
+ },
+ {
+  "file": "real_02_haohao.png",
+  "product": "Mì Hảo Hảo (1 gói 75 g)",
+  "seconds": 4.67,
+  "scored": 4,
+  "correct": 0,
+  "fields": {
+   "calories": {
+    "truth": 350,
+    "ok": false
+   },
+   "protein": {
+    "truth": 6.9,
+    "ok": false
+   },
+   "fat": {
+    "truth": 13,
+    "ok": false
+   },
+   "carbs": {
+    "truth": 51.4,
+    "ok": false
+   }
+  },
+  "warnings": [],
+  "text": "S2 vế.\nù\\ yg\nBON Ne ) mmmmm=me CSR ố'À s22\nde : e ae? Kg) Xs\n3S h ( (Antoale. oak\nBae VS ANT OnE coll bacon\n360, š 2⁄2\nđổi ©) Se\nsòc GÌ MÌ ĂN LIÊN © 1670.3016 Fujko Pro Licensed by Animation IH 8S:\n<3 ee sói\n“SS š lầu cọ, chất chống oxy Ma |. @3 43)\nRee ° At Bo a (06 sng vc nô, đểng, mắc mắm, ch đế ị (momma | ` S)C) t†\nse OF wee [Re (abr pltspiei (610), li exbor! 6m0)| GZs\nƯA = © | Ghat điều chỉnh độ acid (nai carbonat (500())), bột nghệ, chất tao màu C2\noe eri số. (curcumin 10040). ree aurea\n\n3 Các qói gia vi: hiền —-“ 2°\n: DOA\n+ i = P:\nĐC) SỐ sưu, Pr Viết 005 oN\nOD eye} PHAN ACECOOK VIET NAM Te emi vaca OF 1<\nTA CỐ Menge XÔNG SỐ 11, NHÓM CN II, KHU CÔNG _ gia vi vio SÌ@ x7\nĐC SẤ ị Tw ĐẦM, PHUONG TÂY THẠNH, QUAN TÂN gia c<s\nOrns BT: pay PHO HO CHÍ MINH, VIỆT NAM — mer SG ⁄4\nFOO emai. 21054 — Fax: 028 36154067 Chế nước sot $\nBese ea 20am com 2 fF - khoảng 400 ml, ay | 48\ntớ 10.22. gilt acecookvietnam.vn sll934563!138165 ~e map lại và chữ 3 om -4 XÁC\nŠ C2ek hoppine, = - yy Soy\nGS) = Ngày sản xuất: (xem trên bao bì) - “GÀ\nNo „ SG; Hạn sử dụng: 3, Trộndểu va ond | ác\nx9 SẤ có a Tp th, 5 tháng kể từ ngày sản xuất. gen\" được 102): Ỹ) K° 4\nBees ale ACECOOK (Osaka, Nhật Bản) Zo k ;\nk2 = ws ries |\nDCH mys — mon M Woe\nCO Le abt Ni ome\n"
+ },
+ {
+  "file": "real_03_cosy.png",
+  "product": "Bánh quy sữa Cosy",
+  "seconds": 2.98,
+  "scored": 2,
+  "correct": 0,
+  "fields": {
+   "protein": {
+    "truth": 5.63,
+    "ok": false
+   },
+   "sodium": {
+    "truth": 422,
+    "pred": 6,
+    "ok": false
+   }
+  },
+  "warnings": [
+   "Ảnh chưa rõ, vui lòng kiểm tra lại số liệu"
+  ],
+  "text": "._—- —=—~\n5 _—= ........\n\\ SG =..... EEE Cau\nl GhletierituarzometneruN — idan MAMI See oem fede 1900 1889.\n3 XtRthi.LI0Ieio woah MOORES METM MNT SKC PSEESRISGE IEE sakannmane\neR wee Se oii —.:——- WWMME GN Seton\n4 3515P i Ye eva — Senda, CONG TY RACK we WOU Ham a Ta ibn na 06 aan BAC OR) xcept ghey es\nfhutied us telomteh uso Meus, YNZ. Gk SA Tekan ae haeeagiin aE ken xưng o0 HH MUNN ill |\nSS ưa oeeatire HH) Seen |\n» Ee Ti ieettasieuantleexee — Karem Al\na oe Sete Sg 5680115850)\na = ‘etn Gt ya iY =e ee a a —\nCN eee | eS a\n———e Eid cover “Có amare cer Hee TST\n—————.__\n= = : == —\n"
+ },
+ {
+  "file": "real_04_c2.png",
+  "product": "Trà C2 hương chanh (trên 100 ml)",
+  "seconds": 0.2,
+  "scored": 5,
+  "correct": 0,
+  "fields": {
+   "calories": {
+    "truth": 37,
+    "ok": false
+   },
+   "protein": {
+    "truth": 0,
+    "ok": false
+   },
+   "fat": {
+    "truth": 0,
+    "ok": false
+   },
+   "carbs": {
+    "truth": 9.3,
+    "ok": false
+   },
+   "sugar": {
+    "truth": 9.1,
+    "ok": false
+   }
+  },
+  "warnings": [],
+  "text": "4 Ì\n+\na. Ee = 0)\nh nan \"`\n\n¡âm\n"
+ },
+ {
+  "file": "real_05_nescafe.png",
+  "product": "Nescafé Café Việt (1 gói 16 g)",
+  "seconds": 3.05,
+  "scored": 5,
+  "correct": 4,
+  "fields": {
+   "calories": {
+    "truth": 56,
+    "pred": 56,
+    "ok": true
+   },
+   "protein": {
+    "truth": 2.2,
+    "pred": 2.2,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 12,
+    "pred": 12,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 11,
+    "pred": 1.7,
+    "ok": false
+   },
+   "sodium": {
+    "truth": 64,
+    "pred": 64,
+    "ok": true
+   }
+  },
+  "warnings": [
+   "Đã tự sửa số liệu nghi bị đọc sai (mất dấu phẩy) – vui lòng kiểm tra lại"
+  ],
+  "text": "CAFE VIỆT”\n\nThành phần Hướng dẫn sử dụng - uống lạnh\nĐường, hôn hợp cà phê hòa tarf?(30 %), chất «®\nổn ey mã LỆ mê ot ale bu) (SAP i MÃ -1\nacid 500i], hương liệu tổng hợp, chat tạo ngọt Pay : fe:\ntổnghợpaoesulfamlal. »  - GJ H #3 H 6\n'SovớisnphẩmNFSCAFECAFEVIỆTbaobìdl  \";1siMSVAf6vr ¡ Khusydéy ¡ Thamdva\nce amare foment n pills ie\nan pham co the chứa sila (may contain milk), ữ à\n{ue Khăn ding do múi dịúng va th a\nphần củasảnphẩm. Hạn sử dụng (HSD): xem trên bao bì.\ntam deh ng ih mộtkhẩu - Ngàysảnxuất(NSX): 9tháng trước hạnsửdụng\nphan 16 g: Nẵng lượng: 56 kcal; Carbohydrat:\n12 g;Đườngtổng số: 11 g; Chất đạm: 2,2 g;\nNatri: 64mg\nSOTCCS31:2023)NVL\nThông tin Liên hệ\neur Sore (Real phí cuộc gọi)\n\nlestlé Việt Nam\nSot Vi NaC TNH Net ee | §\nViệtNam,Số 7,Đường 17A,Khu Công Nghiệp Bao quan san pham Gnoi kh6 réo, thoang mat va tranh\nBien Hòa2 phường AnBình,thànhphôBiên énhnangtructiép.\nHoa, tinh Bong Nai, Viet Nam. -\nNiễnhiệu đã được đăng ký của Société des Produits\nNel¿SA vadwes/dungtheohopdongchuyénquyén\n‘stdung nhén higuv6i Société des Produits NestéSA\nKhổilượngtịnh: 16 g A4 8 \"9348049044415\nCAPHE DEN HOATAN NESCAFE CAFE VIET XXXXXXXXX/44350201\n"
+ }
+]
