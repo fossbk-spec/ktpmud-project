@@ -1,0 +1,16 @@
+Check supabase/functions/send-notification/index_test.ts
+Check supabase/functions/delete-account/index_test.ts
+running 2 tests from ./supabase/functions/send-notification/index_test.ts
+Bản tin ngày chỉ hiện số lượng trên màn hình khóa ... ok (2ms)
+Gửi thử qua fetch giả lập, không gọi thiết bị hay Supabase thật ... ok (72ms)
+running 2 tests from ./supabase/functions/delete-account/index_test.ts
+Reject missing confirmation, invalid token and user ID supplied by browser ... ok (26ms)
+Only the verified owner can reach the RPC, and only DELETED means success ... ok (6ms)
+
+ok | 4 passed | 0 failed (419ms)
+
+| File                       | Branch % | Function % | Line % |
+| -------------------------- | -------- | ---------- | ------ |
+| delete-account/index.ts    |     78.6 |      100.0 |   91.3 |
+| send-notification/index.ts |     76.7 |      100.0 |   96.9 |
+| All files                  |     77.5 |      100.0 |   94.6 |

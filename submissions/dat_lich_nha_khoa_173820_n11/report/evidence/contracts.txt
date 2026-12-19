@@ -1,0 +1,9 @@
+PASS POST /rest/v1/rpc/appointment_slot_blocks request keys p_date,p_edit_id expected mock response 200
+PASS POST /rest/v1/appointments request keys user_id,name,phone,service,appt_date,appt_time,note expected mock response 201
+PASS POST /rest/v1/rpc/confirm_appointment request keys aid expected mock response 204
+PASS POST /rest/v1/rpc/edit_appointment request keys aid,p_service,p_date,p_time,p_note expected mock response 204
+PASS POST /rest/v1/rpc/cancel_appointment request keys aid expected mock response 204
+PASS POST /rest/v1/rpc/staff_cancel_appointment request keys aid,p_reason expected mock response 204
+PASS POST /rest/v1/rpc/admin_reschedule_appointment request keys aid,p_date,p_time,expected_date,expected_time,expected_status expected mock response 204
+PASS POST /rest/v1/rpc/mark_appointment_no_show request keys aid,expected_date,expected_time expected mock response 204
+8/8 request contracts; mock responses, no real HTTP server

@@ -1,0 +1,21 @@
+PASS original migration twice, existing 07:30 retained, no frontend execution, real-clock empty scan
+PASS 07:30, 07:45, 14:44:59, 14:45, 14:50, concurrent jobs, excludes guest, closed, pending, another day
+PASS no late notification at start time, confirmation after cutoff, reschedule within same day
+PASS no-show rejected at +24:59, staff allowed at +25:00, no points, stale slot/repeat rejected, customer denied
+PASS account double booking denied; 3 existing + 2 concurrent attempts = 4 active, 1 SLOT_FULL
+PASS reschedule rollback and cancellation reason
+PASS daily summary repeat: 2 staff / 2 rows
+PASS confirm: customer rejected, admin confirms once; owner edit returns pending at 10:30
+PASS two separate invoices: 5000000 -> 10, 5000001 -> 30. Repeat rejected
+PASS subadmin denied; active account blocked; closed appointment de-identified; separate guest untouched
+PASS simulated authenticated role sees own appointments only, cannot elevate profile
+PLAN (small synthetic data only)
+Aggregate  (cost=8.16..8.17 rows=1 width=8) (actual time=0.011..0.011 rows=1.00 loops=1)
+  Buffers: shared hit=2
+  ->  Index Only Scan using appointments_active_slot on appointments  (cost=0.14..8.16 rows=1 width=0) (actual time=0.008..0.009 rows=4.00 loops=1)
+        Index Cond: ((appt_date = '2035-11-05'::date) AND (appt_time = '09:00'::text))
+        Heap Fetches: 4
+        Index Searches: 1
+        Buffers: shared hit=2
+Planning Time: 0.061 ms
+Execution Time: 0.021 ms

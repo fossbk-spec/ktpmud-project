@@ -1,9 +1,17 @@
+# Ghi chú khi đối chiếu bản cuối
+
+Phần lưu bên dưới mô tả phạm vi của tuần 13. Xem [khai báo AI cập nhật](../AI_USAGE.md), [quyền dữ liệu và giao dịch](Database_Design.md), [kiểm tra hai hàm máy chủ](evidence/deno.txt) và [kiểm thử bản chốt](Test_Report_v1.md). Kết quả trên môi trường giả chưa xác nhận quyền của toàn bộ hệ thống đang triển khai.
+
+---
+
+> Tài liệu tuần 13 đã thay mã sinh viên bằng mã vai trò cho bản công khai. Đối chiếu với [khai báo cuối kỳ](../AI_USAGE.md) trước khi sử dụng số liệu.
+
 # BÁO CÁO BẢO MẬT, QUYỀN RIÊNG TƯ & ĐÁNH GIÁ SỬ DỤNG AI
 ## Hệ thống đặt lịch khám trực tuyến Phòng khám Nha khoa Ngọc Diệu
 
-> **Case study:** CS-17: Đặt lịch nha khoa (`dat_lich_nha_khoa`)  
-> **Nhóm thực hiện:** Nhóm 11 — Lớp 173820 (`173820_n11`)  
-> **Ngày lập báo cáo:** 03/12/2026  
+> **Case study:** CS-17: Đặt lịch nha khoa (`dat_lich_nha_khoa`)
+> **Nhóm thực hiện:** Nhóm 11 — Lớp 173820 (`173820_n11`)
+> **Ngày lập báo cáo:** 03/12/2026
 > **Tham chiếu:** Quy tắc quyền riêng tư & Zero PII/PHI (`CONTRIBUTING.md`), chính sách `ai-allowed` của học phần KTPMUD.
 
 ---
@@ -15,7 +23,7 @@
 | Hạng mục kiểm tra | Trạng thái | Bằng chứng đối chiếu thực tế trong dự án |
 |---|:---:|---|
 | **Không sử dụng dữ liệu bệnh nhân thật** | ✅ Đạt | Toàn bộ dữ liệu lịch hẹn, tài khoản thử nghiệm (`patient_test01@example.com`, `0912000001`) đều là dữ liệu mô phỏng (synthetic data). |
-| **Không lộ danh tính cá nhân thành viên (Zero PII)** | ✅ Đạt | File `submission.json`, `README.md`, `report/Test_Report_v1.md` và báo cáo này chỉ sử dụng mã nhóm `173820_n11` và MSSV (`202414275`, `202414072`, `202414215`), không dùng họ tên thật trong tên file hay tài liệu nộp bài. |
+| Định danh thành viên | Đã rà lại | Bản cuối sử dụng mã vai trò. Lịch sử PR cũ cần xử lý riêng theo hướng dẫn giảng viên. |
 | **Không commit Secrets / API Key / `.env`** | ✅ Đạt | Biến môi trường nhạy cảm lưu ở `.env.local` (được loại trừ bởi quy tắc `*.local` trong `.gitignore` của repo mã nguồn `NhaKhoa`). Mã nguồn chỉ cung cấp file mẫu `env.example` chứa placeholder. |
 | **Giới hạn dung lượng & Quét tự động CI** | ✅ Đạt | Toàn bộ file nộp đều `< 10MB` và vượt qua kiểm tra `scripts/validate_submission.py` (quét mẫu secret `AKIA...`, `sk-...`, `AIza...`, `ghp_...`, Private Key). |
 
@@ -77,10 +85,10 @@ Nhóm tuân thủ chính sách `ai-allowed`: mọi nội dung do AI gợi ý đ�
 
 | STT | Công cụ AI | Mục đích & Phạm vi áp dụng | Phương pháp kiểm chứng độc lập | Đánh giá chất lượng & Quyết định | Phụ trách (MSSV) |
 |:---:|---|---|---|---|---|
-| 1 | **Google Gemini / Antigravity** | Hỗ trợ phân tích nghiệp vụ, chuẩn hóa tài liệu SRS, User Story (INVEST/BDD), `README.md`, `Test_Report_v1.md` và báo cáo này. | Đối chiếu trực tiếp với file mã nguồn trong `src/`, `supabase/setup.sql` và quy định trong `CONTRIBUTING.md`. | Hiệu quả cao trong cấu trúc hóa tài liệu; nhóm loại bỏ/sửa các chi tiết AI suy diễn chưa có trong repo. | `202414275` |
-| 2 | **GitHub Copilot / Antigravity** | Gợi ý mã giao diện React 19 (`Booking.jsx`, `Member.jsx`, `AdminPanel.jsx`, `Register.jsx`) và CSS responsive. | Chạy kiểm tra thực tế bằng `npm run lint` (`oxlint`), `npm run build` (`vite build`) và thao tác trực tiếp trên UI. | Giúp tăng tốc dựng khung giao diện; nhóm tự tinh chỉnh validation SĐT, ngày khám và luồng trạng thái. | `202414275` |
-| 3 | **Google Gemini / Antigravity** | Hỗ trợ thiết kế PostgreSQL RLS policies, Trigger `handle_new_user` và hàm RPC `cancel_appointment`. | Rà soát từng chính sách `grant`/`revoke` và chạy test kiểm tra phân quyền trong `supabase/setup.sql`. | Phát hiện và gia cố thêm bước `revoke update` ở mức cột để chặn user tự sửa `role` và `points`. | `202414215` |
-| 4 | **Antigravity AI Assistant** | Hỗ trợ xây dựng danh mục ca kiểm thử (24 test cases), kịch bản E2E và checklist bảo mật OWASP. | Chạy kiểm tra tuân thủ CI qua `python scripts/validate_submission.py` và rà soát chéo theo vai trò QA. | Đạt mục tiêu kiểm thử và chuẩn hóa quy trình rà soát bảo mật trước khi nộp PR. | `202414072` |
+| 1 | **Google Gemini / Antigravity** | Hỗ trợ phân tích nghiệp vụ, chuẩn hóa tài liệu SRS, User Story (INVEST/BDD), `README.md`, `Test_Report_v1.md` và báo cáo này. | Đối chiếu trực tiếp với file mã nguồn trong `src/`, `supabase/setup.sql` và quy định trong `CONTRIBUTING.md`. | Hiệu quả cao trong cấu trúc hóa tài liệu; nhóm loại bỏ/sửa các chi tiết AI suy diễn chưa có trong repo. | `TV2` |
+| 2 | **GitHub Copilot / Antigravity** | Gợi ý mã giao diện React 19 (`Booking.jsx`, `Member.jsx`, `AdminPanel.jsx`, `Register.jsx`) và CSS responsive. | Chạy kiểm tra thực tế bằng `npm run lint` (`oxlint`), `npm run build` (`vite build`) và thao tác trực tiếp trên UI. | Giúp tăng tốc dựng khung giao diện; nhóm tự tinh chỉnh validation SĐT, ngày khám và luồng trạng thái. | `TV2` |
+| 3 | **Google Gemini / Antigravity** | Hỗ trợ thiết kế PostgreSQL RLS policies, Trigger `handle_new_user` và hàm RPC `cancel_appointment`. | Rà soát từng chính sách `grant`/`revoke` và chạy test kiểm tra phân quyền trong `supabase/setup.sql`. | Phát hiện và gia cố thêm bước `revoke update` ở mức cột để chặn user tự sửa `role` và `points`. | `TV1` |
+| 4 | **Antigravity AI Assistant** | Hỗ trợ xây dựng danh mục ca kiểm thử (24 test cases), kịch bản E2E và checklist bảo mật OWASP. | Chạy kiểm tra tuân thủ CI qua `python scripts/validate_submission.py` và rà soát chéo theo vai trò QA. | Đạt mục tiêu kiểm thử và chuẩn hóa quy trình rà soát bảo mật trước khi nộp PR. | `TV3` |
 
 ---
 
