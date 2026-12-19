@@ -1,0 +1,162 @@
+openapi: 3.1.0
+info:
+  title: PinkBook Manager API
+  version: 1.0.0
+  description: >
+    REST API của ứng dụng PinkBook Manager. Các thao tác thay đổi dữ liệu yêu cầu
+    header x-app-request: nhom31. Phiên đăng nhập được truyền qua cookie session.
+servers:
+  - url: http://127.0.0.1:3001
+    description: Local development
+  - url: https://pinkbook-manager-y6s4.onrender.com
+    description: Hosted demo
+tags:
+  - name: System
+  - name: Authentication
+  - name: Application
+paths:
+  /api/health:
+    get:
+      tags: [System]
+      summary: Kiểm tra tình trạng API
+      responses:
+        '200':
+          description: API hoạt động
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, const: true }
+  /api/register:
+    post:
+      tags: [Authentication]
+      summary: Đăng ký tài khoản nhân viên chờ duyệt
+      parameters:
+        - $ref: '#/components/parameters/AppRequest'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone, password]
+              properties:
+                name: { type: string, maxLength: 100 }
+                phone: { type: string }
+                password: { type: string }
+      responses:
+        '200': { description: Đăng ký thành công, tài khoản chờ quản lý duyệt }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/login:
+    post:
+      tags: [Authentication]
+      summary: Đăng nhập bằng số điện thoại và mật khẩu
+      parameters:
+        - $ref: '#/components/parameters/AppRequest'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, password]
+              properties:
+                phone: { type: string }
+                password: { type: string, maxLength: 128 }
+      responses:
+        '200':
+          description: Đăng nhập thành công; trả cookie session HttpOnly
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /api/logout:
+    post:
+      tags: [Authentication]
+      summary: Hủy phiên hiện tại
+      parameters:
+        - $ref: '#/components/parameters/AppRequest'
+      responses:
+        '200': { description: Đã xóa phiên và cookie }
+  /api/state:
+    get:
+      tags: [Application]
+      summary: Lấy trạng thái dữ liệu theo phiên và quyền
+      security: [{ SessionCookie: [] }]
+      responses:
+        '200': { description: JSON chứa dữ liệu được phép xem theo vai trò }
+  /api/shifts:
+    get:
+      tags: [Application]
+      summary: Lấy lịch làm theo tháng
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - in: query
+          name: month
+          required: true
+          schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' }
+        - in: query
+          name: employee_id
+          schema: { type: integer }
+      responses:
+        '200': { description: Danh sách ca làm }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/action/{action}:
+    post:
+      tags: [Application]
+      summary: Thực hiện lệnh nghiệp vụ
+      description: >
+        Endpoint dispatch lệnh nghiệp vụ theo action. Tên action và payload được
+        kiểm tra tại backend; không phải mọi action đều dành cho mọi vai trò.
+        Các action được triển khai gồm product.save, price.save, category.save,
+        supplier.save, location.save, stock.receive, voucher.save,
+        voucher.confirm, pos.sale, customer.save, user.save, user.active,
+        shift.assign, shift.remove, shift.clock, order.create, order.status,
+        cart.add, cart.save, bom.save, bom.delete, bom.toCart và profile.
+      security: [{ SessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/AppRequest'
+        - in: path
+          name: action
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200': { description: Lệnh được xử lý thành công; cấu trúc trả về phụ thuộc action }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+  parameters:
+    AppRequest:
+      in: header
+      name: x-app-request
+      required: true
+      schema: { type: string, const: nhom31 }
+  responses:
+    Error:
+      description: Phản hồi lỗi JSON
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string }
