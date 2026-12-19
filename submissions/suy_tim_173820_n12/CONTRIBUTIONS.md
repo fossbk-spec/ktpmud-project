@@ -27,7 +27,7 @@ Repo công khai nên thành viên được ghi bằng mã `TV1–TV3` và tài k
 | Báo cáo cuối kỳ | **Chính** (biên tập) | Phần kỹ thuật ch. 4–6 | Phần giao diện ch. 5 |
 | Slide bảo vệ | Hỗ trợ | Hỗ trợ | **Chính** |
 | Video demo | `[NHÓM ĐIỀN]` | `[NHÓM ĐIỀN]` | `[NHÓM ĐIỀN]` |
-| Review chéo nhóm khác | `[NHÓM ĐIỀN]` | `[NHÓM ĐIỀN]` | `[NHÓM ĐIỀN]` |
+| Review chéo nhóm khác ([`PEER_REVIEW_N07.md`](report/PEER_REVIEW_N07.md)) | `[NHÓM ĐIỀN]` | **Chính** | `[NHÓM ĐIỀN]` |
 
 ## Tỷ lệ đóng góp (nhóm tự đánh giá, thống nhất)
 

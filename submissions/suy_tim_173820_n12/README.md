@@ -69,6 +69,7 @@ Tài liệu trong `report/`:
 | Đánh giá kết quả theo chỉ số | [`EVALUATION.md`](report/EVALUATION.md) |
 | Khảo sát người dùng (ẩn danh) | [`SURVEY.md`](report/SURVEY.md) |
 | Backlog sau đánh giá, roadmap | [`BACKLOG_ROADMAP.md`](report/BACKLOG_ROADMAP.md) |
+| Review chéo nhóm 07 (CardioCare, PR #98) | [`PEER_REVIEW_N07.md`](report/PEER_REVIEW_N07.md) |
 | Phân công, đóng góp | [`../CONTRIBUTIONS.md`](CONTRIBUTIONS.md) |
 | Khai báo dùng AI | [`AI_USAGE.md`](AI_USAGE.md) |
 | Slide bảo vệ | [`slides/Slide_BaoVe_N12.pdf`](slides/Slide_BaoVe_N12.pdf) |
@@ -123,7 +124,7 @@ Cột "Phụ trách" dùng mã thành viên thay cho MSSV vì repo công khai (�
 - Dữ liệu lớn (>10MB): slide gốc `.pptx` (14,3 MB) chỉ nộp bản PDF trong repo; bản `.pptx` và báo cáo đầy đủ nằm trên Drive của lớp.
 
 ## Cấu trúc thư mục bài nộp
-- `report/` — báo cáo cuối kỳ, SDLC, SRS/RTM, ADR, ERD, schema, OpenAPI, test report, đánh giá, khảo sát, backlog
+- `report/` — báo cáo cuối kỳ, SDLC, SRS/RTM, ADR, ERD, schema, OpenAPI, test report, đánh giá, khảo sát, backlog, review chéo
 - `src/` — bản chụp mã nguồn CRE-HINT tại commit ghi ở đầu README
 - `slides/` — slide bảo vệ (PDF)
 - `DANH_GIA_CUOI_KY.md` — phiếu trả lời 10 câu · `AI_USAGE.md` · `CONTRIBUTIONS.md`
