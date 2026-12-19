@@ -7,7 +7,7 @@
 | Bản demo | https://cre-hint.onrender.com (Render gói miễn phí: lần mở đầu có thể mất khoảng 1 phút) |
 | Mã nguồn gốc | https://github.com/truonghoanglong364/CRE-HINT · bản chụp trong [`src/`](src/) |
 | Commit mã nguồn dùng để chấm | `0ba806a` (sẽ cập nhật thành commit trên `main` sau khi gộp [CRE-HINT PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2)) |
-| Video demo | **[CHỜ LINK VIDEO]** |
+| Video demo | [Video demo (Google Drive)](https://drive.google.com/file/d/12l2FLTwja_LVEJzjqDhibc7sgyDbjvDN/view?usp=sharing) |
 | Phiếu trả lời 10 câu | [`DANH_GIA_CUOI_KY.md`](DANH_GIA_CUOI_KY.md) (bản PDF kèm bảng thông tin nộp trên MS Teams) |
 | Form khảo sát | https://docs.google.com/forms/d/1s9JXo7042qOLiGgBT28jEIW7aiACJ5QBTvFMHfblQeA/viewform |
 
@@ -19,7 +19,7 @@
   3. AI-CDSS **mô phỏng** 4 khối (chẩn đoán, xét nghiệm, điều trị, an toàn thuốc); bác sĩ chấp nhận, sửa hoặc từ chối có lý do từng khối.
   4. Kết luận có phiên bản (lưu nháp, khôi phục) và Privacy Gate: bệnh nhân chỉ thấy kết quả và đơn thuốc sau khi bác sĩ công bố.
   5. Đơn thuốc điện tử và nhật ký dùng thuốc; bác sĩ thấy tỉ lệ tuân thủ và cảnh báo tác dụng phụ.
-- **Demo:** video **[CHỜ LINK VIDEO]** · **Ảnh chụp:** [`report/screenshots/`](report/screenshots/) (chụp trên bản demo ngày 19/12/2026)
+- **Demo:** [video trên Google Drive](https://drive.google.com/file/d/12l2FLTwja_LVEJzjqDhibc7sgyDbjvDN/view?usp=sharing) · **Ảnh chụp:** [`report/screenshots/`](report/screenshots/) (chụp trên bản demo ngày 19/12/2026)
 
 ## 2. Phạm vi MVP
 
@@ -28,7 +28,7 @@ Bảng "Đã làm / Chưa làm" đối chiếu với SRS ([`report/SRS_RTM.md`](
 | Trạng thái | Nội dung |
 |---|---|
 | ✅ Đã làm | Đăng ký/đăng nhập JWT, phân quyền 3 vai trò (FR-6.1, 6.2) · Mã bệnh nhân BNxxxx (FR-1.1) · Đặt lịch, tạo lượt tại quầy (FR-1.2) · Tiếp nhận, đo sinh hiệu, cấp số (FR-1.3) · Vòng đời lượt khám (FR-1.4) · Tra cứu, xuất bệnh án (FR-1.5) · Dữ liệu HIS/EMR mô phỏng, kiểm tra thiếu/trùng (FR-2.x) · AI-CDSS mô phỏng 4 khối + duyệt từng khối (FR-3.x) · Nháp, phiên bản, khôi phục, mẫu kết quả, công bố (FR-4.x) · Privacy Gate, thông báo (FR-5.1, 5.2, 5.4) · Đơn thuốc điện tử, nhật ký dùng thuốc, tỉ lệ tuân thủ · Lịch làm việc bác sĩ, ICD-10, SOAP, chỉ định xét nghiệm, tương tác thuốc, ký xác nhận · 14 test tự động + CI · OpenAPI 55 endpoint · Triển khai Render + Turso |
-| 🚧 Đang làm | Tổng hợp khảo sát người dùng ([`report/SURVEY.md`](report/SURVEY.md)) · Video demo · Gộp CRE-HINT PR #2 (sửa lỗi bảo mật, test, CI) |
+| 🚧 Đang làm | Tổng hợp khảo sát người dùng ([`report/SURVEY.md`](report/SURVEY.md)) · Gộp CRE-HINT PR #2 (sửa lỗi bảo mật, test, CI) |
 | ⬜ Chưa làm | Bệnh nhân tự gửi sinh hiệu tại nhà (FR-5.3 bị thay bằng nhân viên y tế nhập, xem [ADR-005](report/adr/ADR-005-sinh-hieu-do-nhan-vien-nhap.md)) · Quản trị tài khoản/danh mục qua giao diện (UC6, phần quản trị viên) · Khoá tự đăng ký vai trò bác sĩ/nhân viên · Phân trang, rate limit · Kiểm thử tải trên bản triển khai · Quy trình khôi phục sao lưu đã diễn tập |
 | 🚫 Ngoài phạm vi | Mô hình AI thật và kiểm định lâm sàng · Kết nối HIS/LIS/FHIR thật · Thiết bị đo tại nhà · Dữ liệu bệnh nhân thật |
 
