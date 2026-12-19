@@ -1,0 +1,57 @@
+# Khai báo sử dụng AI — nhóm N12 (CRE-HINT)
+
+Khai báo theo mục VII của đề đánh giá cuối kỳ. Nguyên tắc nhóm áp dụng: AI chỉ hỗ trợ; mọi đầu ra được thành viên phụ trách đọc lại, chạy thử hoặc đối chiếu nguồn trước khi dùng; thành viên phụ trách chịu trách nhiệm giải thích phần đó khi bảo vệ.
+
+Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authored-By: Claude ...`.
+
+## 1. Tổng hợp
+
+| # | Công cụ / nhà cung cấp / mô hình | Thành viên dùng | Thời điểm | Nhiệm vụ | Người chịu trách nhiệm cuối |
+|---|---|---|---|---|---|
+| A | Claude Code (Anthropic), Claude Opus 4.7 và Opus 5.5 | TV2 | 25/11 – 02/12/2026 | Sinh mã backend + frontend cho các tính năng Tuần 11–12 | TV2 |
+| B | Claude (Anthropic) trong Claude Projects, Claude Opus 5.5 | TV2 | 15/12/2026 | Đối chiếu báo cáo với yêu cầu cuối kỳ, lập danh sách thiếu | TV2, TV1 |
+| C | Claude (Anthropic) trong Claude Projects, Claude Opus 5.5 | TV2 | 19/12/2026 | Sửa báo cáo theo nhận xét của giảng viên; chạy 7 ca kiểm thử trên bản demo, chụp ảnh giao diện | TV1 (báo cáo), TV2 (kiểm thử) |
+| D | Claude (Anthropic) trong Claude Projects + Claude Code, Claude Opus 5.5 | TV2 | 19–20/12/2026 | Sửa lỗi, test tự động, CI, OpenAPI, ERD sinh tự động, tài liệu nộp bài cuối kỳ (thư mục này), bản nháp phiếu trả lời | TV2 (mã), cả nhóm (tài liệu) |
+| E | `[TV1, TV3 ĐIỀN: công cụ AI khác nếu có, ví dụ dùng để viết báo cáo, vẽ sơ đồ, thiết kế giao diện PR #1, làm slide; nếu không dùng thì ghi "không dùng"]` | | | | |
+
+## 2. Chi tiết
+
+### A. Sinh mã tính năng Tuần 11–12 (Claude Code)
+
+- **Commit:** [`c6c60ba`](https://github.com/truonghoanglong364/CRE-HINT/commit/c6c60ba), [`840c619`](https://github.com/truonghoanglong364/CRE-HINT/commit/840c619), [`da91c5d`](https://github.com/truonghoanglong364/CRE-HINT/commit/da91c5d), [`ea8998e`](https://github.com/truonghoanglong364/CRE-HINT/commit/ea8998e), [`5c1f6dd`](https://github.com/truonghoanglong364/CRE-HINT/commit/5c1f6dd), [`e9ae2d7`](https://github.com/truonghoanglong364/CRE-HINT/commit/e9ae2d7), [`257c3b5`](https://github.com/truonghoanglong364/CRE-HINT/commit/257c3b5), [`6cd3e4e`](https://github.com/truonghoanglong364/CRE-HINT/commit/6cd3e4e), [`5fb867e`](https://github.com/truonghoanglong364/CRE-HINT/commit/5fb867e).
+- **Mô tả prompt chính:** "chuyển việc nhập sinh hiệu từ bệnh nhân sang nhân viên y tế lúc tiếp nhận, gắn với lượt khám"; "gộp nhánh giao diện mới với luồng tiếp nhận"; "cho bác sĩ duyệt từng khối gợi ý AI, từ chối phải có lý do"; "kê đơn từng thuốc, đồng bộ sang bệnh nhân khi công bố, bệnh nhân đánh dấu đã uống/bỏ liều, bác sĩ thấy tỷ lệ tuân thủ"; "giữ đơn chưa lưu khi tải lại trang".
+- **Đầu ra dùng / sửa / bỏ:** dùng phần lớn mã sinh ra; TV2 chỉnh luồng theo quy trình nghiệp vụ của nhóm (ví dụ bác sĩ chỉ thấy lượt đã được chuyển cho mình) và dữ liệu seed.
+- **Kiểm chứng:** TV2 chạy thử từng luồng trên máy và trên bản Render; sau đó 7 ca kiểm thử thủ công ngày 19/12 (báo cáo bảng 6.1).
+- **Hạn chế/lỗi AI phát hiện sau:** `GET /api/me` chọn cột không tồn tại (BUG-01) và `PUT /api/patients/:userId/profile` thiếu xác thực (BUG-04) không được phát hiện lúc sinh mã; các thao tác ghi nhiều bảng khi công bố không nằm trong giao dịch. Đều được sửa ở mục D.
+
+### B. Đối chiếu báo cáo với yêu cầu (15/12)
+
+- **Prompt:** đọc báo cáo, slide và đề cuối kỳ; liệt kê những gì còn thiếu so với 10 câu hỏi và phần hồ sơ.
+- **Đầu ra:** danh sách thiếu (khảo sát, OpenAPI, AI_USAGE, ADR, README, test/CI), phát hiện báo cáo ghi 9 bảng/23 endpoint trong khi mã có 18 bảng/55 endpoint, phát hiện slide chứa MSSV và mật khẩu demo.
+- **Kiểm chứng:** TV2 đối chiếu lại với mã nguồn và đề.
+
+### C. Sửa báo cáo và kiểm thử trên bản demo (19/12)
+
+- **Prompt:** "sửa báo cáo theo 5 nhận xét của thầy" (thêm mục web + tài khoản demo, form khảo sát, timeline, kết luận, Zero PII, giới hạn AI, kết quả thực tế TC-01…07, ảnh giao diện; tạo bản công khai không MSSV/mật khẩu).
+- **Đầu ra dùng:** báo cáo v2 (chương 7–11 mới, bảng 6.1), ảnh giao diện trong [`report/screenshots/`](report/screenshots/). Mục 2.4 (kết quả khảo sát) để trống chờ dữ liệu thật, không để AI tự điền.
+- **Kiểm chứng:** TV1 đọc lại toàn bộ báo cáo; kết quả kiểm thử kèm mã HTTP và ảnh chụp thực tế.
+- **Lỗi AI phát hiện:** `[NHÓM ĐIỀN nếu có, ví dụ trích dẫn sai, câu không khớp thực tế]`.
+
+### D. Chuẩn bị bài nộp cuối kỳ (19–20/12)
+
+- **Prompt:** "chuẩn bị PR nộp bài theo đề cuối kỳ: README, OpenAPI từ mã thật, ERD, SRS/RTM, AI_USAGE, ADR, báo cáo kiểm thử, bảng phân công, bản nháp trả lời 10 câu; thêm test + CI, sửa lỗi API hồ sơ không xác thực và /api/me; không commit MSSV, email, mật khẩu, .env, điểm".
+- **Đầu ra dùng:** [CRE-HINT PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2) (sửa lỗi, giao dịch công bố, bỏ mật khẩu cứng, cập nhật phụ thuộc, 14 test, CI, OpenAPI, schema), các tệp trong `report/`, README, tệp này, [`DANH_GIA_CUOI_KY.md`](DANH_GIA_CUOI_KY.md), các GitHub Issue backlog #3–#16.
+- **Đầu ra bị loại / sửa:** các ô cần dữ liệu thật (khảo sát, video, lý do commit lạ, bài học cá nhân) để trống cho nhóm điền thay vì để AI đoán.
+- **Kiểm chứng:**
+  - Mã: CI xanh; chạy bộ test trên mã cũ để xác nhận test bắt được BUG-01 và BUG-04; TV2 review diff PR #2 trước khi gộp `[TV2 XÁC NHẬN SAU KHI REVIEW]`.
+  - OpenAPI: so tự động 55 path/phương thức với `server.js`, kiểm tra hợp lệ bằng `openapi-spec-validator`.
+  - ERD, data dictionary, `schema.sql`: sinh bằng script từ CSDL thật, không vẽ tay.
+  - Số liệu (coverage, benchmark, số bảng, số endpoint, số commit): lấy từ lệnh chạy thật, lệnh ghi trong [TEST_REPORT.md](report/TEST_REPORT.md).
+  - Tài liệu: mỗi thành viên đọc phần liên quan đến mình `[NHÓM XÁC NHẬN]`.
+- **Hạn chế/lỗi AI phát hiện:** test đồng thời TC-API-07 vẫn qua trên mã cũ (không chứng minh được race condition); AI ban đầu đếm sai số cột bảng `visits` và số FR mức Must, đã sửa sau khi đối chiếu lại với mã và SRS.
+
+## 3. Dữ liệu đã đưa vào AI
+
+- Mã nguồn CRE-HINT (công khai), đề đánh giá, nhận xét của giảng viên, báo cáo và slide của nhóm.
+- Báo cáo/slide gốc có họ tên và MSSV thành viên; mật khẩu tài khoản demo (dữ liệu giả) được nhắc trong hội thoại. **Không** có dữ liệu bệnh nhân thật, khoá API, token Turso hay `JWT_SECRET` nào được đưa vào AI.
+- Bài học: lần sau nên xoá MSSV khỏi tài liệu trước khi tải lên công cụ AI.
