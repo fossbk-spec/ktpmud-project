@@ -73,21 +73,21 @@ Bảng mục tiêu – chỉ số – phương pháp – kết quả – kết l
 | Kỹ thuật | p95 API hàng đợi (NFR-01 < 500 ms) | 4,5 ms cục bộ; chưa đo production | Chỉ kết luận cho môi trường cục bộ |
 | Kỹ thuật | Truy vấn hàng đợi 100.000 lượt | 0,17 ms có index / 6,9 ms không index | Index hiệu quả |
 | Kỹ thuật | Lỗ hổng phụ thuộc | 6 → 0 sau cập nhật | Đạt |
-| Người dùng | Đánh giá hữu ích, ưu tiên nhắc thuốc/tái khám | `[CHỜ KHẢO SÁT]` | `[CHỜ KHẢO SÁT]` |
+| Người dùng | Mức hữu ích (khảo sát 13 người) | 4,08/5; 10/13 chấm 4–5; nhắc thuốc 3,92, nhắc tái khám 4,00 | Tích cực nhưng chấm trên mô tả, mẫu nhỏ |
 
 Nhóm **không** khẳng định tác động lâm sàng hay tiết kiệm thời gian vì chưa có người dùng thật và chưa đo thời gian một lượt khám.
 
 ## Câu 6. Khảo sát và phản hồi người dùng (10 điểm)
 
-Chi tiết: [SURVEY.md](report/SURVEY.md). `[PHẦN NÀY ĐIỀN SAU KHI CÓ SỐ LIỆU FORM]`
+Chi tiết: [SURVEY.md](report/SURVEY.md).
 
-- **Đối tượng, cách tuyển:** bác sĩ, điều dưỡng, nhân viên tiếp nhận làm việc với bệnh nhân suy tim; mẫu thuận tiện qua quen biết, không ngẫu nhiên. **Số lượng:** `[…]` phản hồi hợp lệ (`[…]` bác sĩ/điều dưỡng, `[…]` tiếp nhận, `[…]` khác).
-- **Nhiệm vụ dùng thử:** 3 kịch bản trên bản demo (tiếp nhận; bác sĩ xem AI; bệnh nhân xem kết quả).
-- **Câu hỏi:** vai trò, kinh nghiệm; cách theo dõi bệnh nhân; xử lý cảnh báo; thời điểm chuyển lượt sang bác sĩ; nhắc thuốc và tái khám (thang điểm); quy trình tiếp nhận.
-- **Bảo vệ dữ liệu:** form không hỏi họ tên, email, điện thoại; dữ liệu trên repo đã bỏ dấu thời gian và câu trả lời có thể nhận diện; trình bày ở dạng tổng hợp.
-- **Phản hồi tích cực / vấn đề chính:** `[…]`
-- **Ba cải tiến ưu tiên:** `[1 …]`, `[2 …]`, `[3 …]` → đưa vào backlog.
-- **Giới hạn:** mẫu nhỏ, không đại diện; không khảo sát bệnh nhân trực tiếp.
+- **Đối tượng, cách tuyển:** bác sĩ, điều dưỡng, nhân viên tiếp nhận làm việc với bệnh nhân suy tim; mẫu thuận tiện qua quen biết, không ngẫu nhiên, thu ngày 19/12/2026. **Số lượng:** 13 phản hồi (11 bác sĩ/điều dưỡng, 2 tiếp nhận); 8/13 thuộc tim mạch, 11/13 có theo dõi bệnh nhân suy tim.
+- **Cách đánh giá:** form mô tả quy trình CRE-HINT rồi hỏi mức hữu ích; chưa yêu cầu dùng thử bản demo (đợt sau dùng thử: [#6](https://github.com/truonghoanglong364/CRE-HINT/issues/6)).
+- **Câu hỏi (28):** vai trò, chuyên khoa, kinh nghiệm; cách bệnh nhân gửi chỉ số và khó khăn; chỉ số và ngưỡng cảnh báo, ai nhận; nhắc thuốc/tái khám; thời điểm vào hàng đợi; mức hữu ích 1–5; 3 chức năng ưu tiên; câu hỏi mở.
+- **Bảo vệ dữ liệu:** form không hỏi họ tên, email, điện thoại; repo chỉ chứa số liệu tổng hợp, bảng gốc do nhóm giữ.
+- **Kết quả chính:** hữu ích 4,08/5 (10/13 chấm 4–5); 9/13 đồng ý vào hàng đợi sau tiếp nhận (khớp thiết kế); khó khăn lớn nhất là dữ liệu rải rác và khó phát hiện bất thường (8/13 mỗi ý). **Vấn đề:** cảnh báo bất thường là ưu tiên số 1 (11/13) nhưng ngưỡng đang cố định trong mã; 12/13 muốn thông báo đẩy, sản phẩm chỉ có thông báo trong ứng dụng.
+- **Ba cải tiến ưu tiên → backlog:** (1) ngưỡng mặc định + bác sĩ chỉnh theo bệnh nhân, cân nặng theo mức thay đổi [#17](https://github.com/truonghoanglong364/CRE-HINT/issues/17); (2) thông báo đẩy cho cảnh báo ưu tiên [#18](https://github.com/truonghoanglong364/CRE-HINT/issues/18); (3) biểu đồ xu hướng sinh hiệu phía bác sĩ [#19](https://github.com/truonghoanglong364/CRE-HINT/issues/19).
+- **Giới hạn:** mẫu nhỏ, không đại diện; 5/13 ngoài chuyên khoa tim mạch (đã tách nhóm, kết quả tương tự); chấm trên mô tả; không khảo sát bệnh nhân trực tiếp.
 
 ## Câu 7. Thiết kế cơ sở dữ liệu và ERD (10 điểm)
 
@@ -139,9 +139,9 @@ Phân tích: [DATA_INTEGRITY_SECURITY.md](report/DATA_INTEGRITY_SECURITY.md).
 
 | Thành viên | Phần đóng góp chính | Link commit/PR | Bài học cá nhân |
 |---|---|---|---|
-| TV1 | BA, SRS, sơ đồ, khảo sát, kiểm thử thủ công, biên tập báo cáo; bản demo đầu | [`cea862c`](https://github.com/truonghoanglong364/CRE-HINT/commit/cea862c) | `[TV1 TỰ VIẾT]` |
-| TV2 | Backend, thiết kế hệ thống, triển khai, sửa lỗi, test, CI | [commits](https://github.com/truonghoanglong364/CRE-HINT/commits/main?author=truonghoanglong364), [PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2) | `[TV2 TỰ VIẾT]` |
-| TV3 | Thiết kế lại giao diện, hệ thống thiết kế, slide | [PR #1](https://github.com/truonghoanglong364/CRE-HINT/pull/1) | `[TV3 TỰ VIẾT]` |
+| TV1 | BA, SRS, sơ đồ, khảo sát, kiểm thử thủ công, biên tập báo cáo; bản demo đầu | [`cea862c`](https://github.com/truonghoanglong364/CRE-HINT/commit/cea862c) | Em viết bản demo đầu và tài liệu yêu cầu từ sớm, nhưng không cập nhật theo mã: đến cuối kỳ báo cáo vẫn ghi 9 bảng, 23 endpoint trong khi mã đã có 18 bảng, 55 endpoint, và FR-5.3 vẫn ghi bệnh nhân tự nhập sinh hiệu dù luồng đã đổi sang nhân viên nhập. Kiểm thử thủ công dồn vào ngày cuối nên một buổi chạy 7 ca đã lộ 4 lỗi. Lần sau em sẽ cập nhật RTM và chạy lại ca kiểm thử sau mỗi đợt gộp mã, và gửi khảo sát ngay khi có bản demo thay vì đợi cuối kỳ. |
+| TV2 | Backend, thiết kế hệ thống, triển khai, sửa lỗi, test, CI | [commits](https://github.com/truonghoanglong364/CRE-HINT/commits/main?author=truonghoanglong364), [PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2) | Phần lớn mã Tuần 11–12 em viết cùng Claude Code và chỉ chạy thử bằng tay, nên hai lỗi (`/api/me` lỗi 500, API sửa hồ sơ không cần đăng nhập) và mật khẩu demo viết cứng trong mã nằm trong sản phẩm đến tận tuần cuối mới phát hiện. Từ đó em viết test trước khi nhận mã do AI sinh, bật CI để mỗi PR đều phải qua test, và không để mật khẩu hay khoá nào trong mã nguồn. Việc lịch sử repo có commit của người ngoài nhóm cũng cho em thấy cần bảo vệ nhánh `main` và chỉ gộp qua PR có review ngay từ đầu. |
+| TV3 | Thiết kế lại giao diện, hệ thống thiết kế, slide | [PR #1](https://github.com/truonghoanglong364/CRE-HINT/pull/1) | PR #1 của em gộp cả việc thiết kế lại giao diện vào một commit, sửa hơn 20 tệp, nên khi gộp với luồng tiếp nhận mới bị xung đột nhiều và phải sửa tay. Em học được là nên chia PR nhỏ theo từng màn hình và cập nhật nhánh chính thường xuyên. Với slide, bản đầu có MSSV, mật khẩu demo và email tài khoản demo cũ không đăng nhập được; từ đó em kiểm tra lại mọi thông tin trên slide với bản demo thật và tách riêng dữ liệu cá nhân trước khi đưa lên chỗ công khai. |
 
 ---
 

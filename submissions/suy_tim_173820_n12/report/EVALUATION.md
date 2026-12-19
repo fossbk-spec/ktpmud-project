@@ -1,6 +1,6 @@
 # Đánh giá kết quả project theo chỉ số — CRE-HINT
 
-Mục tiêu ban đầu lấy từ SRS v1.0 (báo cáo mục 3) và kế hoạch (mục 2.5). Số liệu đo ngày 19/12/2026 trừ khi ghi khác. Ô **[CHỜ KHẢO SÁT]** được điền từ [SURVEY.md](SURVEY.md) khi có dữ liệu.
+Mục tiêu ban đầu lấy từ SRS v1.0 (báo cáo mục 3) và kế hoạch (mục 2.5). Số liệu đo ngày 19/12/2026 trừ khi ghi khác. Chỉ số người dùng lấy từ khảo sát 13 phản hồi ngày 19/12/2026 ([SURVEY.md](SURVEY.md)).
 
 ## 1. Chỉ số chức năng
 
@@ -28,14 +28,14 @@ Mục tiêu ban đầu lấy từ SRS v1.0 (báo cáo mục 3) và kế hoạch 
 
 | Mục tiêu | Chỉ số | Phương pháp đo | Kết quả | Kết luận |
 |---|---|---|---|---|
-| Nhân viên y tế thấy hữu ích | Điểm trung bình câu hỏi mức độ hữu ích (thang 1–5) | Google Form, phản hồi ẩn danh | **[CHỜ KHẢO SÁT]** | **[CHỜ KHẢO SÁT]** |
-| Luồng tiếp nhận rõ ràng | % người trả lời đồng ý thời điểm chuyển lượt sang bác sĩ là sau khi đo sinh hiệu | Google Form | **[CHỜ KHẢO SÁT]** | **[CHỜ KHẢO SÁT]** |
-| Nhắc thuốc, tái khám | Mức ưu tiên người dùng chấm cho nhắc uống thuốc và nhắc tái khám | Google Form | **[CHỜ KHẢO SÁT]** | **[CHỜ KHẢO SÁT]** |
+| Nhân viên y tế thấy hữu ích | Điểm trung bình câu hỏi mức độ hữu ích (thang 1–5) | Google Form, phản hồi ẩn danh | 4,08/5; 10/13 chấm 4–5 (nhóm tim mạch 4,13, n = 8) | Đạt mục tiêu ≥ 4 nhưng chấm trên mô tả, chưa sau dùng thử |
+| Luồng tiếp nhận rõ ràng | % người trả lời đồng ý thời điểm chuyển lượt sang bác sĩ là sau khi đo sinh hiệu | Google Form | 9/13 (69%) chọn vào hàng đợi sau khi bệnh nhân đến/được tiếp nhận | Thiết kế hiện tại được đa số ủng hộ; giữ nguyên |
+| Nhắc thuốc, tái khám | Mức ưu tiên người dùng chấm cho nhắc uống thuốc và nhắc tái khám | Google Form | Nhắc thuốc 3,92/5, nhắc tái khám 4,00/5 | Cần thiết; nhắc tự động qua điện thoại chưa có (B-16) |
 | Bác sĩ kiểm soát AI | % khối gợi ý cần bác sĩ duyệt trước khi dùng | Thiết kế + test | 100% (không có đường nào đưa gợi ý tới bệnh nhân khi chưa duyệt và chưa công bố) | Đạt theo thiết kế |
 | Thời gian một lượt khám | Thời gian từ tiếp nhận đến công bố | Không đo | **Không có dữ liệu** | Không kết luận; cần thử với người dùng thật |
 
 ## 4. Kết luận chung
 
 - Về **chức năng** và **kỹ thuật**, sản phẩm đạt mục tiêu MVP: luồng tiếp nhận → khám → AI mô phỏng có duyệt → công bố → theo dõi thuốc chạy được trên Internet, có test tự động và CI.
-- Nhóm **không** khẳng định tác động lâm sàng hay tiết kiệm thời gian: chưa có người dùng thật dùng hệ thống trong công việc, dữ liệu khảo sát (nếu có) chỉ phản ánh ý kiến về quy trình, mẫu nhỏ và không ngẫu nhiên.
+- Nhóm **không** khẳng định tác động lâm sàng hay tiết kiệm thời gian: chưa có người dùng thật dùng hệ thống trong công việc, khảo sát 13 người chỉ phản ánh ý kiến trên mô tả quy trình, mẫu nhỏ và không ngẫu nhiên. Ưu tiên số 1 người dùng chọn là cảnh báo bất thường (11/13), phần hiện còn dùng ngưỡng cố định.
 - Hai chỉ số quan trọng còn thiếu: p95 trên production và kết quả khảo sát sau khi dùng thử. Cả hai nằm trong backlog ưu tiên cao ([BACKLOG_ROADMAP.md](BACKLOG_ROADMAP.md)).

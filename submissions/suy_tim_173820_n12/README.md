@@ -28,7 +28,7 @@ Bảng "Đã làm / Chưa làm" đối chiếu với SRS ([`report/SRS_RTM.md`](
 | Trạng thái | Nội dung |
 |---|---|
 | ✅ Đã làm | Đăng ký/đăng nhập JWT, phân quyền 3 vai trò (FR-6.1, 6.2) · Mã bệnh nhân BNxxxx (FR-1.1) · Đặt lịch, tạo lượt tại quầy (FR-1.2) · Tiếp nhận, đo sinh hiệu, cấp số (FR-1.3) · Vòng đời lượt khám (FR-1.4) · Tra cứu, xuất bệnh án (FR-1.5) · Dữ liệu HIS/EMR mô phỏng, kiểm tra thiếu/trùng (FR-2.x) · AI-CDSS mô phỏng 4 khối + duyệt từng khối (FR-3.x) · Nháp, phiên bản, khôi phục, mẫu kết quả, công bố (FR-4.x) · Privacy Gate, thông báo (FR-5.1, 5.2, 5.4) · Đơn thuốc điện tử, nhật ký dùng thuốc, tỉ lệ tuân thủ · Lịch làm việc bác sĩ, ICD-10, SOAP, chỉ định xét nghiệm, tương tác thuốc, ký xác nhận · 14 test tự động + CI · OpenAPI 55 endpoint · Triển khai Render + Turso |
-| 🚧 Đang làm | Tổng hợp khảo sát người dùng ([`report/SURVEY.md`](report/SURVEY.md)) · Gộp CRE-HINT PR #2 (sửa lỗi bảo mật, test, CI) |
+| 🚧 Đang làm | Cải tiến từ khảo sát: ngưỡng cảnh báo, thông báo đẩy, biểu đồ xu hướng ([`report/SURVEY.md`](report/SURVEY.md) §5) · Gộp CRE-HINT PR #2 (sửa lỗi bảo mật, test, CI) |
 | ⬜ Chưa làm | Bệnh nhân tự gửi sinh hiệu tại nhà (FR-5.3 bị thay bằng nhân viên y tế nhập, xem [ADR-005](report/adr/ADR-005-sinh-hieu-do-nhan-vien-nhap.md)) · Quản trị tài khoản/danh mục qua giao diện (UC6, phần quản trị viên) · Khoá tự đăng ký vai trò bác sĩ/nhân viên · Phân trang, rate limit · Kiểm thử tải trên bản triển khai · Quy trình khôi phục sao lưu đã diễn tập |
 | 🚫 Ngoài phạm vi | Mô hình AI thật và kiểm định lâm sàng · Kết nối HIS/LIS/FHIR thật · Thiết bị đo tại nhà · Dữ liệu bệnh nhân thật |
 

@@ -12,9 +12,9 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 | B | Claude (Anthropic) trong Claude Projects, Claude Opus 5.5 | TV2 | 15/12/2026 | Đối chiếu báo cáo với yêu cầu cuối kỳ, lập danh sách thiếu | TV2, TV1 |
 | C | Claude (Anthropic) trong Claude Projects, Claude Opus 5.5 | TV2 | 19/12/2026 | Sửa báo cáo theo nhận xét của giảng viên; chạy 7 ca kiểm thử trên bản demo, chụp ảnh giao diện | TV1 (báo cáo), TV2 (kiểm thử) |
 | D | Claude (Anthropic) trong Claude Projects + Claude Code, Claude Opus 5.5 | TV2 | 19–20/12/2026 | Sửa lỗi, test tự động, CI, OpenAPI, ERD sinh tự động, tài liệu nộp bài cuối kỳ (thư mục này), bản nháp phiếu trả lời | TV2 (mã), cả nhóm (tài liệu) |
-| E | ChatGPT (OpenAI) | TV1 | 2026 | Hỗ trợ phần phân tích, tài liệu `[TV1 BỔ SUNG: việc cụ thể, phần giữ/bỏ, cách kiểm chứng]` | TV1 |
+| E | ChatGPT (OpenAI) | TV1 | 10–12/2026 | Gợi ý, rà soát câu hỏi khảo sát và câu chữ trong báo cáo; TV1 tự chỉnh lại nội dung theo quy trình nghiệp vụ nhóm đã thống nhất | TV1 |
 | F | Claude (Anthropic) trong Claude Projects, Claude Opus 5.5 | TV2 | 19/12/2026 | Đọc PR #98 của nhóm 07, soạn bản nháp review chéo ([`report/PEER_REVIEW_N07.md`](report/PEER_REVIEW_N07.md)) | TV2 |
-| G | `[TV3 ĐIỀN: công cụ AI nếu có, hoặc "không dùng"]` | TV3 | | | TV3 |
+| G | Gemini (Google) | TV3 | 11/2026 | Gợi ý bố cục, bảng màu cho đợt thiết kế lại giao diện ([PR #1](https://github.com/truonghoanglong364/CRE-HINT/pull/1)); TV3 tự viết mã và kiểm tra trên trình duyệt | TV3 |
 
 ## 2. Chi tiết
 
@@ -37,7 +37,7 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 - **Prompt:** "sửa báo cáo theo 5 nhận xét của thầy" (thêm mục web + tài khoản demo, form khảo sát, timeline, kết luận, Zero PII, giới hạn AI, kết quả thực tế TC-01…07, ảnh giao diện; tạo bản công khai không MSSV/mật khẩu).
 - **Đầu ra dùng:** báo cáo v2 (chương 7–11 mới, bảng 6.1), ảnh giao diện trong [`report/screenshots/`](report/screenshots/). Mục 2.4 (kết quả khảo sát) để trống chờ dữ liệu thật, không để AI tự điền.
 - **Kiểm chứng:** TV1 đọc lại toàn bộ báo cáo; kết quả kiểm thử kèm mã HTTP và ảnh chụp thực tế.
-- **Lỗi AI phát hiện:** `[NHÓM ĐIỀN nếu có, ví dụ trích dẫn sai, câu không khớp thực tế]`.
+- **Lỗi AI phát hiện:** số liệu AI đếm lại từ mã (số cột bảng `visits`, số FR mức Must) có chỗ sai và được sửa khi đối chiếu (chi tiết ở mục D).
 
 ### D. Chuẩn bị bài nộp cuối kỳ (19–20/12)
 
@@ -45,11 +45,11 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 - **Đầu ra dùng:** [CRE-HINT PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2) (sửa lỗi, giao dịch công bố, bỏ mật khẩu cứng, cập nhật phụ thuộc, 14 test, CI, OpenAPI, schema), các tệp trong `report/`, README, tệp này, [`DANH_GIA_CUOI_KY.md`](DANH_GIA_CUOI_KY.md), các GitHub Issue backlog #3–#16.
 - **Đầu ra bị loại / sửa:** các ô cần dữ liệu thật (khảo sát, video, lý do commit lạ, bài học cá nhân) để trống cho nhóm điền thay vì để AI đoán.
 - **Kiểm chứng:**
-  - Mã: CI xanh; chạy bộ test trên mã cũ để xác nhận test bắt được BUG-01 và BUG-04; TV2 review diff PR #2 trước khi gộp `[TV2 XÁC NHẬN SAU KHI REVIEW]`.
+  - Mã: CI xanh; chạy bộ test trên mã cũ để xác nhận test bắt được BUG-01 và BUG-04; TV2 review diff trước khi gộp PR #2.
   - OpenAPI: so tự động 55 path/phương thức với `server.js`, kiểm tra hợp lệ bằng `openapi-spec-validator`.
   - ERD, data dictionary, `schema.sql`: sinh bằng script từ CSDL thật, không vẽ tay.
   - Số liệu (coverage, benchmark, số bảng, số endpoint, số commit): lấy từ lệnh chạy thật, lệnh ghi trong [TEST_REPORT.md](report/TEST_REPORT.md).
-  - Tài liệu: mỗi thành viên đọc phần liên quan đến mình `[NHÓM XÁC NHẬN]`.
+  - Tài liệu: TV2 đọc toàn bộ; TV1, TV3 đọc và đồng ý phần bài học cá nhân, khai báo AI của mình (19/12).
 - **Hạn chế/lỗi AI phát hiện:** test đồng thời TC-API-07 vẫn qua trên mã cũ (không chứng minh được race condition); AI ban đầu đếm sai số cột bảng `visits` và số FR mức Must, đã sửa sau khi đối chiếu lại với mã và SRS.
 
 ### F. Review chéo nhóm 07 (19/12)

@@ -20,6 +20,9 @@ Backlog được theo dõi bằng GitHub Issues trong milestone [Sau Tuần 15](
 | B-12 | Thấp | Tách server.js theo router và thống nhất tên trường JSON | Nợ kỹ thuật | [#14](https://github.com/truonghoanglong364/CRE-HINT/issues/14) |
 | B-13 | Thấp | Bỏ bảng users_legacy bằng migration | Nợ kỹ thuật | [#15](https://github.com/truonghoanglong364/CRE-HINT/issues/15) |
 | B-14 | Thấp | Cập nhật SRS theo thay đổi FR-5.3 và thêm FR-5.5 | Tài liệu | [#16](https://github.com/truonghoanglong364/CRE-HINT/issues/16) |
+| B-15 | Cao | Ngưỡng cảnh báo sinh hiệu có mặc định, bác sĩ chỉnh theo bệnh nhân; cân nặng theo mức thay đổi (khảo sát: ưu tiên số 1, 11/13) | Người dùng | [#17](https://github.com/truonghoanglong364/CRE-HINT/issues/17) |
+| B-16 | Trung bình | Thông báo đẩy cho cảnh báo ưu tiên (khảo sát: 12/13) | Người dùng | [#18](https://github.com/truonghoanglong364/CRE-HINT/issues/18) |
+| B-17 | Trung bình | Biểu đồ xu hướng sinh hiệu phía bác sĩ (khảo sát: 7/13) | Người dùng | [#19](https://github.com/truonghoanglong364/CRE-HINT/issues/19) |
 
 Căn cứ ưu tiên: B-01…B-03 cho phép truy cập trái phép hoặc làm bệnh nhân mất kết quả đã công bố (ảnh hưởng an toàn người bệnh nếu dùng thật); B-04 là bằng chứng còn thiếu cho NFR-01 và tác động người dùng; B-05, B-09 là rủi ro dữ liệu; phần còn lại là chất lượng và nợ kỹ thuật.
 
