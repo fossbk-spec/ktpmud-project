@@ -1,0 +1,1 @@
+Link Slide thuyết trình: https://docs.google.com/presentation/d/1Hqi0C_NUWcsUfbwQoN06ObJI2X_JEgxe/edit?usp=sharing&ouid=107971989060712082320&rtpof=true&sd=true
