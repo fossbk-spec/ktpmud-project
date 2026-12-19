@@ -16,6 +16,7 @@
   7. **Tài khoản và bảo mật:** Đăng nhập/đăng xuất, phiên đăng nhập bằng cookie và giới hạn quyền theo vai trò.
 
 - **Demo trực tuyến:** https://pinkbook-manager-y6s4.onrender.com/
+- **Tài khoản demo trực tuyến (Nhóm 33):** Số điện thoại `0901234567` — Mật khẩu `0123456789` (dùng để giảng viên/nhóm khác truy cập kiểm tra sản phẩm).
 - **Mã nguồn ứng dụng:** https://github.com/daohailinh10-code/tao-web-quan-li
 - **Ảnh chụp màn hình:** Đặt ảnh chụp giao diện tại `docs/screenshot-01.png` khi bổ sung vào repository.
 
