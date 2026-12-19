@@ -1,248 +1,150 @@
-# Hệ thống đặt phòng trực tuyến — dat_phong_tt_n24
+# StayEasy — dat_phong_tt_n24
 
-Hệ thống đặt phòng trực tuyến StayEasy hỗ trợ khách hàng tìm kiếm cơ sở lưu trú, kiểm tra tình trạng phòng trống và thực hiện đặt phòng. Đồng thời, hệ thống cung cấp các chức năng quản lý cơ sở lưu trú, đơn đặt phòng, thanh toán và quy trình nhận/trả phòng cho nhân viên.
+Hệ thống StayEasy hỗ trợ khách hàng tìm kiếm cơ sở lưu trú, kiểm tra phòng trống và đặt phòng trực tuyến, đồng thời hỗ trợ chủ cơ sở và nhân viên quản lý phòng, đơn đặt phòng và thanh toán.
 
 ## 1. Giới thiệu sản phẩm
 
-### 1.1. Bài toán và người dùng mục tiêu
+- **Bài toán / người dùng đích:** Việc tìm kiếm, đặt phòng và quản lý hoạt động tại các cơ sở lưu trú có thể mất nhiều thời gian nếu thực hiện thủ công. StayEasy hướng đến khách hàng có nhu cầu đặt phòng trực tuyến, chủ cơ sở lưu trú, nhân viên và quản trị viên hệ thống.
+- **Tính năng chính của MVP (3–5):**
+  1. Hiển thị danh sách cơ sở lưu trú và thông tin chi tiết.
+  2. Tìm kiếm phòng trống theo ngày nhận phòng và trả phòng.
+  3. Tạo đơn đặt phòng và giữ phòng trong 15 phút để chờ thanh toán.
+  4. Tra cứu đơn đặt phòng bằng mã đặt phòng và số điện thoại.
+  5. Quản lý đơn đặt phòng, xác nhận thanh toán và thực hiện check-in/check-out.
+- **Demo:** Website: https://dat-phongtt.onrender.com/ · Video demo: Sẽ bổ sung sau · **Ảnh chụp:** `report/giao_dien.jpg`
 
-Việc tìm kiếm, đặt phòng và quản lý hoạt động tại các cơ sở lưu trú có thể mất nhiều thời gian nếu thực hiện thủ công. StayEasy được xây dựng nhằm số hóa quy trình này, hướng đến các nhóm người dùng:
+## 2. Phạm vi MVP
 
-- **Khách hàng:** Tìm kiếm cơ sở lưu trú, xem thông tin phòng, đặt phòng và tra cứu đơn đặt phòng.
-- **Chủ cơ sở lưu trú:** Quản lý thông tin cơ sở, phòng và hoạt động kinh doanh.
-- **Nhân viên:** Quản lý đơn đặt phòng, xác nhận thanh toán và thực hiện check-in/check-out.
-- **Quản trị viên:** Quản lý và kiểm soát hoạt động của hệ thống.
+| Trạng thái | Nội dung |
+|---|---|
+| ✅ Đã làm | Đăng nhập và quản lý tài khoản; quản lý cơ sở lưu trú, loại phòng và phòng; tìm kiếm phòng trống; đặt phòng và giữ chỗ 15 phút; tra cứu đơn đặt phòng; xử lý thanh toán và xác nhận thanh toán; check-in/check-out. |
+| 🚧 Đang làm | Hoàn thiện kiểm thử tổng thể, rà soát tài liệu, chuẩn bị demo và nghiệm thu dự án. |
+| ⬜ Chưa làm | Hoàn thiện hóa đơn PDF, báo cáo và thống kê doanh thu, gửi email thông báo tự động; hoàn thiện chức năng giá phòng theo mùa và kiểm thử bổ sung các tiêu chí phi chức năng. |
+| 🚫 Ngoài phạm vi | Tích hợp cổng thanh toán trực tuyến tự động của ngân hàng hoặc bên thứ ba trong phiên bản MVP hiện tại. |
 
-### 1.2. Các tính năng chính
+## 3. Kiến trúc & công nghệ
 
-1. Hiển thị danh sách cơ sở lưu trú và thông tin chi tiết.
-2. Tìm kiếm phòng trống theo ngày nhận phòng và trả phòng.
-3. Tạo đơn đặt phòng và giữ phòng trong 15 phút để chờ thanh toán.
-4. Tra cứu đơn đặt phòng bằng mã đặt phòng và số điện thoại.
-5. Quản lý đơn đặt phòng, xác nhận thanh toán và thực hiện check-in/check-out.
-
-### 1.3. Demo sản phẩm
-
-- **Website:** https://dat-phongtt.onrender.com/
-- **Video demo:** Sẽ bổ sung sau.
-- **Ảnh giao diện:** [giao_dien.jpg](report/giao_dien.jpg)
-
-## 2. Trạng thái thực hiện dự án
-
-Bảng dưới đây tổng hợp tình trạng các chức năng và hạng mục chính của dự án tại thời điểm nộp bài.
-
-| Hạng mục | Trạng thái | Ghi chú |
-|---|---|---|
-| Đăng nhập và quản lý tài khoản | Done | Các chức năng tài khoản theo phân quyền |
-| Quản lý cơ sở lưu trú | Done | Quản lý thông tin cơ sở |
-| Quản lý loại phòng và phòng | Done | Quản lý thông tin phòng |
-| Tìm kiếm phòng trống | Done | Tìm kiếm theo ngày nhận và trả phòng |
-| Đặt phòng và giữ chỗ | Done | Giữ chỗ trong 15 phút |
-| Tra cứu đơn đặt phòng | Done | Tra cứu bằng mã đặt phòng và số điện thoại |
-| Xử lý thanh toán | Done | Hỗ trợ quy trình thanh toán và xác nhận thủ công |
-| Check-in/check-out | Done | Hỗ trợ quy trình nhận và trả phòng |
-| Hóa đơn PDF | Not done | Chưa hoàn thiện |
-| Báo cáo và thống kê doanh thu | Not done | Chưa hoàn thiện đầy đủ |
-| Gửi email thông báo tự động | Not done | Chưa hoàn thiện đầy đủ |
-| Giá phòng theo mùa | Not done | Cần tiếp tục hoàn thiện và kiểm thử |
-| Kiểm thử các tiêu chí phi chức năng | Not done | Một số tiêu chí chưa được kiểm thử đầy đủ |
-
-**Lưu ý:** Trạng thái trên phản ánh phạm vi triển khai của phiên bản hiện tại. Kết quả kiểm thử chi tiết được trình bày trong Test Report và RTM.
-
-## 3. Kiến trúc và công nghệ
-
-### 3.1. Sơ đồ kiến trúc tổng quan
+**Sơ đồ kiến trúc tổng quan (Container):**
 
 ```mermaid
 flowchart TD
     A[Khách hàng] --> B[Trình duyệt web]
-    C[Nhân viên] --> B
-    D[Quản trị viên] --> B
-    B --> E[Django Application]
-    E --> F[Accounts]
-    E --> G[Hotels]
-    E --> H[Bookings]
-    E --> I[Payments]
-    E --> J[(PostgreSQL - Neon)]
-    E --> K[Static files - WhiteNoise]
+    C[Chủ cơ sở lưu trú] --> B
+    D[Nhân viên] --> B
+    E[Quản trị viên] --> B
+    B --> F[Django Application]
+    F --> G[Accounts]
+    F --> H[Hotels]
+    F --> I[Bookings]
+    F --> J[Payments]
+    F --> K[(PostgreSQL - Neon)]
+    F --> L[Static files - WhiteNoise]
 ```
 
-### 3.2. Công nghệ sử dụng
+**Sơ đồ kiến trúc và thiết kế chi tiết:**
+- C4 Model: `report/C4_muc1.jpg`, `report/C4_muc2.jpg`
+- ERD: `report/ERD.png`
+- UML: `report/UML.png`
+- Use Case FR/NFR: `report/Use_case FR NFR.pdf`
 
-- **Ngôn ngữ:** Python 3.13+
-- **Backend:** Django 6.1.3
-- **Frontend:** HTML, CSS, Bootstrap 5.3.3
-- **Cơ sở dữ liệu:** SQLite trong môi trường phát triển; PostgreSQL trên môi trường triển khai thông qua Neon.
-- **Triển khai:** Render, Gunicorn, WhiteNoise.
+**Công nghệ sử dụng:**
+- Ngôn ngữ: Python 3.13+
+- Backend: Django 6.1.3
+- Frontend: HTML, CSS, Bootstrap 5.3.3
+- Cơ sở dữ liệu: SQLite trong môi trường phát triển; PostgreSQL trên môi trường triển khai thông qua Neon.
+- Triển khai: Render, Gunicorn, WhiteNoise.
 
-### 3.3. Cấu trúc thư mục
-
-- `src/config/`: Cấu hình dự án, settings, URL và WSGI.
+**Cấu trúc thư mục `src/`:**
 - `src/accounts/`: Quản lý tài khoản và xác thực người dùng.
-- `src/hotels/`: Quản lý cơ sở lưu trú, loại phòng và phòng.
 - `src/bookings/`: Quản lý đơn đặt phòng, tìm kiếm phòng trống và giữ chỗ.
+- `src/config/`: Cấu hình dự án, settings, URL và WSGI.
+- `src/hotels/`: Quản lý cơ sở lưu trú, loại phòng và phòng.
 - `src/payments/`: Xử lý thông tin và xác nhận thanh toán.
-- `src/templates/`: Các giao diện HTML.
 - `src/static/`: CSS và tài nguyên giao diện.
+- `src/templates/`: Các giao diện HTML.
 - `src/manage.py`: Công cụ quản lý dự án Django.
 - `src/requirements.txt`: Danh sách thư viện cần cài đặt.
 
-## 4. Cài đặt và khởi chạy
+## 4. Cài đặt & cách sử dụng
 
-### 4.1. Yêu cầu môi trường
-
+**Yêu cầu môi trường:**
 - Windows, Linux hoặc macOS.
 - Python 3.13 trở lên.
 - pip và Git.
 - Các thư viện được khai báo trong `src/requirements.txt`.
 
-### 4.2. Tải mã nguồn
+**Cài đặt và chạy trên Windows PowerShell:**
 
-```bash
-git clone [LINK REPOSITORY]
-cd dat_phongtt/src
-```
-
-### 4.3. Tạo môi trường và cài đặt thư viện
-
-Trên Windows PowerShell:
+Mở Terminal tại thư mục chứa dự án, sau đó thực hiện:
 
 ```powershell
+# Di chuyển vào thư mục mã nguồn
+cd submissions/dat_phong_tt_173820_n24/src
+
+# Tạo môi trường ảo
 python -m venv venv
+
+# Kích hoạt môi trường ảo
 .\venv\Scripts\Activate.ps1
+
+# Cài đặt thư viện
 pip install -r requirements.txt
-```
 
-### 4.4. Khởi tạo cơ sở dữ liệu
-
-```powershell
+# Khởi tạo cơ sở dữ liệu
 python manage.py migrate
-```
 
-Tạo dữ liệu mẫu phục vụ kiểm thử nếu cần:
-
-```powershell
+# Tạo dữ liệu mẫu nếu cần
 python manage.py seed_demo
-```
 
-### 4.5. Chạy kiểm thử
-
-```powershell
+# Chạy kiểm thử
 python manage.py test
-```
 
-### 4.6. Khởi chạy website
-
-```powershell
+# Khởi chạy website
 python manage.py runserver
 ```
 
-Truy cập website tại:
+Truy cập website tại: `http://127.0.0.1:8000`
 
-`http://127.0.0.1:8000`
+**Dữ liệu/tài khoản mẫu (synthetic):**
 
-**Lưu ý:** Các lệnh trên được thực hiện tại thư mục `src/`, nơi chứa `manage.py` và `requirements.txt`. Cấu hình môi trường và thông tin kết nối cơ sở dữ liệu phải được thiết lập riêng. Không đưa thông tin bí mật vào repository.
+- Sử dụng lệnh `python manage.py seed_demo` để tạo dữ liệu mẫu phục vụ thử nghiệm.
+- Dữ liệu mẫu chỉ phục vụ phát triển và kiểm thử, không đại diện cho khách hàng hoặc cơ sở lưu trú thật.
+- Tài khoản thử nghiệm được sử dụng trong môi trường demo; thông tin đăng nhập không được lưu trực tiếp trong repository công khai.
+- Cấu hình cơ sở dữ liệu và các biến môi trường cần được thiết lập phù hợp với môi trường chạy.
 
-## 5. Hướng dẫn sử dụng và kịch bản demo
+**Kịch bản sử dụng (≥ 3):**
 
-### 5.1. Khách hàng tìm kiếm phòng
+1. **Khách hàng tìm kiếm phòng:** Truy cập trang chủ → chọn cơ sở lưu trú → nhập ngày nhận phòng và trả phòng → xem danh sách phòng trống → chọn phòng phù hợp.
+2. **Khách hàng đặt phòng và tra cứu đơn:** Chọn phòng → nhập thông tin khách hàng → tạo đơn đặt phòng → nhận mã đặt phòng và thông tin thanh toán → tra cứu đơn bằng mã đặt phòng và số điện thoại.
+3. **Nhân viên xử lý đơn:** Đăng nhập tài khoản nhân viên → xem danh sách đơn đặt phòng → kiểm tra thông tin thanh toán → xác nhận thanh toán → thực hiện check-in/check-out.
 
-1. Truy cập trang chủ.
-2. Chọn cơ sở lưu trú.
-3. Nhập ngày nhận phòng và ngày trả phòng.
-4. Xem danh sách phòng phù hợp.
-5. Chọn phòng muốn đặt.
+## 5. Hướng phát triển Tuần 11–15
 
-**Kết quả mong đợi:** Hệ thống hiển thị các phòng đáp ứng điều kiện tìm kiếm.
+| Tuần | Mục tiêu | Đầu việc chính | Phụ trách (MSSV) | Tiêu chí hoàn thành | Trạng thái |
+|:---:|---|---|---|---|:---:|
+| 11 (từ 18/11) | Chốt MVP & CI | Hoàn thiện chức năng cốt lõi, cấu hình PostgreSQL và triển khai website lên Render. | Nhóm n24 | Website truy cập được, các chức năng chính hoạt động. | ✅ |
+| 12 | Kiểm thử & tích hợp | Kiểm thử quy trình đặt phòng, thanh toán, tra cứu; hoàn thiện Test Report và tài liệu dự án. | Nhóm n24 | Có Test Report, minh chứng kiểm thử và tài liệu dự án. | ✅ |
+| 13 | Bảo mật, hiệu năng & AI | Rà soát phân quyền, kiểm tra dữ liệu đầu vào, đánh giá khả năng ứng dụng AI và ghi nhận việc sử dụng AI. | Nhóm n24 | Hoàn thành rà soát và tài liệu khai báo sử dụng AI. | 🚧 |
+| 14 | Review chéo & code freeze | Kiểm tra mã nguồn, sửa lỗi, hoàn thiện báo cáo, README và slide. | Nhóm n24 | Mã nguồn và tài liệu phục vụ nghiệm thu được rà soát. | 🚧 |
+| 15 | Nghiệm thu & bảo vệ | Tổng kiểm thử, hoàn thiện sản phẩm, chuẩn bị demo và thuyết trình. | Nhóm n24 | Sản phẩm có thể demo, tài liệu nộp bài và nội dung bảo vệ được chuẩn bị. | 🚧 |
 
-### 5.2. Khách hàng đặt phòng và tra cứu đơn
+Cập nhật cột *Trạng thái* (⬜ chưa / 🚧 đang / ✅ xong) vào cuối mỗi tuần.
 
-1. Chọn phòng cần đặt.
-2. Nhập thông tin khách hàng.
-3. Thực hiện tạo đơn đặt phòng.
-4. Nhận mã đặt phòng và thông tin thanh toán.
-5. Sử dụng mã đặt phòng và số điện thoại để tra cứu đơn.
+## 6. Nhóm & tuân thủ
 
-**Kết quả mong đợi:** Hệ thống tạo đơn đặt phòng và cho phép khách hàng tra cứu thông tin đơn.
+- **Mã nhóm:** n24 · **Mã lớp:** 173820 · **Case study slug:** `dat_phong_tt`.
+- **Thành viên:**
+  - `202414457` – Backend Developer.
+  - `202414353` – [Bổ sung vai trò].
+  - `202414397` – [Bổ sung vai trò].
+- **Zero PII/PHI:** Nhóm sử dụng dữ liệu minh họa và dữ liệu kiểm thử (synthetic), không đưa thông tin cá nhân hoặc dữ liệu nhạy cảm thật vào repository.
+- **Công cụ AI đã dùng & phạm vi:** Nhóm sử dụng ChatGPT để hỗ trợ giải thích lỗi, tham khảo giải pháp kỹ thuật, phân tích vấn đề, rà soát mã nguồn và hoàn thiện tài liệu. Các kết quả do AI đề xuất được thành viên kiểm tra, điều chỉnh và xác nhận trước khi áp dụng. Chi tiết được trình bày trong `AI_USAGE.md`.
+- **Dữ liệu lớn (>10MB):** Không sử dụng bộ dữ liệu lớn bên ngoài trong phiên bản hiện tại.
 
-### 5.3. Nhân viên xử lý đơn đặt phòng
+## Cấu trúc thư mục bài nộp
 
-1. Đăng nhập bằng tài khoản nhân viên.
-2. Truy cập danh sách đơn đặt phòng.
-3. Kiểm tra thông tin đơn và thanh toán.
-4. Xác nhận thanh toán khi đáp ứng điều kiện.
-5. Thực hiện check-in/check-out cho khách.
-
-**Kết quả mong đợi:** Nhân viên có thể quản lý và cập nhật trạng thái đơn đặt phòng theo quy trình.
-
-## 6. Tài liệu và minh chứng dự án
-
-Các tài liệu và minh chứng phục vụ đánh giá dự án được lưu trữ trong thư mục `report/` và các thư mục liên quan của repository.
-
-| STT | Tài liệu | Đường dẫn |
-|:---:|---|---|
-| 1 | Báo cáo đồ án | [Báo cáo final_v1.docx](report/Báo%20c%C3%A1o%20final_v1.docx) |
-| 2 | Sơ đồ C4 – Mục 1 | [C4_muc1.jpg](report/C4_muc1.jpg) |
-| 3 | Sơ đồ C4 – Mục 2 | [C4_muc2.jpg](report/C4_muc2.jpg) |
-| 4 | Sơ đồ ERD | [ERD.png](report/EDR.png) |
-| 5 | Sơ đồ UML | [UML.png](report/UML.png) |
-| 6 | Sơ đồ Use Case FR/NFR | [Use_case_FR_NFR.pdf](report/Use_case_FR_NFR.pdf) |
-| 7 | Ma trận truy vết yêu cầu RTM | [Ma_tran_truy_vet_RTM.pdf](report/Ma_tran_truy_vet_RTM.pdf) |
-| 8 | Test Report | [Test_report_v1.docx](report/Test_report_v1.docx) |
-| 9 | Minh chứng kiểm thử | [minh_chung_testreport/](report/minh_chung_testreport/) |
-| 10 | Ảnh giao diện hệ thống | [giao_dien.jpg](report/giao_dien.jpg) |
-| 11 | Báo cáo sử dụng công cụ AI | [AI_USAGE.md](AI_USAGE.md) |
-| 12 | Slide thuyết trình | [slides/](slides/) |
-| 13 | Video demo | Sẽ bổ sung sau |
-| 14 | Website demo | https://dat-phongtt.onrender.com/ |
-
-## 7. Nhóm phát triển và tuân thủ
-
-- **Mã nhóm:** n24
-- **Mã lớp:** 173820
-- **Case study slug:** `dat_phong_tt`
-
-### 7.1. Thành viên và phân công
-
-| STT | Mã sinh viên | Vai trò |
-|:---:|---|---|
-| 1 | 202414457 | Backend Developer |
-| 2 | 202414353 | [CẦN BỔ SUNG VAI TRÒ] |
-| 3 | 202414397 | [CẦN BỔ SUNG VAI TRÒ] |
-
-### 7.2. Tuân thủ và sử dụng công cụ
-
-- **Dữ liệu:** Sử dụng dữ liệu minh họa và dữ liệu kiểm thử; không đưa thông tin cá nhân hoặc dữ liệu nhạy cảm thật vào repository.
-- **Công cụ AI:** Nhóm sử dụng ChatGPT để hỗ trợ giải thích lỗi, tham khảo giải pháp kỹ thuật, rà soát mã nguồn và hoàn thiện tài liệu. Nhóm chịu trách nhiệm kiểm tra, chỉnh sửa và xác nhận kết quả cuối cùng. Chi tiết được trình bày trong `AI_USAGE.md`.
-- **Dữ liệu lớn:** Không sử dụng bộ dữ liệu lớn bên ngoài trong phiên bản hiện tại.
-
-## 8. Cấu trúc thư mục bài nộp
-
-```text
-dat_phongtt/
-├── report/
-│   ├── minh_chung_testreport/
-│   ├── Báo cáo final_v1.docx
-│   ├── C4_muc1.jpg
-│   ├── C4_muc2.jpg
-│   ├── EDR.png
-│   ├── giao_dien.jpg
-│   ├── Ma_tran_truy_vet_RTM.pdf
-│   ├── Test_report_v1.docx
-│   ├── UML.png
-│   └── Use_case_FR_NFR.pdf
-├── slides/
-├── src/
-│   ├── accounts/
-│   ├── bookings/
-│   ├── config/
-│   ├── hotels/
-│   ├── payments/
-│   ├── static/
-│   ├── templates/
-│   ├── manage.py
-│   └── requirements.txt
-├── AI_USAGE.md
-├── README.md
-└── submission.json
-```
+- `report/` — Báo cáo đồ án, C4 Model, ERD, UML, Use Case, RTM, Test Report và minh chứng kiểm thử.
+- `src/` — Mã nguồn dự án Django.
+- `slides/` — Slide thuyết trình của nhóm.
+- `AI_USAGE.md` — Báo cáo sử dụng công cụ AI.
+- `README.md` — Giới thiệu dự án và hướng dẫn cài đặt, sử dụng.
