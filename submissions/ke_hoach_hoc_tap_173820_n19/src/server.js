@@ -101,7 +101,9 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // Serve files (chặn tải trực tiếp CSDL, mã nguồn backend và tệp cấu hình)
 app.use('/uploads', express.static(uploadsDir));
 app.use((req, res, next) => {
-  const p = req.path.toLowerCase();
+  let p;
+  try { p = decodeURIComponent(req.path).replace(/[\\/]+/g, '/').toLowerCase(); }
+  catch { return res.status(400).json({ success: false, message: 'Đường dẫn không hợp lệ' }); }
   const blockedExact = new Set(['/server.js', '/db.js', '/package.json', '/package-lock.json', '/.env', '/.gitignore']);
   if (blockedExact.has(p) || p.endsWith('.sqlite') || p.endsWith('.sqlite-wal') || p.endsWith('.sqlite-shm') || p.startsWith('/tests/')) {
     return res.status(403).json({ success: false, message: 'Truy cập bị từ chối' });

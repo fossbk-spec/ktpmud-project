@@ -23,8 +23,7 @@
 
 ### 1.4. Hạn chế còn tồn tại (Nợ kỹ thuật)
 1. **Lưu trữ phiên trong bộ nhớ (`sessions` Map):** Token hiện lưu trên RAM của tiến trình Node.js nên khi máy chủ khởi động lại, người dùng cần đăng nhập lại để lấy token mới.
-2. **Chặn tệp CSDL qua đường dẫn mã hóa ký tự:** Middleware lọc tệp tĩnh hiện so khớp `req.path`, nên tệp CSDL (`database.sqlite`) vẫn có thể bị tải về khi đường dẫn bị mã hóa ký tự (ví dụ `/database%2Esqlite`).
-3. **Phạm vi Escape XSS:** Đã bổ sung `escHtml`/`escUrl` dùng chung trong `data.js` và áp dụng cho các màn hình chính, nhưng vẫn cần tiếp tục rà soát các màn hình phụ khi bảo trì.
+2. **Phạm vi Escape XSS:** Đã bổ sung `escHtml`/`escUrl` dùng chung trong `data.js` và áp dụng cho các màn hình chính, nhưng vẫn cần tiếp tục rà soát các màn hình phụ khi bảo trì.
 
 ---
 

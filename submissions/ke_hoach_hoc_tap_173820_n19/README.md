@@ -41,7 +41,6 @@
 | 🚫 Ngoài phạm vi | Hệ thống gọi video hoặc chat thời gian thực dạng WebSocket |
 
 ### Hạn chế đã biết
-- Tệp CSDL chưa được chặn hoàn toàn khi đường dẫn bị mã hóa ký tự.
 - Duyệt tài khoản chờ trùng MSSV với sinh viên đã có trong lớp có thể báo lỗi 500.
 - Render miễn phí không lưu tệp khi khởi động lại.
 - Chưa kiểm thử đăng nhập bằng Gmail thật trên bản mới nhất, chưa thử trên Edge và Firefox.
