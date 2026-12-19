@@ -4,7 +4,7 @@ Phân tích hai luồng ghi quan trọng nhất: **tiếp nhận + cấp số** 
 
 ## 1. Luồng tiếp nhận: `POST /api/visits/{id}/check-in`
 
-Mã: [server.js#L547](../src/backend/server.js#L547)
+Mã: [server.js#L557](../src/backend/server.js#L557)
 
 ```
 nhân viên y tế ─► check-in
@@ -22,14 +22,14 @@ nhân viên y tế ─► check-in
 | Khía cạnh | Cách xử lý | Bằng chứng |
 |---|---|---|
 | Validation | `parseVitals` ở server (không tin giao diện); CHECK `status` trong CSDL | TC-API-06, TC-07 |
-| Truy cập đồng thời | **Trước 19/12:** đọc `MAX(queue_number)+1` rồi mới `UPDATE` ở hai câu riêng → hai quầy có thể cùng đọc một giá trị và cấp trùng số; tiếp nhận hai lần cùng lúc có thể ghi hai bộ sinh hiệu. **Sau:** cấp số trong cùng câu `UPDATE` (SQLite khoá ghi cho cả câu lệnh), điều kiện `status = 'registered'` biến bước 2 thành thao tác "giành quyền" nguyên tử | TC-API-07; [S#L563](../src/backend/server.js#L563) |
+| Truy cập đồng thời | **Trước 19/12:** đọc `MAX(queue_number)+1` rồi mới `UPDATE` ở hai câu riêng → hai quầy có thể cùng đọc một giá trị và cấp trùng số; tiếp nhận hai lần cùng lúc có thể ghi hai bộ sinh hiệu. **Sau:** cấp số trong cùng câu `UPDATE` (SQLite khoá ghi cho cả câu lệnh), điều kiện `status = 'registered'` biến bước 2 thành thao tác "giành quyền" nguyên tử | TC-API-07; [S#L573](../src/backend/server.js#L573) |
 | Index | `idx_visits_date_queue (visit_date, queue_number)` phục vụ cả subquery `MAX` lẫn hàng đợi theo ngày | [D#L546](../src/backend/database.js#L546); benchmark ở dưới |
 | Phân quyền | Chỉ `receptionist`; bác sĩ chỉ thấy lượt đã chuyển cho mình (`GET /api/visits/queue`) | TC-01 |
 | Rủi ro còn lại | Bước 5 và 6 chưa nằm trong một giao dịch: nếu INSERT sinh hiệu lỗi, lượt khám đã sang `waiting` mà không có sinh hiệu. Chưa có `UNIQUE(visit_date, queue_number)` vì CSDL production có thể đã có số trùng từ trước | Backlog B-05 |
 
 ## 2. Luồng công bố: `POST /api/visits/{id}/publish`
 
-Mã: [server.js#L506](../src/backend/server.js#L506), [medications.js#L70](../src/backend/medications.js#L70), giao dịch [database.js#L34](../src/backend/database.js#L34)
+Mã: [server.js#L516](../src/backend/server.js#L516), [medications.js#L70](../src/backend/medications.js#L70), giao dịch [database.js#L34](../src/backend/database.js#L34)
 
 Một lần công bố ghi vào 4 bảng: `visits` (trạng thái), `visit_versions` (bản chụp), `patient_medications` (dừng phác đồ cũ, thêm phác đồ mới), `medication_doses` (chuyển liều đã đánh dấu hôm nay sang thuốc mới nếu trùng). Trước 19/12 các lệnh chạy rời: lỗi giữa chừng có thể để lại kết quả đã công bố nhưng bệnh nhân **không còn thuốc nào đang dùng** (phác đồ cũ đã dừng, phác đồ mới chưa thêm).
 

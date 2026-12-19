@@ -27,7 +27,7 @@ Hợp đồng đầy đủ: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.0.3, 55 th
   ```
 - **Response 200:** `{ "visit": { "id": 12, "status": "waiting", "queue_number": 1, "doctor_id": 1, "peopleAhead": 0, ... } }`
 - **Lỗi:** 400 sinh hiệu sai hoặc thiếu bác sĩ; 401; 403 không phải nhân viên y tế; 404 không có lượt; **409 lượt đã tiếp nhận** (kể cả khi hai quầy bấm cùng lúc, nhờ `UPDATE ... WHERE status = 'registered'`).
-- **Mã:** [server.js#L547](../src/backend/server.js#L547) · **Bảng:** `visits`, `vitals` · **Test:** TC-API-06, TC-API-07, TC-02, TC-07.
+- **Mã:** [server.js#L557](../src/backend/server.js#L557) · **Bảng:** `visits`, `vitals` · **Test:** TC-API-06, TC-API-07, TC-02, TC-07.
 
 ### 2. `GET /api/visits/mine` — bệnh nhân xem lượt khám (Privacy Gate)
 
@@ -42,7 +42,7 @@ Hợp đồng đầy đủ: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.0.3, 55 th
 - **Request:** `{ "decision": "rejected", "text": "Theo dõi thêm", "reason": "Huyết áp ổn định" }`; `edited` cần `text`; `rejected` cần `text` và `reason`; `edited` với nội dung giống hệt gợi ý được lưu thành `accepted`.
 - **Response 200:** `{ aiSupport: { review_status: "pending|accepted|adjusted|rejected", ... }, blockReviews: [...] }`. Văn bản gốc của AI không bị ghi đè.
 - **Lỗi:** 400 khối hoặc quyết định sai, thiếu lý do; 403; 404 chưa chạy AI.
-- **Mã:** [server.js#L444](../src/backend/server.js#L444) · **Bảng:** `ai_support`, `ai_block_reviews` · **Test:** TC-API-09, TC-04.
+- **Mã:** [server.js#L454](../src/backend/server.js#L454) · **Bảng:** `ai_support`, `ai_block_reviews` · **Test:** TC-API-09, TC-04.
 
 ### (Thêm) `PUT /api/patients/{userId}/profile` — ví dụ lỗi thiết kế đã sửa
 

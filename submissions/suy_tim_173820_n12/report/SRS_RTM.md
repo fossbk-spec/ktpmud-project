@@ -43,21 +43,21 @@ Ký hiệu test: `TC-0x` là ca kiểm thử thủ công trên bản demo (báo 
 | FR | Mô tả | Báo cáo | Endpoint | Mã nguồn | Bảng | Test | Commit | Trạng thái |
 |---|---|---|---|---|---|---|---|---|
 | FR-1.1 | Liên kết hồ sơ, mã BNxxxx | 3.2 | `POST /api/register` | [S#L88](../src/backend/server.js#L88) | users, patients | TC-API-02, TC-01 | `cea862c` | ✅ |
-| FR-1.2 | Đặt lịch, tạo lượt | 3.2 | `POST /api/visits`, `POST /api/visits/reception` | [S#L298](../src/backend/server.js#L298), [S#L524](../src/backend/server.js#L524) | visits | TC-API-06, TC-02 | `cea862c`, `5c1f6dd` | ✅ |
-| FR-1.3 | Tiếp nhận, cấp số | 3.2 | `POST /api/visits/{id}/check-in` | [S#L547](../src/backend/server.js#L547) | visits, vitals | TC-API-06, TC-API-07, TC-02, TC-07 | `c6c60ba`, PR #2 | ✅ |
-| FR-1.4 | Vòng đời lượt khám | 3.2 | `POST /api/visits/{id}/call`, `/start`, `/absent` | [S#L589](../src/backend/server.js#L589) | visits, notifications | TC-03 | `cea862c` | ✅ (chưa có test tự động) |
-| FR-1.5 | Tra cứu, xuất bệnh án | 3.2 | `GET /api/patients`, `GET /api/patients/{userId}/export` | [S#L209](../src/backend/server.js#L209), [S#L988](../src/backend/server.js#L988) | patients, visits, vitals | TC-API-05, TC-01 | `0c848fd` | ✅ |
-| FR-2.1–2.3 | Dữ liệu HIS mô phỏng, kiểm tra thiếu/trùng | 3.2 | `POST /api/visits/{id}/mock-hospital-data` | [S#L375](../src/backend/server.js#L375) | hospital_data | TC-API-09, TC-04 | `cea862c` | ✅ (kiểm tra thiếu/trùng là giá trị cố định, mô phỏng) |
-| FR-3.1–3.4 | 4 khối gợi ý AI | 3.2, 7.2 | `POST /api/visits/{id}/ai-support` | [S#L395](../src/backend/server.js#L395) | ai_support | TC-API-09, TC-04 | `cea862c` | ✅ mô phỏng |
-| FR-3.5 | Bác sĩ phản hồi gợi ý | 3.2 | `PUT /api/visits/{id}/ai-review/{block}`, `.../accept-all` | [S#L444](../src/backend/server.js#L444) | ai_block_reviews | TC-API-09, TC-04 | `5c1f6dd` | ✅ |
-| FR-4.1–4.2 | Kết luận nháp, phiên bản | 3.2 | `PUT /api/visits/{id}/draft` | [S#L479](../src/backend/server.js#L479), [S#L67](../src/backend/server.js#L67) | visits, visit_versions, prescription_items | TC-API-08, TC-05 | `cea862c`, `6cd3e4e` | ✅ |
-| FR-4.3 | Khôi phục phiên bản | 3.2 | `POST /api/visits/{id}/restore-version` | [S#L493](../src/backend/server.js#L493) | visit_versions | TC-05 | `cea862c` | ✅ (chưa có test tự động) |
-| FR-4.4, FR-6.3 | Mẫu kết quả | 3.2 | `GET/POST /api/templates`, `POST /api/templates/{id}/use` | [S#L953](../src/backend/server.js#L953) | result_templates | TC-05 | `0c848fd` | ✅ |
-| FR-4.5 | Công bố | 3.2 | `POST /api/visits/{id}/publish` | [S#L506](../src/backend/server.js#L506) | visits, visit_versions, patient_medications, notifications | TC-API-08, TC-API-11, TC-06 | `cea862c`, `6cd3e4e`, PR #2 | ✅ |
+| FR-1.2 | Đặt lịch, tạo lượt | 3.2 | `POST /api/visits`, `POST /api/visits/reception` | [S#L298](../src/backend/server.js#L298), [S#L534](../src/backend/server.js#L534) | visits | TC-API-06, TC-02 | `cea862c`, `5c1f6dd` | ✅ |
+| FR-1.3 | Tiếp nhận, cấp số | 3.2 | `POST /api/visits/{id}/check-in` | [S#L557](../src/backend/server.js#L557) | visits, vitals | TC-API-06, TC-API-07, TC-02, TC-07 | `c6c60ba`, PR #2 | ✅ |
+| FR-1.4 | Vòng đời lượt khám | 3.2 | `POST /api/visits/{id}/call`, `/start`, `/absent` | [S#L599](../src/backend/server.js#L599) | visits, notifications | TC-03 | `cea862c` | ✅ (chưa có test tự động) |
+| FR-1.5 | Tra cứu, xuất bệnh án | 3.2 | `GET /api/patients`, `GET /api/patients/{userId}/export` | [S#L209](../src/backend/server.js#L209), [S#L998](../src/backend/server.js#L998) | patients, visits, vitals | TC-API-05, TC-01 | `0c848fd` | ✅ |
+| FR-2.1–2.3 | Dữ liệu HIS mô phỏng, kiểm tra thiếu/trùng | 3.2 | `POST /api/visits/{id}/mock-hospital-data` | [S#L385](../src/backend/server.js#L385) | hospital_data | TC-API-09, TC-04 | `cea862c` | ✅ (kiểm tra thiếu/trùng là giá trị cố định, mô phỏng) |
+| FR-3.1–3.4 | 4 khối gợi ý AI | 3.2, 7.2 | `POST /api/visits/{id}/ai-support` | [S#L405](../src/backend/server.js#L405) | ai_support | TC-API-09, TC-04 | `cea862c` | ✅ mô phỏng |
+| FR-3.5 | Bác sĩ phản hồi gợi ý | 3.2 | `PUT /api/visits/{id}/ai-review/{block}`, `.../accept-all` | [S#L454](../src/backend/server.js#L454) | ai_block_reviews | TC-API-09, TC-04 | `5c1f6dd` | ✅ |
+| FR-4.1–4.2 | Kết luận nháp, phiên bản | 3.2 | `PUT /api/visits/{id}/draft` | [S#L489](../src/backend/server.js#L489), [S#L67](../src/backend/server.js#L67) | visits, visit_versions, prescription_items | TC-API-08, TC-05 | `cea862c`, `6cd3e4e` | ✅ |
+| FR-4.3 | Khôi phục phiên bản | 3.2 | `POST /api/visits/{id}/restore-version` | [S#L503](../src/backend/server.js#L503) | visit_versions | TC-05 | `cea862c` | ✅ (chưa có test tự động) |
+| FR-4.4, FR-6.3 | Mẫu kết quả | 3.2 | `GET/POST /api/templates`, `POST /api/templates/{id}/use` | [S#L963](../src/backend/server.js#L963) | result_templates | TC-05 | `0c848fd` | ✅ |
+| FR-4.5 | Công bố | 3.2 | `POST /api/visits/{id}/publish` | [S#L516](../src/backend/server.js#L516) | visits, visit_versions, patient_medications, notifications | TC-API-08, TC-API-11, TC-06 | `cea862c`, `6cd3e4e`, PR #2 | ✅ |
 | FR-5.1 | Xem hàng đợi cá nhân | 3.2 | `GET /api/visits/mine` | [S#L314](../src/backend/server.js#L314) | visits | TC-02 | `e9ae2d7` | ✅ |
 | FR-5.2 | Chỉ xem kết quả đã công bố | 3.2 | `GET /api/visits/mine` | [S#L58](../src/backend/server.js#L58) (`publicVisit`) | visits | TC-API-08, TC-06 | `cea862c` | ✅ |
 | FR-5.3 | Bệnh nhân gửi sinh hiệu | 3.2 | (đã bỏ `POST /api/vitals`) | — | vitals | TC-07 (viết lại) | `c6c60ba` | ⬜ Thay đổi |
-| FR-5.4 | Thông báo | 3.2 | `GET /api/notifications` | [S#L639](../src/backend/server.js#L639) | notifications | TC-03, TC-06 | `cea862c` | ✅ |
+| FR-5.4 | Thông báo | 3.2 | `GET /api/notifications` | [S#L649](../src/backend/server.js#L649) | notifications | TC-03, TC-06 | `cea862c` | ✅ |
 | (FR-5.5) | Theo dõi dùng thuốc | ADR-006 | `GET /api/medications/mine`, `POST /api/medications/{id}/doses` | [S#L256](../src/backend/server.js#L256), [M#L179](../src/backend/medications.js#L179) | patient_medications, medication_doses | TC-API-10, TC-UNIT-01..03 | `6cd3e4e` | ✅ |
 | FR-6.1 | Đăng ký, đăng nhập JWT | 3.2 | `POST /api/register`, `POST /api/login`, `GET /api/me` | [S#L125](../src/backend/server.js#L125), [S#L154](../src/backend/server.js#L154) | users | TC-API-02, TC-API-03, TC-01 | `cea862c`, PR #2 | ✅ |
 | FR-6.2 | RBAC | 3.2 | mọi route | [S#L25](../src/backend/server.js#L25), [S#L36](../src/backend/server.js#L36) | users | TC-API-04, TC-API-05, TC-01 | `cea862c`, PR #2 | ✅ |
@@ -72,8 +72,8 @@ Ký hiệu test: `TC-0x` là ca kiểm thử thủ công trên bản demo (báo 
 | Yêu cầu | FR-4.5, FR-5.2, NFR-05; user story US-06 | Mục 2–4 ở trên |
 | Acceptance criteria | Trước publish: `exam_notes`, `result_text`, `prescription`, `follow_up_at` = `null`, `prescription_items` = `[]`; sau publish: đầy đủ + thông báo | US-06 |
 | Thiết kế | `result_status` draft/published trên `visits`; bản chụp `visit_versions`; sequence diagram báo cáo 4.4; [ADR-004](adr/ADR-004-phien-ban-va-privacy-gate.md) | [ERD.md](ERD.md) |
-| Mã nguồn / API / CSDL | `publicVisit()` [S#L58](../src/backend/server.js#L58); `GET /api/visits/mine` [S#L314](../src/backend/server.js#L314); `POST /api/visits/{id}/publish` trong giao dịch [S#L506](../src/backend/server.js#L506), [D#L34](../src/backend/database.js#L34); bảng `visits`, `visit_versions` | [openapi.yaml](openapi.yaml) `PatientVisit` |
-| Test | `TC-API-08` (nháp bị ẩn, công bố xong thấy 1 thuốc, ≥ 2 phiên bản), `TC-API-11` (rollback); TC-06 thủ công | [api.test.js#L126](../src/backend/test/api.test.js#L126) |
+| Mã nguồn / API / CSDL | `publicVisit()` [S#L58](../src/backend/server.js#L58); `GET /api/visits/mine` [S#L314](../src/backend/server.js#L314); `POST /api/visits/{id}/publish` trong giao dịch [S#L516](../src/backend/server.js#L516), [D#L34](../src/backend/database.js#L34); bảng `visits`, `visit_versions` | [openapi.yaml](openapi.yaml) `PatientVisit` |
+| Test | `TC-API-08` (nháp bị ẩn, công bố xong thấy 1 thuốc, ≥ 2 phiên bản), `TC-API-11` (rollback); TC-06 thủ công | [api.test.js#L129](../src/backend/test/api.test.js#L129) |
 | Kết quả demo | 19/12: trước công bố trả rỗng; sau công bố bệnh nhân BN0013 thấy kết luận, 2 thuốc, ngày tái khám 19/01/2027 | [screenshots/patient_result.png](screenshots/patient_result.png), báo cáo Hình 5.6 |
 | Khoảng trống | Bác sĩ khác vẫn sửa/công bố được lượt khám không phải của mình; sau công bố bác sĩ vẫn lưu nháp được và làm kết quả quay về `draft` (bệnh nhân mất quyền xem cho đến khi công bố lại). Đã ghi vào backlog | [BACKLOG_ROADMAP.md](BACKLOG_ROADMAP.md) |
 
@@ -85,7 +85,7 @@ Ký hiệu test: `TC-0x` là ca kiểm thử thủ công trên bản demo (báo 
 | Yêu cầu | FR-1.3, FR-5.1; US-01, US-02 | Mục 2–4 |
 | Acceptance criteria | Số tăng dần theo ngày; sinh hiệu ngoài ngưỡng → 400; tiếp nhận lại → 409; đồng thời không trùng số | US-01 |
 | Thiết kế | Activity diagram báo cáo Hình 3.11; [ADR-005](adr/ADR-005-sinh-hieu-do-nhan-vien-nhap.md); index `(visit_date, queue_number)` | [ERD.md](ERD.md) |
-| Mã nguồn / API / CSDL | `parseVitals` [S#L174](../src/backend/server.js#L174); `check-in` [S#L547](../src/backend/server.js#L547); câu UPDATE nguyên tử [S#L563](../src/backend/server.js#L563); bảng `visits`, `vitals` | [openapi.yaml](openapi.yaml) |
-| Test | `TC-API-06`, `TC-API-07`; TC-02, TC-07 thủ công | [api.test.js#L97](../src/backend/test/api.test.js#L97) |
+| Mã nguồn / API / CSDL | `parseVitals` [S#L174](../src/backend/server.js#L174); `check-in` [S#L557](../src/backend/server.js#L557); câu UPDATE nguyên tử [S#L573](../src/backend/server.js#L573); bảng `visits`, `vitals` | [openapi.yaml](openapi.yaml) |
+| Test | `TC-API-06`, `TC-API-07`; TC-02, TC-07 thủ công | [api.test.js#L100](../src/backend/test/api.test.js#L100) |
 | Kết quả demo | 19/12: lượt 1 nhận số #1, lượt 2 số #2, tiếp nhận lại → 409, SpO2 = 150 → 400 | [screenshots/reception.png](screenshots/reception.png), [screenshots/queue.png](screenshots/queue.png) |
 | Khoảng trống | `TC-API-07` cũng qua trên mã cũ (SQLite cục bộ xử lý tuần tự nên không tái hiện được tranh chấp); rủi ro trùng số trên Turso chỉ được lập luận, chưa đo được. Chưa có ràng buộc UNIQUE(visit_date, queue_number) vì dữ liệu cũ có thể đã trùng | [DATA_INTEGRITY_SECURITY.md](DATA_INTEGRITY_SECURITY.md) |
