@@ -1,82 +1,118 @@
+
 'use strict';
 
-const fs = require('node:fs');
 const path = require('node:path');
+const fs = require('node:fs');
 
-/**
- * AuditLogger (Chuong 11): Ghi nhat ky co cau truc (JSONL + bo nho) cho moi thao tac quan trong.
- */
 class AuditLogger {
   constructor(logFile = null) {
-    this.logFile = logFile ? path.resolve(logFile) : null;
     this.entries = [];
     this.nextId = 1;
+    this.logFile = logFile ? path.resolve(logFile) : null;
 
-    if (this.logFile) {
-      fs.mkdirSync(path.dirname(this.logFile), { recursive: true });
-      if (fs.existsSync(this.logFile)) {
-        const lines = fs.readFileSync(this.logFile, 'utf8').split(/\r?\n/).filter(Boolean);
-        for (const line of lines) {
-          try {
-            const parsed = JSON.parse(line);
-            this.entries.push(parsed);
-            if (typeof parsed.id === 'number' && parsed.id >= this.nextId) {
-              this.nextId = parsed.id + 1;
-            }
-          } catch (_) {
-            // Bo qua dong hong
-          }
-        }
-      }
-    }
+    this.loadExistingLogs();
   }
 
-  record({ actor, role, action, resource = 'system', outcome = 'SUCCESS', detail = '' }) {
-    const entry = {
-      id: this.nextId++,
+  loadExistingLogs() {
+    if (!this.logFile) return;
+
+    const directory = path.dirname(this.logFile);
+    fs.mkdirSync(directory, { recursive: true });
+
+    if (!fs.existsSync(this.logFile)) return;
+
+    const content = fs.readFileSync(this.logFile, 'utf8');
+    const records = content.split(/\r?\n/).filter(line => line.trim());
+
+    records.forEach(line => {
+      try {
+        const data = JSON.parse(line);
+        this.entries.push(data);
+
+        if (typeof data.id === 'number' && data.id >= this.nextId) {
+          this.nextId = data.id + 1;
+        }
+      } catch (error) {
+        // Ignore invalid log records
+      }
+    });
+  }
+
+  query({ action = '', outcome = '', actor = '', limit = 100 } = {}) {
+    const maxItems = Math.max(1, Math.min(Number(limit) || 100, 500));
+
+    const matchedEntries = this.entries.filter(entry => {
+      return (!action || entry.action === action) &&
+             (!outcome || entry.outcome === outcome) &&
+             (!actor || entry.actor === actor);
+    });
+
+    return matchedEntries.slice(0, maxItems);
+  }
+
+  record({
+    actor,
+    role,
+    action,
+    resource = 'system',
+    outcome = 'SUCCESS',
+    detail = ''
+  }) {
+    const newEntry = {
+      id: this.nextId,
       timestamp: new Date().toISOString(),
       actor: String(actor || 'anonymous'),
       role: String(role || 'unknown'),
       action: String(action || 'UNKNOWN'),
       resource: String(resource),
       outcome: String(outcome),
-      detail: String(detail),
+      detail: String(detail)
     };
-    this.entries.unshift(entry);
-    if (this.entries.length > 1000) {
-      this.entries.length = 1000;
-    }
-    if (this.logFile) {
-      fs.appendFileSync(this.logFile, JSON.stringify(entry) + '\n', 'utf8');
-    }
-    return entry;
-  }
 
-  query({ action = '', outcome = '', actor = '', limit = 100 } = {}) {
-    const maxItems = Math.max(1, Math.min(Number(limit) || 100, 500));
-    return this.entries
-      .filter((item) => {
-        if (action && item.action !== action) return false;
-        if (outcome && item.outcome !== outcome) return false;
-        if (actor && item.actor !== actor) return false;
-        return true;
-      })
-      .slice(0, maxItems);
+    this.nextId += 1;
+    this.entries.unshift(newEntry);
+
+    if (this.entries.length > 1000) {
+      this.entries.splice(1000);
+    }
+
+    if (this.logFile) {
+      const serialized = JSON.stringify(newEntry) + '\n';
+      fs.appendFileSync(this.logFile, serialized, 'utf8');
+    }
+
+    return newEntry;
   }
 
   toCSV(limit = 200) {
-    const rows = this.query({ limit });
-    const escape = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-    const lines = ['\uFEFFID,Timestamp_UTC,Actor,Role,Action,Resource,Outcome,Detail'];
-    for (const r of rows) {
-      lines.push(
-        [r.id, r.timestamp, r.actor, r.role, r.action, r.resource, r.outcome, r.detail]
-          .map(escape)
-          .join(',')
-      );
-    }
-    return lines.join('\n') + '\n';
+    const records = this.query({ limit });
+
+    const formatCell = value => {
+      const text = String(value ?? '');
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const header = '\uFEFFID,Timestamp_UTC,Actor,Role,Action,Resource,Outcome,Detail';
+
+    const csvRows = records.map(item => {
+      const values = [
+        item.id,
+        item.timestamp,
+        item.actor,
+        item.role,
+        item.action,
+        item.resource,
+        item.outcome,
+        item.detail
+      ];
+
+      return values.map(formatCell).join(',');
+    });
+
+    return [header, ...csvRows].join('\n') + '\n';
   }
 }
 
-module.exports = { AuditLogger };
+module.exports = {
+  AuditLogger
+};
