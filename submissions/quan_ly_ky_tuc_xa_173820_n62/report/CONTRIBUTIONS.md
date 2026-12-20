@@ -12,7 +12,7 @@
 | Phân tích nghiệp vụ (BA), khảo sát KTX B5, SRS & Use Case | ✅ | ✅ | `report/SRS.md`, `report/TRACEABILITY.md`, `report/report.docx` (Ch.2–3) |
 | Thiết kế UI/UX, Mockup & Frontend SPA | ✅ (Chính) | Phối hợp | `src/frontend/index.html`, demo Vercel |
 | Thiết kế ERD, Backend API, Audit Trail & dữ liệu synthetic | Phối hợp | ✅ (Chính) | `src/backend/{server,store,seedData,audit}.js`, `report/ERD_AND_DATA_DICTIONARY.md`, `report/openapi.yaml` |
-| Kiểm thử tự động (Unit + E2E) & đánh giá bảo mật/AI | Phối hợp | ✅ (Chính) | `src/tests/{unit,e2e}.test.js`, `report/TEST_REPORT.md`, `report/AI_REPORT.md`, `report/AI_USAGE.md` |
+| Kiểm thử tự động (Unit + E2E) & đánh giá bảo mật/AI | ✅ | ✅ | `src/tests/{unit,e2e}.test.js`, `report/TEST_REPORT.md`, `report/AI_REPORT.md`, `report/AI_USAGE.md` |
 | Khảo sát người dùng, báo cáo tổng hợp & slide bảo vệ | ✅ | ✅ | `report/report.docx` (Ch.4 khảo sát 19 người), `slides/Slide` |
 
 ## 2. Thống kê commit thực tế trên nhánh `submit/quan_ly_ky_tuc_xa-173820_n62`
