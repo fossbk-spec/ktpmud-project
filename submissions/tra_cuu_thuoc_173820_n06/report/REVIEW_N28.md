@@ -12,6 +12,6 @@ Nhóm mình có một số góp ý nhỏ:
 2. Có thể bổ sung cảnh báo nổi bật đối với thuốc sắp hết hàng hoặc sắp hết hạn sử dụng.
    
 ## 4. Đánh giá chung: 
-Sản phẩm có tính thực tiễn cao, phạm vi chức năng phong phú, phù hợp với nghiệp vụ quản lý hiệu thuốc. Nhóm đã đầu tư tốt vào việc xây dựng các luồng nghiệp vụ. Những góp ý trên chủ yếu nhằm hoàn thiện thêm trải nghiệm người dùng và nâng cao tính ổn định, bảo mật của hệ thống.
+Sản phẩm có tính thực tiễn cao, phạm vi chức năng phong phú, phù hợp với nghiệp vụ quản lý hiệu thuốc. Nhóm đã đầu tư tốt vào việc xây dựng các luồng nghiệp vụ. Những góp ý trên chủ yếu nhằm hoàn thiện thêm trải nghiệm người dùng và nâng cao tính ổn định.
 
 Thanks!
