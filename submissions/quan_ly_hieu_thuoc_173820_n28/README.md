@@ -60,7 +60,7 @@ src/
 **Yêu cầu môi trường:** Java Development Kit (`JDK 26`), Microsoft SQL Server 2025 (bản Express) kèm SQL Server Management Studio, Apache Maven (`pom.xml` tự động tải thư viện `mssql-jdbc-12.6.1.jre11` và `flatlaf-3.7.1`).
 
 ```bash
-git clone -b feat/submit-quan-ly-hieu-thuoc-n28 https://github.com/tranvan130106-hub/ktpmud-project.git
+git clone -b submit/quan_ly_hieu_thuoc-173820_n28 https://github.com/tranvan130106-hub/ktpmud-project.git
 cd ktpmud-project/submissions/quan_ly_hieu_thuoc_173820_n28
 ```
 
@@ -102,7 +102,7 @@ Hạn nộp mỗi mốc là 23:59 của ngày ghi trong cột đầu. Thông bá
 
 ## 7. Ghi chú trạng thái hồ sơ trong nhánh nộp
 
-Tại thời điểm cập nhật, hồ sơ trên nhánh `feat/submit-quan-ly-hieu-thuoc-n28` có mã nguồn Java, `pom.xml`, script SQL, tài liệu 01–08, quyết định kiến trúc, ERD, báo cáo Word, slide, Test Report, Security Review, Review chéo và dữ liệu khảo sát.
+Tại thời điểm cập nhật, hồ sơ trên nhánh `submit/quan_ly_hieu_thuoc-173820_n28` có mã nguồn Java, `pom.xml`, script SQL, tài liệu 01–08, quyết định kiến trúc, ERD, báo cáo Word, slide, Test Report, Security Review, Review chéo và dữ liệu khảo sát.
 
 ### Liên kết hồ sơ
 - [Báo cáo đồ án (Word)](report/BaoCao_DoAn_N28.docx)
@@ -114,4 +114,4 @@ Tại thời điểm cập nhật, hồ sơ trên nhánh `feat/submit-quan-ly-hi
 
 **Demo:** [Mở thư mục video demo trên Google Drive](https://drive.google.com/drive/folders/1qAURnztQ2D8s_WRqDNM11exBHIWJh6fI?usp=drive_link). Link đã được ghi nhận trong hồ sơ nhưng công cụ kiểm tra hiện không xác minh được quyền truy cập; nhóm cần bảo đảm người chấm có quyền xem.
 
-**CI/PR:** Hồ sơ đang được gửi qua [Pull Request #85](https://github.com/fossbk-spec/ktpmud-project/pull/85) tới `fossbk-spec/ktpmud-project:main`. Workflow `Validate Submission` đã được kích hoạt cho commit hiện tại nhưng đang ở trạng thái `action_required` (chờ maintainer của repo gốc phê duyệt lượt chạy từ fork); chưa có kết quả PASS/FAIL. PR vẫn đang mở, chưa được merge.
+**CI/PR:** Hồ sơ đang được gửi qua [Pull Request #112](https://github.com/fossbk-spec/ktpmud-project/pull/112) từ nhánh `submit/quan_ly_hieu_thuoc-173820_n28` tới `fossbk-spec/ktpmud-project:main`. PR #85 là PR cũ từ nhánh trước, được giữ nguyên để tránh mất lịch sử; PR #112 là PR hiện dùng để review. Chưa kết luận CI PASS/FAIL hoặc PR được chấp nhận cho đến khi workflow chạy xong và giảng viên review.
