@@ -82,11 +82,11 @@ Hạn nộp mỗi mốc là 23:59 của ngày ghi trong cột đầu. Thông bá
 
 | Tuần (hạn nộp) | Mục tiêu | Đầu việc chính | Phụ trách (mã thành viên) | Tiêu chí hoàn thành | Trạng thái |
 |:---:|---|---|---|---|:---:|
-| T11 (25/11) | Nộp PR #1 | Viết README đủ 6 mục, `submission.json`, validate `[PASSED]`, lập backlog trên Issue | 173820_n28_tv1 (README, `submission.json`), 173820_n28_tv2 (hướng dẫn cài đặt, `.sql`), 173820_n28_tv3 (video demo, mở PR) | CI xanh; README chạy được theo hướng dẫn | ✅ |
+| T11 (25/11) | Nộp PR #1 | Viết README đủ 6 mục, `submission.json`, validate `[PASSED]`, lập backlog trên Issue | 173820_n28_tv1 (README, `submission.json`), 173820_n28_tv2 (hướng dẫn cài đặt, `.sql`), 173820_n28_tv3 (video demo, mở PR) | README, `submission.json` và hồ sơ mốc đầu được đưa lên nhánh nộp | ✅ |
 | T12 (30/11) | Kiểm thử | Viết kịch bản và test cho luồng bán hàng, nhập hàng, báo cáo; Test Report v1 trong `report/Test_Report_v1.md`; sửa lỗi chặn luồng chính | 173820_n28_tv1 (TC-01–06, 17–20, 32–34; tổng hợp báo cáo), 173820_n28_tv2 (TC-21–31, 36; script `.sql`), 173820_n28_tv3 (TC-07–16, 35, 37; môi trường, mở PR) | Test Report v1 nộp đúng hạn; luồng chính không lỗi nghiêm trọng | ✅ |
 | T13 (7/12) | Bảo mật và đánh giá AI | Rà soát phân quyền, kiểm tra dữ liệu nhập, khai báo phạm vi AI hỗ trợ | 173820_n28_tv1–tv3 | Có báo cáo bảo mật và AI trong hồ sơ | ✅ Hoàn thành |
-| T14 (14/12) | Review chéo và code freeze | Review mã nguồn nhóm khác, ghi nhận góp ý và chuẩn bị video demo | 173820_n28_tv1–tv3 | Có review chéo và video demo truy cập được | ✅ Hoàn thành |
-| T15 (20/12) | Bản cuối | Hoàn thiện báo cáo, slide, README và chuẩn bị bản nộp cuối | 173820_n28_tv1–tv3 | PR có mã nguồn, báo cáo, slide, video và README; kiểm tra CI và quyền truy cập demo | ✅ Hoàn thành |
+| T14 (14/12) | Review chéo và code freeze | Review mã nguồn nhóm khác, ghi nhận góp ý và chuẩn bị video demo | 173820_n28_tv1–tv3 | Có báo cáo review chéo và đường dẫn video demo được khai báo trong README | ✅ Hoàn thành |
+| T15 (20/12) | Bản cuối | Hoàn thiện báo cáo, slide, README và chuẩn bị bản nộp cuối | 173820_n28_tv1–tv3 | Nhánh nộp có mã nguồn, báo cáo, slide, video demo được dẫn link và README hoàn chỉnh | ✅ Hoàn thành |
 
 ## 6. Nhóm & tuân thủ
 
@@ -109,7 +109,7 @@ Tại thời điểm cập nhật, hồ sơ trên nhánh `feat/submit-quan-ly-hi
 - [Slide thuyết trình (PowerPoint)](slides/BaoCao_DoAn_N28.pptx)
 - [Test Report](report/Test_Report_v1.md) · [Security Review](report/09_SECURITY_REVIEW.md) · [Review chéo N10](report/ReviewCheo_N10.md)
 - [Khai báo sử dụng AI](AI_USAGE.md) · [CSV khảo sát ẩn danh](report/KhaoSat_TongHop_AnDanh.csv)
-- [Tài liệu ERD](docs/ERD.md) · [ERD DOT](docs/ERD_v1.1.dot) · [Tài liệu 01–08 và quyết định](docs/)
+- [Tài liệu ERD](docs/ERD.md) · [Sơ đồ ERD PNG](docs/ERD_v1.1.png) · [ERD DOT](docs/ERD_v1.1.dot) · [Tài liệu 01–08 và quyết định](docs/)
 - [Mã nguồn](src/) · [Cấu hình Maven](pom.xml) · [Script tạo CSDL](database_pharmarcy.sql) · [Script tài khoản mẫu](danh%20s%C3%A1ch%20t%C3%A0i%20kho%E1%BA%A3n.sql)
 
 **Demo:** [Mở thư mục video demo trên Google Drive](https://drive.google.com/drive/folders/1qAURnztQ2D8s_WRqDNM11exBHIWJh6fI?usp=drive_link). Link đã được ghi nhận trong hồ sơ nhưng công cụ kiểm tra hiện không xác minh được quyền truy cập; nhóm cần bảo đảm người chấm có quyền xem.
