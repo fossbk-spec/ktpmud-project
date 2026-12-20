@@ -157,3 +157,55 @@ Các tên trường hợp kiểm thử dưới đây được đối chiếu tr�
 Với bằng chứng nhóm cung cấp ngày **30/11/2026**, **31/31 ca kiểm thử nghiệp vụ/backend được hiển thị đạt** và **`npm run build` thành công** (Vite 8.3.5, 1.570 module, 330 ms). Đây là kết quả hồi quy và build tích cực cho **Test Report v1**, nhưng không thay thế đo coverage, nghiệm thu E2E hoặc CI.
 
 Nhóm cho biết đã thực hiện E2E-01 đủ 6 bước và cung cấp 3 ảnh chứng minh một phần; cần bổ sung ảnh trạng thái Hoàn thành, phiếu xuất của chính đơn `ĐH-00006` và đối chiếu tồn trước/sau. Ngoài ra, vẫn cần thử chạy README trên môi trường sạch, ghi phiên bản Node/npm, xác minh tiêu chí ≥60% module cốt lõi và lưu log minh chứng đã che thông tin cá nhân nếu giảng viên yêu cầu. README đã liên kết đến báo cáo này.
+
+## Kết quả kiểm thử bổ sung ngày 20/12/2026
+
+### 1. Môi trường kiểm thử
+
+- Hệ điều hành: Windows.
+- Công cụ: Node.js Test Runner, npm.
+- Lệnh kiểm thử: npm test.
+- Mã nguồn kiểm thử: src/tests/.
+
+### 2. Kết quả tổng hợp
+
+| Chỉ tiêu | Kết quả |
+|---|---:|
+| Tổng số ca kiểm thử | 31 |
+| Thành công | 31 |
+| Thất bại | 0 |
+| Bỏ qua | 0 |
+| Tỷ lệ thành công | 100% |
+| Tổng thời gian thực thi | 19,07 giây |
+
+### 3. Kết quả theo nhóm chức năng
+
+| Nhóm chức năng | Mã ca kiểm thử | Kết quả |
+|---|---|---|
+| Đăng ký, đăng nhập và xác thực | 01–02 | PASS |
+| Phân quyền API | 03, 08, 21–24 | PASS |
+| Giỏ hàng và BOM | 04, 30 | PASS |
+| Đặt hàng và giữ tồn kho | 05–07, 20 | PASS |
+| Quản lý trạng thái và hủy đơn | 09–10, 15 | PASS |
+| Nhập, xuất, chuyển và điều chỉnh kho | 11–13, 16–19, 29 | PASS |
+| Thống kê doanh thu | 14 | PASS |
+| Kiểm tra dữ liệu đầu vào và CSRF | 25–26 | PASS |
+| Giao dịch, sao lưu và lưu trữ dữ liệu | 27–28, 31 | PASS |
+
+### 4. Các kết quả quan trọng
+
+- Đặt hàng giữ tồn kho mà không làm giảm tồn vật lý.
+- Trong 20 yêu cầu đặt mua đồng thời sản phẩm còn một đơn vị, chỉ một yêu cầu thành công.
+- API từ chối truy cập trái quyền.
+- Phiếu nhập và xuất chỉ tác động đến tồn kho khi xác nhận.
+- Giao dịch lỗi được hoàn tác để bảo đảm tính nhất quán dữ liệu.
+- Sao lưu và khôi phục bảo toàn đơn hàng và tồn kho.
+
+### 5. Kết luận
+
+Toàn bộ 31 ca kiểm thử tự động đều thành công trong
+lần chạy được ghi nhận. Kết quả cho thấy các nghiệp vụ
+cốt lõi đáp ứng những kịch bản kiểm thử đã xây dựng.
+
+Kết quả này không đồng nghĩa với độ bao phủ mã nguồn
+100% và chưa thay thế kiểm thử hiệu năng quy mô lớn.
