@@ -19,8 +19,9 @@
 
 | Trạng thái | Nội dung |
 |---|---|
-| ✅ Đã làm | Quản lý thuốc; quản lý khách hàng; bán hàng và lập hóa đơn; quản lý nhà cung cấp; quản lý nhập hàng; báo cáo và thống kê; quản lý tài khoản (đăng nhập, đổi mật khẩu, cấp tài khoản); cảnh báo thuốc sắp hết hạn. Kết nối SQL Server qua JDBC; mô hình phân lớp UI – Model – DAO – Utils; hoàn thành kiểm thử chức năng thủ công (37 test case trong `report/Test_Report_v1.md`). |
-| 🚧 Đang làm | Bổ sung kiểm thử tự động (JUnit) và rà soát bảo mật. |
+| ✅ Đã làm | Quản lý thuốc; quản lý khách hàng; bán hàng và lập hóa đơn; quản lý nhà cung cấp; quản lý nhập hàng; báo cáo và thống kê; quản lý tài khoản (đăng nhập, đổi mật khẩu, cấp tài khoản); cảnh báo thuốc sắp hết hạn. Kết nối SQL Server qua JDBC; mô hình phân lớp UI – Model – DAO – Utils; có Test Report thủ công ghi nhận 37/37 Pass; tuy nhiên 4 test case cần chạy lại/đối chiếu theo `AI_USAGE.md` và `docs/06_TEST_AND_REPRODUCIBILITY.md`. |
+| ✅ Đã rà soát, còn nợ kỹ thuật | Đã lập báo cáo bảo mật; các tồn tại chưa khắc phục gồm mật khẩu chưa băm, credential CSDL hard-code, phân quyền chủ yếu ở giao diện, chưa có lockout/audit log/backup tự động. Chi tiết tại [Security Review](report/09_SECURITY_REVIEW.md). |
+| 🚧 Chưa hoàn thiện | Kiểm thử tự động JUnit chưa có bằng chứng chạy; bốn test case TC-08, TC-09, TC-18 và TC-27 cần chạy lại/đối chiếu bổ sung. |
 | ⬜ Chưa làm / chưa xác nhận hoàn thiện | Đăng ký khách VIP; lưu tuổi, diễn biến bệnh và cách dùng thuốc của khách (hiện bảng Khách Hàng chỉ có trường ghi chú). |
 | 🚫 Ngoài phạm vi | Quản lý chuỗi nhiều chi nhánh và đồng bộ dữ liệu trực tuyến; kết nối máy quét mã vạch và máy in hóa đơn nhiệt; thanh toán tự động. |
 
@@ -66,7 +67,7 @@ cd ktpmud-project/submissions/quan_ly_hieu_thuoc_173820_n28
 1. Mở SQL Server Management Studio, chạy lần lượt 2 script tạo CSDL và dữ liệu mẫu nằm ngay trong thư mục nộp bài của nhóm: `database_pharmarcy.sql` (tạo CSDL, bảng và dữ liệu thuốc/hóa đơn mẫu) và `danh sách tài khoản.sql` (tạo dữ liệu tài khoản đăng nhập mẫu).
 2. Cấu hình chuỗi kết nối SQL Server (tên server `.\SQLEXPRESS`, tên CSDL, tài khoản SQL Server) tại `src/main/java/com/pharmarcy/utils/DatabaseConnect.java`. Không commit thông tin đăng nhập thật.
 3. Mở dự án Maven bằng Apache NetBeans IDE (Maven tự động tải các thư viện phụ thuộc trong `pom.xml`), chạy lớp chính `com.pharmarcy.main.Pharmarcy`.
-4. Kiểm thử: đã hoàn thành kiểm thử hộp đen thủ công 37 test case (chi tiết xem tại report/Test_Report_v1.md); kịch bản test tự động sẽ được bổ sung ở các tuần tiếp theo.
+4. Kiểm thử: `report/Test_Report_v1.md` ghi nhận 37/37 test thủ công Pass; tuy nhiên TC-08, TC-09, TC-18 và TC-27 chưa được mã nguồn chứng thực và cần chạy lại/đối chiếu. Chưa có log JUnit/CI hoặc evidence độc lập để xác nhận kiểm thử tự động.
 
 **Tài khoản và dữ liệu mẫu (synthetic):** do 2 script SQL ở bước 1 tạo; tên khách, số điện thoại, nhà cung cấp và thuốc đều là dữ liệu mô phỏng, không liên quan người thật. Tài khoản demo: tên đăng nhập hello, mật khẩu 12345.
 
@@ -95,12 +96,22 @@ Hạn nộp mỗi mốc là 23:59 của ngày ghi trong cột đầu. Thông bá
   - 173820_n28_tv2 – Lập trình backend (BE), viết báo cáo, làm slide
   - 173820_n28_tv3 – Lập trình giao diện (FE), viết báo cáo, làm slide
 - **Zero PII/PHI:** toàn bộ dữ liệu mẫu trong CSDL, báo cáo và ảnh chụp màn hình là dữ liệu mô phỏng; không có dữ liệu bệnh nhân hay khách hàng thật.
-- **Công cụ AI đã dùng và phạm vi hỗ trợ:** Sử dụng Gemini và ChatGPT để hỗ trợ sinh dữ liệu mẫu trong script SQL, gợi ý xử lý ngoại lệ kết nối JDBC và rà soát định dạng tài liệu Markdown (toàn bộ mã nguồn nghiệp vụ và giao diện do nhóm tự thiết kế, kiểm thử và tích hợp).
+- **Công cụ AI đã dùng và phạm vi hỗ trợ:** Gemini, ChatGPT và Claude được dùng hỗ trợ phân tích/thiết kế, dữ liệu mẫu, gợi ý xử lý lỗi, rà soát mã và tài liệu. Phạm vi, đầu ra và cách kiểm chứng được khai báo tại [AI_USAGE.md](AI_USAGE.md). Sản phẩm không có AI trong lúc chạy.
 - **Dữ liệu lớn (>10MB):** không có.
 
 
 ## 7. Ghi chú trạng thái hồ sơ trong nhánh nộp
 
-Tại thời điểm cập nhật README trên nhánh `feat/submit-quan-ly-hieu-thuoc-n28`, hồ sơ đã có các tài liệu Markdown 01–08, `DECISIONS.md`, ERD (Markdown, DOT và PNG), mã nguồn Java trong `src/`, `pom.xml`, các script SQL, Test Report, Security Review, Review chéo, CSV khảo sát, báo cáo đồ án Word và slide PowerPoint.
+Tại thời điểm cập nhật, hồ sơ trên nhánh `feat/submit-quan-ly-hieu-thuoc-n28` có mã nguồn Java, `pom.xml`, script SQL, tài liệu 01–08, quyết định kiến trúc, ERD, báo cáo Word, slide, Test Report, Security Review, Review chéo và dữ liệu khảo sát.
 
-Link demo được khai báo ở mục 1; nhóm cần tự kiểm tra lại quyền truy cập bằng tài khoản không thuộc nhóm trước khi nộp. Kết quả CI/validator và trạng thái PR cần căn cứ trực tiếp vào GitHub Actions và trang PR tại thời điểm nộp; README này không thay thế các kết quả kiểm tra đó.
+### Liên kết hồ sơ
+- [Báo cáo đồ án (Word)](report/BaoCao_DoAn_N28.docx)
+- [Slide thuyết trình (PowerPoint)](slides/BaoCao_DoAn_N28.pptx)
+- [Test Report](report/Test_Report_v1.md) · [Security Review](report/09_SECURITY_REVIEW.md) · [Review chéo N10](report/ReviewCheo_N10.md)
+- [Khai báo sử dụng AI](AI_USAGE.md) · [CSV khảo sát ẩn danh](report/KhaoSat_TongHop_AnDanh.csv)
+- [Tài liệu ERD](docs/ERD.md) · [ERD DOT](docs/ERD_v1.1.dot) · [Tài liệu 01–08 và quyết định](docs/)
+- [Mã nguồn](src/) · [Cấu hình Maven](pom.xml) · [Script tạo CSDL](database_pharmarcy.sql) · [Script tài khoản mẫu](danh%20s%C3%A1ch%20t%C3%A0i%20kho%E1%BA%A3n.sql)
+
+**Demo:** [Mở thư mục video demo trên Google Drive](https://drive.google.com/drive/folders/1qAURnztQ2D8s_WRqDNM11exBHIWJh6fI?usp=drive_link). Link đã được ghi nhận trong hồ sơ nhưng công cụ kiểm tra hiện không xác minh được quyền truy cập; nhóm cần bảo đảm người chấm có quyền xem.
+
+**CI/PR:** Repo có workflow `validate-submission` trên nhánh chính, nhưng nhánh nộp hiện không có workflow run được ghi nhận và danh sách PR của repo không trả về PR tương ứng. Vì vậy README không khẳng định CI đã xanh hoặc PR đã được tạo/merge.
