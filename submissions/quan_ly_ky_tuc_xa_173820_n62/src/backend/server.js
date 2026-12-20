@@ -1,672 +1,1059 @@
+'use strict';
+
 /**
- * server.js — Backend REST API cho Hệ thống quản lý KTX B5 HUST (Nhóm 62)
- * Bám sát đặc tả ERD (7 bảng) và REST API (/api/v1) trong báo cáo đồ án.
+ * src/backend/server.js
+ * Backend HTTP server khong dung thu vien ngoai (Zero external dependencies)
+ * cho He thong Quan ly Ky tuc xa B5 HUST - Lop 173820, Nhom 62.
  *
- * Chạy: npm install express cors && node server.js
+ * Ho tro dong thoi:
+ *  - Giao dien SPA tai src/frontend/ (chi serve thu muc frontend, khong lo backend/data)
+ *  - API dong bo cho frontend: /api/health, /api/auth/login, /api/auth/forgot-password,
+ *    /api/sync (GET/PUT), /api/reset, /api/audit-logs, /api/audit-logs/export
+ *  - REST API /api/v1/* bam sat dac ta ERD (7 bang) trong bao cao, dung chung mot KTXStore
+ *
+ * Chay: npm start (hoac node backend/server.js)
  */
 
-const express = require('express');
-const cors = require('cors');
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { KTXStore, buildVietQRUrl, sortAndSyncRoomsStudents } = require('./store');
 
-const app = express();
-const PORT = process.env.PORT || 3000;
-const DATA_FILE = path.join(__dirname, 'data.json');
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.csv': 'text/csv; charset=utf-8',
+};
 
-app.use(cors());
-app.use(express.json({ limit: '5mb' }));
+// Map trang thai giua KTXStore (tieng Viet) va REST API /api/v1 (enum ERD)
+const ROOM_STATUS_TO_API = {
+  'Còn trống': 'AVAILABLE',
+  'Đã đầy': 'FULL',
+  'Đang bảo trì': 'MAINTENANCE',
+};
+const ROOM_STATUS_FROM_API = {
+  AVAILABLE: 'Còn trống',
+  FULL: 'Đã đầy',
+  MAINTENANCE: 'Đang bảo trì',
+};
 
-// ================== HỖ TRỢ MÃ HÓA & PHIÊN ĐĂNG NHẬP ==================
-const sessions = new Map(); // token -> { id, role, username }
+const STAY_STATUS_TO_API = {
+  'Đang ở': 'ACTIVE',
+  'Chờ duyệt trả phòng': 'CHECKOUT_PENDING',
+  'Đã trả phòng': 'CHECKED_OUT',
+};
+const STAY_STATUS_FROM_API = {
+  ACTIVE: 'Đang ở',
+  CHECKOUT_PENDING: 'Chờ duyệt trả phòng',
+  CHECKED_OUT: 'Đã trả phòng',
+};
+
+const BILL_STATUS_TO_API = {
+  'Chưa thanh toán': 'UNPAID',
+  'Chờ xác nhận': 'PENDING_VERIFY',
+  'Đã thanh toán': 'PAID',
+};
+const BILL_STATUS_FROM_API = {
+  UNPAID: 'Chưa thanh toán',
+  PENDING_VERIFY: 'Chờ xác nhận',
+  PAID: 'Đã thanh toán',
+};
+
+const REPAIR_STATUS_TO_API = {
+  'Đang chờ': 'NEW',
+  'Đang xử lý': 'IN_PROGRESS',
+  'Đã hoàn thành': 'DONE',
+  'Từ chối': 'REJECTED',
+};
+const REPAIR_STATUS_FROM_API = {
+  NEW: 'Đang chờ',
+  IN_PROGRESS: 'Đang xử lý',
+  DONE: 'Đã hoàn thành',
+  REJECTED: 'Từ chối',
+};
+
+const FEEDBACK_STATUS_TO_API = {
+  'Chờ xử lý': 'PENDING',
+  'Đã tiếp nhận': 'REVIEWED',
+  'Đã giải quyết': 'RESOLVED',
+};
+const FEEDBACK_STATUS_FROM_API = {
+  PENDING: 'Chờ xử lý',
+  REVIEWED: 'Đã tiếp nhận',
+  RESOLVED: 'Đã giải quyết',
+};
+
+function loadEnvFile(envPath) {
+  if (!envPath || !fs.existsSync(envPath)) return;
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eqIdx = line.indexOf('=');
+    if (eqIdx <= 0) continue;
+    const key = line.slice(0, eqIdx).trim();
+    let val = line.slice(eqIdx + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    if (process.env[key] === undefined) {
+      process.env[key] = val;
+    }
+  }
+}
 
 function hashPassword(plain) {
   return crypto.createHash('sha256').update(String(plain)).digest('hex');
 }
 
-function generateToken() {
-  return crypto.randomBytes(24).toString('hex');
-}
-
-// Dữ liệu mẫu sạch (không chứa PII thật)
-function createSeedData() {
-  return {
-    managerAccount: [
-      {
-        manager_id: 'MGR01',
-        username: 'quanly_demo',
-        password_hash: hashPassword('Manager@Demo2026'),
-        full_name: 'Cô Quản lý Tòa nhà B5 (Demo)',
-        email: 'manager.demo@example.test',
-        role: 'MANAGER',
-        is_active: true,
-        updated_at: new Date().toISOString(),
-      },
-    ],
-    rooms: [
-      {
-        room_id: 'B5-101',
-        room_name: 'Phòng B5-101',
-        floor: 1,
-        capacity: 6,
-        current_occupancy: 1,
-        monthly_fee: 800000,
-        facilities_note: '1 Điều hòa, 1 Bình nóng lạnh, 3 Giường tầng, 1 Wifi, 6 Tủ sắt',
-        status: 'AVAILABLE',
-      },
-      {
-        room_id: 'B5-102',
-        room_name: 'Phòng B5-102',
-        floor: 1,
-        capacity: 4,
-        current_occupancy: 0,
-        monthly_fee: 800000,
-        facilities_note: '1 Điều hòa, 1 Bình nóng lạnh, 2 Giường tầng, 1 Wifi, 4 Tủ sắt',
-        status: 'AVAILABLE',
-      },
-      {
-        room_id: 'B5-202',
-        room_name: 'Phòng B5-202',
-        floor: 2,
-        capacity: 6,
-        current_occupancy: 0,
-        monthly_fee: 800000,
-        facilities_note: 'Đang bảo dưỡng hệ thống ống nước & vòi sen',
-        status: 'MAINTENANCE',
-      },
-    ],
-    students: [
-      {
-        student_id: 'SV_DEMO_01',
-        full_name: 'Sinh viên Mẫu 01',
-        class_name: 'Lớp Mẫu 01-K69',
-        email: 'demo01@example.test',
-        phone: '0900000001',
-        room_id: 'B5-101',
-        password_hash: hashPassword('Student@Demo2026'),
-        must_change_pw: true,
-        stay_status: 'ACTIVE',
-        created_at: new Date().toISOString(),
-      },
-    ],
-    bills: [
-      {
-        bill_id: 'HD-202610-B5101',
-        room_id: 'B5-101',
-        billing_period: '2026-10',
-        room_fee: 800000,
-        electricity_fee: 320000,
-        water_fee: 100000,
-        total_amount: 1220000,
-        payment_status: 'UNPAID',
-        transfer_note: 'KTX B5-101 2026-10',
-        paid_at: null,
-        created_at: new Date().toISOString(),
-      },
-    ],
-    repairs: [
-      {
-        repair_id: 'SC001',
-        room_id: 'B5-101',
-        student_id: 'SV_DEMO_01',
-        manager_id: 'MGR01',
-        category: 'Nước',
-        description: 'Vòi sen phòng tắm bị rò nước mạnh',
-        image_data: null,
-        status: 'IN_PROGRESS',
-        manager_reply: 'Đã cử thợ kỹ thuật lên kiểm tra.',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      },
-    ],
-    feedbacks: [
-      {
-        feedback_id: 'FB001',
-        student_id: 'SV_DEMO_01',
-        manager_id: 'MGR01',
-        category: 'FEEDBACK',
-        title: 'Đề xuất bổ sung thêm máy giặt tầng 1',
-        content: 'Cuối tuần máy giặt khu B5 thường xuyên quá tải, mong BQL bổ sung thêm.',
-        status: 'RESOLVED',
-        manager_reply: 'BQL đã ghi nhận và lên kế hoạch lắp thêm 2 máy giặt vào tháng tới.',
-        created_at: new Date().toISOString(),
-      },
-    ],
-    notices: [
-      {
-        notice_id: 'TB001',
-        manager_id: 'MGR01',
-        title: 'Kiểm tra định kỳ hệ thống PCCC và Bình nóng lạnh tòa B5',
-        content: 'BQL phối hợp cùng bộ phận kỹ thuật kiểm tra thiết bị điện và PCCC tại tất cả các phòng vào 08:30 sáng Thứ Bảy.',
-        target_scope: 'ALL',
-        priority: 'IMPORTANT',
-        published_at: new Date().toISOString(),
-      },
-    ],
-  };
-}
-
-function loadDB() {
-  if (!fs.existsSync(DATA_FILE)) {
-    const seed = createSeedData();
-    fs.writeFileSync(DATA_FILE, JSON.stringify(seed, null, 2), 'utf8');
-    return seed;
-  }
-  return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-}
-
-function saveDB(db) {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), 'utf8');
-}
-
-function sanitizeStudent(s) {
-  const { password_hash, ...rest } = s;
+function sanitizeStudent(student) {
+  if (!student || typeof student !== 'object') return student;
+  const { password, password_hash, ...rest } = student;
   return rest;
 }
 
-function recalcRoomStatus(room) {
-  if (room.status === 'MAINTENANCE') return;
-  room.status = room.current_occupancy >= room.capacity ? 'FULL' : 'AVAILABLE';
-}
-
-// ================== MIDDLEWARE XÁC THỰC & PHÂN QUYỀN (RBAC) ==================
-function requireAuth(req, res, next) {
-  const authHeader = req.headers.authorization || '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
-  if (!token || !sessions.has(token)) {
-    return res.status(401).json({ error: 'Chưa đăng nhập hoặc phiên hết hạn.' });
-  }
-  req.user = sessions.get(token);
-  req.token = token;
-  next();
-}
-
-function requireRole(...roles) {
-  return (req, res, next) => {
-    if (!req.user || !roles.includes(req.user.role)) {
-      return res.status(403).json({ error: 'Bạn không có quyền thực hiện thao tác này.' });
-    }
-    next();
-  };
-}
-
-const api = express.Router();
-
-// ================== 1. XÁC THỰC (/auth) ==================
-api.post('/auth/login', (req, res) => {
-  const { username, password } = req.body || {};
-  if (!username || !password) {
-    return res.status(400).json({ error: 'Thiếu tên đăng nhập hoặc mật khẩu.' });
-  }
-
-  const db = loadDB();
-  const pwHash = hashPassword(password);
-
-  const mgr = db.managerAccount.find(
-    (m) => m.username === username && m.password_hash === pwHash && m.is_active
-  );
-  if (mgr) {
-    const token = generateToken();
-    sessions.set(token, { id: mgr.manager_id, role: 'MANAGER', username: mgr.username });
-    return res.status(200).json({
-      token,
-      role: 'MANAGER',
-      user: { manager_id: mgr.manager_id, full_name: mgr.full_name, email: mgr.email },
-    });
-  }
-
-  const sv = db.students.find(
-    (s) => (s.student_id === username || s.email === username) && s.password_hash === pwHash
-  );
-  if (sv) {
-    const token = generateToken();
-    sessions.set(token, { id: sv.student_id, role: 'STUDENT', username: sv.student_id });
-    return res.status(200).json({
-      token,
-      role: 'STUDENT',
-      user: sanitizeStudent(sv),
-    });
-  }
-
-  return res.status(401).json({ error: 'Sai tài khoản hoặc mật khẩu.' });
-});
-
-api.post('/auth/change-password', requireAuth, (req, res) => {
-  const { old_password, new_password } = req.body || {};
-  if (!old_password || !new_password || String(new_password).length < 6) {
-    return res.status(400).json({ error: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
-  }
-
-  const db = loadDB();
-  const oldHash = hashPassword(old_password);
-  const newHash = hashPassword(new_password);
-
-  if (req.user.role === 'MANAGER') {
-    const mgr = db.managerAccount.find((m) => m.manager_id === req.user.id);
-    if (!mgr || mgr.password_hash !== oldHash) {
-      return res.status(401).json({ error: 'Mật khẩu hiện tại không đúng.' });
-    }
-    mgr.password_hash = newHash;
-    mgr.updated_at = new Date().toISOString();
-  } else {
-    const sv = db.students.find((s) => s.student_id === req.user.id);
-    if (!sv || sv.password_hash !== oldHash) {
-      return res.status(401).json({ error: 'Mật khẩu hiện tại không đúng.' });
-    }
-    sv.password_hash = newHash;
-    sv.must_change_pw = false;
-  }
-
-  saveDB(db);
-  return res.status(200).json({ message: 'Đổi mật khẩu thành công.' });
-});
-
-api.post('/auth/forgot-password', (req, res) => {
-  const { email } = req.body || {};
-  if (!email) {
-    return res.status(400).json({ error: 'Vui lòng nhập email.' });
-  }
-  const db = loadDB();
-  const exists =
-    db.managerAccount.some((m) => m.email === email) ||
-    db.students.some((s) => s.email === email);
-  if (!exists) {
-    return res.status(404).json({ error: 'Không tìm thấy tài khoản với email này.' });
-  }
-  return res.status(200).json({
-    message: 'Đã ghi nhận yêu cầu khôi phục mật khẩu (bản demo mô phỏng gửi email).',
-  });
-});
-
-// ================== 2. SINH VIÊN (/students) ==================
-api.get('/students', requireAuth, requireRole('MANAGER'), (req, res) => {
-  const db = loadDB();
-  const { room_id, q } = req.query;
-  let list = db.students.map(sanitizeStudent);
-  if (room_id) list = list.filter((s) => s.room_id === room_id);
-  if (q) {
-    const kw = String(q).toLowerCase();
-    list = list.filter(
-      (s) =>
-        s.student_id.toLowerCase().includes(kw) ||
-        s.full_name.toLowerCase().includes(kw) ||
-        s.email.toLowerCase().includes(kw)
-    );
-  }
-  return res.status(200).json({ data: list });
-});
-
-api.post('/students/import', requireAuth, requireRole('MANAGER'), (req, res) => {
-  const { students } = req.body || {};
-  if (!Array.isArray(students) || students.length === 0) {
-    return res.status(400).json({ error: 'Danh sách sinh viên nạp vào không hợp lệ.' });
-  }
-
-  const db = loadDB();
-  const backupRooms = JSON.parse(JSON.stringify(db.rooms));
-  const backupStudents = JSON.parse(JSON.stringify(db.students));
-
+function validateStudentRow(row) {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const phoneRegex = /^0\d{9}$/;
 
-  for (let i = 0; i < students.length; i++) {
-    const row = students[i];
-    const line = i + 1;
-
-    if (!row.student_id || !row.full_name || !row.email) {
-      db.rooms = backupRooms;
-      db.students = backupStudents;
-      return res.status(400).json({ error: `Dòng ${line}: thiếu MSSV, họ tên hoặc email (đã rollback).` });
-    }
-    if (!emailRegex.test(row.email)) {
-      db.rooms = backupRooms;
-      db.students = backupStudents;
-      return res.status(400).json({ error: `Dòng ${line}: email không hợp lệ (đã rollback).` });
-    }
-    if (row.phone && !phoneRegex.test(row.phone)) {
-      db.rooms = backupRooms;
-      db.students = backupStudents;
-      return res.status(400).json({ error: `Dòng ${line}: số điện thoại không hợp lệ (đã rollback).` });
-    }
-    if (db.students.some((s) => s.student_id === row.student_id || s.email === row.email)) {
-      db.rooms = backupRooms;
-      db.students = backupStudents;
-      return res.status(409).json({ error: `Dòng ${line}: trùng MSSV hoặc email (đã rollback).` });
-    }
-
-    let roomId = row.room_id || null;
-    if (roomId) {
-      const room = db.rooms.find((r) => r.room_id === roomId);
-      if (!room) {
-        db.rooms = backupRooms;
-        db.students = backupStudents;
-        return res.status(400).json({ error: `Dòng ${line}: phòng ${roomId} không tồn tại (đã rollback).` });
-      }
-      if (room.current_occupancy >= room.capacity) {
-        db.rooms = backupRooms;
-        db.students = backupStudents;
-        return res.status(409).json({ error: `Dòng ${line}: phòng ${roomId} đã đầy (đã rollback).` });
-      }
-      room.current_occupancy += 1;
-      recalcRoomStatus(room);
-    }
-
-    db.students.push({
-      student_id: row.student_id,
-      full_name: row.full_name,
-      class_name: row.class_name || 'Chưa cập nhật',
-      email: row.email,
-      phone: row.phone || '',
-      room_id: roomId,
-      password_hash: hashPassword(row.password || 'Student@ChangeMe'),
-      must_change_pw: true,
-      stay_status: 'ACTIVE',
-      created_at: new Date().toISOString(),
-    });
+  if (!row || !row.student_id || !row.full_name || !row.email) {
+    return { ok: false, error: 'Thiếu MSSV, họ tên hoặc email.' };
   }
+  if (!emailRegex.test(String(row.email).trim())) {
+    return { ok: false, error: 'Email không hợp lệ.' };
+  }
+  if (row.phone && !phoneRegex.test(String(row.phone).trim())) {
+    return { ok: false, error: 'Số điện thoại không hợp lệ.' };
+  }
+  return { ok: true };
+}
 
-  saveDB(db);
-  return res.status(201).json({
-    message: `Đã nạp thành công ${students.length} sinh viên.`,
-    count: students.length,
+function calcBillTotal(roomFee, electricityFee = 0, waterFee = 0) {
+  const rf = Number(roomFee);
+  const ef = Number(electricityFee);
+  const wf = Number(waterFee);
+  if (!Number.isFinite(rf) || !Number.isFinite(ef) || !Number.isFinite(wf)) {
+    throw new Error('Các khoản phí phải là số hợp lệ.');
+  }
+  if (rf < 0 || ef < 0 || wf < 0) {
+    throw new Error('Các khoản phí không được âm.');
+  }
+  return rf + ef + wf;
+}
+
+function isValidImageDataUrl(dataUrl) {
+  if (!dataUrl) return { ok: true };
+  if (typeof dataUrl !== 'string' || !/^data:image\/(jpeg|jpg|png|webp);base64,/.test(dataUrl)) {
+    return { ok: false, status: 415, error: 'Chỉ chấp nhận ảnh jpg, png hoặc webp.' };
+  }
+  if (dataUrl.length > 2 * 1024 * 1024) {
+    return { ok: false, status: 413, error: 'Dung lượng ảnh vượt quá giới hạn cho phép.' };
+  }
+  return { ok: true };
+}
+
+function monthToPeriod(monthStr) {
+  const s = String(monthStr || '').trim();
+  const match = /^(\d{2})\/(\d{4})$/.exec(s);
+  if (match) return `${match[2]}-${match[1]}`;
+  if (/^\d{4}-\d{2}$/.test(s)) return s;
+  return s;
+}
+
+function periodToMonth(periodStr) {
+  const s = String(periodStr || '').trim();
+  const match = /^(\d{4})-(\d{2})$/.exec(s);
+  if (match) return `${match[2]}/${match[1]}`;
+  return s;
+}
+
+function parseBearerToken(req) {
+  const auth = req.headers.authorization || '';
+  if (!auth.startsWith('Bearer ')) return null;
+  return auth.slice(7).trim() || null;
+}
+
+function sendJson(res, statusCode, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body),
+    'Cache-Control': 'no-store',
   });
-});
+  res.end(body);
+}
 
-api.patch('/students/:id/room', requireAuth, requireRole('MANAGER'), (req, res) => {
-  const { room_id } = req.body || {};
-  const db = loadDB();
-  const sv = db.students.find((s) => s.student_id === req.params.id);
-  if (!sv) return res.status(404).json({ error: 'Không tìm thấy sinh viên.' });
+function sendText(res, statusCode, contentType, text, extraHeaders = {}) {
+  res.writeHead(statusCode, {
+    'Content-Type': contentType,
+    'Content-Length': Buffer.byteLength(text),
+    ...extraHeaders,
+  });
+  res.end(text);
+}
 
-  const oldRoom = sv.room_id ? db.rooms.find((r) => r.room_id === sv.room_id) : null;
-  if (room_id === null || room_id === '') {
-    if (oldRoom && oldRoom.current_occupancy > 0) {
-      oldRoom.current_occupancy -= 1;
-      recalcRoomStatus(oldRoom);
-    }
-    sv.room_id = null;
-    sv.stay_status = 'CHECKED_OUT';
-    saveDB(db);
-    return res.status(200).json({ data: sanitizeStudent(sv) });
+function setCorsHeaders(req, res) {
+  const origin = req.headers.origin;
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  } else {
+    res.setHeader('Access-Control-Allow-Origin', '*');
   }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+}
 
-  const newRoom = db.rooms.find((r) => r.room_id === room_id);
-  if (!newRoom) return res.status(404).json({ error: 'Không tìm thấy phòng mới.' });
-  if (sv.room_id !== newRoom.room_id && newRoom.current_occupancy >= newRoom.capacity) {
-    return res.status(409).json({ error: `Phòng ${newRoom.room_id} đã đầy (${newRoom.current_occupancy}/${newRoom.capacity}).` });
-  }
+function readJsonBody(req, maxBytes = 6 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > maxBytes) {
+        const err = new Error('Payload vượt quá giới hạn dung lượng.');
+        err.statusCode = 413;
+        reject(err);
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (chunks.length === 0) {
+        resolve({});
+        return;
+      }
+      const raw = Buffer.concat(chunks).toString('utf8');
+      try {
+        resolve(JSON.parse(raw));
+      } catch (_) {
+        const err = new Error('Dữ liệu JSON không hợp lệ.');
+        err.statusCode = 400;
+        reject(err);
+      }
+    });
+    req.on('error', reject);
+  });
+}
 
-  if (oldRoom && oldRoom.room_id !== newRoom.room_id && oldRoom.current_occupancy > 0) {
-    oldRoom.current_occupancy -= 1;
-    recalcRoomStatus(oldRoom);
-  }
-  if (!oldRoom || oldRoom.room_id !== newRoom.room_id) {
-    newRoom.current_occupancy += 1;
-    recalcRoomStatus(newRoom);
-  }
-  sv.room_id = newRoom.room_id;
-  sv.stay_status = 'ACTIVE';
-  saveDB(db);
-  return res.status(200).json({ data: sanitizeStudent(sv) });
-});
-
-// ================== 3. PHÒNG Ở (/rooms) ==================
-api.get('/rooms', requireAuth, (req, res) => {
-  const db = loadDB();
-  return res.status(200).json({ data: db.rooms });
-});
-
-api.put('/rooms/:id', requireAuth, requireRole('MANAGER'), (req, res) => {
-  const db = loadDB();
-  const room = db.rooms.find((r) => r.room_id === req.params.id);
-  if (!room) return res.status(404).json({ error: 'Không tìm thấy phòng.' });
-
-  const { capacity, monthly_fee, facilities_note, status } = req.body || {};
-  if (capacity !== undefined) {
-    if (typeof capacity !== 'number' || capacity < room.current_occupancy || capacity <= 0) {
-      return res.status(400).json({ error: 'Sức chứa phải > 0 và >= số sinh viên đang ở.' });
-    }
-    room.capacity = capacity;
-  }
-  if (monthly_fee !== undefined) {
-    if (typeof monthly_fee !== 'number' || monthly_fee < 0) {
-      return res.status(400).json({ error: 'Đơn giá phòng không hợp lệ.' });
-    }
-    room.monthly_fee = monthly_fee;
-  }
-  if (facilities_note !== undefined) room.facilities_note = String(facilities_note);
-  if (['AVAILABLE', 'FULL', 'MAINTENANCE'].includes(status)) room.status = status;
-  recalcRoomStatus(room);
-
-  saveDB(db);
-  return res.status(200).json({ data: room });
-});
-
-// ================== 4. HÓA ĐƠN & VIETQR (/bills) ==================
-api.get('/bills', requireAuth, (req, res) => {
-  const db = loadDB();
-  if (req.user.role === 'MANAGER') {
-    return res.status(200).json({ data: db.bills });
-  }
-  const sv = db.students.find((s) => s.student_id === req.user.id);
-  const myBills = sv && sv.room_id ? db.bills.filter((b) => b.room_id === sv.room_id) : [];
-  return res.status(200).json({ data: myBills });
-});
-
-api.post('/bills', requireAuth, requireRole('MANAGER'), (req, res) => {
-  const { room_id, billing_period, room_fee, electricity_fee = 0, water_fee = 0 } = req.body || {};
-  if (!room_id || !/^\d{4}-\d{2}$/.test(billing_period || '')) {
-    return res.status(400).json({ error: 'Thiếu room_id hoặc billing_period (định dạng YYYY-MM).' });
-  }
-  if (room_fee < 0 || electricity_fee < 0 || water_fee < 0) {
-    return res.status(400).json({ error: 'Các khoản phí không được âm.' });
-  }
-
-  const db = loadDB();
-  if (!db.rooms.some((r) => r.room_id === room_id)) {
-    return res.status(400).json({ error: 'Phòng không tồn tại.' });
-  }
-  if (db.bills.some((b) => b.room_id === room_id && b.billing_period === billing_period)) {
-    return res.status(409).json({ error: `Hóa đơn phòng ${room_id} kỳ ${billing_period} đã tồn tại.` });
-  }
-
-  const bill = {
-    bill_id: `HD-${billing_period.replace('-', '')}-${room_id.replace('-', '')}`,
-    room_id,
-    billing_period,
-    room_fee: Number(room_fee),
-    electricity_fee: Number(electricity_fee),
-    water_fee: Number(water_fee),
-    total_amount: Number(room_fee) + Number(electricity_fee) + Number(water_fee),
-    payment_status: 'UNPAID',
-    transfer_note: `KTX ${room_id} ${billing_period}`,
-    paid_at: null,
-    created_at: new Date().toISOString(),
+function mapRoomToApi(store, room) {
+  const occ = store.db.students.filter((s) => s.room === room.id && s.status === 'Đang ở').length;
+  return {
+    room_id: room.id,
+    room_name: `Phòng ${room.id}`,
+    floor: Number(room.floor) || 1,
+    capacity: Number(room.capacity) || 6,
+    current_occupancy: occ,
+    monthly_fee: Number(room.monthlyFee) || 800000,
+    facilities_note: room.assets || '',
+    status: ROOM_STATUS_TO_API[room.status] || 'AVAILABLE',
   };
+}
 
-  db.bills.push(bill);
-  saveDB(db);
-  return res.status(201).json({ data: bill });
-});
+function mapStudentToApi(s) {
+  return sanitizeStudent({
+    student_id: s.mssv,
+    full_name: s.name,
+    class_name: s.className || '',
+    email: s.email || '',
+    phone: s.phone || '',
+    room_id: s.room || null,
+    stay_status: STAY_STATUS_TO_API[s.status] || 'ACTIVE',
+  });
+}
 
-api.get('/bills/:id/vietqr', requireAuth, (req, res) => {
-  const db = loadDB();
-  const bill = db.bills.find((b) => b.bill_id === req.params.id);
-  if (!bill) return res.status(404).json({ error: 'Không tìm thấy hóa đơn.' });
-
-  if (req.user.role === 'STUDENT') {
-    const sv = db.students.find((s) => s.student_id === req.user.id);
-    if (!sv || sv.room_id !== bill.room_id) {
-      return res.status(403).json({ error: 'Bạn chỉ được xem hóa đơn phòng mình.' });
-    }
-  }
-
-  const qrUrl = `https://img.vietqr.io/image/MB-0000000000-compact2.png?amount=${bill.total_amount}&addInfo=${encodeURIComponent(bill.transfer_note)}`;
-  return res.status(200).json({ bill_id: bill.bill_id, total_amount: bill.total_amount, transfer_note: bill.transfer_note, qr_url: qrUrl });
-});
-
-api.patch('/bills/:id/status', requireAuth, requireRole('MANAGER'), (req, res) => {
-  const { payment_status } = req.body || {};
-  if (!['UNPAID', 'PENDING_VERIFY', 'PAID'].includes(payment_status)) {
-    return res.status(400).json({ error: 'Trạng thái thanh toán không hợp lệ.' });
-  }
-  const db = loadDB();
-  const bill = db.bills.find((b) => b.bill_id === req.params.id);
-  if (!bill) return res.status(404).json({ error: 'Không tìm thấy hóa đơn.' });
-
-  bill.payment_status = payment_status;
-  bill.paid_at = payment_status === 'PAID' ? new Date().toISOString() : null;
-  saveDB(db);
-  return res.status(200).json({ data: bill });
-});
-
-// ================== 5. SỬA CHỮA (/repairs) ==================
-api.get('/repairs', requireAuth, (req, res) => {
-  const db = loadDB();
-  if (req.user.role === 'MANAGER') {
-    return res.status(200).json({ data: db.repairs });
-  }
-  return res.status(200).json({ data: db.repairs.filter((r) => r.student_id === req.user.id) });
-});
-
-api.post('/repairs', requireAuth, requireRole('STUDENT'), (req, res) => {
-  const { category, description, image_data = null } = req.body || {};
-  if (!category || !description || String(description).trim().length < 10) {
-    return res.status(400).json({ error: 'Mô tả sự cố phải có tối thiểu 10 ký tự.' });
-  }
-  if (image_data) {
-    const validMime = /^data:image\/(jpeg|jpg|png|webp);base64,/.test(image_data);
-    if (!validMime) {
-      return res.status(415).json({ error: 'Chỉ chấp nhận ảnh jpg, png hoặc webp.' });
-    }
-    if (image_data.length > 2 * 1024 * 1024) {
-      return res.status(413).json({ error: 'Dung lượng ảnh vượt quá giới hạn cho phép.' });
-    }
-  }
-
-  const db = loadDB();
-  const sv = db.students.find((s) => s.student_id === req.user.id);
-  const repair = {
-    repair_id: `SC${String(db.repairs.length + 1).padStart(3, '0')}`,
-    room_id: sv ? sv.room_id : null,
-    student_id: req.user.id,
-    manager_id: null,
-    category: String(category),
-    description: String(description).trim(),
-    image_data,
-    status: 'NEW',
-    manager_reply: null,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
+function mapBillToApi(b) {
+  const roomFee = Number(b.roomFee) || 0;
+  const utilFee = Number(b.utilFee) || 0;
+  const electricityFee = b.electricityFee !== undefined ? Number(b.electricityFee) : utilFee;
+  const waterFee = b.waterFee !== undefined ? Number(b.waterFee) : 0;
+  const period = monthToPeriod(b.month);
+  return {
+    bill_id: b.id,
+    room_id: b.room,
+    billing_period: period,
+    room_fee: roomFee,
+    electricity_fee: electricityFee,
+    water_fee: waterFee,
+    total_amount: roomFee + electricityFee + waterFee,
+    payment_status: BILL_STATUS_TO_API[b.status] || 'UNPAID',
+    transfer_note: `KTX B5 ${b.room} ${b.id} T${String(b.month || '').replace('/', '')}`,
+    paid_at: b.paidAt || null,
   };
+}
 
-  db.repairs.push(repair);
-  saveDB(db);
-  return res.status(201).json({ data: repair });
-});
-
-api.patch('/repairs/:id', requireAuth, requireRole('MANAGER'), (req, res) => {
-  const { status, manager_reply } = req.body || {};
-  if (status && !['NEW', 'IN_PROGRESS', 'DONE', 'REJECTED'].includes(status)) {
-    return res.status(400).json({ error: 'Trạng thái phiếu sửa chữa không hợp lệ.' });
-  }
-  if (status === 'DONE' && (!manager_reply || String(manager_reply).trim().length < 5)) {
-    return res.status(400).json({ error: 'Khi đóng phiếu phải có phản hồi rõ nghĩa.' });
-  }
-
-  const db = loadDB();
-  const repair = db.repairs.find((r) => r.repair_id === req.params.id);
-  if (!repair) return res.status(404).json({ error: 'Không tìm thấy phiếu sửa chữa.' });
-
-  if (status) repair.status = status;
-  if (manager_reply !== undefined) repair.manager_reply = String(manager_reply).trim();
-  repair.manager_id = req.user.id;
-  repair.updated_at = new Date().toISOString();
-
-  saveDB(db);
-  return res.status(200).json({ data: repair });
-});
-
-// ================== 6. PHẢN ÁNH (/feedbacks) ==================
-api.get('/feedbacks', requireAuth, (req, res) => {
-  const db = loadDB();
-  if (req.user.role === 'MANAGER') {
-    return res.status(200).json({ data: db.feedbacks });
-  }
-  return res.status(200).json({ data: db.feedbacks.filter((f) => f.student_id === req.user.id) });
-});
-
-api.post('/feedbacks', requireAuth, requireRole('STUDENT'), (req, res) => {
-  const { category = 'FEEDBACK', title, content } = req.body || {};
-  if (!title || !content || !['FEEDBACK', 'COMPLAINT', 'CHECKOUT_REQUEST'].includes(category)) {
-    return res.status(400).json({ error: 'Dữ liệu phản ánh không hợp lệ.' });
-  }
-  const db = loadDB();
-  const fb = {
-    feedback_id: `FB${String(db.feedbacks.length + 1).padStart(3, '0')}`,
-    student_id: req.user.id,
-    manager_id: null,
-    category,
-    title: String(title).trim(),
-    content: String(content).trim(),
-    status: 'PENDING',
-    manager_reply: null,
-    created_at: new Date().toISOString(),
+function mapRepairToApi(r) {
+  return {
+    repair_id: r.id,
+    room_id: r.room,
+    reporter: r.reporter || '',
+    category: r.asset || 'Khác',
+    description: r.desc || '',
+    image_data: r.image || null,
+    status: REPAIR_STATUS_TO_API[r.status] || 'NEW',
+    manager_reply: r.reply || null,
+    date: r.date || '',
   };
-  db.feedbacks.push(fb);
-  saveDB(db);
-  return res.status(201).json({ data: fb });
-});
+}
 
-// ================== 7. THÔNG BÁO (/notices) ==================
-api.get('/notices', requireAuth, (req, res) => {
-  const db = loadDB();
-  return res.status(200).json({ data: db.notices });
-});
-
-api.post('/notices', requireAuth, requireRole('MANAGER'), (req, res) => {
-  const { title, content, target_scope = 'ALL', priority = 'NORMAL' } = req.body || {};
-  if (!title || !content || !['NORMAL', 'IMPORTANT', 'URGENT'].includes(priority)) {
-    return res.status(400).json({ error: 'Dữ liệu thông báo không hợp lệ.' });
-  }
-  const db = loadDB();
-  const notice = {
-    notice_id: `TB${String(db.notices.length + 1).padStart(3, '0')}`,
-    manager_id: req.user.id,
-    title: String(title).trim(),
-    content: String(content).trim(),
-    target_scope,
-    priority,
-    published_at: new Date().toISOString(),
+function mapFeedbackToApi(f) {
+  return {
+    feedback_id: f.id,
+    student: f.student || '',
+    category: f.category || 'FEEDBACK',
+    title: f.title || '',
+    content: f.content || '',
+    status: FEEDBACK_STATUS_TO_API[f.status] || 'PENDING',
+    manager_reply: f.response || null,
+    date: f.date || '',
   };
-  db.notices.push(notice);
-  saveDB(db);
-  return res.status(201).json({ data: notice });
-});
+}
 
-// ================== 8. SAO LƯU / KHÔI PHỤC (/system) ==================
-api.get('/system/backup', requireAuth, requireRole('MANAGER'), (req, res) => {
-  const db = loadDB();
-  return res.status(200).json({ backup: db, exported_at: new Date().toISOString() });
-});
+function mapNoticeToApi(n) {
+  return {
+    notice_id: n.id,
+    title: n.title || '',
+    content: n.content || '',
+    target_scope: n.target || 'ALL',
+    priority: n.priority || 'NORMAL',
+    date: n.date || '',
+  };
+}
 
-api.post('/system/restore', requireAuth, requireRole('MANAGER'), (req, res) => {
-  const { backup } = req.body || {};
-  const requiredKeys = ['managerAccount', 'rooms', 'students', 'bills', 'repairs', 'feedbacks', 'notices'];
-  if (!backup || !requiredKeys.every((k) => Array.isArray(backup[k]))) {
-    return res.status(400).json({ error: 'Tệp sao lưu JSON không đúng cấu trúc 7 bảng.' });
+function generateId(prefix, existingList, field = 'id') {
+  const existing = new Set(existingList.map((item) => item[field]));
+  let num = existingList.length + 1;
+  while (existing.has(`${prefix}${String(num).padStart(3, '0')}`)) {
+    num++;
   }
-  saveDB(backup);
-  return res.status(200).json({ message: 'Khôi phục dữ liệu thành công.' });
-});
+  return `${prefix}${String(num).padStart(3, '0')}`;
+}
 
-app.use('/api/v1', api);
+function serveFrontendStatic(frontendDir, reqPath, res) {
+  const safePath = path.normalize(reqPath === '/' ? '/index.html' : reqPath).replace(/^(\.\.[/\\])+/, '');
+  const resolved = path.resolve(frontendDir, '.' + path.sep + safePath.replace(/^[/\\]+/, ''));
 
-// Phục vụ file tĩnh (nếu đặt cùng thư mục với index.html)
-app.use(express.static(__dirname));
+  if (!resolved.startsWith(path.resolve(frontendDir) + path.sep) && resolved !== path.resolve(frontendDir, 'index.html')) {
+    sendJson(res, 404, { error: 'Không tìm thấy tài nguyên.' });
+    return;
+  }
 
-app.listen(PORT, () => {
-  loadDB();
-  console.log(`KTX B5 HUST API server đang chạy tại http://localhost:${PORT}/api/v1`);
-});
+  if (!fs.existsSync(resolved) || fs.statSync(resolved).isDirectory()) {
+    sendJson(res, 404, { error: 'Không tìm thấy tài nguyên.' });
+    return;
+  }
+
+  const ext = path.extname(resolved).toLowerCase();
+  const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  const content = fs.readFileSync(resolved);
+  res.writeHead(200, {
+    'Content-Type': contentType,
+    'Content-Length': content.length,
+  });
+  res.end(content);
+}
+
+function createApp({
+  dbFile = null,
+  auditFile = null,
+  env = process.env,
+  frontendDir = path.resolve(__dirname, '../frontend'),
+} = {}) {
+  const store = new KTXStore({ dbFile, auditFile, env });
+
+  function requireSession(req, res) {
+    const token = parseBearerToken(req);
+    const session = store.getSession(token);
+    if (!session) {
+      sendJson(res, 401, {
+        message: 'Chưa đăng nhập hoặc phiên làm việc đã hết hạn.',
+        error: 'Chưa đăng nhập hoặc phiên làm việc đã hết hạn.',
+      });
+      return null;
+    }
+    return session;
+  }
+
+  function requireManager(req, res) {
+    const session = requireSession(req, res);
+    if (!session) return null;
+    if (session.role !== 'manager') {
+      store.audit.record({
+        actor: session.username,
+        role: session.role,
+        action: 'RBAC_DENIED',
+        resource: req.url,
+        outcome: 'DENIED',
+        detail: 'Sinh viên bị chặn truy cập endpoint quản trị',
+      });
+      sendJson(res, 403, {
+        message: 'Bạn không có quyền thực hiện thao tác này.',
+        error: 'Bạn không có quyền thực hiện thao tác này.',
+      });
+      return null;
+    }
+    return session;
+  }
+
+  const server = http.createServer(async (req, res) => {
+    setCorsHeaders(req, res);
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    const pathname = url.pathname;
+    const method = req.method || 'GET';
+
+    try {
+      // ================== 0. HEALTH CHECK ==================
+      if (method === 'GET' && (pathname === '/api/health' || pathname === '/api/v1/health')) {
+        return sendJson(res, 200, {
+          status: 'ok',
+          rooms: store.db.rooms.length,
+          students: store.db.students.length,
+          timestamp: new Date().toISOString(),
+        });
+      }
+
+      // ================== A. API ĐỒNG BỘ CHO FRONTEND SPA (/api/*) ==================
+      if (method === 'POST' && pathname === '/api/auth/login') {
+        const body = await readJsonBody(req);
+        const result = store.login(body.username, body.password);
+        if (!result) {
+          return sendJson(res, 401, { message: 'Tên đăng nhập hoặc mật khẩu không đúng!' });
+        }
+        return sendJson(res, 200, result);
+      }
+
+      if (method === 'POST' && pathname === '/api/auth/forgot-password') {
+        const body = await readJsonBody(req);
+        const result = store.forgotPassword(body.email);
+        return sendJson(res, 200, result);
+      }
+
+      if (method === 'GET' && pathname === '/api/sync') {
+        const session = requireSession(req, res);
+        if (!session) return;
+        return sendJson(res, 200, { db: store.getDbForUser(session) });
+      }
+
+      if (method === 'PUT' && pathname === '/api/sync') {
+        const session = requireSession(req, res);
+        if (!session) return;
+        const body = await readJsonBody(req);
+        const payloadDb = body.db || body;
+        const nextDb = store.syncUpdate(session, payloadDb);
+        return sendJson(res, 200, { db: nextDb });
+      }
+
+      if (method === 'POST' && pathname === '/api/reset') {
+        const session = requireSession(req, res);
+        if (!session) return;
+        const resetDb = store.reset(session);
+        return sendJson(res, 200, { db: resetDb });
+      }
+
+      if (method === 'GET' && pathname === '/api/audit-logs') {
+        const session = requireSession(req, res);
+        if (!session) return;
+        const logs = store.getAuditLogs(session, {
+          action: url.searchParams.get('action') || '',
+          outcome: url.searchParams.get('outcome') || '',
+          actor: url.searchParams.get('actor') || '',
+          limit: url.searchParams.get('limit') || 100,
+        });
+        return sendJson(res, 200, { data: logs });
+      }
+
+      if (method === 'GET' && pathname === '/api/audit-logs/export') {
+        const session = requireManager(req, res);
+        if (!session) return;
+        const csv = store.audit.toCSV(url.searchParams.get('limit') || 200);
+        return sendText(res, 200, 'text/csv; charset=utf-8', csv, {
+          'Content-Disposition': 'attachment; filename="audit_logs.csv"',
+        });
+      }
+
+      // ================== B. REST API /api/v1/* (DÙNG CHUNG KTXStore) ==================
+      if (method === 'POST' && pathname === '/api/v1/auth/login') {
+        const body = await readJsonBody(req);
+        if (!body.username || !body.password) {
+          return sendJson(res, 400, { error: 'Thiếu tên đăng nhập hoặc mật khẩu.' });
+        }
+        const result = store.login(body.username, body.password);
+        if (!result) {
+          return sendJson(res, 401, { error: 'Sai tài khoản hoặc mật khẩu.' });
+        }
+        return sendJson(res, 200, {
+          token: result.token,
+          role: result.user.role === 'manager' ? 'MANAGER' : 'STUDENT',
+          user: sanitizeStudent(result.user),
+        });
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/auth/change-password') {
+        const session = requireSession(req, res);
+        if (!session) return;
+        const body = await readJsonBody(req);
+        const { old_password, new_password } = body;
+        if (!old_password || !new_password || String(new_password).length < 6) {
+          return sendJson(res, 400, { error: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
+        }
+        if (session.role === 'manager') {
+          if (store.db.managerAccount.password !== String(old_password)) {
+            return sendJson(res, 401, { error: 'Mật khẩu hiện tại không đúng.' });
+          }
+          store.db.managerAccount.password = String(new_password);
+        } else {
+          const sv = store.db.students.find((s) => s.username === session.username);
+          if (!sv || sv.password !== String(old_password)) {
+            return sendJson(res, 401, { error: 'Mật khẩu hiện tại không đúng.' });
+          }
+          sv.password = String(new_password);
+        }
+        store._persist(store.db);
+        store.audit.record({
+          actor: session.username,
+          role: session.role,
+          action: 'CHANGE_PASSWORD',
+          resource: 'auth',
+          detail: 'Đổi mật khẩu thành công',
+        });
+        return sendJson(res, 200, { message: 'Đổi mật khẩu thành công.' });
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/auth/forgot-password') {
+        const body = await readJsonBody(req);
+        if (!body.email) {
+          return sendJson(res, 400, { error: 'Vui lòng nhập email.' });
+        }
+        const clean = String(body.email).trim().toLowerCase();
+        const exists =
+          String(store.db.managerAccount.email || '').toLowerCase() === clean ||
+          store.db.students.some((s) => String(s.email || '').toLowerCase() === clean);
+        if (!exists) {
+          return sendJson(res, 404, { error: 'Không tìm thấy tài khoản với email này.' });
+        }
+        store.audit.record({
+          actor: clean,
+          role: 'user',
+          action: 'FORGOT_PASSWORD',
+          resource: 'auth',
+          detail: 'Ghi nhận yêu cầu khôi phục mật khẩu (mô phỏng)',
+        });
+        return sendJson(res, 200, {
+          message: 'Đã ghi nhận yêu cầu khôi phục mật khẩu (bản demo mô phỏng gửi email).',
+        });
+      }
+
+      // ---- Sinh viên ----
+      if (method === 'GET' && pathname === '/api/v1/students') {
+        const session = requireManager(req, res);
+        if (!session) return;
+        const roomFilter = url.searchParams.get('room_id');
+        const q = (url.searchParams.get('q') || '').trim().toLowerCase();
+        let list = store.db.students.map(mapStudentToApi);
+        if (roomFilter) list = list.filter((s) => s.room_id === roomFilter);
+        if (q) {
+          list = list.filter(
+            (s) =>
+              s.student_id.toLowerCase().includes(q) ||
+              s.full_name.toLowerCase().includes(q) ||
+              s.email.toLowerCase().includes(q)
+          );
+        }
+        return sendJson(res, 200, { data: list });
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/students/import') {
+        const session = requireManager(req, res);
+        if (!session) return;
+        const body = await readJsonBody(req);
+        const rows = body.students;
+        if (!Array.isArray(rows) || rows.length === 0) {
+          return sendJson(res, 400, { error: 'Danh sách sinh viên nạp vào không hợp lệ.' });
+        }
+
+        const backupDb = JSON.parse(JSON.stringify(store.db));
+        for (let i = 0; i < rows.length; i++) {
+          const row = rows[i];
+          const line = i + 1;
+          const check = validateStudentRow(row);
+          if (!check.ok) {
+            store.db = backupDb;
+            store.audit.record({
+              actor: session.username,
+              role: 'manager',
+              action: 'SYNC_ROLLBACK',
+              resource: 'students/import',
+              outcome: 'FAILED',
+              detail: `Dòng ${line}: ${check.error}`,
+            });
+            return sendJson(res, 400, { error: `Dòng ${line}: ${check.error} (đã rollback).` });
+          }
+
+          const duplicate = store.db.students.some(
+            (s) => s.mssv === row.student_id || String(s.email || '').toLowerCase() === String(row.email).toLowerCase()
+          );
+          if (duplicate) {
+            store.db = backupDb;
+            store.audit.record({
+              actor: session.username,
+              role: 'manager',
+              action: 'SYNC_ROLLBACK',
+              resource: 'students/import',
+              outcome: 'FAILED',
+              detail: `Dòng ${line}: trùng MSSV hoặc email`,
+            });
+            return sendJson(res, 409, { error: `Dòng ${line}: trùng MSSV hoặc email (đã rollback).` });
+          }
+
+          const roomId = row.room_id ? String(row.room_id).trim() : '';
+          if (roomId) {
+            const room = store.db.rooms.find((r) => r.id === roomId);
+            if (!room) {
+              store.db = backupDb;
+              return sendJson(res, 400, { error: `Dòng ${line}: phòng ${roomId} không tồn tại (đã rollback).` });
+            }
+            const currentOcc = store.db.students.filter((s) => s.room === roomId && s.status === 'Đang ở').length;
+            if (currentOcc >= (Number(room.capacity) || 6)) {
+              store.db = backupDb;
+              return sendJson(res, 409, { error: `Dòng ${line}: phòng ${roomId} đã đầy (đã rollback).` });
+            }
+          }
+
+          store.db.students.push({
+            mssv: String(row.student_id).trim(),
+            name: String(row.full_name).trim(),
+            className: String(row.class_name || 'Chưa cập nhật').trim(),
+            room: roomId || '',
+            phone: String(row.phone || '').trim(),
+            email: String(row.email).trim(),
+            username: String(row.student_id).trim(),
+            password: row.password ? String(row.password) : crypto.randomBytes(9).toString('base64url'),
+            status: roomId ? 'Đang ở' : 'Đã trả phòng',
+          });
+        }
+
+        sortAndSyncRoomsStudents(store.db);
+        store._persist(store.db);
+        store.audit.record({
+          actor: session.username,
+          role: 'manager',
+          action: 'IMPORT_STUDENTS',
+          resource: 'students/import',
+          detail: `Nạp thành công ${rows.length} sinh viên`,
+        });
+        return sendJson(res, 201, { message: `Đã nạp thành công ${rows.length} sinh viên.`, count: rows.length });
+      }
+
+      const patchStudentRoomMatch = /^\/api\/v1\/students\/([^/]+)\/room$/.exec(pathname);
+      if (method === 'PATCH' && patchStudentRoomMatch) {
+        const session = requireManager(req, res);
+        if (!session) return;
+        const studentId = decodeURIComponent(patchStudentRoomMatch[1]);
+        const body = await readJsonBody(req);
+        const sv = store.db.students.find((s) => s.mssv === studentId);
+        if (!sv) return sendJson(res, 404, { error: 'Không tìm thấy sinh viên.' });
+
+        const targetRoomId = body.room_id === null || body.room_id === '' ? '' : String(body.room_id || '').trim();
+        if (!targetRoomId) {
+          sv.room = '';
+          sv.status = 'Đã trả phòng';
+        } else {
+          const room = store.db.rooms.find((r) => r.id === targetRoomId);
+          if (!room) return sendJson(res, 404, { error: 'Không tìm thấy phòng mới.' });
+          const occ = store.db.students.filter((s) => s.room === targetRoomId && s.status === 'Đang ở').length;
+          if (sv.room !== targetRoomId && occ >= (Number(room.capacity) || 6)) {
+            return sendJson(res, 409, { error: `Phòng ${targetRoomId} đã đầy (${occ}/${room.capacity}).` });
+          }
+          sv.room = targetRoomId;
+          sv.status = 'Đang ở';
+        }
+
+        sortAndSyncRoomsStudents(store.db);
+        store._persist(store.db);
+        return sendJson(res, 200, { data: mapStudentToApi(sv) });
+      }
+
+      // ---- Phòng ở ----
+      if (method === 'GET' && pathname === '/api/v1/rooms') {
+        const session = requireSession(req, res);
+        if (!session) return;
+        return sendJson(res, 200, { data: store.db.rooms.map((r) => mapRoomToApi(store, r)) });
+      }
+
+      const putRoomMatch = /^\/api\/v1\/rooms\/([^/]+)$/.exec(pathname);
+      if (method === 'PUT' && putRoomMatch) {
+        const session = requireManager(req, res);
+        if (!session) return;
+        const roomId = decodeURIComponent(putRoomMatch[1]);
+        const room = store.db.rooms.find((r) => r.id === roomId);
+        if (!room) return sendJson(res, 404, { error: 'Không tìm thấy phòng.' });
+
+        const body = await readJsonBody(req);
+        const occ = store.db.students.filter((s) => s.room === room.id && s.status === 'Đang ở').length;
+        if (body.capacity !== undefined) {
+          if (typeof body.capacity !== 'number' || body.capacity < occ || body.capacity <= 0) {
+            return sendJson(res, 400, { error: 'Sức chứa phải > 0 và >= số sinh viên đang ở.' });
+          }
+          room.capacity = body.capacity;
+          room.type = `Phòng ${body.capacity} người`;
+        }
+        if (body.monthly_fee !== undefined) {
+          if (typeof body.monthly_fee !== 'number' || body.monthly_fee < 0) {
+            return sendJson(res, 400, { error: 'Đơn giá phòng không hợp lệ.' });
+          }
+          room.monthlyFee = body.monthly_fee;
+        }
+        if (body.facilities_note !== undefined) {
+          room.assets = String(body.facilities_note);
+        }
+        if (body.status && ROOM_STATUS_FROM_API[body.status]) {
+          room.status = ROOM_STATUS_FROM_API[body.status];
+        }
+        sortAndSyncRoomsStudents(store.db);
+        store._persist(store.db);
+        return sendJson(res, 200, { data: mapRoomToApi(store, room) });
+      }
+
+      // ---- Hóa đơn & VietQR ----
+      if (method === 'GET' && pathname === '/api/v1/bills') {
+        const session = requireSession(req, res);
+        if (!session) return;
+        const bills =
+          session.role === 'manager'
+            ? store.db.bills
+            : store.db.bills.filter((b) => b.room === session.room);
+        return sendJson(res, 200, { data: bills.map(mapBillToApi) });
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/bills') {
+        const session = requireManager(req, res);
+        if (!session) return;
+        const body = await readJsonBody(req);
+        const { room_id, billing_period, room_fee, electricity_fee = 0, water_fee = 0 } = body;
+        if (!room_id || !/^\d{4}-\d{2}$/.test(String(billing_period || ''))) {
+          return sendJson(res, 400, { error: 'Thiếu room_id hoặc billing_period (định dạng YYYY-MM).' });
+        }
+
+        let total;
+        try {
+          total = calcBillTotal(room_fee, electricity_fee, water_fee);
+        } catch (err) {
+          return sendJson(res, 400, { error: err.message });
+        }
+
+        if (!store.db.rooms.some((r) => r.id === room_id)) {
+          return sendJson(res, 400, { error: 'Phòng không tồn tại.' });
+        }
+
+        const month = periodToMonth(billing_period);
+        const exists = store.db.bills.some(
+          (b) => b.room === room_id && (monthToPeriod(b.month) === billing_period || b.month === month)
+        );
+        if (exists) {
+          return sendJson(res, 409, { error: `Hóa đơn phòng ${room_id} kỳ ${billing_period} đã tồn tại.` });
+        }
+
+        const bill = {
+          id: `HD-${billing_period.replace('-', '')}-${String(room_id).replace('-', '')}`,
+          room: room_id,
+          month,
+          roomFee: Number(room_fee),
+          utilFee: Number(electricity_fee) + Number(water_fee),
+          electricityFee: Number(electricity_fee),
+          waterFee: Number(water_fee),
+          status: 'Chưa thanh toán',
+          paidAt: null,
+        };
+        store.db.bills.unshift(bill);
+        store._persist(store.db);
+        return sendJson(res, 201, { data: { ...mapBillToApi(bill), total_amount: total } });
+      }
+
+      const billQrMatch = /^\/api\/v1\/bills\/([^/]+)\/vietqr$/.exec(pathname);
+      if (method === 'GET' && billQrMatch) {
+        const session = requireSession(req, res);
+        if (!session) return;
+        const billId = decodeURIComponent(billQrMatch[1]);
+        const bill = store.db.bills.find((b) => b.id === billId);
+        if (!bill) return sendJson(res, 404, { error: 'Không tìm thấy hóa đơn.' });
+        if (session.role === 'student' && bill.room !== session.room) {
+          return sendJson(res, 403, { error: 'Bạn chỉ được xem hóa đơn phòng mình.' });
+        }
+        const qr = buildVietQRUrl(bill);
+        return sendJson(res, 200, {
+          bill_id: bill.id,
+          total_amount: qr.totalAmount,
+          transfer_note: qr.transferInfo,
+          qr_url: qr.url,
+        });
+      }
+
+      const billStatusMatch = /^\/api\/v1\/bills\/([^/]+)\/status$/.exec(pathname);
+      if (method === 'PATCH' && billStatusMatch) {
+        const session = requireManager(req, res);
+        if (!session) return;
+        const billId = decodeURIComponent(billStatusMatch[1]);
+        const body = await readJsonBody(req);
+        if (!body.payment_status || !BILL_STATUS_FROM_API[body.payment_status]) {
+          return sendJson(res, 400, { error: 'Trạng thái thanh toán không hợp lệ.' });
+        }
+        const bill = store.db.bills.find((b) => b.id === billId);
+        if (!bill) return sendJson(res, 404, { error: 'Không tìm thấy hóa đơn.' });
+        bill.status = BILL_STATUS_FROM_API[body.payment_status];
+        bill.paidAt = body.payment_status === 'PAID' ? new Date().toISOString() : null;
+        store._persist(store.db);
+        return sendJson(res, 200, { data: mapBillToApi(bill) });
+      }
+
+      // ---- Sửa chữa ----
+      if (method === 'GET' && pathname === '/api/v1/repairs') {
+        const session = requireSession(req, res);
+        if (!session) return;
+        const list =
+          session.role === 'manager'
+            ? store.db.repairs
+            : store.db.repairs.filter((r) => r.room === session.room);
+        return sendJson(res, 200, { data: list.map(mapRepairToApi) });
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/repairs') {
+        const session = requireSession(req, res);
+        if (!session) return;
+        if (session.role !== 'student') {
+          return sendJson(res, 403, { error: 'Chỉ sinh viên mới gửi phiếu báo hỏng qua endpoint này.' });
+        }
+        const body = await readJsonBody(req);
+        const { category, description, image_data = null } = body;
+        if (!category || !description || String(description).trim().length < 10) {
+          return sendJson(res, 400, { error: 'Mô tả sự cố phải có tối thiểu 10 ký tự.' });
+        }
+        const imgCheck = isValidImageDataUrl(image_data);
+        if (!imgCheck.ok) {
+          return sendJson(res, imgCheck.status, { error: imgCheck.error });
+        }
+
+        const sv = store.db.students.find((s) => s.username === session.username);
+        const repair = {
+          id: generateId('SC', store.db.repairs),
+          room: sv ? sv.room : session.room,
+          asset: String(category),
+          desc: String(description).trim(),
+          image: image_data || '',
+          reporter: sv ? `${sv.name} (${sv.mssv})` : session.username,
+          date: new Date().toLocaleDateString('vi-VN'),
+          status: 'Đang chờ',
+          reply: 'Chờ tiếp nhận',
+        };
+        store.db.repairs.unshift(repair);
+        store._persist(store.db);
+        return sendJson(res, 201, { data: mapRepairToApi(repair) });
+      }
+
+      const patchRepairMatch = /^\/api\/v1\/repairs\/([^/]+)$/.exec(pathname);
+      if (method === 'PATCH' && patchRepairMatch) {
+        const session = requireManager(req, res);
+        if (!session) return;
+        const repairId = decodeURIComponent(patchRepairMatch[1]);
+        const body = await readJsonBody(req);
+        const { status, manager_reply } = body;
+        if (status && !REPAIR_STATUS_FROM_API[status]) {
+          return sendJson(res, 400, { error: 'Trạng thái phiếu sửa chữa không hợp lệ.' });
+        }
+        if (status === 'DONE' && (!manager_reply || String(manager_reply).trim().length < 5)) {
+          return sendJson(res, 400, { error: 'Khi đóng phiếu phải có phản hồi rõ nghĩa.' });
+        }
+        const repair = store.db.repairs.find((r) => r.id === repairId);
+        if (!repair) return sendJson(res, 404, { error: 'Không tìm thấy phiếu sửa chữa.' });
+        if (status) repair.status = REPAIR_STATUS_FROM_API[status];
+        if (manager_reply !== undefined) repair.reply = String(manager_reply).trim();
+        store._persist(store.db);
+        return sendJson(res, 200, { data: mapRepairToApi(repair) });
+      }
+
+      // ---- Phản ánh ----
+      if (method === 'GET' && pathname === '/api/v1/feedbacks') {
+        const session = requireSession(req, res);
+        if (!session) return;
+        const list =
+          session.role === 'manager'
+            ? store.db.feedbacks
+            : store.db.feedbacks.filter((f) => String(f.student || '').includes(session.mssv || session.username));
+        return sendJson(res, 200, { data: list.map(mapFeedbackToApi) });
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/feedbacks') {
+        const session = requireSession(req, res);
+        if (!session) return;
+        if (session.role !== 'student') {
+          return sendJson(res, 403, { error: 'Chỉ sinh viên mới gửi phản ánh qua endpoint này.' });
+        }
+        const body = await readJsonBody(req);
+        const { category = 'FEEDBACK', title, content } = body;
+        if (!title || !content || !['FEEDBACK', 'COMPLAINT', 'CHECKOUT_REQUEST'].includes(category)) {
+          return sendJson(res, 400, { error: 'Dữ liệu phản ánh không hợp lệ.' });
+        }
+        const sv = store.db.students.find((s) => s.username === session.username);
+        const fb = {
+          id: generateId('PA', store.db.feedbacks),
+          student: sv ? `${sv.name} (${sv.mssv})` : session.username,
+          category,
+          title: String(title).trim(),
+          content: String(content).trim(),
+          date: new Date().toLocaleDateString('vi-VN'),
+          status: 'Chờ xử lý',
+          response: '',
+        };
+        store.db.feedbacks.unshift(fb);
+        store._persist(store.db);
+        return sendJson(res, 201, { data: mapFeedbackToApi(fb) });
+      }
+
+      // ---- Thông báo ----
+      if (method === 'GET' && pathname === '/api/v1/notices') {
+        const session = requireSession(req, res);
+        if (!session) return;
+        return sendJson(res, 200, { data: store.db.notices.map(mapNoticeToApi) });
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/notices') {
+        const session = requireManager(req, res);
+        if (!session) return;
+        const body = await readJsonBody(req);
+        const { title, content, target_scope = 'Toàn bộ KTX B5', priority = 'NORMAL' } = body;
+        if (!title || !content || !['NORMAL', 'IMPORTANT', 'URGENT'].includes(priority)) {
+          return sendJson(res, 400, { error: 'Dữ liệu thông báo không hợp lệ.' });
+        }
+        const notice = {
+          id: generateId('TB', store.db.notices),
+          title: String(title).trim(),
+          target: String(target_scope),
+          priority,
+          content: String(content).trim(),
+          date: new Date().toLocaleDateString('vi-VN'),
+        };
+        store.db.notices.unshift(notice);
+        store._persist(store.db);
+        return sendJson(res, 201, { data: mapNoticeToApi(notice) });
+      }
+
+      // ---- Sao lưu / Khôi phục ----
+      if (method === 'GET' && pathname === '/api/v1/system/backup') {
+        const session = requireManager(req, res);
+        if (!session) return;
+        return sendJson(res, 200, {
+          backup: JSON.parse(JSON.stringify(store.db)),
+          exported_at: new Date().toISOString(),
+        });
+      }
+
+      if (method === 'POST' && pathname === '/api/v1/system/restore') {
+        const session = requireManager(req, res);
+        if (!session) return;
+        const body = await readJsonBody(req);
+        const backup = body.backup;
+        const arrayKeys = ['rooms', 'students', 'bills', 'repairs', 'feedbacks', 'notices'];
+        if (!backup || !arrayKeys.every((k) => Array.isArray(backup[k]))) {
+          return sendJson(res, 400, { error: 'Tệp sao lưu JSON không đúng cấu trúc.' });
+        }
+        if (!backup.managerAccount || typeof backup.managerAccount !== 'object') {
+          backup.managerAccount = JSON.parse(JSON.stringify(store.db.managerAccount));
+        }
+        store.db = sortAndSyncRoomsStudents(JSON.parse(JSON.stringify(backup)));
+        store._persist(store.db);
+        store.audit.record({
+          actor: session.username,
+          role: 'manager',
+          action: 'RESTORE_DATA',
+          resource: 'system/restore',
+          detail: 'Khôi phục dữ liệu từ bản sao lưu JSON',
+        });
+        return sendJson(res, 200, { message: 'Khôi phục dữ liệu thành công.' });
+      }
+
+      // Unknown API route
+      if (pathname.startsWith('/api/')) {
+        return sendJson(res, 404, { error: `Không tìm thấy endpoint ${method} ${pathname}.` });
+      }
+
+      // ================== C. FILE TĨNH (CHỈ src/frontend/) ==================
+      if (method === 'GET' || method === 'HEAD') {
+        return serveFrontendStatic(frontendDir, pathname, res);
+      }
+
+      return sendJson(res, 405, { error: 'Phương thức không được hỗ trợ.' });
+    } catch (err) {
+      const code = err && Number.isInteger(err.statusCode) ? err.statusCode : 500;
+      return sendJson(res, code, {
+        message: err ? err.message : 'Lỗi máy chủ nội bộ.',
+        error: err ? err.message : 'Lỗi máy chủ nội bộ.',
+      });
+    }
+  });
+
+  return { server, store };
+}
+
+function startServer() {
+  const srcRoot = path.resolve(__dirname, '..');
+  loadEnvFile(path.join(srcRoot, '.env'));
+
+  const port = Number(process.env.PORT) || 5000;
+  const host = process.env.HOST || '127.0.0.1';
+  const dbFile = process.env.DB_FILE
+    ? path.resolve(srcRoot, process.env.DB_FILE)
+    : path.join(srcRoot, 'data', 'db.json');
+  const auditFile = process.env.AUDIT_LOG_FILE
+    ? path.resolve(srcRoot, process.env.AUDIT_LOG_FILE)
+    : path.join(srcRoot, 'data', 'audit.jsonl');
+
+  const { server, store } = createApp({ dbFile, auditFile, env: process.env });
+  server.listen(port, host, () => {
+    console.log(`[KTX B5 HUST] Server dang chay tai http://${host}:${port}`);
+    console.log(`[KTX B5 HUST] REST API v1: http://${host}:${port}/api/v1`);
+    console.log(`[KTX B5 HUST] Da nap ${store.db.rooms.length} phong, ${store.db.students.length} sinh vien synthetic`);
+  });
+  return server;
+}
+
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = {
+  createApp,
+  startServer,
+  loadEnvFile,
+  hashPassword,
+  sanitizeStudent,
+  validateStudentRow,
+  calcBillTotal,
+  isValidImageDataUrl,
+  monthToPeriod,
+  periodToMonth,
+  ROOM_STATUS_TO_API,
+  ROOM_STATUS_FROM_API,
+  STAY_STATUS_TO_API,
+  STAY_STATUS_FROM_API,
+  BILL_STATUS_TO_API,
+  BILL_STATUS_FROM_API,
+  REPAIR_STATUS_TO_API,
+  REPAIR_STATUS_FROM_API,
+  FEEDBACK_STATUS_TO_API,
+  FEEDBACK_STATUS_FROM_API,
+};

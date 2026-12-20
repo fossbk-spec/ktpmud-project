@@ -160,11 +160,11 @@ Theo phần tổng kết của báo cáo:
 4. Xem xét mở rộng hệ thống cho nhiều tòa nhà.
 5. Tiếp tục thu thập phản hồi từ cán bộ quản lý và sinh viên để hoàn thiện giao diện, quy trình.
 
-## 10. Link demo được nêu trong slide
+## 10. Link demo & Triển khai cục bộ
 
-[Hệ thống quản lý KTX B5 HUST — Demo](https://huyvanle04112006.github.io/demo_quanlyktxb5hust/)
-
-> Đây là đường dẫn được ghi trong slide thuyết trình. Tài liệu này không khẳng định trạng thái hoạt động hiện tại của đường dẫn.
+- **Bản demo web tĩnh (Vercel, theo báo cáo `report.docx`):** https://quanlyktxb5hust-6fb3.vercel.app/
+- **Link demo cũ ghi trong slide trước đó:** https://huyvanle04112006.github.io/demo_quanlyktxb5hust/
+- **Triển khai cục bộ trong repo này (`src/`):** Node.js >= 18 không dùng thư viện ngoài (`src/backend/server.js`, `store.js`, `seedData.js`, `audit.js`) phục vụ đồng thời giao diện SPA (`src/frontend/index.html`), API đồng bộ (`/api/*`) và REST API (`/api/v1/*`) trên cùng kho dữ liệu JSON (`data/db.json`) kèm Audit Trail (`data/audit.jsonl`). Xem hướng dẫn chạy tại [`../README.md`](../README.md).
 
 ## 11. Tài liệu liên quan
 

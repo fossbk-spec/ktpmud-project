@@ -165,19 +165,15 @@ sequenceDiagram
 | CDN | Web App tải script, CSS và font | Dịch vụ ngoài |
 | Ngân hàng | Sinh viên chuyển khoản; ban quản lý kiểm tra giao dịch | Báo cáo ghi rõ chưa kết nối API ngân hàng |
 
-## 7. Những thông tin kiến trúc chưa được xác định
+## 7. Triển khai thực tế trong thư mục `src/`
 
-Các tài liệu đầu vào chưa nêu rõ:
+Ngoài bản demo SPA tĩnh triển khai trên Vercel được mô tả trong `report/report.docx` (lưu `localStorage`), mã nguồn cục bộ trong `src/` triển khai đầy đủ backend Node.js >= 18 không dùng thư viện ngoài:
 
-- Tên hệ quản trị cơ sở dữ liệu và cấu trúc vật lý của database.
-- Framework frontend hoặc thư viện giao diện cụ thể.
-- Công nghệ backend, máy chủ API hoặc cấu hình triển khai.
-- Cơ chế xác thực kỹ thuật, mã hóa dữ liệu và quản lý session/token.
-- Đặc tả endpoint, request/response và mã lỗi.
-- Cơ chế sao lưu thực tế và lịch chạy đã triển khai.
-- Cơ chế gửi thông báo thời gian thực đã được cài đặt.
-
-Không nên tự bổ sung các công nghệ hoặc thông số trên vào tài liệu kiến trúc như thể đó là cấu hình thực tế của project.
+- **HTTP Server:** `src/backend/server.js` (module chuẩn `node:http`, chỉ phục vụ tĩnh từ `src/frontend/`).
+- **Business & Storage:** `src/backend/store.js` (`KTXStore`), lưu JSON nguyên tử (`data/db.json`) và dữ liệu synthetic `src/backend/seedData.js`.
+- **Audit Trail:** `src/backend/audit.js` (`AuditLogger`), ghi JSONL (`data/audit.jsonl`) và xuất CSV UTF-8 BOM.
+- **API:** Hỗ trợ đồng thời `/api/*` (cho `src/frontend/index.html`) và REST API `/api/v1/*` dùng chung `KTXStore` và xác thực Bearer session token.
+- **Chưa triển khai ở mức production:** Cơ sở dữ liệu quan hệ PostgreSQL/MySQL, băm mật khẩu chậm có muối (`scrypt`/`bcrypt`), webhook ngân hàng tự động và dịch vụ thông báo thời gian thực.
 
 ## 8. Nguồn đối chiếu
 

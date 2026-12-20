@@ -149,13 +149,48 @@ Các hình ảnh này chứng minh nhóm có trình bày giao diện demo cho c�
 | Trung bình | Đối soát ngân hàng còn thủ công | Ghi rõ giới hạn; xem xét API ngân hàng ở phiên bản sau |
 | Trung bình | Thông báo thời gian thực chưa được xác nhận | Kiểm thử và phát triển theo phạm vi thực tế của phiên bản |
 
-## 9. Kết luận kiểm thử
+## 9. Kết quả kiểm thử tự động (Node.js `node:test`)
 
-Tài liệu nguồn cho thấy nhóm đã xây dựng và trình bày bản demo với các màn hình nghiệp vụ chính, đồng thời thu thập phản hồi từ người dùng. Khảo sát cho thấy phần lớn người trả lời không gặp trở ngại khi thao tác; tuy nhiên vẫn có phản hồi về kích thước bảng/chữ trên điện thoại và nút bấm/điều hướng.
+Ngày chạy: `2026-12-20` · Lệnh: `cd src && npm run test:coverage` · Môi trường: Node.js `v26.13.1`, zero external dependencies (tự khởi tạo server tạm trên `127.0.0.1` với tệp DB/audit tạm thời và dọn dẹp sau khi chạy).
 
-Báo cáo nguồn chưa cung cấp log Pass/Fail, kết quả đo hiệu năng, biên bản quét QR, kiểm thử bảo mật hoặc kiểm thử sao lưu/khôi phục cho từng test case. Vì vậy, các test case TC-01 đến TC-12 và NFR trong tài liệu này được trình bày như **danh sách kiểm thử cần đối chiếu**, không phải tuyên bố rằng toàn bộ đã kiểm thử thành công.
+| Bộ kiểm thử | Mã test | Nội dung kiểm chứng | Trạng thái |
+|---|---|---|:---:|
+| `unit.test.js` | UT-01 | `createSeedData`: 18 phòng, 100 SV synthetic, không dùng mật khẩu cứng | ✅ Đạt |
+| `unit.test.js` | UT-02 | `compareRoomAsc`, `sortAndSyncRoomsStudents`: cập nhật `Đã đầy` / `Còn trống` / `Đang bảo trì` | ✅ Đạt |
+| `unit.test.js` | UT-03 | `buildVietQRUrl`: tính đúng tổng tiền, từ chối hóa đơn `<= 0` | ✅ Đạt |
+| `unit.test.js` | UT-04 | `hashPassword`, `sanitizeStudent`, `monthToPeriod` / `periodToMonth` | ✅ Đạt |
+| `unit.test.js` | UT-05 | `validateStudentRow`, `calcBillTotal`, `isValidImageDataUrl` (`NEG-05` trả `415`) | ✅ Đạt |
+| `unit.test.js` | UT-06 | `AuditLogger`: ghi JSONL, lọc sự kiện, đọc lại file, xuất CSV UTF-8 BOM | ✅ Đạt |
+| `unit.test.js` | UT-07 | `KTXStore`: RBAC chặn SV tự duyệt hóa đơn, reset DB, xem audit logs (`403`) | ✅ Đạt |
+| `e2e.test.js` | E2E-00 | Serve `src/frontend/index.html` (`200`) và chặn truy cập `/backend/server.js` (`404`) | ✅ Đạt |
+| `e2e.test.js` | E2E-01 | `/api/health` (`18` phòng, `100` SV) và chặn thiếu/sai Bearer token (`401`) | ✅ Đạt |
+| `e2e.test.js` | E2E-02 | `TC-05`, `NEG-04`: RBAC chặn SV truy cập `/api/v1/students`, `/api/reset`, `/api/audit-logs`, tự duyệt hóa đơn (`403`) | ✅ Đạt |
+| `e2e.test.js` | E2E-03 | `NEG-01`, `NEG-02`: import lỗi email rollback (`400`), phòng đầy `B5-102` (`409`) | ✅ Đạt |
+| `e2e.test.js` | E2E-04 | `TC-03`, `TC-04`, `NEG-03`: VietQR `HD1001` (`1,150,000`), chặn trùng kỳ (`409`), duyệt `PAID` | ✅ Đạt |
+| `e2e.test.js` | E2E-05 | `TC-02`, `TC-09`, `NEG-05`: ảnh PDF bị chặn (`415`), ảnh PNG tạo phiếu (`201`) → `DONE` (`200`) | ✅ Đạt |
+| `e2e.test.js` | E2E-06 | `TC-10`, `TC-12`, Audit CSV export & Backup/Restore JSON (`200`/`201`) | ✅ Đạt |
 
-## 10. Tài liệu liên quan
+**Tổng hợp kết quả:** **14/14 đạt** (`0 fail`, `0 skipped`), thời gian chạy **404.08 ms**.
+
+**Độ phủ mã nguồn (`--experimental-test-coverage`):**
+
+| Tệp | Line % | Branch % | Funcs % |
+|---|---:|---:|---:|
+| `backend/audit.js` | 97.56% | 56.00% | 100.00% |
+| `backend/seedData.js` | 98.80% | 92.86% | 100.00% |
+| `backend/server.js` | 71.29% | 56.29% | 72.22% |
+| `backend/store.js` | 60.87% | 59.21% | 96.30% |
+| **Toàn bộ** | **72.71%** | **59.28%** | **82.42%** |
+
+> Ghi chú: Các phép đo trên là kiểm thử tự động trên backend Node.js và API. Các phép đo giao diện trình duyệt (chuyển trang Chrome DevTools, nạp file Excel thật trên UI, quét VietQR bằng app ngân hàng MB Bank) được trình bày thêm trong `report/report.docx` mục 4.5.
+
+## 10. Kết luận kiểm thử
+
+Tài liệu nguồn kết hợp kết quả kiểm thử tự động cho thấy nhóm đã xây dựng hoàn chỉnh cả giao diện demo SPA lẫn backend Node.js không phụ thuộc thư viện ngoài (`server.js`, `store.js`, `audit.js`, `seedData.js`). Bộ kiểm thử tự động `unit.test.js` và `e2e.test.js` đạt **14/14 test pass** với độ phủ dòng **72.71%**, bao phủ xác thực Bearer token, RBAC, rollback khi import lỗi, chống trùng hóa đơn, kiểm tra MIME ảnh, sinh mã VietQR, ghi/xuất Audit Trail và sao lưu/khôi phục JSON.
+
+Các mục còn nên bổ sung ở giai đoạn sau: kiểm thử UI di động sâu hơn (theo phản hồi khảo sát 2/17 người về chữ/bảng nhỏ trên điện thoại), kiểm thử tự động bằng Playwright trên trình duyệt thật, và biên bản quét VietQR trên nhiều ứng dụng ngân hàng.
+
+## 11. Tài liệu liên quan
 
 - [`SRS.md`](./SRS.md) — Yêu cầu chức năng và phi chức năng.
 - [`TRACEABILITY.md`](./TRACEABILITY.md) — Mapping FR, US, UC, module, schema và test case.

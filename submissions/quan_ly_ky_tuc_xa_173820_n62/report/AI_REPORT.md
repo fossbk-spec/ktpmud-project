@@ -1,49 +1,57 @@
-# Báo cáo Rà soát Bảo mật, Hiệu năng & Đánh giá AI (Mốc 07/12/2026)
+# Báo cáo Rà soát Bảo mật, Hiệu năng & Đánh giá AI
 
-- **Case study slug:** `quan_ly_ky_tuc_xa`
-- **Mã nhóm:** `173820_n62` (Thành viên: `202414174`, `202414138`)
-- **Ngày lập báo cáo:** `2026-12-07` (Tuần 14: Bảo mật, hiệu năng & đánh giá AI)
-- **Tuân thủ dữ liệu:** 100% dữ liệu giả lập (Zero PII/PHI), không chứa thông tin cá nhân thực tế hoặc khóa bí mật.
+- **Case study slug:** `quan_ly_ky_tuc_xa` (`CS-12`)
+- **Mã nhóm:** `173820_n62` (Thành viên: `173820_tv1`, `173820_tv2`)
+- **Cập nhật lần cuối:** `2026-12-20`
+- **Tuân thủ dữ liệu:** 100% dữ liệu giả lập (Zero PII/PHI) trong mã nguồn, dữ liệu seed và kiểm thử tự động; không commit `.env`, API key hoặc mật khẩu cứng.
 
 ---
 
-## 1. Rà soát & Kiểm chứng Bảo mật (DevSecOps — Chương 5 & 11)
+## 1. Rà soát & Kiểm chứng Bảo mật (DevSecOps)
 
-Nhóm đã rà soát toàn bộ mã nguồn (`src/server.js`, `src/audit.js`, `src/public/index.html`, `src/ktx_b5_db.json`) theo các tiêu chí bảo mật của đồ án:
+Nhóm đã rà soát mã nguồn thực tế (`src/backend/server.js`, `src/backend/store.js`, `src/backend/audit.js`, `src/backend/seedData.js`, `src/frontend/index.html`, `src/.gitignore`):
 
-| Hạng mục bảo mật | Nguy cơ tiềm ẩn | Biện pháp xử lý trong hệ thống | Kết quả kiểm chứng |
+| Hạng mục bảo mật | Nguy cơ tiềm ẩn | Biện pháp xử lý thực tế trong hệ thống | Kết quả kiểm chứng |
 | :--- | :--- | :--- | :---: |
-| **Xác thực & Quản lý phiên (JWT)** | Truy cập API không có token hoặc dùng token giả mạo/hết hạn | Middleware `verifyToken` kiểm tra chữ ký JWT (`expiresIn: '12h'`) trên toàn bộ route `/api/*` (trừ `/api/health`, `/api/auth/login`, `/api/auth/forgot-password`). Trả về `HTTP 401` khi thiếu token và `HTTP 403` khi token không hợp lệ. | Đạt (`E2E-01`) |
-| **Phân quyền theo vai trò (RBAC)** | Sinh viên leo thang đặc quyền để xem danh sách toàn bộ SV, tự duyệt hóa đơn đã thanh toán, reset DB hoặc xem Audit Trail | Hàm `getScopedDB()` lọc dữ liệu trả về theo đúng `username` và `room` của sinh viên (`managerAccount: null`). Ở `PUT /api/sync`, backend chặn và trả `HTTP 403` nếu sinh viên tự đổi trạng thái hóa đơn sang `Đã thanh toán`; chặn `POST /api/reset` và `GET /api/audit-logs*` với vai trò `student`. | Đạt (`UT-03`, `E2E-02`) |
-| **Chống chèn mã độc (XSS) & Validate đầu vào** | Người dùng nhập ký tự HTML độc hại hoặc dữ liệu Excel sai định dạng làm hỏng cơ sở dữ liệu | Kiểm tra chặt kiểu dữ liệu mảng và trường bắt buộc (`mssv`, `username`) trước khi ghi file JSON; nếu phát hiện dòng thiếu dữ liệu thì từ chối (`HTTP 400`) và rollback nguyên trạng thái cũ kèm ghi log `SYNC_ROLLBACK`. | Đạt (`E2E-04`) |
-| **Quản lý Secret & Zero PII/PHI** | Lộ mật khẩu quản trị, khóa ký JWT hoặc họ tên/email/số tài khoản ngân hàng thật trên repo công khai | Xóa mật khẩu cứng khỏi mã nguồn frontend; đọc cấu hình qua biến môi trường (`.env.example`, chặn `.env` và `audit_logs.jsonl` trong `.gitignore`); ẩn danh toàn bộ 100 sinh viên và tài khoản ngân hàng trong `ktx_b5_db.json` và `public/index.html`. | Đạt (`validate_submission.py`) |
-| **Giám sát truy vết (Audit Trail)** | Không truy vết được hành vi đăng nhập sai hoặc truy cập trái phép | Module `AuditLogger` (`src/audit.js`) ghi nhận có cấu trúc (JSONL + bộ nhớ) mọi sự kiện `LOGIN`, `LOGIN_FAILED`, `RBAC_DENIED`, `SYNC_MANAGER`, `SYNC_STUDENT`, `SYNC_ROLLBACK`, `RESET_DATA` và hỗ trợ xuất CSV cho Quản lý. | Đạt (`UT-05`, `E2E-03`) |
+| **Xác thực & quản lý phiên (Bearer Token)** | Truy cập API không có token hoặc dùng token giả | Middleware `requireSession` kiểm tra opaque session token (`crypto.randomBytes(24).toString('hex')`) lưu trong `KTXStore.sessions` cho toàn bộ `/api/*` và `/api/v1/*` (trừ `/health`, `/auth/login`, `/auth/forgot-password`). Trả `HTTP 401` khi thiếu/sai token. | Đạt (`E2E-01`) |
+| **Phân quyền theo vai trò (RBAC)** | Sinh viên xem dữ liệu phòng khác, tự duyệt hóa đơn đã thanh toán, reset DB hoặc đọc Audit Trail | `KTXStore.getDbForUser()` lọc dữ liệu theo `username`/`room` của sinh viên và xóa trắng mật khẩu quản lý. `PUT /api/sync` chặn `HTTP 403` khi sinh viên đổi hóa đơn sang `Đã thanh toán`; `requireManager` chặn `HTTP 403` cho `/api/reset`, `/api/audit-logs*`, `/api/v1/students`, `/api/v1/system/*`. | Đạt (`UT-07`, `E2E-02`) |
+| **Kiểm tra đầu vào & Rollback** | Dữ liệu nạp Excel sai định dạng, email/SĐT lỗi, ảnh sai MIME hoặc quá dung lượng | `validateStudentRow()` kiểm tra bắt buộc, email, SĐT; `POST /api/v1/students/import` và `syncUpdate()` rollback toàn bộ trạng thái khi có lỗi (`HTTP 400`/`409`) và ghi `SYNC_ROLLBACK`. `isValidImageDataUrl()` chỉ cho phép `jpg`/`png`/`webp` (`HTTP 415`) và giới hạn 2 MB (`HTTP 413`). | Đạt (`UT-05`, `E2E-03`, `E2E-05`) |
+| **Bảo mật phục vụ tệp tĩnh** | Lộ mã nguồn backend (`server.js`) hoặc tệp dữ liệu (`data/db.json`) qua HTTP static | `serveFrontendStatic()` chỉ phục vụ trong thư mục `src/frontend/` và kiểm tra prefix path để chống path traversal (`../`). Truy cập `/backend/server.js` trả về `HTTP 404`. | Đạt (`E2E-00`) |
+| **Quản lý Secret & Zero PII/PHI** | Lộ mật khẩu quản trị hoặc dữ liệu thật trên GitHub công khai | `seedData.js` không ghi cứng mật khẩu (đọc từ `.env` hoặc sinh ngẫu nhiên). `.gitignore` chặn `.env`, `data/db.json`, `data/audit.jsonl`. `sanitizeStudent()` loại bỏ `password`/`password_hash` trước khi trả về API `/api/v1`. | Đạt (`UT-01`, `UT-04`) |
+| **Giám sát truy vết (Audit Trail)** | Không truy vết được đăng nhập sai hoặc hành vi vượt quyền | `AuditLogger` (`src/backend/audit.js`) ghi cấu trúc JSONL + bộ nhớ cho các sự kiện `SEED_DATA`, `LOGIN`, `LOGIN_FAILED`, `RBAC_DENIED`, `SYNC_MANAGER`, `SYNC_STUDENT`, `SYNC_ROLLBACK`, `IMPORT_STUDENTS`, `RESET_DATA`, `RESTORE_DATA` và hỗ trợ xuất CSV UTF-8 BOM. | Đạt (`UT-06`, `E2E-06`) |
+
+**Hạn chế bảo mật cần nâng cấp nếu triển khai thật:**
+- `KTXStore` hiện lưu mật khẩu so khớp trực tiếp để tương thích luồng quên mật khẩu FormSubmit trên SPA demo; khi chuyển sang môi trường production cần đổi sang băm chậm có muối (`crypto.scrypt` / `bcrypt` / `argon2`) và thay luồng gửi lại mật khẩu cũ bằng reset token có thời hạn.
+- `sessions` đang lưu trong bộ nhớ (`Map`); cần lưu Redis/DB nếu chạy nhiều tiến trình server.
 
 ---
 
-## 2. Đo kiểm Hiệu năng Thực tế (Chuẩn ISO 25010)
+## 2. Kết quả Kiểm thử Tự động & Độ phủ Thực tế
 
-Hệ thống được đo kiểm trực tiếp bằng bộ kiểm thử hiệu năng (`node:perf_hooks`) và công cụ mạng cục bộ trên môi trường Node.js:
+Chạy trực tiếp lệnh `npm run test:coverage` trong thư mục `src/` (Node.js v26.13.1, zero external dependencies):
 
-| Chỉ số hiệu năng (ISO 25010) | Ngưỡng mục tiêu | Kết quả đo thực tế | Đánh giá |
-| :--- | :---: | :---: | :---: |
-| Thời gian phản hồi API kiểm tra trạng thái (`GET /api/health`) | ≤ 100 ms | ~3 – 8 ms | Đạt |
-| Thời gian xác thực đăng nhập & cấp JWT (`POST /api/auth/login`) | ≤ 150 ms | ~10 – 18 ms | Đạt |
-| Thời gian chuyển đổi giữa các tab giao diện SPA | ≤ 100 ms | < 20 ms | Đạt |
-| Thời gian xử lý, phân phòng & đồng bộ hàng loạt 100+ sinh viên (`sortAndSyncDB`) | ≤ 3,000 ms (3,0 s) | < 50 ms (0,05 s) | Đạt |
-| Thời gian chạy toàn bộ bộ kiểm thử tự động (`npm test`) | ≤ 5,000 ms | ~48 – 90 ms | Đạt |
+| Chỉ số | Kết quả đo thực tế |
+| :--- | :---: |
+| Tổng số test case (`unit.test.js` + `e2e.test.js`) | **14 / 14 Đạt** (`0 fail`, `0 skipped`) |
+| Tổng thời gian chạy toàn bộ bộ test | **404.08 ms** |
+| Độ phủ dòng (`line %`) — toàn bộ `backend/` | **72.71%** |
+| Độ phủ hàm (`funcs %`) — toàn bộ `backend/` | **82.42%** |
+| `backend/audit.js` | 97.56% line / 100.00% funcs |
+| `backend/seedData.js` | 98.80% line / 100.00% funcs |
+| `backend/server.js` | 71.29% line / 72.22% funcs |
+| `backend/store.js` | 60.87% line / 96.30% funcs |
 
 ---
 
-## 3. Đánh giá Sử dụng AI (Chương 9 & 10)
+## 3. Đánh giá Sử dụng AI
 
 ### 3.1 Phạm vi sử dụng AI
-Đồ án *Hệ thống Quản lý KTX B5 HUST* là hệ thống quản lý nghiệp vụ không nhúng trực tiếp mô hình học máy (ML/LLM) vào sản phẩm vận hành. Nhóm sử dụng công cụ AI hỗ trợ trong quá trình phát triển phần mềm ở 3 khâu:
-1. Chuẩn hóa cấu trúc tài liệu đặc tả SRS, sơ đồ C4 và các báo cáo kiểm thử/bảo mật.
-2. Sinh bộ dữ liệu mẫu giả lập (synthetic) gồm 18 phòng (`B5-101` → `B5-306`) và 100 sinh viên tuân thủ Zero PII/PHI.
-3. Gợi ý khung kiểm thử tự động (`node:test`) cho các kịch bản Unit và E2E HTTP.
+Sản phẩm *Hệ thống Quản lý KTX B5 HUST* **không** nhúng mô hình AI/ML vào luồng vận hành. Nhóm sử dụng công cụ AI (Claude, Gemini) như công cụ hỗ trợ trong quá trình phát triển ở các khâu:
+1. Định dạng và chuẩn hóa tài liệu đặc tả (`SRS.md`, `C4_MODEL.md`, `ARCHITECTURE.md`, `TRACEABILITY.md`, báo cáo Word).
+2. Sinh dữ liệu mẫu synthetic tuân thủ Zero PII/PHI (`SV_DEMO_001`–`SV_DEMO_100`).
+3. Hỗ trợ rà soát, viết lại `src/backend/server.js` theo kiến trúc zero-dependency Node.js tích hợp chung `KTXStore` + REST API `/api/v1/*` và hoàn thiện bộ kiểm thử tự động `node:test`.
 
-### 3.2 Giới hạn, rủi ro của AI & Cách nhóm kiểm soát
-- **Rủi ro sinh mã thiếu ràng buộc bảo mật:** Mã nguồn gợi ý ban đầu thường bỏ qua bước kiểm tra quyền ở phía backend (chỉ ẩn nút trên giao diện). Nhóm đã tự bổ sung lớp kiểm soát RBAC tại `server.js` (`getScopedDB` và chặn `HTTP 403` khi sinh viên tự duyệt hóa đơn) và viết test `E2E-02` để kiểm chứng tự động.
-- **Rủi ro lệch tên trường dữ liệu (Schema mismatch):** Dữ liệu mẫu do AI sinh có thể đặt tên thuộc tính khác với mã giao diện hiện có (`room` vs `room_code`). Nhóm đã đối chiếu trực tiếp với `public/index.html` và kiểm thử luồng đồng bộ toàn trình `E2E-03` để đảm bảo tương thích 100%.
-- **Trách nhiệm kiểm chứng:** Toàn bộ mã nguồn, dữ liệu mẫu và kết quả đo kiểm trong báo cáo đều được các thành viên nhóm trực tiếp chạy thử, rà soát và chịu trách nhiệm.
+### 3.2 Rủi ro phát hiện & Cách nhóm kiểm soát
+- **Lệch giữa tài liệu và mã nguồn:** Tài liệu cũ mô tả không đồng nhất (Python/SQLite ở README, `express`/`cors` ở bản nháp `server.js`, `JWT` ở `AI_REPORT.md`). Nhóm đã đồng bộ lại toàn bộ về đúng mã nguồn thực tế chạy bằng Node.js thuần và kiểm chứng trực tiếp bằng `npm run test:coverage`.
+- **Rủi ro bảo mật ở bản nháp ban đầu:** Bản nháp `server.js` dùng `express.static(__dirname)` (nguy cơ lộ mã nguồn backend/data.json) và chứa mật khẩu cứng. Đã khắc phục bằng `serveFrontendStatic()` chỉ mở `src/frontend/` và chuyển sang biến môi trường / mật khẩu ngẫu nhiên.
+- **Trách nhiệm kiểm chứng:** Số liệu khảo sát người dùng (19 phản hồi) và kết quả kiểm thử tự động (14/14 pass, 72.71% line coverage) đều lấy từ dữ liệu và lần chạy thực tế.
