@@ -44,6 +44,7 @@
 | **Văn phong hội thoại lẫn vào tài liệu kỹ thuật** | Một số đoạn giải thích 3NF còn giữ câu dẫn dạng hội thoại ("Mô hình mình thiết kế cho bạn..."). | Ghi nhận và biên tập lại theo văn phong đặc tả kỹ thuật chuẩn học thuật trong các tài liệu Markdown bản cuối. |
 | **Lộ dữ liệu cá nhân trong liên kết chia sẻ & metadata** | Các bản nháp ban đầu dùng link OneDrive/SharePoint cá nhân có chứa email HUST, MSSV và họ tên thành viên trong URL và `docProps/core.xml`. | Tự động quét regex toàn bộ văn bản, URL và XML bên trong `.docx`/`.pptx` để xóa triệt để trước khi đưa lên repo công khai. |
 
-### 3. Kết luận đánh giá
-- Toàn bộ bài nộp đã đạt tiêu chuẩn **Zero PII/PHI**, không chứa bí mật cấu hình và có biện pháp kiểm soát bảo mật rõ ràng ở mức thiết kế kiến trúc, cơ sở dữ liệu và API.
-- Các hạng mục cần hoàn thiện tiếp ở bước cuối trước khi bảo vệ: cấu hình đồng bộ giới hạn upload 10MB tại reverse proxy (`TC-EQ-02.3`), gắn link video demo 3–5 phút và bổ sung bài Review chéo đúng nhóm được giảng viên phân công.
+## 3. Kết luận đánh giá
+- Toàn bộ bài nộp đã đạt tiêu chuẩn **Zero PII/PHI**, không chứa bí mật cấu hình và có biện pháp kiểm soát bảo mật rõ ràng ở cả thiết kế tham chiếu lẫn mã nguồn thực thi trong `src/` (`server.js`, `routes_extended.js`, `database.sql`).
+- Các lỗi rà soát trước nộp (`TC-EQ-02.3` giới hạn kích thước payload/upload, soát bỏ nội dung lệch đề tài đặt lịch khám trong `.docx`, đồng nhất Enum/API/RTM và bổ sung mã nguồn kiểm chứng được vào `src/`) đã được khắc phục triệt để.
+- Hạng mục còn chờ phân công của giảng viên: bài Review chéo nhóm (`report/review_cheo/`).

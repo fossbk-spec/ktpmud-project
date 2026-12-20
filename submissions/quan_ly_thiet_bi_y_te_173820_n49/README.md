@@ -19,9 +19,9 @@
 
 | Trạng thái | Nội dung |
 |---|---|
-| ✅ Đã làm | Phân tích bài toán, đặc tả SRS v1.0, thiết kế kiến trúc C4, mô hình CSDL 3NF (6 bảng), đặc tả OpenAPI 3.0, kịch bản kiểm thử BDD/Unit/E2E & Ma trận RTM, báo cáo bảo mật & đánh giá AI, khai báo `AI_USAGE.md` đủ 8 mục, báo cáo & slide thuyết trình đã ẩn danh, cập nhật link Demo Web (Google Drive) và Hướng dẫn sử dụng Web (Google Docs). |
+| ✅ Đã làm | Phân tích bài toán, đặc tả SRS v1.0, thiết kế kiến trúc C4, mô hình CSDL 3NF chuẩn hóa (10 bảng cốt lõi + lược đồ 18 bảng thực thi trong `src/database.sql`), đặc tả OpenAPI 3.0, mã nguồn ứng dụng web chạy thực tế trong `src/` (`server.js`, `routes_extended.js`, `public/index.html`, `public/extended.js`), kịch bản kiểm thử BDD/Unit/E2E & Ma trận RTM đồng nhất, báo cáo bảo mật & đánh giá AI, khai báo `AI_USAGE.md` đủ 8 mục, báo cáo `.docx` & slide `.pptx` đã sửa triệt để các lỗi rà soát & ẩn danh, gắn link Demo Web (Google Drive) và Hướng dẫn sử dụng Web (Google Docs). |
 | 🚧 Đang làm | Thực hiện bài Review chéo ngay khi giảng viên xác nhận nhóm phân công cho N49. |
-| ⬜ Chưa làm | Đóng gói hoàn chỉnh Docker Compose kèm seed data mẫu chạy trực tiếp trong `src/` cho bản nghiệm thu cuối. |
+| ⬜ Chưa làm | Đóng gói thêm Docker Compose cho môi trường triển khai container hóa bản mở rộng. |
 | 🚫 Ngoài phạm vi | Điều khiển phần cứng thiết bị y tế từ xa, quản lý hồ sơ bệnh án điện tử (EMR/HIS), lập hóa đơn kế toán nội bộ bệnh viện. |
 
 ## 3. Kiến trúc & công nghệ
@@ -36,11 +36,12 @@ flowchart LR
     BE -->|S3 API| S3[("MinIO / Amazon S3 File Storage")]
 ```
 
-- **Backend:** Java + Spring Boot (Spring Security + JWT, Spring Data JPA/Hibernate, `@Transactional`)
-- **Frontend:** ReactJS + TypeScript (Ant Design / MUI)
-- **Cơ sở dữ liệu:** PostgreSQL (chuẩn hóa 3NF gồm 6 bảng: `users`, `departments`, `equipment_categories`, `equipments`, `maintenance_logs`, `documents`)
-- **Lưu trữ file:** MinIO / Amazon S3 (lưu PDF HDSD, giấy kiểm định < 10MB)
-- **Kiểm thử & Chất lượng:** JUnit 5 + Mockito (Backend Unit Test), Postman/Swagger (API Integration Test), Cypress (E2E UI Test), ESLint/Prettier/Checkstyle/SonarQube.
+- **Kiến trúc mục tiêu (SRS tham chiếu):** Java Spring Boot + ReactJS/TypeScript + PostgreSQL (chuẩn hóa 3NF gồm 10 bảng: 6 bảng lõi `users` có `password_hash` & `is_active`, `departments`, `equipment_categories`, `equipments`, `maintenance_logs`, `documents` + 4 bảng nghiệp vụ `incidents`, `equipment_transfers`, `audit_logs`, `consumables`) + MinIO/S3.
+- **Bản triển khai thực thi kiểm chứng được trong `src/` (MEMS Pro Web App):**
+  - Backend API: Node.js + Express + `mysql2` + JWT + `bcryptjs` + `express-rate-limit` + SSE Realtime ([`src/server.js`](src/server.js), [`src/routes_extended.js`](src/routes_extended.js))
+  - Database SQL: MySQL 8.x gồm 18 bảng ([`src/database.sql`](src/database.sql))
+  - Frontend SPA: HTML/Tailwind CSS + Chart.js ([`src/public/index.html`](src/public/index.html), [`src/public/extended.js`](src/public/extended.js))
+- **Kiểm thử & Chất lượng:** JUnit 5 + Mockito, Postman/Swagger, Cypress, `scripts/validate_submission.py`.
 
 ## 4. Cài đặt & cách sử dụng
 
@@ -110,4 +111,9 @@ python scripts/validate_submission.py submissions/quan_ly_thiet_bi_y_te_173820_n
 - `report/SECURITY_AND_AI_EVALUATION.md` — Báo cáo bảo mật & đánh giá sử dụng AI
 - `report/review_cheo/ReviewCheo_Nxx.md` — Thư mục & mẫu báo cáo review chéo (cập nhật và đổi tên thành `report/ReviewCheo_N<nhóm>.md` khi có phân công)
 - `slides/Slide_QuanLyThietBiYTe_N49.pptx` — Slide thuyết trình bản cuối (đã ẩn danh và tối ưu < 10MB)
-- `src/` — Mô tả cấu trúc mã nguồn & hướng dẫn triển khai
+- `src/` — Mã nguồn ứng dụng web MEMS Pro chạy thực tế & kiểm chứng được:
+  - [`src/database.sql`](src/database.sql) — Lược đồ MySQL 18 bảng
+  - [`src/server.js`](src/server.js) — Backend REST API lõi, JWT/bcrypt, RBAC 4 vai trò & SSE Realtime
+  - [`src/routes_extended.js`](src/routes_extended.js) — API nghiệp vụ mở rộng (Điều chuyển, Mượn/Trả, Thanh lý, Bảo dưỡng 01A/01B/02, Bảo hành, Kiểm định, Phiếu kho, Mua sắm, Kiểm kê, Import CSV Dry-Run, Kho lạnh GSP)
+  - [`src/public/index.html`](src/public/index.html) & [`src/public/extended.js`](src/public/extended.js) — Giao diện web SPA
+  - [`src/README.md`](src/README.md), [`src/package.json`](src/package.json), [`src/.env.example`](src/.env.example), [`src/render.yaml`](src/render.yaml)

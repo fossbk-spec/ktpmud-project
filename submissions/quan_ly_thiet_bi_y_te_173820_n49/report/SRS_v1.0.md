@@ -50,11 +50,13 @@
 - **FR-AUTH-02:** Cấp phát JSON Web Token (JWT) sau khi xác thực hợp lệ để duy trì phiên làm việc phi trạng thái.
 - **FR-USER-01:** `ADMIN` có quyền tạo mới, cập nhật, khóa/mở khóa và gán vai trò (`ADMIN`, `KY_THUAT`, `BAC_SI`).
 
-### 3.2 Quản lý Thiết bị & Danh mục
+### 3.2 Quản lý Thiết bị, Danh mục & Hồ sơ chứng từ
 - **FR-EQP-01:** Tìm kiếm, lọc và phân trang thiết bị theo Serial Number, Tên, Loại thiết bị, Trạng thái, Khoa/phòng.
 - **FR-EQP-02:** `ADMIN` thêm mới/cập nhật thiết bị với kiểm tra tính duy nhất của `serial_number` và khóa ngoại hợp lệ.
-- **FR-EQP-03:** Quản lý vòng đời trạng thái thiết bị (`ACTIVE`, `BROKEN`, `MAINTENANCE`, `LIQUIDATED`); chặn chuyển ngược từ `LIQUIDATED` sang `ACTIVE`.
-- **FR-EQP-04:** Ghi nhận lịch sử phân bổ/luân chuyển thiết bị giữa các khoa/phòng và cảnh báo thiết bị sắp hết hạn bảo hành.
+- **FR-EQP-03:** Quản lý vòng đời trạng thái thiết bị theo Enum chuẩn duy nhất (`ACTIVE`, `MAINTENANCE`, `BROKEN`, `LIQUIDATED`); chặn chuyển ngược từ `LIQUIDATED` sang `ACTIVE`.
+- **FR-EQP-04:** Ghi nhận lịch sử phân bổ/điều chuyển thiết bị giữa các khoa/phòng (`equipment_transfers`) và cảnh báo thiết bị sắp hết hạn bảo hành/kiểm định.
+- **FR-DOC-01:** Đính kèm hồ sơ chứng từ thiết bị (`documents`: HDSD, hóa đơn, giấy kiểm định) lên S3/MinIO, chỉ nhận `.pdf`/`.png`/`.jpg` dung lượng ≤ 10MB.
+- **FR-REP-01:** Xuất báo cáo danh sách & khấu hao thiết bị ra Excel/CSV (trả về file hợp lệ chỉ chứa dòng tiêu đề khi tập dữ liệu rỗng).
 
 ### 3.3 Báo cáo Sự cố
 - **FR-INC-01:** Cán bộ y tế tạo phiếu báo sự cố cho thiết bị tại khoa/phòng mình (mô tả lỗi, mức ưu tiên: `THAP`, `TRUNG_BINH`, `KHAN_CAP`).
@@ -78,27 +80,35 @@
 
 ---
 
-## 5. Mô hình Cơ sở Dữ liệu (Chuẩn 3NF — 6 bảng)
+## 5. Mô hình Cơ sở Dữ liệu (Chuẩn 3NF — 10 bảng chuẩn hóa & ánh xạ triển khai thực tế)
 
-1. `users (id PK UUID, full_name, email UNIQUE, password_hash, role, created_at)`
+### 5.1 6 bảng lõi & 4 bảng nghiệp vụ bổ sung (đồng bộ SRS & bản chạy thực tế `src/database.sql`)
+1. `users (id PK UUID, full_name, email UNIQUE, password_hash, role, department_id FK NULL, is_active BOOLEAN DEFAULT true, created_at)` — *đã bổ sung `password_hash`, `department_id` và `is_active` (hỗ trợ khóa tài khoản `TC-AUTH-01.3`).*
 2. `departments (id PK SERIAL, name, floor_location)`
-3. `equipment_categories (id PK SERIAL, code UNIQUE, name)`
+3. `equipment_categories (id PK SERIAL, code UNIQUE, name, maint_cycle_months)`
 4. `equipments (id PK UUID, category_id FK, department_id FK, name, serial_number UNIQUE, status, purchase_date, warranty_expiry, cost, created_at)`
 5. `maintenance_logs (id PK UUID, equipment_id FK, technician_id FK, action_type, description, repair_cost, log_date)`
 6. `documents (id PK UUID, equipment_id FK, doc_type, file_name, file_url, uploaded_at)`
+7. `incidents (id PK UUID, equipment_id FK, reported_by FK, priority, status, description, created_at)` — *Phiếu báo sự cố (`FR-INC-01..03`), ánh xạ sang bảng `work_orders` trong `src/database.sql`.*
+8. `equipment_transfers (id PK BIGINT, code UNIQUE, eq_id FK, from_dept, to_dept, reason, status, created_by, approved_by, created_at)` — *Lịch sử điều chuyển khoa/phòng (`FR-EQP-04`).*
+9. `audit_logs (id PK BIGINT, log_time, username, action_text, log_type)` — *Nhật ký truy vết thao tác hệ thống (Audit Trail / OWASP A09), ánh xạ sang `activity_logs` trong `src/database.sql`.*
+10. `consumables (id PK VARCHAR, name, category, stock, min_threshold, unit, price)` — *Kho vật tư tiêu hao & định mức tồn kho tối thiểu (đồng bộ bản demo MEMS Pro trong `src/database.sql`).*
+
+> **Kiểm chứng mã nguồn SQL thực tế:** Xem lược đồ đầy đủ 18 bảng chạy được ngay tại [`../src/database.sql`](../src/database.sql).
 
 ---
 
 ## 6. Danh mục API Chính (RESTful / OpenAPI 3.0)
 
-| Phương thức | Endpoint | Mô tả | Vai trò được phép |
-|---|---|---|---|
-| `POST` | `/api/v1/auth/login` | Đăng nhập và nhận JWT | Công khai |
-| `GET` | `/api/v1/equipments` | Tra cứu/lọc/phân trang thiết bị | `ADMIN`, `KY_THUAT`, `BAC_SI` |
-| `POST` | `/api/v1/equipments` | Thêm mới hồ sơ thiết bị | `ADMIN` |
-| `PUT` | `/api/v1/equipments/{id}/status` | Cập nhật trạng thái thiết bị | `ADMIN`, `KY_THUAT` |
-| `DELETE` | `/api/v1/equipments/{id}` | Thanh lý / xóa mềm thiết bị | `ADMIN` |
-| `POST` | `/api/v1/incidents` | Tạo phiếu báo cáo sự cố | `ADMIN`, `KY_THUAT`, `BAC_SI` |
-| `POST` | `/api/v1/maintenance-logs` | Ghi nhận nhật ký bảo trì/kiểm định | `ADMIN`, `KY_THUAT` |
-| `POST` | `/api/v1/equipments/{id}/documents` | Upload hồ sơ/giấy kiểm định lên S3/MinIO | `ADMIN`, `KY_THUAT` |
-| `GET` | `/api/v1/reports/export` | Xuất báo cáo danh sách/khấu hao `.xlsx` | `ADMIN` |
+| Phương thức | Endpoint chuẩn SRS (OpenAPI 3.0) | Endpoint triển khai trong `src/` | Mô tả | Vai trò được phép |
+|---|---|---|---|---|
+| `POST` | `/api/v1/auth/login` | `POST /api/auth/login` | Đăng nhập và nhận JWT | Công khai |
+| `GET` | `/api/v1/equipments` | `GET /api/state` | Tra cứu/lọc/phân trang thiết bị | `ADMIN`, `KY_THUAT`, `BAC_SI` |
+| `POST` | `/api/v1/equipments` | `POST /api/equipment` | Thêm mới hồ sơ thiết bị | `ADMIN` (`DIRECTOR`, `MANAGER`) |
+| `PUT` | `/api/v1/equipments/{id}/status` | `PUT /api/equipment/:id` | Cập nhật thông tin/trạng thái thiết bị | `ADMIN`, `KY_THUAT` |
+| `DELETE` | `/api/v1/equipments/{id}` | `DELETE /api/equipment/:id` | Thanh lý / xóa mềm thiết bị | `ADMIN` (`DIRECTOR`) |
+| `POST` | `/api/v1/incidents` | `POST /api/equipment/:id/report-broken` | Tạo phiếu báo cáo sự cố (chuyển `BROKEN`) | `ADMIN`, `KY_THUAT`, `BAC_SI` |
+| `POST` | `/api/v1/maintenance-logs` | `POST /api/work-orders` & `PATCH /api/work-orders/:woId/status` | Ghi nhận & nghiệm thu bảo trì/kiểm định | `ADMIN`, `KY_THUAT` |
+| `POST` | `/api/v1/equipment-transfers` | `POST /api/transfers` & `PATCH /api/transfers/:id/status` | Lập & phê duyệt điều chuyển thiết bị | `ADMIN`, `MANAGER`, `BAC_SI` |
+| `POST` | `/api/v1/equipments/{id}/documents` | `POST /api/compliance` & `/api/warranties` | Lưu hồ sơ chứng từ / giấy kiểm định | `ADMIN`, `KY_THUAT` |
+| `GET` | `/api/v1/reports/export` | `exportEquipmentCSV()` (`src/public/index.html`) | Xuất báo cáo danh sách thiết bị `.csv`/`.xlsx` | `ADMIN` (`DIRECTOR`, `MANAGER`) |

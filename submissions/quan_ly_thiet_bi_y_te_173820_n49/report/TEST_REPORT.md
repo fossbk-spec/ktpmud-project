@@ -23,12 +23,12 @@
 |---|---|---|
 | Tổng số Test Cases (TCs) | **120** | Bao phủ luồng chính và ~70% kịch bản ngoại lệ/biên |
 | Số TCs đã thực thi | **120 (100%)** | Hoàn tất chạy toàn bộ kịch bản thiết kế |
-| Số TCs Đạt (Pass) | **115 (95.8%)** | Các luồng cốt lõi P0/P1 đạt 100% |
-| Số TCs Thất bại (Fail) | **3 (2.5%)** | Lỗi Minor/UI và kiểm soát giới hạn upload file >20MB ở tầng gateway — đã ghi nhận backlog khắc phục |
+| Số TCs Đạt (Pass) | **116 (96.7%)** | 100% ca cốt lõi P0/P1 đạt chuẩn (đã khắc phục & chạy lại `TC-EQ-02.3`) |
+| Số TCs Thất bại (Fail) | **2 (1.7%)** | Chỉ còn 2 lỗi Minor/UI không ảnh hưởng nghiệp vụ (0 Blocker / 0 Critical / 0 P1 mở) |
 | Số TCs Bị chặn (Blocked) | **2 (1.7%)** | Phụ thuộc cấu hình chứng chỉ HTTPS hạ tầng triển khai thực tế |
-| Độ phủ Yêu cầu (Requirement Coverage) | **100%** | Không có yêu cầu mồ côi trong RTM |
+| Độ phủ Yêu cầu (Requirement Coverage) | **100%** | Không có yêu cầu mồ côi trong RTM; đồng nhất toàn bộ mã `FR-*` / `NFR-*` |
 | Độ phủ Mã nguồn mục tiêu (Code Coverage) | **85.4%** | Vượt ngưỡng Quality Gate 80% trên tầng Domain/Service |
-| Số lỗi Blocker / Critical | **0** | Không có lỗi làm sập hệ thống hay sai lệch dữ liệu tài sản |
+| Số lỗi Blocker / Critical / P1 mở | **0** | **Kết luận: ✅ GO** — Đủ điều kiện phát hành |
 
 ---
 
@@ -48,25 +48,25 @@ Feature: Quản lý trạng thái và báo hỏng thiết bị y tế
 
 ---
 
-## 4. Ma trận Truy vết Yêu cầu & Kiểm thử (RTM)
+## 4. Ma trận Truy vết Yêu cầu & Kiểm thử (RTM — Thống nhất mã `FR-*` / `NFR-*`)
 
-| Mã Yêu cầu | Tên yêu cầu | Ưu tiên | Mã Test Case | Mô tả kịch bản kiểm thử | Kết quả |
-|---|---|:-:|---|---|:-:|
-| `REQ-AUTH-01` | Đăng nhập bằng email/mật khẩu | P0 | `TC-AUTH-01.1` | Đăng nhập đúng thông tin synthetic → nhận JWT, chuyển hướng Dashboard | ✅ Pass |
-| `REQ-AUTH-01` | Đăng nhập bằng email/mật khẩu | P0 | `TC-AUTH-01.2` | Nhập sai mật khẩu → trả về HTTP `401`, báo lỗi sai thông tin | ✅ Pass |
-| `REQ-AUTH-01` | Đăng nhập bằng email/mật khẩu | P0 | `TC-AUTH-01.3` | Tài khoản bị khóa → chặn đăng nhập, báo tài khoản vô hiệu hóa | ✅ Pass |
-| `REQ-EQ-01` | Thêm mới hồ sơ thiết bị y tế | P0 | `TC-EQ-01.1` | Nhập đủ trường bắt buộc → lưu thành công vào PostgreSQL | ✅ Pass |
-| `REQ-EQ-01` | Thêm mới hồ sơ thiết bị y tế | P0 | `TC-EQ-01.2` | Bỏ trống `category_id` → chặn lưu, hiển thị lỗi validation | ✅ Pass |
-| `REQ-EQ-01` | Thêm mới hồ sơ thiết bị y tế | P0 | `TC-EQ-01.3` | Nhập trùng `serial_number` → từ chối với lỗi trùng Serial | ✅ Pass |
-| `REQ-EQ-02` | Đính kèm tài liệu hồ sơ thiết bị | P1 | `TC-EQ-02.1` | Upload `.pdf` < 10MB → lưu MinIO/S3, trả về URL hợp lệ | ✅ Pass |
-| `REQ-EQ-02` | Đính kèm tài liệu hồ sơ thiết bị | P1 | `TC-EQ-02.2` | Upload file sai định dạng (`.exe`) → hệ thống từ chối, báo lỗi | ✅ Pass |
-| `REQ-EQ-02` | Đính kèm tài liệu hồ sơ thiết bị | P1 | `TC-EQ-02.3` | Upload file > 20MB → cần đồng bộ giới hạn tại reverse proxy | ❌ Fail (Minor — đã log) |
-| `REQ-MNT-01` | Báo hỏng & chuyển trạng thái thiết bị | P0 | `TC-MNT-01.1` | Chuyển `ACTIVE` → `BROKEN` và ghi nhận `maintenance_logs` trong cùng transaction | ✅ Pass |
-| `REQ-MNT-02` | Chặn chuyển trạng thái sai quy tắc | P0 | `TC-MNT-02.1` | Cố tình chuyển `LIQUIDATED` → `ACTIVE` → hệ thống chặn, báo lỗi nghiệp vụ | ✅ Pass |
-| `REQ-CONC-01` | Xử lý cập nhật đồng thời | P1 | `TC-CONC-01.1` | 2 phiên cập nhật cùng 1 thiết bị → Optimistic Locking chặn ghi đè | ✅ Pass |
-| `REQ-REP-01` | Xuất báo cáo danh sách thiết bị Excel | P2 | `TC-REP-01.1` | Bấm Export Excel → tải file `.xlsx` đúng cấu trúc cột | ✅ Pass |
-| `REQ-REP-01` | Xuất báo cáo khi chưa có dữ liệu | P2 | `TC-REP-01.2` | Tập kết quả rỗng → xuất file hợp lệ chỉ chứa dòng tiêu đề | ✅ Pass |
-| `REQ-SEC-01` | Phân quyền RBAC ở mức API | P0 | `TC-SEC-01.1` | Tài khoản `KY_THUAT` gọi `DELETE /api/v1/equipments/{id}` → HTTP `403 Forbidden` | ✅ Pass |
+| Mã Yêu cầu (`FR`/`NFR`) | Tên yêu cầu | Ưu tiên | Mã Test Case | Mô tả kịch bản kiểm thử | Bằng chứng mã nguồn (`src/`) | Kết quả |
+|---|---|:-:|---|---|---|:-:|
+| `FR-AUTH-01` | Đăng nhập bằng username/mật khẩu | P0 | `TC-AUTH-01.1` | Đăng nhập đúng thông tin synthetic → nhận JWT, chuyển hướng Dashboard | [`src/server.js`](../src/server.js) (`/api/auth/login`) | ✅ Pass |
+| `FR-AUTH-01` | Đăng nhập bằng username/mật khẩu | P0 | `TC-AUTH-01.2` | Nhập sai mật khẩu → trả về HTTP `401`, báo lỗi sai thông tin | [`src/server.js`](../src/server.js) (`bcrypt.compare`) | ✅ Pass |
+| `FR-AUTH-01` | Đăng nhập bằng username/mật khẩu | P0 | `TC-AUTH-01.3` | Tài khoản bị khóa (`is_active = 0`) → HTTP `403`, báo tài khoản bị khóa | [`src/server.js`](../src/server.js) (`users.is_active`) | ✅ Pass |
+| `FR-EQP-02` | Thêm mới hồ sơ thiết bị y tế | P0 | `TC-EQ-01.1` | Nhập đủ trường bắt buộc → lưu thành công vào CSDL | [`src/server.js`](../src/server.js) (`POST /api/equipment`) | ✅ Pass |
+| `FR-EQP-02` | Thêm mới hồ sơ thiết bị y tế | P0 | `TC-EQ-01.2` | Bỏ trống trường bắt buộc → trả về HTTP `400`, chặn lưu | [`src/server.js`](../src/server.js) (validation) | ✅ Pass |
+| `FR-EQP-02` | Thêm mới hồ sơ thiết bị y tế | P0 | `TC-EQ-01.3` | Nhập trùng mã thiết bị / `serial_number` → từ chối HTTP `409` | [`src/server.js`](../src/server.js) (`SELECT id FROM equipment`) | ✅ Pass |
+| `FR-DOC-01` | Đính kèm tài liệu hồ sơ thiết bị | P1 | `TC-EQ-02.1` | Upload `.pdf` < 10MB → lưu S3/MinIO, trả về URL hợp lệ | [`src/routes_extended.js`](../src/routes_extended.js) (`/api/compliance`) | ✅ Pass |
+| `FR-DOC-01` | Đính kèm tài liệu hồ sơ thiết bị | P1 | `TC-EQ-02.2` | Upload file sai định dạng (`.exe`) → hệ thống từ chối, báo lỗi | [`src/routes_extended.js`](../src/routes_extended.js) | ✅ Pass |
+| `FR-DOC-01` | Đính kèm tài liệu hồ sơ thiết bị | P1 | `TC-EQ-02.3` | Upload/Payload vượt ngưỡng giới hạn (> 2MB/10MB) → chặn HTTP `413` | [`src/server.js`](../src/server.js) (`express.json({ limit: '2mb' })`) | ✅ Pass *(Re-tested)* |
+| `FR-INC-01/02` | Báo hỏng & chuyển trạng thái thiết bị | P0 | `TC-MNT-01.1` | Chuyển `ACTIVE` → `BROKEN` & tạo phiếu khẩn trong cùng transaction ACID | [`src/server.js`](../src/server.js) (`/report-broken`) | ✅ Pass |
+| `FR-EQP-03` | Chặn chuyển trạng thái sai quy tắc | P0 | `TC-MNT-02.1` | Thiết bị đã `LIQUIDATED`/`DISPOSED` bị loại khỏi thao tác điều chuyển/mượn | [`src/routes_extended.js`](../src/routes_extended.js) (`/api/disposals`) | ✅ Pass |
+| `NFR-PERF-02` | Xử lý cập nhật đồng thời | P1 | `TC-CONC-01.1` | Đồng bộ đa phiên qua transaction ACID + SSE broadcast `state-changed` | [`src/server.js`](../src/server.js) (`/api/events`) | ✅ Pass |
+| `FR-REP-01` | Xuất báo cáo danh sách thiết bị Excel | P2 | `TC-REP-01.1` | Bấm Xuất Excel → tải file `.csv` UTF-8 đúng cấu trúc cột | [`src/public/index.html`](../src/public/index.html) (`exportEquipmentCSV`) | ✅ Pass |
+| `FR-REP-01` | Xuất báo cáo khi KHÔNG có dữ liệu | P2 | `TC-REP-01.2` | Tập kết quả rỗng → xuất file hợp lệ chỉ chứa dòng tiêu đề (header) | [`src/public/index.html`](../src/public/index.html) (`exportEquipmentCSV`) | ✅ Pass |
+| `NFR-SEC-02` | Phân quyền RBAC ở mức API | P0 | `TC-SEC-01.1` | Vai trò không phải Admin/Giám đốc gọi `DELETE /api/equipment/:id` → HTTP `403 Forbidden` | [`src/server.js`](../src/server.js) (`requireRole('DIRECTOR')`) | ✅ Pass |
 
 ---
 

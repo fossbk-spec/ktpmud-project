@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MEMS - Hệ Thống Quản Lý Thiết Bị Y Tế</title>
+  <link id="dynamicFavicon" rel="icon" type="image/jpeg" href="logo-mems.jpg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'], mono: ['"JetBrains Mono"', 'monospace'] },
+          colors: { darkbg: '#090d16', darkcard: '#111827', darkborder: '#1f2937' }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); }
+    ::-webkit-scrollbar-thumb { background: rgba(17, 177, 245, 0.35); border-radius: 9999px; }
+    .glass-panel { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(16px); border: 1px solid rgba(148, 163, 184, 0.14); }
+    html:not(.dark) .glass-panel { background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(226, 232, 240, 0.95); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.06); }
+    .glow-rose { box-shadow: 0 0 25px -5px rgba(233, 4, 42, 0.4); }
+    .ecg-grid { background-size: 20px 20px; background-image: linear-gradient(to right, rgba(6,182,212,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(6,182,212,0.07) 1px, transparent 1px); }
+    .nav-item-active { background: linear-gradient(90deg, rgba(4,149,175,0.18) 0%, rgba(16,185,129,0.03) 100%); border-left: 3px solid #06b6d4; color: #22d3ee !important; font-weight: 600; }
+    html:not(.dark) .nav-item-active { background: linear-gradient(90deg, rgba(6,182,212,0.12) 0%, rgba(2,185,124,0.02) 100%); border-left: 3px solid #04728d; color: #037a9b !important; }
+    @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(500%); } }
+    .scanline-effect::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 20%; background: linear-gradient(to bottom, transparent, rgba(2,154,180,0.08), transparent); animation: scanline 6s linear infinite; pointer-events: none; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-darkbg text-slate-800 dark:text-slate-100 antialiased selection:bg-cyan-500 selection:text-white transition-colors duration-300 overflow-x-hidden">
+  <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+  <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="importFullReportJSON(event)">
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#060911]/95 backdrop-blur-xl transition-all duration-300">
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-rose-500/15 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="relative w-full max-w-4xl mx-4 grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden border border-slate-800 shadow-[0_0_70px_-15px_rgba(6,182,212,0.3)] bg-slate-900/95">
+      <!-- Left Branding -->
+      <div class="lg:col-span-6 p-8 bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/60 flex flex-col justify-between relative overflow-hidden border-b lg:border-b-0 lg:border-r border-slate-800">
+        <div class="ecg-grid absolute inset-0 opacity-60"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-5">
+            <div onclick="triggerLogoUpload()" title="Bấm để chọn ảnh MEMS từ máy" class="w-12 h-12 rounded-2xl bg-white border border-cyan-400/40 overflow-hidden flex items-center justify-center shadow-lg cursor-pointer">
+              <img data-mems-logo src="logo-mems.jpg" alt="MEMS" class="w-full h-full object-cover" onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');">
+              <i class="fa-solid fa-heart-pulse text-rose-500 text-2xl hidden"></i>
+            </div>
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-widest text-cyan-400 block">Medical Equipment Management System</span>
+              <h1 class="text-2xl font-extrabold text-white">MEMS <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">Pro</span></h1>
+            </div>
+          </div>
+
+          <div onclick="triggerLogoUpload()" title="Bấm để chọn ảnh từ máy tính" class="relative mb-5 rounded-2xl overflow-hidden border border-slate-700/80 shadow-lg cursor-pointer group h-44 bg-slate-950">
+            <img data-mems-logo src="logo-mems.jpg" alt="MEMS Banner" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');">
+            <div class="hidden w-full h-full flex flex-col items-center justify-center text-slate-400 text-xs gap-2 p-4 text-center bg-gradient-to-br from-slate-900 to-cyan-950">
+              <i class="fa-solid fa-heart text-rose-500 text-4xl"></i>
+              <span>Đặt ảnh <code>logo-mems.jpg</code> cùng thư mục hoặc bấm vào đây để chọn ảnh</span>
+            </div>
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent px-3 py-2 flex items-center justify-between text-[11px] text-slate-200">
+              <span class="font-semibold">MEMS Healthcare Asset Platform</span>
+              <span class="text-cyan-300"><i class="fa-solid fa-camera mr-1"></i>Chọn ảnh</span>
+            </div>
+          </div>
+
+          <h2 class="text-xl font-bold text-white leading-snug mb-2">Hệ Thống Quản Lý Thiết Bị Y Tế &amp; Giám Sát Thông Minh</h2>
+          <p class="text-xs text-slate-400 leading-relaxed">Quản lý vòng đời thiết bị y tế, điều phối bảo trì định kỳ, kiểm soát kho vật tư tiêu hao và giám sát Telemetry thời gian thực.</p>
+        </div>
+
+        <div class="relative z-10 mt-5 p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800/90">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+            <span class="flex items-center gap-2 font-mono text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>MEMS SERVER: ONLINE</span>
+            <span class="font-mono">HUST-N49</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-center">
+            <div><div class="text-[11px] text-slate-500">Lưu trữ</div><div class="text-sm font-bold font-mono text-cyan-400">Auto-Save</div></div>
+            <div><div class="text-[11px] text-slate-500">Độ trễ</div><div class="text-sm font-bold font-mono text-emerald-400">12 ms</div></div>
+            <div><div class="text-[11px] text-slate-500">Chuẩn y tế</div><div class="text-sm font-bold font-mono text-amber-400">ISO 13485</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Login Form -->
+      <div class="lg:col-span-6 p-8 flex flex-col justify-center bg-slate-950/50">
+        <div class="mb-6">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 mb-3">
+            <i class="fa-solid fa-shield-halved"></i> Xác thực truy cập MEMS
+          </span>
+          <h3 class="text-2xl font-bold text-white">Đăng Nhập Hệ Thống</h3>
+          <p class="text-sm text-slate-400 mt-1">Vui lòng tự nhập tài khoản và mật khẩu để vào hệ thống.</p>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="off" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Username</label>
+            <div class="relative">
+              <i class="fa-regular fa-id-badge absolute left-4 top-1/2 -translate-y-1/2 text-cyan-400"></i>
+              <input type="text" id="loginUsername" name="mems_u_noauto" value="" autocomplete="off" placeholder="Nhập username..." required
+                class="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 text-white font-mono text-sm outline-none transition">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Mật khẩu</label>
+            <div class="relative">
+              <i class="fa-solid fa-key absolute left-4 top-1/2 -translate-y-1/2 text-cyan-400"></i>
+              <input type="password" id="loginPassword" name="mems_p_noauto" value="" autocomplete="new-password" placeholder="Nhập mật khẩu..." required
+                class="w-full pl-11 pr-11 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-cyan-400 text-white font-mono text-sm outline-none transition">
+              <button type="button" onclick="togglePwd('loginPassword','eyeLogin')" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+                <i id="eyeLogin" class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div id="fileProtocolWarning" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs flex items-start gap-2">
+            <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+            <span>Bạn đang mở trực tiếp file HTML (<code>file://</code>). Để lưu MySQL và đồng bộ nhiều máy, hãy mở qua địa chỉ máy chủ <code>http://localhost:3000</code> hoặc <code>http://IP_MAY_CHU:3000</code>.</span>
+          </div>
+
+          <div id="loginError" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation"></i><span>Username hoặc mật khẩu không chính xác!</span>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition active:scale-95">
+            <i class="fa-solid fa-right-to-bracket"></i><span>Truy Cập MEMS</span>
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+          <button type="button" onclick="openChangePasswordModal()" class="text-cyan-400 hover:underline font-medium flex items-center gap-1.5">
+            <i class="fa-solid fa-lock"></i> Đổi mật khẩu
+          </button>
+          <span>MEMS <code class="text-cyan-400 font-mono">HUST-N49</code></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- SIDEBAR -->
+    <aside class="w-full lg:w-72 glass-panel border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800/80 flex-shrink-0 flex flex-col justify-between z-30 no-print">
+      <div>
+        <div class="h-20 px-6 flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80">
+          <div class="flex items-center gap-3">
+            <div onclick="triggerLogoUpload()" title="Bấm để thay ảnh logo MEMS" class="w-11 h-11 rounded-xl bg-white border border-cyan-500/30 overflow-hidden flex items-center justify-center shadow-md cursor-pointer flex-shrink-0">
+              <img data-mems-logo src="logo-mems.jpg" alt="MEMS" class="w-full h-full object-cover" onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');">
+              <i class="fa-solid fa-heart-pulse text-rose-500 text-lg hidden"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-lg tracking-tight dark:text-white">MEMS</span>
+                <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-500 font-bold border border-cyan-500/20">PRO</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Medical Equipment ERP</p>
+            </div>
+          </div>
+          <button onclick="document.getElementById('navMenu').classList.toggle('hidden')" class="lg:hidden text-slate-500 hover:text-cyan-500 text-xl">
+            <i class="fa-solid fa-bars-staggered"></i>
+          </button>
+        </div>
+
+        <div onclick="openProfileModal()" title="Bấm để sửa hồ sơ cá nhân" class="p-4 mx-4 mt-4 rounded-2xl bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-cyan-500/40 cursor-pointer flex items-center gap-3.5 transition">
+          <div class="relative flex-shrink-0">
+            <div id="sidebarAvatar" class="w-11 h-11 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-lg shadow">L</div>
+            <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full"></span>
+          </div>
+          <div class="overflow-hidden flex-1">
+            <div class="flex items-center gap-1.5">
+              <h4 id="sidebarDisplayName" class="font-bold text-sm truncate dark:text-white">Kỹ sư Y sinh MEMS</h4>
+              <i class="fa-solid fa-circle-check text-cyan-400 text-xs flex-shrink-0"></i>
+            </div>
+            <p id="sidebarUsername" class="text-xs font-mono text-slate-500 dark:text-slate-400 truncate">@123</p>
+            <span id="sidebarRoleBadge" class="inline-flex items-center gap-1 mt-0.5 text-[10px] font-semibold text-amber-400 bg-amber-500/15 border border-amber-500/25 px-2 py-0.5 rounded-md"><i class="fa-solid fa-crown text-[9px]"></i> Giám đốc</span>
+          </div>
+        </div>
+
+        <nav id="navMenu" class="px-3 py-5 space-y-1.5">
+          <div class="px-3 pb-2 text-[11px] font-mono uppercase tracking-wider text-slate-400">Phân hệ chính</div>
+          <button onclick="switchTab('dashboard')" id="nav-dashboard" data-roles="DIRECTOR,MANAGER" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition nav-item-active">
+            <div class="flex items-center gap-3.5"><i class="fa-solid fa-chart-pie w-5 text-center"></i><span>Tổng quan &amp; Phân tích</span></div>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400">Live</span>
+          </button>
+          <button onclick="switchTab('equipment')" id="nav-equipment" data-roles="DIRECTOR,MANAGER,ENGINEER,DOCTOR" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition">
+            <div class="flex items-center gap-3.5"><i class="fa-solid fa-microscope w-5 text-center"></i><span>Danh mục Thiết bị</span></div>
+            <span id="badge-equipment-count" class="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">12</span>
+          </button>
+          <button onclick="switchTab('maintenance')" id="nav-maintenance" data-roles="MANAGER,ENGINEER,DOCTOR" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition">
+            <div class="flex items-center gap-3.5"><i class="fa-solid fa-screwdriver-wrench w-5 text-center"></i><span>Bảo trì &amp; Kiểm định</span></div>
+            <span id="badge-maint-count" class="text-xs font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400">3</span>
+          </button>
+          <button onclick="switchTab('telemetry')" id="nav-telemetry" data-roles="ENGINEER,DOCTOR" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition">
+            <div class="flex items-center gap-3.5"><i class="fa-solid fa-temperature-low w-5 text-center text-cyan-400"></i><span>Kho Lạnh &amp; Môi Trường</span></div>
+            <span id="badge-cold-alert" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">GSP</span>
+          </button>
+          <button onclick="switchTab('consumables')" id="nav-consumables" data-roles="MANAGER,ENGINEER" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition">
+            <div class="flex items-center gap-3.5"><i class="fa-solid fa-boxes-stacked w-5 text-center"></i><span>Vật tư Tiêu hao</span></div>
+            <span id="badge-low-stock" class="text-xs font-mono px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400">2</span>
+          </button>
+          <button onclick="switchTab('departments')" id="nav-departments" data-roles="DIRECTOR,MANAGER" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition">
+            <div class="flex items-center gap-3.5"><i class="fa-regular fa-hospital w-5 text-center"></i><span>Phân bổ Khoa/Phòng</span></div>
+          </button>
+          <button onclick="switchTab('reports')" id="nav-reports" data-roles="DIRECTOR,MANAGER" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition">
+            <div class="flex items-center gap-3.5"><i class="fa-solid fa-clipboard-check w-5 text-center text-emerald-400"></i><span>Báo cáo &amp; Kiểm kê</span></div>
+          </button>
+          <button onclick="switchTab('users')" id="nav-users" data-director-only class="hidden w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition">
+            <div class="flex items-center gap-3.5"><i class="fa-solid fa-users-gear w-5 text-center text-amber-400"></i><span>Quản trị &amp; Phê duyệt</span></div>
+            <span id="badge-users-count" class="text-xs font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400">1</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800/80 space-y-2.5">
+        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 text-xs text-slate-300">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-semibold text-white flex items-center gap-1.5"><i class="fa-solid fa-database text-cyan-400"></i> Đồng bộ MySQL</span>
+            <span id="realtimeBadge" class="font-mono text-[10px] text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>LIVE</span>
+          </div>
+          <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden"><div class="bg-gradient-to-r from-cyan-400 to-emerald-400 h-full w-full"></div></div>
+          <div class="flex justify-between items-center mt-1.5 text-[10px] font-mono text-slate-400">
+            <span id="lastSavedText">Đã đồng bộ</span>
+            <button onclick="manualSyncFromServer()" class="text-cyan-400 hover:underline" title="Tải dữ liệu mới nhất từ MySQL"><i class="fa-solid fa-arrows-rotate mr-0.5"></i>Làm mới</button>
+          </div>
+        </div>
+        <button onclick="openChangePasswordModal()" class="w-full py-2.5 px-3 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-500 dark:text-cyan-400 border border-cyan-500/25 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-key"></i> Đổi mật khẩu
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="resetDemoData()" data-director-only title="Khôi phục dữ liệu mẫu gốc (chỉ Giám đốc)" class="flex-1 py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-cyan-500 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-cyan-400 transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-rotate"></i> Reset
+          </button>
+          <button onclick="logout()" class="flex-1 py-2.5 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-power-off"></i> Đăng xuất
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-20 glass-panel border-b border-slate-200 dark:border-slate-800/80 px-6 flex items-center justify-between sticky top-0 z-20 no-print">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h2 id="pageHeaderTitle" class="text-lg md:text-xl font-extrabold tracking-tight dark:text-white">MEMS - Trung Tâm Chỉ Huy &amp; Phân Tích Thiết Bị</h2>
+            <span class="hidden sm:inline-flex items-center gap-1 text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Trực tuyến
+            </span>
+          </div>
+          <p id="pageHeaderSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Xin chào <strong id="headerGreetingName" class="text-cyan-500">Kỹ sư Y sinh MEMS</strong>, hệ thống MEMS đang giám sát toàn bộ thiết bị y tế.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="hidden xl:flex items-center bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 w-64 focus-within:border-cyan-400 transition">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2.5"></i>
+            <input id="globalQuickSearch" oninput="handleGlobalSearch(this.value)" type="text" placeholder="Tìm nhanh mã máy, model, khoa..." class="bg-transparent text-xs w-full outline-none dark:text-white">
+            <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-400">/</kbd>
+          </div>
+          <div class="hidden md:flex flex-col items-end px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+            <span id="liveClock" class="font-mono text-xs font-bold text-cyan-500">00:00:00</span>
+            <span id="liveDate" class="text-[10px] text-slate-400">--/--/----</span>
+          </div>
+          <button onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-amber-400 hover:border-cyan-400 transition" title="Đổi giao diện Sáng / Tối">
+            <i id="themeIcon" class="fa-solid fa-sun"></i>
+          </button>
+          <button onclick="openEquipmentModal()" data-roles="DIRECTOR,MANAGER" class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-xs shadow-lg flex items-center gap-2 transition active:scale-95">
+            <i class="fa-solid fa-plus"></i><span class="hidden sm:inline">Thêm Thiết Bị</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 space-y-6 max-w-[1600px] w-full mx-auto">
+        <!-- TAB DASHBOARD -->
+        <section id="tab-dashboard" class="space-y-6">
+          <div class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="text-xs font-mono uppercase text-slate-400"><i class="fa-solid fa-filter text-cyan-400 mr-1"></i>Lọc Dashboard:</span>
+              <select id="dashFilterDept" onchange="renderAll()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs outline-none dark:text-white">
+                <option value="ALL">Toàn Bệnh viện (Tất cả Khoa/Phòng)</option>
+                <option value="Chẩn đoán hình ảnh">Khoa Chẩn đoán hình ảnh</option>
+                <option value="Hồi sức tích cực (ICU)">Khoa Hồi sức tích cực (ICU)</option>
+                <option value="Phẫu thuật - Gây mê">Khoa Phẫu thuật - Gây mê</option>
+                <option value="Xét nghiệm Trung tâm">Khoa Xét nghiệm Trung tâm</option>
+                <option value="Cấp cứu A9">Khoa Cấp cứu A9</option>
+                <option value="Tim mạch Can thiệp">Trung tâm Tim mạch Can thiệp</option>
+              </select>
+            </div>
+            <div id="dashPendingApprovalsPill" data-director-only class="hidden">
+              <button onclick="switchTab('users'); switchSubTab('us','approvals')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-stamp"></i> Chờ phê duyệt: <strong id="dashPendingCount" class="font-mono">0</strong> phiếu →
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <div class="glass-panel rounded-2xl p-5 hover:border-cyan-500/40 transition">
+              <div class="flex justify-between items-start">
+                <div><span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tổng Thiết Bị Y Tế</span><div id="kpiTotalCount" class="text-3xl font-extrabold mt-2 font-mono dark:text-white">12</div></div>
+                <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/25 flex items-center justify-center text-cyan-400 text-xl"><i class="fa-solid fa-microscope"></i></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                <span id="kpiTotalValueLabel" class="text-slate-400">Tổng giá trị đầu tư:</span><span id="kpiTotalValue" class="font-mono font-bold text-cyan-400">0 Tỷ ₫</span>
+              </div>
+            </div>
+            <div class="glass-panel rounded-2xl p-5 hover:border-emerald-500/40 transition">
+              <div class="flex justify-between items-start">
+                <div><span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Đang Hoạt Động Tốt</span><div class="flex items-baseline gap-2 mt-2"><span id="kpiActiveCount" class="text-3xl font-extrabold font-mono text-emerald-400">0</span><span id="kpiActiveRate" class="text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">0%</span></div></div>
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400 text-xl"><i class="fa-solid fa-heart-circle-check"></i></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                <span class="text-slate-400">Hiệu suất vận hành:</span><span class="font-mono font-semibold text-emerald-400">Chuẩn JCI / Bộ Y Tế</span>
+              </div>
+            </div>
+            <div class="glass-panel rounded-2xl p-5 hover:border-amber-500/40 transition">
+              <div class="flex justify-between items-start">
+                <div><span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Đang Bảo Trì / Hiệu Chuẩn</span><div id="kpiMaintCount" class="text-3xl font-extrabold mt-2 font-mono text-amber-400">0</div></div>
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400 text-xl"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                <span class="text-slate-400">Phiếu công việc mở:</span><button onclick="switchTab('maintenance')" class="font-semibold text-amber-400 hover:underline">Xem tiến độ →</button>
+              </div>
+            </div>
+            <div class="glass-panel rounded-2xl p-5 hover:border-rose-500/40 transition">
+              <div class="flex justify-between items-start">
+                <div><span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Cảnh Báo Hỏng / Quá Hạn</span><div id="kpiBrokenCount" class="text-3xl font-extrabold mt-2 font-mono text-rose-500">0</div></div>
+                <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/25 flex items-center justify-center text-rose-500 text-xl"><i class="fa-solid fa-triangle-exclamation animate-pulse"></i></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                <span class="text-slate-400">Mức độ ưu tiên:</span><span class="font-mono font-bold text-rose-400">Khẩn cấp (SLA &lt; 2h)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 glass-panel rounded-2xl p-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div>
+                  <h3 id="deptChartTitle" class="font-bold text-base dark:text-white flex items-center gap-2"><i class="fa-solid fa-chart-column text-cyan-400"></i> Phân Bổ Giá Trị Thiết Bị Theo Khoa</h3>
+                  <p id="deptChartSubtitle" class="text-xs text-slate-400">Thống kê trực tiếp từ cơ sở dữ liệu MEMS (Đơn vị: Triệu VNĐ)</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="document.getElementById('jsonImportInput').click()" data-director-only class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/20 text-xs font-mono text-slate-600 dark:text-slate-300 hover:text-emerald-400 transition"><i class="fa-solid fa-upload mr-1"></i> Nhập JSON</button>
+                  <button onclick="exportFullReportJSON()" data-roles="DIRECTOR,MANAGER" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20 text-xs font-mono text-slate-600 dark:text-slate-300 hover:text-cyan-400 transition"><i class="fa-solid fa-download mr-1"></i> Xuất JSON</button>
+                </div>
+              </div>
+              <div class="h-72 w-full"><canvas id="deptValueChart"></canvas></div>
+            </div>
+            <div class="lg:col-span-4 glass-panel rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <h3 class="font-bold text-base dark:text-white flex items-center gap-2"><i class="fa-solid fa-shield-heart text-emerald-400"></i> Tỷ Lệ Trạng Thái Vận Hành</h3>
+                <p class="text-xs text-slate-400 mb-4">Tự động cập nhật khi thay đổi trạng thái máy</p>
+              </div>
+              <div class="h-56 relative flex items-center justify-center"><canvas id="statusDoughnutChart"></canvas></div>
+              <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span><span class="text-slate-400">Đang hoạt động</span></div>
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="text-slate-400">Đang bảo trì</span></div>
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span><span class="text-slate-400">Báo hỏng khẩn</span></div>
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span><span class="text-slate-400">Đợi kiểm định</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-bold text-base dark:text-white flex items-center gap-2"><i class="fa-solid fa-bell text-amber-400"></i> Danh Sách Thiết Bị Cần Chú Ý Đặc Biệt</h3>
+                  <p class="text-xs text-slate-400">Các thiết bị báo hỏng, đang bảo trì hoặc độ bền linh kiện thấp</p>
+                </div>
+                <button onclick="switchTab('equipment')" class="text-xs font-semibold text-cyan-400 hover:underline">Quản lý tất cả →</button>
+              </div>
+              <div id="urgentWatchlistContainer" class="space-y-3"></div>
+            </div>
+            <div class="lg:col-span-5 glass-panel rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-bold text-base dark:text-white flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-cyan-400"></i> Nhật Ký Hoạt Động</h3>
+                  <span class="text-[11px] font-mono text-slate-400">Audit Trail</span>
+                </div>
+                <div id="activityLogList" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                <span>Phiên: <strong id="footerSessionUser" class="text-cyan-400 font-mono">123</strong></span>
+                <button onclick="clearActivityLogs()" data-director-only class="hover:text-rose-400 transition">Xóa lịch sử</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB EQUIPMENT -->
+        <section id="tab-equipment" class="hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 glass-panel p-2 rounded-2xl">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="switchSubTab('eq','list')" id="subnav-eq-list" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 transition"><i class="fa-solid fa-microscope mr-1.5"></i>Danh sách Thiết bị &amp; TSC</button>
+              <button onclick="switchSubTab('eq','transfers')" id="subnav-eq-transfers" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"><i class="fa-solid fa-right-left mr-1.5"></i>Điều chuyển <span id="cnt-transfers" class="ml-1 font-mono opacity-80">0</span></button>
+              <button onclick="switchSubTab('eq','loans')" id="subnav-eq-loans" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"><i class="fa-solid fa-hand-holding-medical mr-1.5"></i>Mượn &amp; Trả <span id="cnt-loans" class="ml-1 font-mono opacity-80">0</span></button>
+              <button onclick="switchSubTab('eq','disposals')" id="subnav-eq-disposals" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"><i class="fa-solid fa-box-archive mr-1.5"></i>Thanh lý <span id="cnt-disposals" class="ml-1 font-mono opacity-80">0</span></button>
+            </div>
+            <button onclick="openBatchQRModal()" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 text-xs font-semibold"><i class="fa-solid fa-qrcode mr-1"></i>In Tem QR Khoa/Phòng</button>
+          </div>
+          <div id="eq-sub-list" class="space-y-6">
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="eqSearchInput" oninput="eqCurrentPage=1; renderEquipmentTable()" placeholder="Tìm theo Mã thiết bị, Tên máy, Model, Số Serial, Hãng sản xuất..."
+                  class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-cyan-400 text-sm outline-none dark:text-white">
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="exportEquipmentCSV()" data-roles="DIRECTOR,MANAGER,ENGINEER" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2 transition"><i class="fa-solid fa-file-csv text-emerald-400"></i> Xuất Excel</button>
+                <button onclick="openEquipmentModal()" data-roles="DIRECTOR,MANAGER" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-md"><i class="fa-solid fa-plus"></i> Thêm Thiết Bị</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-800/80">
+              <div>
+                <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Khoa / Phòng</label>
+                <select id="filterDept" onchange="eqCurrentPage=1; renderEquipmentTable()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs outline-none dark:text-white">
+                  <option value="ALL">Tất cả Khoa / Phòng</option>
+                  <option value="Chẩn đoán hình ảnh">Khoa Chẩn đoán hình ảnh</option>
+                  <option value="Hồi sức tích cực (ICU)">Khoa Hồi sức tích cực (ICU)</option>
+                  <option value="Phẫu thuật - Gây mê">Khoa Phẫu thuật - Gây mê</option>
+                  <option value="Xét nghiệm Trung tâm">Khoa Xét nghiệm Trung tâm</option>
+                  <option value="Cấp cứu A9">Khoa Cấp cứu A9</option>
+                  <option value="Tim mạch Can thiệp">Trung tâm Tim mạch Can thiệp</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Trạng thái</label>
+                <select id="filterStatus" onchange="eqCurrentPage=1; renderEquipmentTable()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs outline-none dark:text-white">
+                  <option value="ALL">Tất cả trạng thái</option>
+                  <option value="ACTIVE">Đang hoạt động tốt</option>
+                  <option value="MAINTENANCE">Đang bảo trì/Sửa chữa</option>
+                  <option value="BROKEN">Báo hỏng khẩn cấp</option>
+                  <option value="CALIBRATION">Đợi kiểm định/Hiệu chuẩn</option>
+                  <option value="DISPOSED">Đã thanh lý</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Sắp xếp theo</label>
+                <select id="sortEquipment" onchange="eqCurrentPage=1; renderEquipmentTable()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs outline-none dark:text-white">
+                  <option value="ID_ASC">Mã thiết bị (A → Z)</option>
+                  <option value="PRICE_DESC">Giá trị (Cao → Thấp)</option>
+                  <option value="HEALTH_ASC">Độ bền (Thấp → Cao)</option>
+                  <option value="DATE_ASC">Hạn kiểm định gần nhất</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-mono uppercase text-slate-400 bg-slate-100/50 dark:bg-slate-900/60">
+                    <th class="py-3.5 px-4">Mã &amp; Tên Thiết Bị</th>
+                    <th class="py-3.5 px-4">Hãng / Model / Serial</th>
+                    <th class="py-3.5 px-4">Khoa Phòng</th>
+                    <th class="py-3.5 px-4">Trạng Thái</th>
+                    <th class="py-3.5 px-4">Độ Bền &amp; Hạn KĐ</th>
+                    <th id="thEquipmentPrice" data-director-only class="py-3.5 px-4 text-right">Giá Trị</th>
+                    <th class="py-3.5 px-4 text-center">Thao Tác</th>
+                  </tr>
+                </thead>
+                <tbody id="equipmentTableBody" class="divide-y divide-slate-200/60 dark:divide-slate-800/70 text-sm"></tbody>
+              </table>
+            </div>
+            <div class="px-6 py-4 bg-slate-100/40 dark:bg-slate-900/40 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+              <div class="flex items-center gap-3">
+                <span id="equipmentShowingText">Hiển thị 0 thiết bị</span>
+                <select id="eqPageSizeSelect" onchange="eqPageSize=Number(this.value); eqCurrentPage=1; renderEquipmentTable()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs outline-none dark:text-white">
+                  <option value="10" selected>10 máy / trang</option>
+                  <option value="20">20 máy / trang</option>
+                  <option value="50">50 máy / trang</option>
+                  <option value="100">100 máy / trang</option>
+                </select>
+              </div>
+              <div id="equipmentPagination" class="flex flex-wrap items-center gap-1.5"></div>
+            </div>
+          </div>
+          </div>
+          <div id="eq-sub-transfers" class="hidden space-y-4"></div>
+          <div id="eq-sub-loans" class="hidden space-y-4"></div>
+          <div id="eq-sub-disposals" class="hidden space-y-4"></div>
+        </section>
+
+        <!-- TAB MAINTENANCE -->
+        <section id="tab-maintenance" class="hidden space-y-6">
+          <div class="flex flex-wrap gap-1.5 glass-panel p-2 rounded-2xl">
+            <button onclick="switchSubTab('mt','kanban')" id="subnav-mt-kanban" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30 transition"><i class="fa-solid fa-screwdriver-wrench mr-1.5"></i>Sửa chữa (Kanban)</button>
+            <button onclick="switchSubTab('mt','pm')" id="subnav-mt-pm" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"><i class="fa-solid fa-calendar-check mr-1.5"></i>Bảo dưỡng định kỳ (01A/01B/02) <span id="cnt-pm" class="ml-1 font-mono opacity-80">0</span></button>
+            <button onclick="switchSubTab('mt','warranty')" id="subnav-mt-warranty" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"><i class="fa-solid fa-shield-halved mr-1.5"></i>Bảo hành <span id="cnt-warranty" class="ml-1 font-mono opacity-80">0</span></button>
+            <button onclick="switchSubTab('mt','compliance')" id="subnav-mt-compliance" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"><i class="fa-solid fa-radiation mr-1.5"></i>Kiểm định / Kiểm xạ / Giấy phép <span id="cnt-compliance" class="ml-1 font-mono opacity-80">0</span></button>
+          </div>
+          <div id="mt-sub-kanban" class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel p-5 rounded-2xl">
+            <div>
+              <h3 class="text-lg font-bold dark:text-white flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-amber-400"></i> Bảng Điều Phối Bảo Trì &amp; Kiểm Định</h3>
+              <p class="text-xs text-slate-400">Quản lý phiếu công việc của đội ngũ Kỹ sư Y sinh theo mô hình Kanban</p>
+            </div>
+            <button onclick="openMaintenanceModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg"><i class="fa-solid fa-plus"></i> Lập Phiếu Bảo Trì Mới</button>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="glass-panel rounded-2xl p-4 flex flex-col border-t-4 border-t-rose-500">
+              <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span><h4 class="font-bold text-sm uppercase dark:text-white">Chờ Xử Lý</h4></div>
+                <span id="count-wo-pending" class="text-xs font-mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400">0</span>
+              </div>
+              <div id="kanban-pending" class="space-y-3 flex-1"></div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 flex flex-col border-t-4 border-t-amber-400">
+              <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span><h4 class="font-bold text-sm uppercase dark:text-white">Đang Thực Hiện</h4></div>
+                <span id="count-wo-progress" class="text-xs font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400">0</span>
+              </div>
+              <div id="kanban-progress" class="space-y-3 flex-1"></div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 flex flex-col border-t-4 border-t-emerald-500">
+              <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span><h4 class="font-bold text-sm uppercase dark:text-white">Đã Nghiệm Thu</h4></div>
+                <span id="count-wo-completed" class="text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">0</span>
+              </div>
+              <div id="kanban-completed" class="space-y-3 flex-1"></div>
+            </div>
+          </div>
+          </div>
+          <div id="mt-sub-pm" class="hidden space-y-4"></div>
+          <div id="mt-sub-warranty" class="hidden space-y-4"></div>
+          <div id="mt-sub-compliance" class="hidden space-y-4"></div>
+        </section>
+
+        <!-- TAB COLD STORAGE (KHO LẠNH & MÔI TRƯỜNG THỰC TẾ) -->
+        <section id="tab-telemetry" class="hidden space-y-6">
+          <div id="coldStorageRoot" class="space-y-6"></div>
+        </section>
+
+        <!-- TAB CONSUMABLES -->
+        <section id="tab-consumables" class="hidden space-y-6">
+          <div class="flex flex-wrap gap-1.5 glass-panel p-2 rounded-2xl">
+            <button onclick="switchSubTab('cs','stock')" id="subnav-cs-stock" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 transition"><i class="fa-solid fa-boxes-stacked mr-1.5"></i>Tồn kho &amp; Danh mục</button>
+            <button onclick="switchSubTab('cs','tx')" id="subnav-cs-tx" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"><i class="fa-solid fa-file-invoice mr-1.5"></i>Phiếu Nhập / Xuất / Chuyển kho <span id="cnt-stocktx" class="ml-1 font-mono opacity-80">0</span></button>
+            <button onclick="switchSubTab('cs','procure')" id="subnav-cs-procure" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"><i class="fa-solid fa-cart-shopping mr-1.5"></i>Đề xuất Mua sắm <span id="cnt-procure" class="ml-1 font-mono opacity-80">0</span></button>
+          </div>
+          <div id="cs-sub-stock" class="space-y-6">
+          <div class="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold dark:text-white flex items-center gap-2"><i class="fa-solid fa-vials text-cyan-400"></i> Kho Vật Tư Tiêu Hao &amp; Linh Kiện Thay Thế</h3>
+              <p class="text-xs text-slate-400">Kiểm soát tồn kho cảm biến, dây thở, điện cực và pin dự phòng</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openNewConsumableModal()" data-roles="DIRECTOR,MANAGER" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> Danh mục mới</button>
+              <button onclick="openStockTxModal('IN')" data-roles="DIRECTOR,MANAGER,ENGINEER" class="px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-import"></i> Lập Phiếu Kho</button>
+              <button onclick="restockAllLowItems()" data-roles="DIRECTOR,MANAGER" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg"><i class="fa-solid fa-truck-ramp-box"></i> Nhập Bổ Sung Sắp Hết</button>
+            </div>
+          </div>
+          <div id="consumablesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+          </div>
+          <div id="cs-sub-tx" class="hidden space-y-4"></div>
+          <div id="cs-sub-procure" class="hidden space-y-4"></div>
+        </section>
+
+        <!-- TAB DEPARTMENTS -->
+        <section id="tab-departments" class="hidden space-y-6">
+          <div class="glass-panel rounded-2xl p-5">
+            <h3 class="text-lg font-bold dark:text-white flex items-center gap-2"><i class="fa-regular fa-hospital text-cyan-400"></i> Bản Đồ Phân Bổ Thiết Bị Theo Khoa</h3>
+            <p class="text-xs text-slate-400">Thống kê số lượng máy, tổng vốn đầu tư và kỹ sư phụ trách từng khoa</p>
+          </div>
+          <div id="departmentsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- TAB REPORTS & AUDITS -->
+        <section id="tab-reports" class="hidden space-y-6">
+          <div class="flex flex-wrap gap-1.5 glass-panel p-2 rounded-2xl">
+            <button onclick="switchSubTab('rp','audits')" id="subnav-rp-audits" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition"><i class="fa-solid fa-clipboard-list mr-1.5"></i>Kiểm kê định kỳ</button>
+            <button onclick="switchSubTab('rp','stats')" id="subnav-rp-stats" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"><i class="fa-solid fa-chart-line mr-1.5"></i>Thống kê đa chiều &amp; Xuất Excel</button>
+            <button onclick="switchSubTab('rp','import')" id="subnav-rp-import" data-roles="DIRECTOR,MANAGER" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"><i class="fa-solid fa-file-excel mr-1.5"></i>Nhập hàng loạt Excel/CSV</button>
+          </div>
+          <div id="rp-sub-audits" class="space-y-4"></div>
+          <div id="rp-sub-stats" class="hidden space-y-4"></div>
+          <div id="rp-sub-import" class="hidden space-y-4"></div>
+        </section>
+
+        <!-- TAB USERS (DIRECTOR ONLY) -->
+        <section id="tab-users" class="hidden space-y-6">
+          <div class="flex flex-wrap gap-1.5 glass-panel p-2 rounded-2xl">
+            <button onclick="switchSubTab('us','accounts')" id="subnav-us-accounts" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30 transition"><i class="fa-solid fa-users-gear mr-1.5"></i>Thành viên &amp; Phân quyền</button>
+            <button onclick="switchSubTab('us','approvals')" id="subnav-us-approvals" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"><i class="fa-solid fa-stamp mr-1.5"></i>Trung tâm Phê duyệt <span id="cnt-approvals" class="ml-1 font-mono opacity-80">0</span></button>
+            <button onclick="switchSubTab('us','partners')" id="subnav-us-partners" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition"><i class="fa-solid fa-building mr-1.5"></i>Đối tác &amp; Nhà cung cấp <span id="cnt-partners" class="ml-1 font-mono opacity-80">0</span></button>
+          </div>
+          <div id="us-sub-accounts" class="space-y-6">
+          <div class="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold dark:text-white flex items-center gap-2"><i class="fa-solid fa-users-gear text-amber-400"></i> Quản Lý Tài Khoản &amp; Phân Quyền Bệnh Viện</h3>
+              <p class="text-xs text-slate-400">Phân quyền chuẩn thực tế: <strong>Giám đốc</strong> (toàn quyền &amp; xem chi phí), <strong>NV Quản lý</strong> (hồ sơ thiết bị &amp; nhập/xuất kho), <strong>Kỹ sư Y sinh</strong> (bảo trì, nghiệm thu, xuất linh kiện, IoT), <strong>Bác sĩ Khoa/Phòng</strong> (xem máy &amp; báo hỏng khẩn).</p>
+            </div>
+            <button onclick="openUserModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg flex-shrink-0">
+              <i class="fa-solid fa-user-plus"></i> Tạo Tài Khoản Mới
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
+              <div><span class="text-xs text-slate-400 uppercase font-semibold">Giám đốc</span><div id="usersStatDirector" class="text-2xl font-extrabold font-mono mt-1 text-amber-400">0</div></div>
+              <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-crown"></i></div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
+              <div><span class="text-xs text-slate-400 uppercase font-semibold">NV Quản lý</span><div id="usersStatManager" class="text-2xl font-extrabold font-mono mt-1 text-purple-400">0</div></div>
+              <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center"><i class="fa-solid fa-clipboard-list"></i></div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
+              <div><span class="text-xs text-slate-400 uppercase font-semibold">Kỹ sư Y sinh</span><div id="usersStatEngineer" class="text-2xl font-extrabold font-mono mt-1 text-cyan-400">0</div></div>
+              <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
+              <div><span class="text-xs text-slate-400 uppercase font-semibold">Bác sĩ Khoa/Phòng</span><div id="usersStatDoctor" class="text-2xl font-extrabold font-mono mt-1 text-emerald-400">0</div></div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-user-doctor"></i></div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-mono uppercase text-slate-400 bg-slate-100/50 dark:bg-slate-900/60">
+                    <th class="py-3.5 px-4">Tài khoản</th>
+                    <th class="py-3.5 px-4">Họ tên hiển thị</th>
+                    <th class="py-3.5 px-4">Vai trò</th>
+                    <th class="py-3.5 px-4">Khoa / Phòng ban</th>
+                    <th class="py-3.5 px-4">Trạng thái</th>
+                    <th class="py-3.5 px-4 text-center">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody" class="divide-y divide-slate-200/60 dark:divide-slate-800/70 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+          </div>
+          <div id="us-sub-approvals" class="hidden space-y-4"></div>
+          <div id="us-sub-partners" class="hidden space-y-4"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: EQUIPMENT -->
+  <div id="equipmentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+    <div class="bg-slate-900 w-full max-w-2xl rounded-3xl border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="modalTitle" class="font-bold text-base text-white flex items-center gap-2"><i class="fa-solid fa-microscope text-cyan-400"></i> Thêm Thiết Bị Y Tế Mới</h3>
+        <button onclick="closeModal('equipmentModal')" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="equipmentForm" onsubmit="saveEquipment(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="eqEditIndex" value="-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div><label class="block text-xs font-semibold text-slate-400 mb-1">Mã Thiết Bị *</label><input type="text" id="eqId" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white outline-none focus:border-cyan-400"></div>
+          <div><label class="block text-xs font-semibold text-slate-400 mb-1">Tên Thiết Bị *</label><input type="text" id="eqName" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-cyan-400"></div>
+          <div><label class="block text-xs font-semibold text-slate-400 mb-1">Hãng Sản Xuất *</label><input type="text" id="eqBrand" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-cyan-400"></div>
+          <div><label class="block text-xs font-semibold text-slate-400 mb-1">Model &amp; Serial *</label><input type="text" id="eqModel" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white outline-none focus:border-cyan-400"></div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Khoa / Phòng *</label>
+            <select id="eqDept" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-cyan-400">
+              <option value="Chẩn đoán hình ảnh">Khoa Chẩn đoán hình ảnh</option>
+              <option value="Hồi sức tích cực (ICU)">Khoa Hồi sức tích cực (ICU)</option>
+              <option value="Phẫu thuật - Gây mê">Khoa Phẫu thuật - Gây mê</option>
+              <option value="Xét nghiệm Trung tâm">Khoa Xét nghiệm Trung tâm</option>
+              <option value="Cấp cứu A9">Khoa Cấp cứu A9</option>
+              <option value="Tim mạch Can thiệp">Trung tâm Tim mạch Can thiệp</option>
+            </select>
+          </div>
+          <input type="hidden" id="eqRisk" value="B">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Trạng Thái</label>
+            <select id="eqStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-cyan-400">
+              <option value="ACTIVE">Đang hoạt động tốt</option><option value="MAINTENANCE">Đang bảo trì</option><option value="BROKEN">Báo hỏng khẩn</option><option value="CALIBRATION">Đợi kiểm định</option>
+            </select>
+          </div>
+          <div id="eqPriceWrap" data-director-only><label class="block text-xs font-semibold text-slate-400 mb-1">Giá Trị (Triệu VNĐ) *</label><input type="number" id="eqPrice" min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white outline-none focus:border-cyan-400"></div>
+          <div><label class="block text-xs font-semibold text-slate-400 mb-1">Độ Bền (%) *</label><input type="number" id="eqHealth" required min="5" max="100" value="95" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white outline-none focus:border-cyan-400"></div>
+          <div><label class="block text-xs font-semibold text-slate-400 mb-1">Hạn Kiểm Định *</label><input type="date" id="eqNextCalib" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white outline-none focus:border-cyan-400"></div>
+        </div>
+        <div class="pt-4 border-t border-slate-800 flex justify-end gap-3">
+          <button type="button" onclick="closeModal('equipmentModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Hủy</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-xs"><i class="fa-solid fa-floppy-disk mr-1"></i> Lưu Hồ Sơ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: QR PASSPORT -->
+  <div id="qrPassportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+    <div class="bg-slate-900 w-full max-w-lg rounded-3xl border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base text-white flex items-center gap-2"><i class="fa-solid fa-qrcode text-cyan-400"></i> MEMS - Hồ Sơ &amp; Tem Kiểm Định</h3>
+        <button onclick="closeModal('qrPassportModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="passportContent" class="p-6 space-y-4"></div>
+      <div class="px-6 py-4 bg-slate-950 border-t border-slate-800 flex justify-end gap-3">
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i> In Tem</button>
+        <button onclick="closeModal('qrPassportModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MAINTENANCE -->
+  <div id="maintenanceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+    <div class="bg-slate-900 w-full max-w-lg rounded-3xl border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base text-white flex items-center gap-2"><i class="fa-solid fa-screwdriver-wrench text-amber-400"></i> Tạo Phiếu Bảo Trì / Sửa Chữa</h3>
+        <button onclick="closeModal('maintenanceModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="saveMaintenanceOrder(event)" class="p-6 space-y-4">
+        <div><label class="block text-xs font-semibold text-slate-400 mb-1">Chọn Thiết Bị *</label><select id="woEquipmentSelect" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-amber-400"></select></div>
+        <div><label class="block text-xs font-semibold text-slate-400 mb-1">Nội Dung Công Việc *</label><input type="text" id="woTaskTitle" required placeholder="VD: Thay cảm biến Oxy & hiệu chuẩn..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-amber-400"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold text-slate-400 mb-1">Kỹ Sư Phụ Trách *</label><input type="text" id="woEngineer" value="Kỹ sư Y sinh MEMS" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-amber-400"></div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Ưu Tiên</label>
+            <select id="woPriority" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-amber-400">
+              <option value="CRITICAL">Khẩn cấp</option><option value="HIGH">Cao (Trong ngày)</option><option value="NORMAL">Định kỳ</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-800 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('maintenanceModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-xs">Phát Hành Phiếu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: USER MANAGEMENT (DIRECTOR) -->
+  <div id="userModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <div class="bg-slate-900 w-full max-w-md rounded-3xl border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="userModalTitle" class="font-bold text-base text-white flex items-center gap-2"><i class="fa-solid fa-user-plus text-amber-400"></i> Tạo Tài Khoản Mới</h3>
+        <button onclick="closeModal('userModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="userForm" onsubmit="saveUserAccount(event)" autocomplete="off" class="p-6 space-y-4">
+        <input type="hidden" id="usrEditId" value="">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Username đăng nhập *</label>
+          <input type="text" id="usrUsername" required minlength="3" placeholder="VD: nv_huy, giamdoc2..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white outline-none focus:border-amber-400 disabled:opacity-60">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Họ tên hiển thị *</label>
+          <input type="text" id="usrDisplayName" required placeholder="VD: Nguyễn Văn Huy" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-amber-400">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Vai trò phân quyền *</label>
+            <select id="usrRole" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-amber-400">
+              <option value="DIRECTOR">Giám đốc (Toàn quyền &amp; Chi phí)</option>
+              <option value="MANAGER">Nhân viên quản lý (Vật tư - TBYT)</option>
+              <option value="ENGINEER">Kỹ sư y sinh (Bảo trì &amp; IoT)</option>
+              <option value="DOCTOR">Bác sĩ khoa/phòng (Báo hỏng)</option>
+            </select>
+          </div>
+          <div id="usrActiveWrap" class="hidden">
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Trạng thái</label>
+            <select id="usrActive" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-amber-400">
+              <option value="1">Hoạt động</option>
+              <option value="0">Tạm khóa</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Khoa / Phòng ban trực thuộc</label>
+          <select id="usrDepartment" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-amber-400">
+            <option value="">-- Tất cả / Ban quản trị --</option>
+            <option value="Ban Giám đốc">Ban Giám đốc</option>
+            <option value="Phòng Vật tư - TBYT">Phòng Vật tư - TBYT</option>
+            <option value="Tổ Kỹ thuật Y sinh">Tổ Kỹ thuật Y sinh</option>
+            <option value="Chẩn đoán hình ảnh">Khoa Chẩn đoán hình ảnh</option>
+            <option value="Hồi sức tích cực (ICU)">Khoa Hồi sức tích cực (ICU)</option>
+            <option value="Phẫu thuật - Gây mê">Khoa Phẫu thuật - Gây mê</option>
+            <option value="Xét nghiệm Trung tâm">Khoa Xét nghiệm Trung tâm</option>
+            <option value="Cấp cứu A9">Khoa Cấp cứu A9</option>
+            <option value="Tim mạch Can thiệp">Trung tâm Tim mạch Can thiệp</option>
+          </select>
+        </div>
+        <div>
+          <label id="usrPasswordLabel" class="block text-xs font-semibold text-slate-400 mb-1">Mật khẩu (tối thiểu 6 ký tự) *</label>
+          <div class="relative">
+            <input type="password" id="usrPassword" autocomplete="new-password" placeholder="Nhập mật khẩu..." class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white outline-none focus:border-amber-400">
+            <button type="button" onclick="togglePwd('usrPassword','usrEye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"><i id="usrEye" class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+        <div id="usrError" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
+          <i class="fa-solid fa-circle-exclamation"></i><span id="usrErrorText"></span>
+        </div>
+        <div class="pt-3 border-t border-slate-800 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('userModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-xs"><i class="fa-solid fa-floppy-disk mr-1"></i> Lưu Tài Khoản</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGE PASSWORD -->
+  <div id="changePasswordModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <div class="bg-slate-900 w-full max-w-md rounded-3xl border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base text-white flex items-center gap-2"><i class="fa-solid fa-key text-cyan-400"></i> Đổi Mật Khẩu MEMS</h3>
+        <button onclick="closeModal('changePasswordModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="changePasswordForm" onsubmit="handleChangePassword(event)" autocomplete="off" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Mật khẩu hiện tại *</label>
+          <div class="relative">
+            <input type="password" id="cpCurrent" autocomplete="new-password" required placeholder="Nhập mật khẩu hiện tại..." class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white outline-none focus:border-cyan-400">
+            <button type="button" onclick="togglePwd('cpCurrent','cpEye1')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"><i id="cpEye1" class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Mật khẩu mới *</label>
+          <div class="relative">
+            <input type="password" id="cpNew" autocomplete="new-password" required placeholder="Nhập mật khẩu mới..." class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white outline-none focus:border-cyan-400">
+            <button type="button" onclick="togglePwd('cpNew','cpEye2')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"><i id="cpEye2" class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Xác nhận mật khẩu mới *</label>
+          <div class="relative">
+            <input type="password" id="cpConfirm" autocomplete="new-password" required placeholder="Nhập lại mật khẩu mới..." class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white outline-none focus:border-cyan-400">
+            <button type="button" onclick="togglePwd('cpConfirm','cpEye3')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"><i id="cpEye3" class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+        <div id="cpError" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
+          <i class="fa-solid fa-circle-exclamation"></i><span id="cpErrorText"></span>
+        </div>
+        <div class="pt-3 border-t border-slate-800 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('changePasswordModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-xs"><i class="fa-solid fa-floppy-disk mr-1"></i> Lưu Mật Khẩu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GENERIC EXTENDED MODAL -->
+  <div id="extModal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <div class="bg-slate-900 w-full max-w-xl rounded-3xl border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="extModalTitle" class="font-bold text-base text-white flex items-center gap-2"></h3>
+        <button onclick="closeModal('extModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="extModalBody" class="p-6 max-h-[82vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] space-y-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      EQUIPMENT: 'MEMS_EQUIPMENT_V1',
+      WORK_ORDERS: 'MEMS_WORKORDERS_V1',
+      CONSUMABLES: 'MEMS_CONSUMABLES_V1',
+      LOGS: 'MEMS_LOGS_V1',
+      PASSWORD: 'MEMS_PASSWORD_V1',
+      DISPLAY_NAME: 'MEMS_DISPLAYNAME_V1',
+      THEME: 'MEMS_THEME_V1',
+      LOGO: 'MEMS_LOGO_V1'
+    };
+
+    const DEFAULT_AUTH = { USERNAME: '123', PASSWORD: '123', DISPLAY_NAME: 'Kỹ sư Y sinh MEMS' };
+
+    const DEFAULT_EQUIPMENT = [
+      { id: 'EQ-2026-001', name: 'Hệ Thống Cộng Hưởng Từ MRI 3.0 Tesla', brand: 'Siemens Healthineers (Đức)', model: 'MAGNETOM Lumina / SN:89201', dept: 'Chẩn đoán hình ảnh', risk: 'C', status: 'ACTIVE', price: 12500, health: 96, nextCalib: '2026-10-15' },
+      { id: 'EQ-2026-002', name: 'Máy Chụp Cắt Lớp Vi Tính CT-Scanner 128 Lát', brand: 'GE Healthcare', model: 'Revolution EVO / SN:44109', dept: 'Chẩn đoán hình ảnh', risk: 'C', status: 'ACTIVE', price: 6800, health: 91, nextCalib: '2026-11-20' },
+      { id: 'EQ-2026-003', name: 'Máy Thở Xâm Nhập Cao Cấp ICU', brand: 'Dräger', model: 'Evita V800 / SN:DR-7731', dept: 'Hồi sức tích cực (ICU)', risk: 'D', status: 'ACTIVE', price: 890, health: 94, nextCalib: '2026-11-10' },
+      { id: 'EQ-2026-004', name: 'Hệ Thống Tim Phổi Nhân Tạo ECMO', brand: 'Getinge Maquet', model: 'Cardiohelp-i / SN:EC-1029', dept: 'Hồi sức tích cực (ICU)', risk: 'D', status: 'ACTIVE', price: 2450, health: 98, nextCalib: '2026-12-01' },
+      { id: 'EQ-2026-005', name: 'Hệ Thống Gây Mê Kèm Thở Đa Năng', brand: 'GE Datex-Ohmeda', model: 'Aisys CS2 / SN:GM-5582', dept: 'Phẫu thuật - Gây mê', risk: 'D', status: 'MAINTENANCE', price: 1150, health: 72, nextCalib: '2026-10-30' },
+      { id: 'EQ-2026-006', name: 'Dao Mổ Điện Cao Tần Tích Hợp Hàn Mạch', brand: 'Medtronic Valleylab', model: 'FT10 / SN:VL-901', dept: 'Phẫu thuật - Gây mê', risk: 'C', status: 'ACTIVE', price: 420, health: 88, nextCalib: '2027-01-15' },
+      { id: 'EQ-2026-007', name: 'Hệ Thống Xét Nghiệm Sinh Hóa - Miễn Dịch Tự Động', brand: 'Roche Diagnostics', model: 'Cobas Pro c503 / SN:RC-3319', dept: 'Xét nghiệm Trung tâm', risk: 'B', status: 'ACTIVE', price: 1950, health: 90, nextCalib: '2026-12-10' },
+      { id: 'EQ-2026-008', name: 'Máy Sốc Tim Phá Rung Tích Hợp Tạo Nhịp', brand: 'Nihon Kohden', model: 'TEC-5631 / SN:NK-2041', dept: 'Cấp cứu A9', risk: 'D', status: 'BROKEN', price: 265, health: 42, nextCalib: '2026-10-25' },
+      { id: 'EQ-2026-009', name: 'Hệ Thống Chụp Mạch Số Hóa Xóa Nền DSA', brand: 'Philips Healthcare', model: 'Azurion 7 B20 / SN:PH-8802', dept: 'Tim mạch Can thiệp', risk: 'D', status: 'ACTIVE', price: 8900, health: 95, nextCalib: '2027-02-01' },
+      { id: 'EQ-2026-010', name: 'Máy Siêu Âm Tim Mạch 4D Chuyên Sâu', brand: 'GE Healthcare', model: 'Vivid E95 / SN:GE-6612', dept: 'Tim mạch Can thiệp', risk: 'B', status: 'CALIBRATION', price: 1480, health: 84, nextCalib: '2026-10-29' },
+      { id: 'EQ-2026-011', name: 'Monitor Theo Dõi Bệnh Nhân 7 Thông Số', brand: 'Philips Healthcare', model: 'IntelliVue MX550 / SN:MX-719', dept: 'Hồi sức tích cực (ICU)', risk: 'C', status: 'ACTIVE', price: 185, health: 92, nextCalib: '2027-01-20' },
+      { id: 'EQ-2026-012', name: 'Máy X-Quang Di Động Kỹ Thuật Số DR', brand: 'Fujifilm', model: 'FDR Nano / SN:FJ-4091', dept: 'Cấp cứu A9', risk: 'C', status: 'MAINTENANCE', price: 1120, health: 76, nextCalib: '2026-11-05' }
+    ];
+
+    const DEFAULT_WORK_ORDERS = [
+      { woId: 'WO-2610-01', eqId: 'EQ-2026-008', eqName: 'Máy Sốc Tim Nihon Kohden TEC-5631', task: 'Lỗi tụ phóng điện cao áp & thay pin Lithium dự phòng', engineer: 'Kỹ sư Y sinh MEMS', priority: 'CRITICAL', status: 'PENDING', createdAt: '28/10/2026 07:30' },
+      { woId: 'WO-2610-02', eqId: 'EQ-2026-005', eqName: 'Máy Gây Mê GE Aisys CS2', task: 'Thay cảm biến lưu lượng Oxy & hiệu chuẩn bình bốc hơi', engineer: 'Kỹ sư Y sinh MEMS', priority: 'HIGH', status: 'PROGRESS', createdAt: '28/10/2026 09:15' },
+      { woId: 'WO-2610-03', eqId: 'EQ-2026-012', eqName: 'Máy X-Quang Di Động Fujifilm FDR Nano', task: 'Kiểm định an toàn bức xạ & cân chỉnh tấm FPD', engineer: 'Kỹ sư Y sinh MEMS', priority: 'NORMAL', status: 'PROGRESS', createdAt: '27/10/2026 14:20' },
+      { woId: 'WO-2610-04', eqId: 'EQ-2026-001', eqName: 'Hệ Thống MRI 3.0T MAGNETOM Lumina', task: 'Kiểm tra buồng lạnh Helium (98.4%) & vệ sinh lọc RF', engineer: 'Kỹ sư Y sinh MEMS', priority: 'NORMAL', status: 'COMPLETED', createdAt: '26/10/2026 16:00' }
+    ];
+
+    const DEFAULT_CONSUMABLES = [
+      { id: 'CS-01', name: 'Cảm biến SpO2 kẹp ngón người lớn', category: 'Phụ kiện Monitor', stock: 42, minThreshold: 15, unit: 'Bộ', price: 1.2 },
+      { id: 'CS-02', name: 'Bộ dây thở máy dùng 1 lần kháng khuẩn', category: 'Vật tư ICU', stock: 8, minThreshold: 20, unit: 'Bộ', price: 0.85 },
+      { id: 'CS-03', name: 'Giấy in nhiệt điện tim Nihon Kohden', category: 'Tiêu hao Cấp cứu', stock: 65, minThreshold: 20, unit: 'Cuộn', price: 0.12 },
+      { id: 'CS-04', name: 'Cảm biến lưu lượng Flow Sensor máy thở', category: 'Linh kiện Kỹ thuật', stock: 3, minThreshold: 10, unit: 'Cái', price: 4.5 },
+      { id: 'CS-05', name: 'Bản cực sốc tim dùng một lần', category: 'Cấp cứu A9', stock: 28, minThreshold: 12, unit: 'Cặp', price: 1.8 },
+      { id: 'CS-06', name: 'Pin Lithium-Ion chuẩn y tế Monitor MX550', category: 'Linh kiện Nguồn', stock: 14, minThreshold: 6, unit: 'Viên', price: 6.2 }
+    ];
+
+    const DEFAULT_IOT = [
+      { id: 'NODE-MRI-01', location: 'Phòng Máy MRI 3.0T', temp: 19.2, humidity: 46, pressure: 1012.4, status: 'NORMAL' },
+      { id: 'NODE-ICU-02', location: 'Khu Hồi Sức ICU Áp Lực Âm', temp: 22.1, humidity: 52, pressure: 998.2, status: 'NORMAL' },
+      { id: 'NODE-LAB-03', location: 'Kho Lạnh Hóa Chất & Huyết Thanh', temp: 4.1, humidity: 38, pressure: 1013.0, status: 'NORMAL' },
+      { id: 'NODE-OR-04', location: 'Phòng Mổ Hybrid Tim Mạch #01', temp: 20.5, humidity: 49, pressure: 1018.6, status: 'NORMAL' }
+    ];
+
+    let equipmentList = [], workOrders = [], consumables = [], activityLogs = [], usersList = [];
+    let currentUserId = null;
+    let currentDisplayName = DEFAULT_AUTH.DISPLAY_NAME;
+    let currentUsername = DEFAULT_AUTH.USERNAME;
+    let currentRole = 'DOCTOR';
+    let currentDepartment = '';
+    const AUTH_TOKEN_KEY = 'MEMS_AUTH_TOKEN_V1';
+    let authToken = localStorage.getItem(AUTH_TOKEN_KEY) || '';
+    let eventSource = null;
+    let lastSyncedVersion = 0;
+    let isSyncingRemote = false;
+    const API_BASE_URL = '/api';
+    let iotNodes = JSON.parse(JSON.stringify(DEFAULT_IOT));
+    let deptChart = null, statusChart = null, telemetryRunning = true;
+
+    const ROLE_META = {
+      DIRECTOR: { label: 'Giám đốc', icon: 'fa-crown', cls: 'text-amber-400 bg-amber-500/15 border-amber-500/30' },
+      MANAGER: { label: 'NV Quản lý', icon: 'fa-clipboard-list', cls: 'text-purple-400 bg-purple-500/15 border-purple-500/30' },
+      ENGINEER: { label: 'Kỹ sư Y sinh', icon: 'fa-screwdriver-wrench', cls: 'text-cyan-400 bg-cyan-500/15 border-cyan-500/30' },
+      DOCTOR: { label: 'Bác sĩ Khoa/Phòng', icon: 'fa-user-doctor', cls: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30' }
+    };
+
+    const ROLE_ALLOWED_TABS = {
+      DIRECTOR: ['dashboard', 'equipment', 'departments', 'reports', 'users'],
+      MANAGER: ['dashboard', 'equipment', 'maintenance', 'consumables', 'departments', 'reports'],
+      ENGINEER: ['equipment', 'maintenance', 'telemetry', 'consumables'],
+      DOCTOR: ['equipment', 'maintenance', 'telemetry']
+    };
+    const ROLE_DEFAULT_TAB = {
+      DIRECTOR: 'dashboard',
+      MANAGER: 'dashboard',
+      ENGINEER: 'maintenance',
+      DOCTOR: 'equipment'
+    };
+    let eqCurrentPage = 1;
+    let eqPageSize = 10;
+    let activeTab = 'dashboard';
+
+    const isDirector = () => currentRole === 'DIRECTOR';
+    const isManager = () => currentRole === 'MANAGER';
+    const isEngineer = () => currentRole === 'ENGINEER';
+    const isDoctor = () => currentRole === 'DOCTOR';
+    const canViewCosts = () => currentRole === 'DIRECTOR';
+    const hasRole = (...roles) => roles.includes(currentRole);
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (window.location.protocol === 'file:') {
+        document.getElementById('fileProtocolWarning')?.classList.remove('hidden');
+      }
+      loadState();
+      applyTheme();
+      applySavedLogo();
+      clearLoginInputs();
+      startClock();
+      initCharts();
+      renderAll();
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          document.getElementById('globalQuickSearch')?.focus();
+        }
+      });
+
+      // Tự động khôi phục phiên đăng nhập từ MySQL khi tải lại trang hoặc mở lại trình duyệt
+      if (authToken) {
+        try {
+          const me = await apiRequest('/auth/me');
+          setCurrentUser(me.user);
+          await loadSharedStateAfterLogin();
+          if (isDirector()) await loadUsers();
+          hideLoginScreen();
+          connectRealtimeEvents();
+        } catch {
+          clearAuthSession();
+        }
+      }
+    });
+
+    // Tự động đồng bộ lại từ MySQL khi chuyển sang tab này từ máy/cửa sổ khác
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && authToken) {
+        refreshStateFromServer(true);
+      }
+    });
+
+    async function apiRequest(path, options = {}) {
+      const headers = { Accept: 'application/json', ...(options.headers || {}) };
+      if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+      if (authToken) headers.Authorization = `Bearer ${authToken}`;
+      const response = await fetch(`${API_BASE_URL}${path}`, {
+        method: options.method || 'GET',
+        cache: 'no-store',
+        headers,
+        body: options.body === undefined ? undefined : JSON.stringify(options.body)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401 && path !== '/auth/login') {
+        clearAuthSession();
+        showLoginScreen();
+      }
+      if (!response.ok) throw new Error(data.error || `API error (${response.status})`);
+      return data;
+    }
+
+    function setCurrentUser(user) {
+      currentUserId = user.id;
+      currentUsername = user.username;
+      currentDisplayName = user.displayName || user.username;
+      currentRole = ROLE_META[user.role] ? user.role : 'DOCTOR';
+      currentDepartment = user.department || '';
+      syncUserUI();
+      applyRolePermissions();
+
+      // Nếu là Bác sĩ gắn với 1 Khoa cụ thể, tự động lọc nhanh thiết bị của khoa đó
+      const filterDept = document.getElementById('filterDept');
+      if (filterDept && isDoctor() && currentDepartment) {
+        const matchOpt = Array.from(filterDept.options).some(o => o.value === currentDepartment);
+        if (matchOpt) filterDept.value = currentDepartment;
+      } else if (filterDept && !isDoctor()) {
+        filterDept.value = 'ALL';
+      }
+    }
+
+    function applyRolePermissions() {
+      const director = isDirector();
+      document.querySelectorAll('[data-director-only]').forEach(el => {
+        el.classList.toggle('hidden', !director);
+      });
+      document.querySelectorAll('[data-roles]').forEach(el => {
+        const allowed = el.getAttribute('data-roles').split(',').map(s => s.trim());
+        el.classList.toggle('hidden', !allowed.includes(currentRole));
+      });
+      // Ẩn tùy chọn sắp xếp theo giá nếu không có quyền xem chi phí
+      const sortEl = document.getElementById('sortEquipment');
+      if (sortEl) {
+        const priceOpt = sortEl.querySelector('option[value="PRICE_DESC"]');
+        if (priceOpt) priceOpt.hidden = !canViewCosts();
+        if (!canViewCosts() && sortEl.value === 'PRICE_DESC') sortEl.value = 'ID_ASC';
+      }
+      const allowedTabs = ROLE_ALLOWED_TABS[currentRole] || ['equipment'];
+      if (!allowedTabs.includes(activeTab)) {
+        switchTab(ROLE_DEFAULT_TAB[currentRole] || allowedTabs[0]);
+      }
+    }
+
+    function hideLoginScreen() {
+      const scr = document.getElementById('loginScreen');
+      scr.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => scr.classList.add('hidden'), 250);
+    }
+
+    function showLoginScreen() {
+      const scr = document.getElementById('loginScreen');
+      scr.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+    }
+
+    function clearAuthSession() {
+      authToken = '';
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      sessionStorage.removeItem('mems_token');
+      disconnectRealtimeEvents();
+    }
+
+    function getStateSnapshot() {
+      return { equipment: equipmentList, workOrders, consumables, activityLogs };
+    }
+
+    function applyServerState(data) {
+      if (!data) return;
+      if (data.version) lastSyncedVersion = data.version;
+      equipmentList = Array.isArray(data.equipment) ? data.equipment : [];
+      workOrders = Array.isArray(data.workOrders) ? data.workOrders : [];
+      consumables = Array.isArray(data.consumables) ? data.consumables : [];
+      activityLogs = Array.isArray(data.activityLogs) ? data.activityLogs : [];
+      syncLocalCache();
+      const el = document.getElementById('lastSavedText');
+      if (el) el.textContent = 'MySQL: ' + new Date().toLocaleTimeString('vi-VN', { hour12: false });
+    }
+
+    function syncLocalCache() {
+      // LocalStorage chỉ là cache hiển thị tạm; MySQL mới là nguồn dữ liệu chính thức.
+      localStorage.setItem(STORAGE_KEYS.EQUIPMENT, JSON.stringify(equipmentList));
+      localStorage.setItem(STORAGE_KEYS.WORK_ORDERS, JSON.stringify(workOrders));
+      localStorage.setItem(STORAGE_KEYS.CONSUMABLES, JSON.stringify(consumables));
+      localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(activityLogs));
+      localStorage.setItem(STORAGE_KEYS.DISPLAY_NAME, currentDisplayName);
+    }
+
+    async function refreshStateFromServer(silent = false) {
+      if (!authToken || isSyncingRemote) return;
+      isSyncingRemote = true;
+      try {
+        const remote = await apiRequest('/state');
+        applyServerState(remote);
+        if (typeof loadExtendedState === 'function') await loadExtendedState();
+        renderAll();
+        if (isDirector() && !document.getElementById('tab-users').classList.contains('hidden')) {
+          await loadUsers();
+        }
+        if (!silent) showToast('Đã đồng bộ dữ liệu mới nhất từ MySQL.', 'success');
+      } catch (err) {
+        if (!silent) showToast('Lỗi đồng bộ MySQL: ' + err.message, 'error');
+      } finally {
+        isSyncingRemote = false;
+      }
+    }
+
+    function manualSyncFromServer() {
+      refreshStateFromServer(false);
+    }
+
+    function connectRealtimeEvents() {
+      disconnectRealtimeEvents();
+      if (!authToken) return;
+      const badge = document.getElementById('realtimeBadge');
+      try {
+        eventSource = new EventSource(`${API_BASE_URL}/events?token=${encodeURIComponent(authToken)}`);
+        eventSource.addEventListener('connected', () => {
+          if (badge) badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>LIVE`;
+        });
+        eventSource.addEventListener('state-changed', (ev) => {
+          try {
+            const info = JSON.parse(ev.data || '{}');
+            if (info.version && info.version === lastSyncedVersion) return;
+            refreshStateFromServer(true);
+            if (isDirector() && info.reason && info.reason.startsWith('user-')) {
+              loadUsers();
+            }
+          } catch {
+            refreshStateFromServer(true);
+          }
+        });
+        eventSource.onerror = () => {
+          if (badge) badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>RECONNECT`;
+        };
+      } catch {
+        // Fallback: trình duyệt tự đồng bộ khi thao tác hoặc focus tab
+      }
+    }
+
+    function disconnectRealtimeEvents() {
+      if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+      }
+    }
+
+    async function loadSharedStateAfterLogin() {
+      const remote = await apiRequest('/state');
+      const hasRemoteData = ['equipment', 'workOrders', 'consumables']
+        .some(key => Array.isArray(remote[key]) && remote[key].length > 0);
+      if (hasRemoteData) {
+        applyServerState(remote);
+      } else if (isDirector()) {
+        // Lần chạy đầu khi database trống: Giám đốc nạp dữ liệu mẫu ban đầu lên MySQL.
+        const saved = await apiRequest('/state', { method: 'PUT', body: getStateSnapshot() });
+        applyServerState(saved.state || remote);
+      } else {
+        applyServerState(remote);
+      }
+      if (typeof loadExtendedState === 'function') await loadExtendedState();
+      renderAll();
+    }
+
+    function clearLoginInputs() {
+      document.getElementById('loginUsername').value = '';
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function loadState() {
+      try {
+        equipmentList = JSON.parse(localStorage.getItem(STORAGE_KEYS.EQUIPMENT)) || JSON.parse(JSON.stringify(DEFAULT_EQUIPMENT));
+        workOrders = JSON.parse(localStorage.getItem(STORAGE_KEYS.WORK_ORDERS)) || JSON.parse(JSON.stringify(DEFAULT_WORK_ORDERS));
+        consumables = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONSUMABLES)) || JSON.parse(JSON.stringify(DEFAULT_CONSUMABLES));
+        currentDisplayName = localStorage.getItem(STORAGE_KEYS.DISPLAY_NAME) || DEFAULT_AUTH.DISPLAY_NAME;
+        activityLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS)) || [
+          { time: '08:00:12', user: currentDisplayName, action: 'Khởi tạo cơ sở dữ liệu MEMS thành công', type: 'INFO' }
+        ];
+      } catch {
+        equipmentList = JSON.parse(JSON.stringify(DEFAULT_EQUIPMENT));
+        workOrders = JSON.parse(JSON.stringify(DEFAULT_WORK_ORDERS));
+        consumables = JSON.parse(JSON.stringify(DEFAULT_CONSUMABLES));
+      }
+      syncUserUI();
+    }
+
+    function syncUserUI() {
+      const meta = ROLE_META[currentRole] || ROLE_META.DOCTOR;
+      const setT = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setT('sidebarDisplayName', currentDisplayName);
+      setT('sidebarUsername', '@' + currentUsername + (currentDepartment ? ` • ${currentDepartment}` : ''));
+      setT('sidebarAvatar', (currentDisplayName || 'M').trim().charAt(0).toUpperCase());
+      const roleBadge = document.getElementById('sidebarRoleBadge');
+      if (roleBadge) {
+        roleBadge.className = `inline-flex items-center gap-1 mt-0.5 text-[10px] font-semibold border px-2 py-0.5 rounded-md ${meta.cls}`;
+        roleBadge.innerHTML = `<i class="fa-solid ${meta.icon} text-[9px]"></i> ${meta.label}`;
+      }
+      setT('headerGreetingName', currentDisplayName);
+      setT('footerSessionUser', `${currentDisplayName} (${meta.label})`);
+      const woEng = document.getElementById('woEngineer');
+      if (woEng) woEng.value = currentDisplayName;
+    }
+
+    // LOGO
+    function triggerLogoUpload() { document.getElementById('logoFileInput').click(); }
+    function handleLogoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const src = ev.target.result;
+        try { localStorage.setItem(STORAGE_KEYS.LOGO, src); } catch { showToast('Ảnh lớn hơn dung lượng LocalStorage!', 'error'); }
+        applyLogoSrc(src);
+        showToast('Đã cập nhật & lưu ảnh MEMS!', 'success');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+    function applySavedLogo() {
+      const saved = localStorage.getItem(STORAGE_KEYS.LOGO);
+      if (saved) applyLogoSrc(saved);
+    }
+    function applyLogoSrc(src) {
+      document.querySelectorAll('[data-mems-logo]').forEach(img => {
+        img.src = src; img.classList.remove('hidden');
+        if (img.nextElementSibling) img.nextElementSibling.classList.add('hidden');
+      });
+      document.getElementById('dynamicFavicon').href = src;
+    }
+
+    // AUTH & PASSWORD
+    async function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUsername').value.trim();
+      const p = document.getElementById('loginPassword').value;
+      const err = document.getElementById('loginError');
+      try {
+        const result = await apiRequest('/auth/login', {
+          method: 'POST', body: { username: u, password: p }
+        });
+        authToken = result.token;
+        localStorage.setItem(AUTH_TOKEN_KEY, authToken);
+        setCurrentUser(result.user);
+        await loadSharedStateAfterLogin();
+        if (isDirector()) await loadUsers();
+        err.classList.add('hidden');
+        clearLoginInputs();
+        hideLoginScreen();
+        connectRealtimeEvents();
+        const roleName = (ROLE_META[currentRole] || ROLE_META.DOCTOR).label;
+        showToast(`Đăng nhập thành công (${roleName}). Đang đồng bộ trực tiếp với MySQL.`, 'success');
+      } catch (error) {
+        clearAuthSession();
+        err.classList.remove('hidden');
+        const msg = err.querySelector('span');
+        if (msg) msg.textContent = error.message.includes('fetch')
+          ? 'Không kết nối được máy chủ MEMS. Hãy kiểm tra server và MySQL.'
+          : error.message;
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('loginPassword').focus();
+      }
+    }
+
+    function logout() {
+      clearAuthSession();
+      clearLoginInputs();
+      document.getElementById('loginError').classList.add('hidden');
+      showLoginScreen();
+      showToast('Đã đăng xuất khỏi MEMS. Dữ liệu đã được lưu an toàn trong MySQL.', 'info');
+    }
+
+    function openChangePasswordModal() {
+      document.getElementById('changePasswordForm').reset();
+      document.getElementById('cpError').classList.add('hidden');
+      openModal('changePasswordModal');
+      setTimeout(() => document.getElementById('cpCurrent').focus(), 50);
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const cur = document.getElementById('cpCurrent').value;
+      const nw = document.getElementById('cpNew').value;
+      const cf = document.getElementById('cpConfirm').value;
+      const errBox = document.getElementById('cpError');
+      const errTxt = document.getElementById('cpErrorText');
+      if (!nw.trim()) { errTxt.textContent = 'Mật khẩu mới không được để trống!'; errBox.classList.remove('hidden'); return; }
+      if (nw !== cf) { errTxt.textContent = 'Xác nhận mật khẩu mới không khớp!'; errBox.classList.remove('hidden'); return; }
+      if (nw === cur) { errTxt.textContent = 'Mật khẩu mới phải khác mật khẩu hiện tại!'; errBox.classList.remove('hidden'); return; }
+      try {
+        await apiRequest('/auth/change-password', { method: 'POST', body: { currentPassword: cur, newPassword: nw } });
+        errBox.classList.add('hidden');
+        closeModal('changePasswordModal');
+        showToast('Đổi mật khẩu thành công. Mật khẩu đã được mã hóa và lưu trên máy chủ.', 'success');
+        refreshStateFromServer(true);
+      } catch (error) {
+        errTxt.textContent = error.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function togglePwd(inId, icId) {
+      const inp = document.getElementById(inId), ic = document.getElementById(icId);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      ic.className = inp.type === 'password' ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
+    }
+
+    // MODAL & TABS
+    function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    const TAB_META = {
+      dashboard: ['MEMS - Trung Tâm Chỉ Huy & Phân Tích Thiết Bị', 'Giám sát tổng thể hiệu suất, ngân sách và cảnh báo an toàn.'],
+      equipment: ['Danh Mục Hồ Sơ Thiết Bị Y Tế', 'Quản lý vòng đời tài sản, tra cứu thông số, rủi ro và in mã QR.'],
+      maintenance: ['Điều Phối Bảo Trì, Sửa Chữa & Kiểm Định', 'Theo dõi phiếu công việc Kỹ sư Y sinh theo thời gian thực.'],
+      telemetry: ['Kho Lạnh & Môi Trường Bảo Quản (Chuẩn GSP)', 'Theo dõi nhiệt độ, độ ẩm, vật phẩm lưu trữ bên trong kho lạnh và nhật ký đo theo ca.'],
+      consumables: ['Kho Vật Tư Tiêu Hao & Linh Kiện Dự Phòng', 'Cảnh báo định mức tồn kho tối thiểu và bổ sung kịp thời.'],
+      departments: ['Phân Bổ Thiết Bị Theo Khoa / Phòng', 'Đánh giá năng lực trang thiết bị từng chuyên khoa.'],
+      reports: ['Báo Cáo Thống Kê, Kiểm Kê & Nhập Xuất Excel', 'Kiểm kê định kỳ, thống kê đa chiều theo quy chế bệnh viện và nhập dữ liệu hàng loạt.'],
+      users: ['Quản Trị Hệ Thống, Tài Khoản & Phê Duyệt', 'Phân quyền 4 vai trò, quản lý đối tác/nhà cung cấp và trung tâm phê duyệt phiếu.']
+    };
+
+    function switchTab(tab) {
+      const allowedTabs = ROLE_ALLOWED_TABS[currentRole] || ['equipment'];
+      if (!allowedTabs.includes(tab)) {
+        showToast('Tài khoản của bạn không có quyền truy cập phân hệ này.', 'error');
+        return;
+      }
+      activeTab = tab;
+      Object.keys(TAB_META).forEach(k => {
+        document.getElementById(`tab-${k}`)?.classList.toggle('hidden', k !== tab);
+        document.getElementById(`nav-${k}`)?.classList.toggle('nav-item-active', k === tab);
+      });
+      document.getElementById('pageHeaderTitle').textContent = TAB_META[tab][0];
+      document.getElementById('pageHeaderSubtitle').textContent = TAB_META[tab][1];
+      if (tab === 'dashboard') updateCharts();
+      if (tab === 'users' && isDirector()) loadUsers();
+    }
+
+    function handleGlobalSearch(q) {
+      if (q.trim()) { switchTab('equipment'); document.getElementById('eqSearchInput').value = q; renderEquipmentTable(); }
+    }
+
+    function applyTheme() {
+      const t = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
+      document.documentElement.classList.toggle('dark', t === 'dark');
+      document.getElementById('themeIcon').className = t === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      showToast(isDark ? 'Đã chuyển sang Giao diện Tối' : 'Đã chuyển sang Giao diện Sáng', 'info');
+      updateCharts();
+    }
+
+    function startClock() {
+      const tick = () => {
+        const now = new Date();
+        document.getElementById('liveClock').textContent = now.toLocaleTimeString('vi-VN', { hour12: false });
+        document.getElementById('liveDate').textContent = now.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+      };
+      tick(); setInterval(tick, 1000);
+    }
+
+    // RENDER ALL
+    function renderAll() {
+      renderKPIs(); renderEquipmentTable(); renderUrgent(); renderLogs();
+      renderKanban(); renderConsumables(); renderDepartments(); updateCharts();
+      if (typeof renderAllExtended === 'function') renderAllExtended();
+    }
+
+    function renderKPIs() {
+      const df = document.getElementById('dashFilterDept')?.value || 'ALL';
+      const scopedEq = df === 'ALL' ? equipmentList : equipmentList.filter(e => e.dept === df);
+      const total = scopedEq.length;
+      const active = scopedEq.filter(e => e.status === 'ACTIVE').length;
+      const maint = scopedEq.filter(e => e.status === 'MAINTENANCE' || e.status === 'CALIBRATION').length;
+      const broken = scopedEq.filter(e => e.status === 'BROKEN').length;
+      document.getElementById('kpiTotalCount').textContent = total;
+      const valLabel = document.getElementById('kpiTotalValueLabel');
+      const valEl = document.getElementById('kpiTotalValue');
+      if (canViewCosts()) {
+        const valBil = (scopedEq.reduce((a, i) => a + Number(i.price || 0), 0) / 1000).toFixed(2);
+        if (valLabel) valLabel.textContent = 'Tổng giá trị đầu tư:';
+        if (valEl) valEl.textContent = `${valBil} Tỷ ₫`;
+      } else {
+        if (valLabel) valLabel.textContent = 'Dữ liệu chi phí:';
+        if (valEl) valEl.innerHTML = '<i class="fa-solid fa-lock text-[10px] mr-1"></i>Chỉ Giám đốc';
+      }
+      document.getElementById('kpiActiveCount').textContent = active;
+      document.getElementById('kpiActiveRate').textContent = `${total ? Math.round((active / total) * 100) : 0}%`;
+      document.getElementById('kpiMaintCount').textContent = maint;
+      document.getElementById('kpiBrokenCount').textContent = broken;
+      document.getElementById('badge-equipment-count').textContent = total;
+      document.getElementById('badge-maint-count').textContent = workOrders.filter(w => w.status !== 'COMPLETED').length;
+      document.getElementById('badge-low-stock').textContent = consumables.filter(c => c.stock <= c.minThreshold).length;
+    }
+
+    const statusBadge = (s) => ({
+      ACTIVE: `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Hoạt động tốt</span>`,
+      MAINTENANCE: `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30"><i class="fa-solid fa-wrench text-[10px]"></i>Đang bảo trì</span>`,
+      BROKEN: `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30 animate-pulse"><i class="fa-solid fa-triangle-exclamation text-[10px]"></i>Báo hỏng khẩn</span>`,
+      CALIBRATION: `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30"><i class="fa-solid fa-scale-balanced text-[10px]"></i>Đợi kiểm định</span>`,
+      DISPOSED: `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-500/20 text-slate-400 border border-slate-500/30"><i class="fa-solid fa-box-archive text-[10px]"></i>Đã thanh lý</span>`
+    }[s] || '');
+
+    const riskBadge = (r) => {
+      const c = { D: 'bg-rose-500/20 text-rose-400 border-rose-500/40', C: 'bg-amber-500/20 text-amber-400 border-amber-500/40', B: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/40', A: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' };
+      return `<span class="font-mono font-bold text-xs px-2.5 py-1 rounded-lg border ${c[r] || c.B}">Loại ${r}</span>`;
+    };
+
+    function goEqPage(p) {
+      eqCurrentPage = Math.max(1, p);
+      renderEquipmentTable();
+    }
+
+    function renderEquipmentTable() {
+      const q = (document.getElementById('eqSearchInput')?.value || '').toLowerCase();
+      const d = document.getElementById('filterDept')?.value || 'ALL';
+      const st = document.getElementById('filterStatus')?.value || 'ALL';
+      const sb = document.getElementById('sortEquipment')?.value || 'ID_ASC';
+
+      let list = equipmentList.filter(i =>
+        (i.id + i.name + i.brand + i.model + i.dept).toLowerCase().includes(q) &&
+        (d === 'ALL' || i.dept === d) && (st === 'ALL' || i.status === st)
+      );
+      list.sort((a, b) => sb === 'PRICE_DESC' ? (b.price || 0) - (a.price || 0) : sb === 'HEALTH_ASC' ? a.health - b.health : sb === 'DATE_ASC' ? new Date(a.nextCalib || '2099-01-01') - new Date(b.nextCalib || '2099-01-01') : a.id.localeCompare(b.id));
+
+      const totalFiltered = list.length;
+      const totalPages = Math.max(1, Math.ceil(totalFiltered / eqPageSize));
+      if (eqCurrentPage > totalPages) eqCurrentPage = totalPages;
+      const startIdx = (eqCurrentPage - 1) * eqPageSize;
+      const pageItems = list.slice(startIdx, startIdx + eqPageSize);
+
+      const showPrice = canViewCosts();
+      const canEditEq = hasRole('DIRECTOR', 'MANAGER', 'ENGINEER');
+      const canReportBroken = hasRole('DOCTOR', 'MANAGER', 'DIRECTOR');
+      const tbody = document.getElementById('equipmentTableBody');
+      tbody.innerHTML = pageItems.length ? pageItems.map(i => {
+        const idx = equipmentList.findIndex(e => e.id === i.id);
+        const hc = i.health >= 85 ? 'bg-emerald-400' : i.health >= 65 ? 'bg-amber-400' : 'bg-rose-500';
+        const priceCell = showPrice
+          ? `<td class="py-3.5 px-4 text-right font-mono text-xs font-bold dark:text-slate-200">${(Number(i.price || 0) * 1e6).toLocaleString('vi-VN')} ₫</td>`
+          : '';
+        return `<tr class="hover:bg-slate-200/40 dark:hover:bg-slate-800/40 transition">
+          <td class="py-3.5 px-4"><div class="font-mono text-xs font-bold text-cyan-500">${escapeHtml(i.id)}</div><div class="font-semibold dark:text-white mt-0.5">${escapeHtml(i.name)}</div></td>
+          <td class="py-3.5 px-4"><div class="text-xs font-medium dark:text-slate-200">${escapeHtml(i.brand)}</div><div class="text-[11px] font-mono text-slate-400">${escapeHtml(i.model)}</div></td>
+          <td class="py-3.5 px-4"><span class="text-xs px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">${escapeHtml(i.dept)}</span></td>
+          <td class="py-3.5 px-4">${statusBadge(i.status)}</td>
+          <td class="py-3.5 px-4">
+            <div class="flex justify-between text-xs mb-1"><span class="text-slate-400">Độ bền: <strong class="font-mono dark:text-white">${i.health}%</strong></span><span class="font-mono text-[11px] text-slate-400">${escapeHtml(i.nextCalib)}</span></div>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"><div class="${hc} h-full" style="width:${i.health}%"></div></div>
+          </td>
+          ${priceCell}
+          <td class="py-3.5 px-4 text-center">
+            <div class="flex justify-center gap-1.5">
+              <button onclick="openPassportModal(${idx})" title="Hồ sơ & Tem QR" class="w-8 h-8 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/25 text-cyan-400"><i class="fa-solid fa-qrcode"></i></button>
+              ${canReportBroken && i.status !== 'BROKEN' ? `<button onclick="reportEquipmentBroken(${idx})" title="Báo hỏng khẩn gửi Kỹ sư" class="w-8 h-8 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-400"><i class="fa-solid fa-triangle-exclamation"></i></button>` : ''}
+              ${canEditEq ? `<button onclick="openEquipmentModal(${idx})" title="${isEngineer() ? 'Cập nhật thông số kỹ thuật' : 'Sửa hồ sơ'}" class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-500 dark:text-slate-300 hover:text-amber-400"><i class="fa-solid fa-pen-to-square"></i></button>` : ''}
+              ${isDirector() ? `<button onclick="deleteEquipment(${idx})" title="Xóa (Giám đốc)" class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-rose-500/20 text-slate-500 dark:text-slate-300 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+            </div>
+          </td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="${showPrice ? 7 : 6}" class="py-12 text-center text-slate-400">Không tìm thấy thiết bị phù hợp.</td></tr>`;
+
+      const fromNum = totalFiltered ? startIdx + 1 : 0;
+      const toNum = Math.min(startIdx + eqPageSize, totalFiltered);
+      document.getElementById('equipmentShowingText').textContent = `Hiển thị ${fromNum}–${toNum} / ${totalFiltered} thiết bị (Trang ${eqCurrentPage}/${totalPages})`;
+
+      // Render thanh phân trang thông minh (hỗ trợ mượt cho hàng nghìn máy)
+      const pagEl = document.getElementById('equipmentPagination');
+      if (pagEl) {
+        const btnCls = (active, disabled = false) =>
+          `px-2.5 py-1 rounded-lg font-mono text-xs transition ${
+            active ? 'bg-cyan-500 text-slate-950 font-bold'
+              : disabled ? 'bg-slate-800/40 text-slate-600 cursor-not-allowed'
+              : 'bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20 text-slate-600 dark:text-slate-300 hover:text-cyan-400'
+          }`;
+        const pages = [];
+        for (let p = 1; p <= totalPages; p++) {
+          if (p === 1 || p === totalPages || (p >= eqCurrentPage - 1 && p <= eqCurrentPage + 1)) pages.push(p);
+          else if (pages[pages.length - 1] !== '...') pages.push('...');
+        }
+        pagEl.innerHTML = `
+          <button onclick="goEqPage(1)" ${eqCurrentPage === 1 ? 'disabled' : ''} class="${btnCls(false, eqCurrentPage === 1)}" title="Trang đầu">«</button>
+          <button onclick="goEqPage(${eqCurrentPage - 1})" ${eqCurrentPage === 1 ? 'disabled' : ''} class="${btnCls(false, eqCurrentPage === 1)}" title="Trang trước">‹</button>
+          ${pages.map(p => p === '...'
+            ? '<span class="px-1.5 text-slate-500">…</span>'
+            : `<button onclick="goEqPage(${p})" class="${btnCls(p === eqCurrentPage)}">Trang ${p}</button>`
+          ).join('')}
+          <button onclick="goEqPage(${eqCurrentPage + 1})" ${eqCurrentPage === totalPages ? 'disabled' : ''} class="${btnCls(false, eqCurrentPage === totalPages)}" title="Trang sau">›</button>
+          <button onclick="goEqPage(${totalPages})" ${eqCurrentPage === totalPages ? 'disabled' : ''} class="${btnCls(false, eqCurrentPage === totalPages)}" title="Trang cuối">»</button>`;
+      }
+    }
+
+    function renderUrgent() {
+      const box = document.getElementById('urgentWatchlistContainer');
+      const items = equipmentList.filter(e => e.status !== 'ACTIVE' || e.health < 80);
+      box.innerHTML = items.length ? items.slice(0, 4).map(i => {
+        const idx = equipmentList.findIndex(e => e.id === i.id);
+        return `<div class="p-3.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl ${i.status === 'BROKEN' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400'} flex items-center justify-center flex-shrink-0"><i class="fa-solid ${i.status === 'BROKEN' ? 'fa-triangle-exclamation' : 'fa-screwdriver-wrench'}"></i></div>
+            <div><span class="font-mono text-xs font-bold text-cyan-400">${i.id}</span> <strong class="text-sm dark:text-white">${i.name}</strong><p class="text-xs text-slate-400 mt-0.5">${i.dept} • Độ bền: <strong class="font-mono text-amber-400">${i.health}%</strong> • Hạn KĐ: ${i.nextCalib}</p></div>
+          </div>
+          <div class="flex items-center gap-2 self-end sm:self-center">${statusBadge(i.status)}${hasRole('DIRECTOR', 'ENGINEER') ? `<button onclick="quickFix(${idx})" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-400 text-xs font-semibold"><i class="fa-solid fa-check"></i> Khôi phục</button>` : ''}</div>
+        </div>`;
+      }).join('') : `<div class="p-6 text-center text-sm text-emerald-400 bg-emerald-500/10 rounded-xl border border-emerald-500/20"><i class="fa-solid fa-circle-check mr-2"></i>Tất cả thiết bị đang hoạt động ổn định!</div>`;
+    }
+
+    async function quickFix(idx) {
+      const i = equipmentList[idx]; if (!i) return;
+      try {
+        const res = await apiRequest(`/equipment/${encodeURIComponent(i.id)}/quick-fix`, { method: 'POST' });
+        applyServerState(res.state);
+        renderAll();
+        showToast(`Đã khôi phục ${i.id} & lưu vào MySQL!`, 'success');
+      } catch (err) {
+        showToast('Lỗi khôi phục: ' + err.message, 'error');
+      }
+    }
+
+    // CHARTS
+    function initCharts() {
+      deptChart = new Chart(document.getElementById('deptValueChart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: [], datasets: [{ label: 'Tổng Giá Trị (Triệu VNĐ)', data: [], backgroundColor: 'rgba(6,182,212,0.75)', borderColor: '#06b6d4', borderWidth: 1.5, borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8' } } }, scales: { x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } }, y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } } } }
+      });
+      statusChart = new Chart(document.getElementById('statusDoughnutChart').getContext('2d'), {
+        type: 'doughnut',
+        data: { labels: ['Đang hoạt động', 'Đang bảo trì', 'Báo hỏng khẩn', 'Đợi kiểm định'], datasets: [{ data: [0, 0, 0, 0], backgroundColor: ['#10b981', '#f59e0b', '#f43f5e', '#06b6d4'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false } } }
+      });
+    }
+
+    function updateCharts() {
+      if (!deptChart || !statusChart) return;
+      const depts = ['Chẩn đoán hình ảnh', 'Hồi sức tích cực (ICU)', 'Phẫu thuật - Gây mê', 'Xét nghiệm Trung tâm', 'Cấp cứu A9', 'Tim mạch Can thiệp'];
+      deptChart.data.labels = depts;
+      const titleEl = document.getElementById('deptChartTitle');
+      const subEl = document.getElementById('deptChartSubtitle');
+      if (canViewCosts()) {
+        deptChart.data.datasets[0].label = 'Tổng Giá Trị (Triệu VNĐ)';
+        deptChart.data.datasets[0].data = depts.map(d => equipmentList.filter(e => e.dept === d).reduce((s, i) => s + Number(i.price || 0), 0));
+        if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-chart-column text-cyan-400"></i> Phân Bổ Giá Trị Thiết Bị Theo Khoa';
+        if (subEl) subEl.textContent = 'Thống kê tài chính trực tiếp từ MySQL (Chỉ Giám đốc - Đơn vị: Triệu VNĐ)';
+      } else {
+        deptChart.data.datasets[0].label = 'Số Lượng Thiết Bị (Máy)';
+        deptChart.data.datasets[0].data = depts.map(d => equipmentList.filter(e => e.dept === d).length);
+        if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-chart-column text-cyan-400"></i> Phân Bổ Số Lượng Thiết Bị Theo Khoa';
+        if (subEl) subEl.textContent = 'Thống kê số lượng máy đang vận hành tại các khoa (Chi phí chỉ hiển thị cho Giám đốc)';
+      }
+      deptChart.update();
+      statusChart.data.datasets[0].data = ['ACTIVE', 'MAINTENANCE', 'BROKEN', 'CALIBRATION'].map(st => equipmentList.filter(e => e.status === st).length);
+      statusChart.update();
+    }
+
+    // EQUIPMENT CRUD
+    function getNextEquipmentId() {
+      let maxNum = 0;
+      equipmentList.forEach(e => {
+        const m = String(e.id || '').match(/(\d+)$/);
+        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+      });
+      return `EQ-2026-${String(maxNum + 1).padStart(3, '0')}`;
+    }
+
+    function openEquipmentModal(idx = -1) {
+      if (idx < 0 && !hasRole('DIRECTOR', 'MANAGER')) {
+        showToast('Chỉ Giám đốc hoặc Nhân viên quản lý mới được thêm thiết bị mới.', 'error');
+        return;
+      }
+      if (idx >= 0 && !hasRole('DIRECTOR', 'MANAGER', 'ENGINEER')) {
+        showToast('Tài khoản của bạn không có quyền chỉnh sửa hồ sơ thiết bị.', 'error');
+        return;
+      }
+      document.getElementById('eqEditIndex').value = idx;
+      const priceInput = document.getElementById('eqPrice');
+      if (priceInput) priceInput.required = canViewCosts();
+
+      // Kỹ sư chỉ được sửa thông số kỹ thuật (Trạng thái, Độ bền, Hạn KĐ)
+      const adminFields = ['eqId', 'eqName', 'eqBrand', 'eqModel', 'eqDept', 'eqRisk'];
+      adminFields.forEach(fid => {
+        const el = document.getElementById(fid);
+        if (el) el.disabled = isEngineer();
+      });
+
+      if (idx >= 0) {
+        const i = equipmentList[idx];
+        document.getElementById('modalTitle').innerHTML = isEngineer()
+          ? `<i class="fa-solid fa-wrench text-cyan-400"></i> Cập Nhật Kỹ Thuật: ${escapeHtml(i.id)}`
+          : `<i class="fa-solid fa-pen text-cyan-400"></i> Cập Nhật: ${escapeHtml(i.id)}`;
+        ['Id', 'Name', 'Brand', 'Model', 'Dept', 'Risk', 'Status', 'Price', 'Health', 'NextCalib'].forEach(f => {
+          const k = f.charAt(0).toLowerCase() + f.slice(1);
+          document.getElementById('eq' + f).value = i[k] ?? '';
+        });
+      } else {
+        document.getElementById('modalTitle').innerHTML = `<i class="fa-solid fa-microscope text-cyan-400"></i> Thêm Thiết Bị Y Tế Mới`;
+        document.getElementById('equipmentForm').reset();
+        document.getElementById('eqId').value = getNextEquipmentId();
+        document.getElementById('eqHealth').value = 100;
+        document.getElementById('eqNextCalib').value = '2027-04-15';
+      }
+      openModal('equipmentModal');
+    }
+
+    async function reportEquipmentBroken(idx) {
+      const i = equipmentList[idx]; if (!i) return;
+      const note = prompt(`Nhập tình trạng hỏng của thiết bị ${i.id} (${i.name}) để gửi Kỹ sư Y sinh:`, 'Máy báo lỗi vận hành, cần kiểm tra khẩn');
+      if (note === null) return;
+      try {
+        const res = await apiRequest(`/equipment/${encodeURIComponent(i.id)}/report-broken`, {
+          method: 'POST', body: { note: note.trim() || 'Báo hỏng khẩn từ khoa phòng' }
+        });
+        applyServerState(res.state);
+        renderAll();
+        showToast(res.message || `Đã báo hỏng ${i.id}!`, 'success');
+      } catch (err) {
+        showToast('Không gửi được báo hỏng: ' + err.message, 'error');
+      }
+    }
+
+    async function saveEquipment(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('eqEditIndex').value, 10);
+      const item = {
+        id: document.getElementById('eqId').value.trim(),
+        name: document.getElementById('eqName').value.trim(),
+        brand: document.getElementById('eqBrand').value.trim(),
+        model: document.getElementById('eqModel').value.trim(),
+        dept: document.getElementById('eqDept').value,
+        risk: document.getElementById('eqRisk').value,
+        status: document.getElementById('eqStatus').value,
+        price: Number(document.getElementById('eqPrice').value),
+        health: Number(document.getElementById('eqHealth').value),
+        nextCalib: document.getElementById('eqNextCalib').value
+      };
+      try {
+        let res;
+        if (idx >= 0 && equipmentList[idx]) {
+          const origId = equipmentList[idx].id;
+          res = await apiRequest(`/equipment/${encodeURIComponent(origId)}`, { method: 'PUT', body: item });
+          showToast(`Đã cập nhật & lưu ${item.id} vào MySQL`, 'success');
+        } else {
+          res = await apiRequest('/equipment', { method: 'POST', body: item });
+          showToast(`Đã thêm mới & lưu ${item.id} vào MySQL!`, 'success');
+        }
+        applyServerState(res.state);
+        renderAll();
+        closeModal('equipmentModal');
+      } catch (err) {
+        showToast('Không lưu được thiết bị: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteEquipment(idx) {
+      if (!isDirector()) { showToast('Chỉ Giám đốc mới có quyền xóa thiết bị.', 'error'); return; }
+      const i = equipmentList[idx]; if (!i) return;
+      if (!confirm(`Bạn có chắc muốn xóa thiết bị ${i.id} (${i.name}) khỏi MySQL?`)) return;
+      try {
+        const res = await apiRequest(`/equipment/${encodeURIComponent(i.id)}`, { method: 'DELETE' });
+        applyServerState(res.state);
+        renderAll();
+        showToast(`Đã xóa ${i.id} khỏi MySQL.`, 'info');
+      } catch (err) {
+        showToast('Không xóa được thiết bị: ' + err.message, 'error');
+      }
+    }
+
+    function openPassportModal(idx) {
+      const i = equipmentList[idx]; if (!i) return;
+      const qr = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(`MEMS|${i.id}|${i.name}|${i.model}|${i.dept}|${currentDisplayName}`)}`;
+      document.getElementById('passportContent').innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-center gap-5">
+          <div class="p-2.5 bg-white rounded-2xl flex-shrink-0"><img src="${qr}" alt="QR" class="w-32 h-32"></div>
+          <div class="space-y-1.5 text-center sm:text-left">
+            <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400">Tem Kiểm Định Điện Tử MEMS</span>
+            <h4 class="text-lg font-extrabold text-white">${i.name}</h4>
+            <p class="text-xs font-mono text-cyan-400">${escapeHtml(i.id)}</p>
+            <p class="text-xs text-slate-400">${i.brand} (${i.model})</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><span class="text-slate-400 block">Khoa quản lý:</span><strong class="text-white">${i.dept}</strong></div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><span class="text-slate-400 block">Hạn kiểm định:</span><strong class="text-emerald-400 font-mono">${i.nextCalib}</strong></div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><span class="text-slate-400 block">Kỹ sư phụ trách:</span><strong class="text-cyan-400">${currentDisplayName}</strong></div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><span class="text-slate-400 block">Độ bền linh kiện:</span><strong class="text-white font-mono">${i.health}% (ISO 13485)</strong></div>
+        </div>`;
+      openModal('qrPassportModal');
+    }
+
+    // KANBAN MAINTENANCE
+    function renderKanban() {
+      const cols = { PENDING: 'kanban-pending', PROGRESS: 'kanban-progress', COMPLETED: 'kanban-completed' };
+      const cnts = { PENDING: 'count-wo-pending', PROGRESS: 'count-wo-progress', COMPLETED: 'count-wo-completed' };
+      Object.keys(cols).forEach(st => {
+        const list = workOrders.filter(w => w.status === st);
+        document.getElementById(cnts[st]).textContent = list.length;
+        document.getElementById(cols[st]).innerHTML = list.length ? list.map(wo => {
+          const idx = workOrders.findIndex(x => x.woId === wo.woId);
+          const pr = wo.priority === 'CRITICAL' ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-400">KHẨN CẤP</span>`
+            : wo.priority === 'HIGH' ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">CAO</span>`
+            : `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400">ĐỊNH KỲ</span>`;
+          const canTechAction = hasRole('DIRECTOR', 'ENGINEER');
+          const btn = st === 'PENDING'
+            ? (canTechAction
+              ? `<button onclick="advanceWO(${idx},'PROGRESS')" class="w-full mt-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 text-xs font-semibold"><i class="fa-solid fa-play mr-1"></i> Tiếp nhận &amp; Xử lý</button>`
+              : `<div class="mt-3 pt-2 border-t border-slate-800 text-[11px] text-amber-400/80 font-mono"><i class="fa-regular fa-clock mr-1"></i>Đang chờ Kỹ sư Y sinh tiếp nhận</div>`)
+            : st === 'PROGRESS'
+            ? (canTechAction
+              ? `<button onclick="advanceWO(${idx},'COMPLETED')" class="w-full mt-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 text-xs font-semibold"><i class="fa-solid fa-check-double mr-1"></i> Hoàn tất &amp; Nghiệm thu</button>`
+              : `<div class="mt-3 pt-2 border-t border-slate-800 text-[11px] text-cyan-400/80 font-mono"><i class="fa-solid fa-screwdriver-wrench mr-1"></i>Kỹ sư đang tiến hành sửa chữa</div>`)
+            : `<div class="mt-3 pt-2 border-t border-slate-800 flex justify-between text-[11px] text-emerald-400 font-mono"><span><i class="fa-solid fa-circle-check mr-1"></i>Đã bàn giao</span>${isDirector() ? `<button onclick="deleteWO(${idx})" title="Xóa phiếu (Giám đốc)" class="text-slate-500 hover:text-rose-400"><i class="fa-solid fa-trash"></i></button>` : ''}</div>`;
+          return `<div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800">
+            <div class="flex justify-between mb-2"><span class="font-mono text-xs font-bold text-cyan-400">${wo.woId} • ${wo.eqId}</span>${pr}</div>
+            <h5 class="font-bold text-sm dark:text-white">${wo.eqName}</h5>
+            <p class="text-xs text-slate-400 mt-1">${wo.task}</p>
+            <div class="mt-3 flex justify-between text-[11px] text-slate-400"><span><i class="fa-solid fa-user-gear text-cyan-400 mr-1"></i>${wo.engineer}</span><span class="font-mono">${wo.createdAt}</span></div>
+            ${btn}
+          </div>`;
+        }).join('') : `<p class="text-xs text-slate-500 text-center py-6">Chưa có phiếu</p>`;
+      });
+    }
+
+    async function advanceWO(idx, next) {
+      const wo = workOrders[idx]; if (!wo) return;
+      try {
+        const res = await apiRequest(`/work-orders/${encodeURIComponent(wo.woId)}/status`, {
+          method: 'PATCH', body: { status: next }
+        });
+        applyServerState(res.state);
+        renderAll();
+        showToast(`Đã cập nhật & lưu phiếu ${wo.woId} vào MySQL`, 'success');
+      } catch (err) {
+        showToast('Lỗi cập nhật phiếu: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteWO(idx) {
+      if (!isDirector()) { showToast('Chỉ Giám đốc mới có quyền xóa phiếu bảo trì.', 'error'); return; }
+      const wo = workOrders[idx]; if (!wo) return;
+      if (!confirm(`Xóa phiếu bảo trì ${wo.woId}?`)) return;
+      try {
+        const res = await apiRequest(`/work-orders/${encodeURIComponent(wo.woId)}`, { method: 'DELETE' });
+        applyServerState(res.state);
+        renderAll();
+        showToast(`Đã xóa phiếu ${wo.woId} khỏi MySQL.`, 'info');
+      } catch (err) {
+        showToast('Lỗi xóa phiếu: ' + err.message, 'error');
+      }
+    }
+
+    function openMaintenanceModal() {
+      document.getElementById('woEquipmentSelect').innerHTML = equipmentList.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.id)} - ${escapeHtml(e.name)}</option>`).join('');
+      document.getElementById('woEngineer').value = currentDisplayName;
+      openModal('maintenanceModal');
+    }
+
+    async function saveMaintenanceOrder(e) {
+      e.preventDefault();
+      const eqId = document.getElementById('woEquipmentSelect').value;
+      const eq = equipmentList.find(x => x.id === eqId);
+      const payload = {
+        eqId,
+        eqName: eq ? eq.name : eqId,
+        task: document.getElementById('woTaskTitle').value.trim(),
+        engineer: document.getElementById('woEngineer').value.trim(),
+        priority: document.getElementById('woPriority').value
+      };
+      try {
+        const res = await apiRequest('/work-orders', { method: 'POST', body: payload });
+        applyServerState(res.state);
+        renderAll();
+        closeModal('maintenanceModal');
+        document.getElementById('woTaskTitle').value = '';
+        showToast(`Đã lưu phiếu ${res.woId} vào MySQL!`, 'success');
+      } catch (err) {
+        showToast('Không lưu được phiếu bảo trì: ' + err.message, 'error');
+      }
+    }
+
+    // TELEMETRY & ECG
+    function renderIot() {
+      document.getElementById('iotNodesGrid').innerHTML = iotNodes.map(n => {
+        const al = n.status === 'ALERT';
+        return `<div class="glass-panel rounded-2xl p-5 border ${al ? 'border-rose-500 glow-rose' : 'border-slate-200 dark:border-slate-800'}">
+          <div class="flex justify-between mb-3"><span class="font-mono text-xs font-bold ${al ? 'text-rose-400' : 'text-cyan-400'}">${n.id}</span><span class="text-[10px] font-mono px-2 py-0.5 rounded-full ${al ? 'bg-rose-500/20 text-rose-400 animate-pulse' : 'bg-emerald-500/15 text-emerald-400'}">${al ? 'CẢNH BÁO NHIỆT' : 'BME280 OK'}</span></div>
+          <h4 class="font-bold text-sm dark:text-white mb-4">${n.location}</h4>
+          <div class="grid grid-cols-3 gap-2 text-center pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div><span class="text-[10px] text-slate-400 block">Nhiệt độ</span><strong class="font-mono text-sm ${al ? 'text-rose-400' : 'text-emerald-400'}">${n.temp.toFixed(1)}°C</strong></div>
+            <div><span class="text-[10px] text-slate-400 block">Độ ẩm</span><strong class="font-mono text-sm text-cyan-400">${n.humidity}%</strong></div>
+            <div><span class="text-[10px] text-slate-400 block">Áp suất</span><strong class="font-mono text-sm text-amber-400">${n.pressure.toFixed(0)} hPa</strong></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function startTelemetry() {
+      setInterval(() => {
+        if (!telemetryRunning) return;
+        iotNodes.forEach(n => {
+          if (n.status !== 'ALERT') {
+            n.temp += (Math.random() - 0.5) * 0.2;
+            n.humidity = Math.min(65, Math.max(35, Math.round(n.humidity + (Math.random() - 0.5) * 2)));
+          }
+        });
+        renderIot();
+        document.getElementById('liveHeartRate').textContent = 72 + Math.floor(Math.random() * 5);
+      }, 2500);
+    }
+
+    function triggerSimulatedAnomaly() {
+      iotNodes[0].temp = 26.8; iotNodes[0].status = 'ALERT'; renderIot();
+      addLog('CẢNH BÁO: Nhiệt độ phòng MRI 3.0T vượt 25°C', 'ALERT');
+      showToast('Cảnh báo: Nhiệt độ phòng MRI tăng cao (26.8°C)!', 'error');
+      setTimeout(() => {
+        iotNodes[0].temp = 19.4; iotNodes[0].status = 'NORMAL'; renderIot();
+        showToast('HVAC dự phòng đã ổn định nhiệt độ phòng MRI.', 'success');
+      }, 7000);
+    }
+
+    function toggleTelemetryStream() {
+      telemetryRunning = !telemetryRunning;
+      document.getElementById('btnToggleTelemetry').innerHTML = telemetryRunning
+        ? `<i class="fa-solid fa-pause mr-1"></i> Tạm dừng`
+        : `<i class="fa-solid fa-play mr-1"></i> Tiếp tục`;
+    }
+
+    function initEcg() {
+      const c = document.getElementById('ecgCanvas'), ctx = c.getContext('2d');
+      let x = 0, ph = 0;
+      const pat = [0, 0, 0, 2, 5, 2, 0, -4, 38, -18, 0, 2, 7, 9, 6, 2, 0, 0, 0, 0, 0, 0];
+      const resize = () => { c.width = c.clientWidth || 800; c.height = 176; };
+      resize(); window.addEventListener('resize', resize);
+      const step = () => {
+        if (telemetryRunning) {
+          ctx.fillStyle = 'rgba(5,8,17,0.08)'; ctx.fillRect(0, 0, c.width, c.height);
+          const cy = c.height / 2, ny = cy - pat[ph % pat.length] * 1.6;
+          ctx.beginPath(); ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.2; ctx.shadowColor = '#10b981'; ctx.shadowBlur = 8;
+          ctx.moveTo(x, cy); x = (x + 4) % c.width; ctx.lineTo(x, ny); ctx.stroke(); ph++;
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    // CONSUMABLES & DEPARTMENTS
+    function renderConsumables() {
+      const canWithdraw = hasRole('DIRECTOR', 'MANAGER', 'ENGINEER');
+      const canRestock = hasRole('DIRECTOR', 'MANAGER');
+      document.getElementById('consumablesGrid').innerHTML = consumables.map((i, idx) => {
+        const low = i.stock <= i.minThreshold;
+        const pct = Math.min(100, Math.round((i.stock / Math.max(1, i.minThreshold * 2.5)) * 100));
+        const leftMeta = canViewCosts()
+          ? `<span class="text-xs font-mono text-slate-400">${i.price} Tr ₫/${escapeHtml(i.unit)}</span>`
+          : `<span class="text-[11px] font-mono text-slate-400">Định mức tối thiểu: ${i.minThreshold}</span>`;
+        const actions = canWithdraw
+          ? `<div class="flex flex-wrap gap-1">
+              <button onclick="adjustStock(${idx},-10)" title="Xuất 10" class="px-2 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-xs font-mono font-bold">-10</button>
+              <button onclick="adjustStock(${idx},-1)" title="Xuất 1" class="px-2 h-7 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-rose-500/20 text-xs font-mono font-bold">-1</button>
+              ${canRestock ? `<button onclick="adjustStock(${idx},1)" title="Nhập 1" class="px-2 h-7 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 text-xs font-mono font-bold">+1</button>
+              <button onclick="adjustStock(${idx},10)" title="Nhập 10" class="px-2 h-7 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-xs font-mono font-bold">+10</button>` : ''}
+            </div>`
+          : `<span class="text-[11px] font-mono text-slate-500">Chỉ xem</span>`;
+        return `<div class="glass-panel rounded-2xl p-5 border ${low ? 'border-rose-500/50' : 'border-slate-200 dark:border-slate-800'} flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <span class="font-mono text-xs text-cyan-400">${escapeHtml(i.id)} • ${escapeHtml(i.category)}</span>
+              <div class="flex items-center gap-1.5">
+                ${canRestock ? `<button onclick="openEditConsumableModal(${idx})" title="Cập nhật vật tư" class="w-6 h-6 rounded-md bg-slate-800 hover:bg-amber-500/20 text-slate-400 hover:text-amber-400 text-[11px]"><i class="fa-solid fa-pen"></i></button>` : ''}
+                ${low ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold">SẮP HẾT</span>` : `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">ĐỦ MỨC</span>`}
+              </div>
+            </div>
+            <h4 class="font-bold text-sm dark:text-white">${escapeHtml(i.name)}</h4>
+            <div class="mt-4 flex items-baseline justify-between">
+              <div><span class="text-xs text-slate-400">Tồn:</span> <span class="text-2xl font-extrabold font-mono ${low ? 'text-rose-400' : 'dark:text-white'}">${i.stock}</span> <span class="text-xs text-slate-400">${escapeHtml(i.unit)}</span></div>
+              <span class="text-xs font-mono text-slate-400">Min: ${i.minThreshold}</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mt-2"><div class="${low ? 'bg-rose-500' : 'bg-cyan-400'} h-full" style="width:${pct}%"></div></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap justify-between items-center gap-2">
+            ${leftMeta}
+            ${actions}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function adjustStock(idx, d) {
+      const item = consumables[idx]; if (!item) return;
+      try {
+        const res = await apiRequest(`/consumables/${encodeURIComponent(item.id)}/stock`, {
+          method: 'PATCH', body: { delta: d }
+        });
+        applyServerState(res.state);
+        renderAll();
+        showToast(`Đã lưu tồn kho ${item.name}: ${res.stock}`, 'info');
+      } catch (err) {
+        showToast('Lỗi cập nhật tồn kho: ' + err.message, 'error');
+      }
+    }
+
+    async function restockAllLowItems() {
+      try {
+        const res = await apiRequest('/consumables/restock-low', { method: 'POST' });
+        applyServerState(res.state);
+        renderAll();
+        showToast('Đã nhập bổ sung & lưu kho vật tư vào MySQL!', 'success');
+      } catch (err) {
+        showToast('Lỗi nhập kho: ' + err.message, 'error');
+      }
+    }
+
+    function renderDepartments() {
+      const meta = [
+        { name: 'Chẩn đoán hình ảnh', head: 'PGS.TS Nguyễn Văn Hải' },
+        { name: 'Hồi sức tích cực (ICU)', head: 'TS.BS Trần Minh Tuấn' },
+        { name: 'Phẫu thuật - Gây mê', head: 'BSCKII Lê Hoàng Nam' },
+        { name: 'Xét nghiệm Trung tâm', head: 'TS.BS Phạm Thu Hương' },
+        { name: 'Cấp cứu A9', head: 'ThS.BS Vũ Quang Huy' },
+        { name: 'Tim mạch Can thiệp', head: 'PGS.TS Đặng Quốc Khánh' }
+      ];
+      document.getElementById('departmentsGrid').innerHTML = meta.map(d => {
+        const items = equipmentList.filter(e => e.dept === d.name);
+        const val = items.reduce((s, i) => s + Number(i.price || 0), 0);
+        const act = items.filter(i => i.status === 'ACTIVE').length;
+        return `<div class="glass-panel rounded-2xl p-6 hover:border-cyan-500/40 transition flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between mb-3"><span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-400">${items.length} Thiết bị</span><span class="text-xs font-mono text-emerald-400">${act}/${items.length} Sẵn sàng</span></div>
+            <h4 class="text-base font-bold dark:text-white">${d.name}</h4>
+            <p class="text-xs text-slate-400 mt-1">Trưởng khoa: <strong class="dark:text-slate-200">${d.head}</strong></p>
+            <p class="text-xs text-slate-400">Phụ trách KT: <strong class="text-cyan-400">${currentDisplayName}</strong></p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between text-xs">
+            ${canViewCosts()
+              ? `<span class="text-slate-400">Tổng vốn:</span><span class="font-mono font-bold text-sm text-cyan-400">${(val / 1000).toFixed(2)} Tỷ VNĐ</span>`
+              : `<span class="text-slate-400">Tỷ lệ sẵn sàng:</span><span class="font-mono font-bold text-sm text-emerald-400">${items.length ? Math.round((act / items.length) * 100) : 0}%</span>`}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // LOGS & EXPORT/IMPORT/RESET
+    async function addLog(action, type = 'INFO') {
+      if (!authToken) return;
+      try {
+        const res = await apiRequest('/logs', { method: 'POST', body: { action, type } });
+        applyServerState(res.state);
+        renderLogs();
+      } catch {}
+    }
+
+    function renderLogs() {
+      document.getElementById('activityLogList').innerHTML = activityLogs.map(l => {
+        const dot = l.type === 'ALERT' ? 'bg-rose-500' : l.type === 'SUCCESS' ? 'bg-emerald-400' : 'bg-cyan-400';
+        return `<div class="flex items-start gap-3 text-xs p-2.5 rounded-xl bg-slate-100/60 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/80">
+          <span class="w-2 h-2 rounded-full ${dot} mt-1.5 flex-shrink-0"></span>
+          <div class="flex-1"><div class="flex justify-between text-[11px] text-slate-400 font-mono"><span>${escapeHtml(l.user)}</span><span>${escapeHtml(l.time)}</span></div><p class="dark:text-slate-200 mt-0.5">${escapeHtml(l.action)}</p></div>
+        </div>`;
+      }).join('');
+    }
+
+    async function clearActivityLogs() {
+      if (!isDirector()) { showToast('Chỉ Giám đốc mới có quyền xóa lịch sử hoạt động.', 'error'); return; }
+      if (!confirm('Xóa toàn bộ nhật ký hoạt động trên MySQL?')) return;
+      try {
+        const res = await apiRequest('/logs', { method: 'DELETE' });
+        applyServerState(res.state);
+        renderLogs();
+        showToast('Đã xóa nhật ký trên MySQL.', 'info');
+      } catch (err) {
+        showToast('Lỗi xóa nhật ký: ' + err.message, 'error');
+      }
+    }
+
+    function exportEquipmentCSV() {
+      const h = canViewCosts()
+        ? ['Ma_TB', 'Ten_TB', 'Hang', 'Model_Serial', 'Khoa', 'Trang_Thai', 'Gia_Trieu_VND', 'Do_Ben_%', 'Han_KD']
+        : ['Ma_TB', 'Ten_TB', 'Hang', 'Model_Serial', 'Khoa', 'Trang_Thai', 'Do_Ben_%', 'Han_KD'];
+      const r = equipmentList.map(e => canViewCosts()
+        ? [e.id, `"${e.name}"`, `"${e.brand}"`, `"${e.model}"`, `"${e.dept}"`, e.status, e.price, e.health, e.nextCalib]
+        : [e.id, `"${e.name}"`, `"${e.brand}"`, `"${e.model}"`, `"${e.dept}"`, e.status, e.health, e.nextCalib]);
+      const a = document.createElement('a');
+      a.href = encodeURI('data:text/csv;charset=utf-8,\uFEFF' + [h.join(','), ...r.map(x => x.join(','))].join('\n'));
+      a.download = `MEMS_DanhMucThietBi_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      addLog('Xuất file Excel CSV danh mục thiết bị', 'SUCCESS');
+      showToast('Đã tải xuống file CSV!', 'success');
+    }
+
+    function exportFullReportJSON() {
+      const blob = new Blob([JSON.stringify({ app: 'MEMS', exportedBy: currentDisplayName, exportedAt: new Date().toISOString(), equipment: equipmentList, workOrders, consumables, activityLogs }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `MEMS_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Đã xuất bản sao lưu JSON!', 'success');
+    }
+
+    function importFullReportJSON(e) {
+      if (!isDirector()) { showToast('Chỉ Giám đốc mới có quyền nhập dữ liệu JSON.', 'error'); e.target.value = ''; return; }
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          const payload = {
+            equipment: Array.isArray(data.equipment) ? data.equipment : equipmentList,
+            workOrders: Array.isArray(data.workOrders) ? data.workOrders : workOrders,
+            consumables: Array.isArray(data.consumables) ? data.consumables : consumables,
+            activityLogs: Array.isArray(data.activityLogs) ? data.activityLogs : activityLogs
+          };
+          const res = await apiRequest('/state', { method: 'PUT', body: payload });
+          applyServerState(res.state);
+          renderAll();
+          showToast('Đã khôi phục dữ liệu từ file JSON vào MySQL!', 'success');
+        } catch (err) {
+          showToast('Lỗi nhập JSON: ' + (err.message || 'File JSON không hợp lệ!'), 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    async function resetDemoData() {
+      if (!isDirector()) { showToast('Chỉ Giám đốc mới có quyền Reset dữ liệu mẫu.', 'error'); return; }
+      if (!confirm('Khôi phục dữ liệu mẫu gốc trên MySQL? (Các tài khoản vẫn được giữ nguyên)')) return;
+      try {
+        const payload = {
+          equipment: JSON.parse(JSON.stringify(DEFAULT_EQUIPMENT)),
+          workOrders: JSON.parse(JSON.stringify(DEFAULT_WORK_ORDERS)),
+          consumables: JSON.parse(JSON.stringify(DEFAULT_CONSUMABLES)),
+          activityLogs: [{ time: new Date().toLocaleTimeString('vi-VN', { hour12: false }), user: currentDisplayName, action: 'Khôi phục dữ liệu mẫu gốc', type: 'INFO' }]
+        };
+        const res = await apiRequest('/state', { method: 'PUT', body: payload });
+        applyServerState(res.state);
+        renderAll();
+        showToast('Đã khôi phục dữ liệu mẫu gốc trên MySQL!', 'info');
+      } catch (err) {
+        showToast('Lỗi Reset: ' + err.message, 'error');
+      }
+    }
+
+    // USER MANAGEMENT (DIRECTOR ONLY)
+    async function loadUsers() {
+      if (!isDirector() || !authToken) return;
+      try {
+        const data = await apiRequest('/users');
+        usersList = Array.isArray(data.users) ? data.users : [];
+        renderUsersTable();
+      } catch (err) {
+        showToast('Không tải được danh sách tài khoản: ' + err.message, 'error');
+      }
+    }
+
+    function renderUsersTable() {
+      const counts = { DIRECTOR: 0, MANAGER: 0, ENGINEER: 0, DOCTOR: 0 };
+      usersList.forEach(u => { if (counts[u.role] !== undefined) counts[u.role]++; });
+      const badge = document.getElementById('badge-users-count');
+      if (badge) badge.textContent = usersList.length;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('usersStatDirector', counts.DIRECTOR);
+      setTxt('usersStatManager', counts.MANAGER);
+      setTxt('usersStatEngineer', counts.ENGINEER);
+      setTxt('usersStatDoctor', counts.DOCTOR);
+
+      const tbody = document.getElementById('usersTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = usersList.length ? usersList.map(u => {
+        const isSelf = u.id === currentUserId;
+        const rm = ROLE_META[u.role] || ROLE_META.DOCTOR;
+        const roleHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${rm.cls}"><i class="fa-solid ${rm.icon} text-[10px]"></i> ${rm.label}</span>`;
+        const statusHtml = u.isActive
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Hoạt động</span>`
+          : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30"><i class="fa-solid fa-lock text-[10px]"></i>Đã khóa</span>`;
+        return `<tr class="hover:bg-slate-200/40 dark:hover:bg-slate-800/40 transition">
+          <td class="py-3.5 px-4 font-mono text-xs font-bold text-cyan-400">@${escapeHtml(u.username)} ${isSelf ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">Bạn</span>' : ''}</td>
+          <td class="py-3.5 px-4 font-semibold dark:text-white">${escapeHtml(u.displayName)}</td>
+          <td class="py-3.5 px-4">${roleHtml}</td>
+          <td class="py-3.5 px-4 text-xs text-slate-400">${escapeHtml(u.department || 'Toàn bệnh viện')}</td>
+          <td class="py-3.5 px-4">${statusHtml}</td>
+          <td class="py-3.5 px-4 text-center">
+            <div class="flex justify-center gap-1.5">
+              <button onclick="openUserModal(${u.id})" title="Sửa / Đặt lại mật khẩu" class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-500 dark:text-slate-300 hover:text-amber-400"><i class="fa-solid fa-pen-to-square"></i></button>
+              ${!isSelf ? `<button onclick="deleteUserAccount(${u.id})" title="Xóa tài khoản" class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-rose-500/20 text-slate-500 dark:text-slate-300 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+            </div>
+          </td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="6" class="py-10 text-center text-slate-400">Chưa có tài khoản nào.</td></tr>`;
+    }
+
+    function openUserModal(userId = null) {
+      if (!isDirector()) return;
+      document.getElementById('userForm').reset();
+      document.getElementById('usrError').classList.add('hidden');
+      const u = userId ? usersList.find(x => x.id === userId) : null;
+      if (u) {
+        document.getElementById('userModalTitle').innerHTML = `<i class="fa-solid fa-user-pen text-amber-400"></i> Cập Nhật Tài Khoản: @${escapeHtml(u.username)}`;
+        document.getElementById('usrEditId').value = u.id;
+        document.getElementById('usrUsername').value = u.username;
+        document.getElementById('usrUsername').disabled = true;
+        document.getElementById('usrDisplayName').value = u.displayName;
+        document.getElementById('usrRole').value = u.role;
+        document.getElementById('usrDepartment').value = u.department || '';
+        document.getElementById('usrActive').value = u.isActive ? '1' : '0';
+        document.getElementById('usrActiveWrap').classList.remove('hidden');
+        document.getElementById('usrPasswordLabel').textContent = 'Đặt lại mật khẩu mới (để trống nếu giữ nguyên)';
+        document.getElementById('usrPassword').required = false;
+      } else {
+        document.getElementById('userModalTitle').innerHTML = `<i class="fa-solid fa-user-plus text-amber-400"></i> Tạo Tài Khoản Mới`;
+        document.getElementById('usrEditId').value = '';
+        document.getElementById('usrUsername').disabled = false;
+        document.getElementById('usrRole').value = 'ENGINEER';
+        document.getElementById('usrDepartment').value = '';
+        document.getElementById('usrActiveWrap').classList.add('hidden');
+        document.getElementById('usrPasswordLabel').textContent = 'Mật khẩu (tối thiểu 6 ký tự) *';
+        document.getElementById('usrPassword').required = true;
+      }
+      openModal('userModal');
+    }
+
+    async function saveUserAccount(e) {
+      e.preventDefault();
+      const editId = document.getElementById('usrEditId').value;
+      const username = document.getElementById('usrUsername').value.trim();
+      const displayName = document.getElementById('usrDisplayName').value.trim();
+      const role = document.getElementById('usrRole').value;
+      const department = document.getElementById('usrDepartment').value;
+      const isActive = document.getElementById('usrActive').value === '1';
+      const password = document.getElementById('usrPassword').value;
+      const errBox = document.getElementById('usrError');
+      const errTxt = document.getElementById('usrErrorText');
+
+      try {
+        if (editId) {
+          const body = { displayName, role, department, isActive };
+          if (password) body.newPassword = password;
+          await apiRequest(`/users/${editId}`, { method: 'PUT', body });
+          showToast(`Đã cập nhật tài khoản @${username}!`, 'success');
+        } else {
+          await apiRequest('/users', { method: 'POST', body: { username, displayName, role, department, password } });
+          showToast(`Đã tạo tài khoản @${username} (${(ROLE_META[role] || ROLE_META.DOCTOR).label})!`, 'success');
+        }
+        errBox.classList.add('hidden');
+        closeModal('userModal');
+        await loadUsers();
+        await refreshStateFromServer(true);
+      } catch (err) {
+        errTxt.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    async function deleteUserAccount(userId) {
+      if (!isDirector()) return;
+      const u = usersList.find(x => x.id === userId);
+      if (!u) return;
+      if (!confirm(`Xóa tài khoản @${u.username} (${u.displayName})?`)) return;
+      try {
+        await apiRequest(`/users/${userId}`, { method: 'DELETE' });
+        showToast(`Đã xóa tài khoản @${u.username}.`, 'info');
+        await loadUsers();
+        await refreshStateFromServer(true);
+      } catch (err) {
+        showToast('Không xóa được tài khoản: ' + err.message, 'error');
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toastContainer');
+      const map = { success: ['border-emerald-500/40 text-emerald-400', 'fa-circle-check'], error: ['border-rose-500/40 text-rose-400', 'fa-triangle-exclamation'], info: ['border-cyan-500/40 text-cyan-400', 'fa-circle-info'] };
+      const [cls, ico] = map[type] || map.info;
+      const t = document.createElement('div');
+      t.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border bg-slate-900/95 shadow-xl backdrop-blur-md text-xs font-medium transition-all duration-300 ${cls}`;
+      t.innerHTML = `<i class="fa-solid ${ico} text-base"></i><span class="text-white flex-1">${msg}</span>`;
+      c.appendChild(t);
+      setTimeout(() => { t.classList.add('opacity-0', 'translate-x-4'); setTimeout(() => t.remove(), 300); }, 3200);
+    }
+  </script>
+  <script src="extended.js"></script>
+</body>
+</html>
