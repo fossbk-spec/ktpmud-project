@@ -1,0 +1,40 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-mems_demo_pass}
+      MYSQL_DATABASE: ${DB_NAME:-mems_db}
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./database.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mems-web:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "npm install && npm start"
+    ports:
+      - "${PORT:-3000}:3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-mems_demo_pass}
+      DB_NAME: ${DB_NAME:-mems_db}
+      DB_SSL: "false"
+      JWT_SECRET: ${JWT_SECRET:-change_this_to_a_random_secret_at_least_32_characters_long}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-123123}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-123123}
+      ADMIN_DISPLAY_NAME: "Giám đốc MEMS"

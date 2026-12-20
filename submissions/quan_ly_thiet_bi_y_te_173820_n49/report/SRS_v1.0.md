@@ -86,7 +86,7 @@
 1. `users (id PK UUID, full_name, email UNIQUE, password_hash, role, department_id FK NULL, is_active BOOLEAN DEFAULT true, created_at)` — *đã bổ sung `password_hash`, `department_id` và `is_active` (hỗ trợ khóa tài khoản `TC-AUTH-01.3`).*
 2. `departments (id PK SERIAL, name, floor_location)`
 3. `equipment_categories (id PK SERIAL, code UNIQUE, name, maint_cycle_months)`
-4. `equipments (id PK UUID, category_id FK, department_id FK, name, serial_number UNIQUE, status, purchase_date, warranty_expiry, cost, created_at)`
+4. `equipments (id PK UUID, category_id FK NOT NULL, department_id FK NULL ON DELETE SET NULL, name, serial_number UNIQUE, status CHECK(ACTIVE|MAINTENANCE|BROKEN|LIQUIDATED), purchase_date, warranty_expiry, cost, version INT DEFAULT 0, created_at)` — *chốt `department_id` cho phép `NULL` khi thiết bị mới nhập kho trung tâm chưa phân bổ về khoa (khớp `TC_NULL_01`).*
 5. `maintenance_logs (id PK UUID, equipment_id FK, technician_id FK, action_type, description, repair_cost, log_date)`
 6. `documents (id PK UUID, equipment_id FK, doc_type, file_name, file_url, uploaded_at)`
 7. `incidents (id PK UUID, equipment_id FK, reported_by FK, priority, status, description, created_at)` — *Phiếu báo sự cố (`FR-INC-01..03`), ánh xạ sang bảng `work_orders` trong `src/database.sql`.*
@@ -94,7 +94,9 @@
 9. `audit_logs (id PK BIGINT, log_time, username, action_text, log_type)` — *Nhật ký truy vết thao tác hệ thống (Audit Trail / OWASP A09), ánh xạ sang `activity_logs` trong `src/database.sql`.*
 10. `consumables (id PK VARCHAR, name, category, stock, min_threshold, unit, price)` — *Kho vật tư tiêu hao & định mức tồn kho tối thiểu (đồng bộ bản demo MEMS Pro trong `src/database.sql`).*
 
-> **Kiểm chứng mã nguồn SQL thực tế:** Xem lược đồ đầy đủ 18 bảng chạy được ngay tại [`../src/database.sql`](../src/database.sql).
+> **Kiểm chứng mã nguồn SQL thực tế:**
+> - Flyway migration chuẩn hóa 10 bảng (PostgreSQL): [`../src/db/V1__init_schema.sql`](../src/db/V1__init_schema.sql) và [`../src/db/seed_data.sql`](../src/db/seed_data.sql)
+> - Lược đồ MySQL 18 bảng chạy trực tiếp cho web app MEMS Pro: [`../src/database.sql`](../src/database.sql)
 
 ---
 

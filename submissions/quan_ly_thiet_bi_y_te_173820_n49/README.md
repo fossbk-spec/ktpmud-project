@@ -1,6 +1,11 @@
 # MEMS — Hệ thống Quản lý Thiết bị Y tế (`quan_ly_thiet_bi_y_te_173820_n49`)
 
-> Ứng dụng web quản lý tập trung vòng đời trang thiết bị y tế (hồ sơ, phân bổ khoa/phòng, báo cáo sự cố, lịch bảo trì/kiểm định và khấu hao tài sản) dành cho bệnh viện và cơ sở khám chữa bệnh.
+[![CI Submission Validate](https://img.shields.io/badge/CI%20validate__submission.py-PASSED-brightgreen)](https://github.com/fossbk-spec/ktpmud-project/pull/110)
+[![Automated Tests](https://img.shields.io/badge/src%2Ftests%2Fmems.test.js-9%2F9%20PASS-brightgreen)](src/tests/mems.test.js)
+[![Zero PII/PHI](https://img.shields.io/badge/Privacy-Zero%20PII%2FPHI-blue)](report/SECURITY_AND_AI_EVALUATION.md)
+
+> Ứng dụng web quản lý tập trung vòng đời trang thiết bị y tế (hồ sơ, phân bổ khoa/phòng, báo cáo sự cố, lịch bảo trì/kiểm định, kho vật tư tiêu hao, kho lạnh GSP và báo cáo) dành cho bệnh viện và cơ sở khám chữa bệnh.
+> **Pull Request nộp bài:** https://github.com/fossbk-spec/ktpmud-project/pull/110
 
 ## 1. Giới thiệu sản phẩm
 
@@ -15,14 +20,19 @@
 - **Link Demo Web & Video Demo (Google Drive):** https://drive.google.com/drive/folders/1pIHD8UhdVZXh2YSNrKdjBWtzOPAUtev3?usp=sharing *(chi tiết & checklist xem tại [DEMO_VIDEO.md](DEMO_VIDEO.md))*
 - **Hướng dẫn sử dụng Web MEMS (Google Docs):** https://docs.google.com/document/d/1l4qxDJo6BE9TKoDVwN_6St1dBstWB0UMxWD0X_RQ3bw/edit?tab=t.0#heading=h.9zxsfb1a7nt2
 
-## 2. Phạm vi MVP
+## 2. Phạm vi MVP (Đã làm / Chưa làm) & Giới hạn phiên bản hiện tại
 
 | Trạng thái | Nội dung |
 |---|---|
-| ✅ Đã làm | Phân tích bài toán, đặc tả SRS v1.0, thiết kế kiến trúc C4, mô hình CSDL 3NF chuẩn hóa (10 bảng cốt lõi + lược đồ 18 bảng thực thi trong `src/database.sql`), đặc tả OpenAPI 3.0, mã nguồn ứng dụng web chạy thực tế trong `src/` (`server.js`, `routes_extended.js`, `public/index.html`, `public/extended.js`), kịch bản kiểm thử BDD/Unit/E2E & Ma trận RTM đồng nhất, báo cáo bảo mật & đánh giá AI, khai báo `AI_USAGE.md` đủ 8 mục, báo cáo `.docx` & slide `.pptx` đã sửa triệt để các lỗi rà soát & ẩn danh, gắn link Demo Web (Google Drive) và Hướng dẫn sử dụng Web (Google Docs). |
-| 🚧 Đang làm | Thực hiện bài Review chéo ngay khi giảng viên xác nhận nhóm phân công cho N49. |
-| ⬜ Chưa làm | Đóng gói thêm Docker Compose cho môi trường triển khai container hóa bản mở rộng. |
+| ✅ Đã làm | • Phân tích bài toán, đặc tả SRS v1.0, thiết kế kiến trúc C4, mô hình CSDL 3NF chuẩn hóa 10 bảng ([`src/db/V1__init_schema.sql`](src/db/V1__init_schema.sql), [`src/db/seed_data.sql`](src/db/seed_data.sql)) + lược đồ thực thi 18 bảng ([`src/database.sql`](src/database.sql)).<br>• Mã nguồn ứng dụng web chạy thực tế trong `src/` (`server.js`, `routes_extended.js`, `public/index.html`, `public/extended.js`, `docker-compose.yml`, `.env.example`) kèm bộ kiểm thử tự động `npm test` (9/9 PASS tại [`src/tests/mems.test.js`](src/tests/mems.test.js)).<br>• Báo cáo kiểm thử & Ma trận RTM đồng nhất `FR-*`/`NFR-*` ([`report/TEST_REPORT.md`](report/TEST_REPORT.md)), báo cáo bảo mật & AI ([`report/SECURITY_AND_AI_EVALUATION.md`](report/SECURITY_AND_AI_EVALUATION.md)), khai báo [`AI_USAGE.md`](AI_USAGE.md) đủ 8 mục.<br>• Báo cáo `.docx` (4.76 MB) & slide `.pptx` (8.63 MB) đã ẩn danh và xử lý sạch các lỗi rà soát; gắn link Demo Web (Google Drive) & Hướng dẫn sử dụng Web (Google Docs); CI `validate_submission.py` đạt **`[PASSED]`**. |
+| 🚧 Đang làm | Thực hiện bài Review chéo nhóm ngay khi giảng viên xác nhận nhóm phân công cho N49. |
+| ⬜ Chưa làm | Đóng gói triển khai đầy đủ phiên bản Spring Boot + ReactJS + MinIO/S3 cho hệ thống sản xuất quy mô lớn và kiểm thử tải (load benchmark 50–200 người dùng đồng thời). |
 | 🚫 Ngoài phạm vi | Điều khiển phần cứng thiết bị y tế từ xa, quản lý hồ sơ bệnh án điện tử (EMR/HIS), lập hóa đơn kế toán nội bộ bệnh viện. |
+
+### Lỗi còn tồn tại & Giới hạn phiên bản hiện tại (Minh bạch đánh giá)
+- **Trạng thái kiểm thử:** Trong tổng số 120 kịch bản thiết kế, **116/120 đạt (96.7%)**; riêng ca P1 `TC-EQ-02.3` (chặn payload/upload vượt dung lượng) đã được khắc phục (`express.json({ limit: '2mb' })` & ràng buộc SQL `<= 10MB`) và **Pass khi re-test**; hiện chỉ còn **2 lỗi Minor/UI** (lệch màu nút/tràn chữ màn hình nhỏ) và **2 ca Blocked** do phụ thuộc chứng chỉ HTTPS hạ tầng mạng nội bộ bệnh viện *(trên bản triển khai đám mây Render, kết nối HTTPS đã được tự động cấp phát)*.
+- **Giới hạn hạ tầng & hiệu năng:** Nếu triển khai trên gói miễn phí Render + Cloud MySQL, dịch vụ có độ trễ *cold start* sau thời gian không có truy cập; chưa thực hiện benchmark chịu tải thực tế cho 50–200 người dùng đồng thời.
+- **Giới hạn nghiệp vụ & bảo mật thương mại:** Phiên bản học thuật chưa tích hợp tính khấu hao kế toán chuẩn Thông tư tài chính, quy trình đấu thầu mua sắm, ứng dụng di động quét QR gắn phần cứng chuyên dụng, xác thực hai lớp (2FA) hay chữ ký số điện tử.
 
 ## 3. Kiến trúc & công nghệ
 
@@ -43,30 +53,44 @@ flowchart LR
   - Frontend SPA: HTML/Tailwind CSS + Chart.js ([`src/public/index.html`](src/public/index.html), [`src/public/extended.js`](src/public/extended.js))
 - **Kiểm thử & Chất lượng:** JUnit 5 + Mockito, Postman/Swagger, Cypress, `scripts/validate_submission.py`.
 
-## 4. Cài đặt & cách sử dụng
+## 4. Cài đặt, Chạy cục bộ & Kiểm thử tự động
 
-**Yêu cầu môi trường:**
-- JDK 17+ & Maven 3.9+ (Backend Spring Boot)
-- Node.js 20+ & npm/pnpm (Frontend React + TypeScript)
-- PostgreSQL 15+ (hoặc Docker Desktop + Docker Compose)
+### 4.1 Yêu cầu môi trường & Biến cấu hình
+- **Bản ứng dụng web thực thi trong `src/`:** Node.js `>= 18` + `npm`, MySQL `8.x` (hoặc Cloud MySQL / Docker Desktop).
+- **Kiến trúc tham chiếu SRS (mở rộng):** JDK `17+`, Maven `3.9+`, PostgreSQL `15+` (hoặc Neon URL), Object Storage S3/MinIO.
+- **Tệp cấu hình mẫu:** [`src/.env.example`](src/.env.example) khai báo rõ `PORT`, `DATABASE_URL` (hoặc `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL`), `JWT_SECRET` (tối thiểu 32 ký tự), và tài khoản khởi tạo mẫu — **tuyệt đối không commit tệp `.env` thật lên GitHub**.
+
+### 4.2 Chạy cục bộ (Trực tiếp hoặc bằng Docker Compose)
 
 ```bash
-# 1. Kiểm tra tính hợp lệ của thư mục bài nộp cục bộ
-python scripts/validate_submission.py submissions/quan_ly_thiet_bi_y_te_173820_n49
+# Cách A — Chạy trực tiếp Node.js + MySQL cục bộ
+cd submissions/quan_ly_thiet_bi_y_te_173820_n49/src
+npm install
+cp .env.example .env          # Cập nhật DB_PASSWORD và JWT_SECRET (>= 32 ký tự)
+mysql -u root -p < database.sql
+npm start                     # Mở http://localhost:3000 | Kiểm tra http://localhost:3000/api/health
 
-# 2. Thiết lập biến môi trường cục bộ từ cấu hình mẫu (không commit file .env)
-#    DB_URL=jdbc:postgresql://localhost:5432/mems_synthetic
-#    JWT_SECRET=<khóa bí mật cục bộ>
+# Cách B — Chạy bằng Docker Compose (tự dựng MySQL 8 + nạp database.sql + khởi chạy MEMS Pro)
+cd submissions/quan_ly_thiet_bi_y_te_173820_n49/src
+docker compose up --build
 
-# 3. Khởi chạy Backend / Frontend và bộ test tự động (khi bổ sung mã nguồn đầy đủ vào src/)
-# cd src/backend && mvn test && mvn spring-boot:run
-# cd src/frontend && npm install && npm run dev
+# Áp dụng Flyway SQL migration chuẩn 10 bảng (PostgreSQL 15+)
+psql "$DB_URL" -f submissions/quan_ly_thiet_bi_y_te_173820_n49/src/db/V1__init_schema.sql
+psql "$DB_URL" -f submissions/quan_ly_thiet_bi_y_te_173820_n49/src/db/seed_data.sql
 ```
 
-**Dữ liệu/tài khoản mẫu (100% synthetic — không dùng dữ liệu thật):**
-- Quản trị viên: `admin.demo@mems.local` / mật khẩu cấu hình trong seed cục bộ
-- Kỹ thuật viên: `tech.demo@mems.local` / mật khẩu cấu hình trong seed cục bộ
-- Cán bộ y tế: `staff.demo@mems.local` / mật khẩu cấu hình trong seed cục bộ
+### 4.3 Chạy kiểm thử tự động & Xác minh CI
+
+```bash
+# 1. Chạy bộ kiểm thử tự động cho mã nguồn & SQL migration trong src/ (9/9 PASS)
+cd submissions/quan_ly_thiet_bi_y_te_173820_n49/src
+npm test
+
+# 2. Chạy kiểm tra tính hợp lệ bài nộp & Zero PII/Secret giống GitHub Actions CI
+python scripts/validate_submission.py submissions/quan_ly_thiet_bi_y_te_173820_n49
+```
+
+*(Với kiến trúc tham chiếu Spring Boot + Cypress mô tả trong Mục 7.4 của báo cáo: Backend Unit Test dùng `./mvnw test` cho `EquipmentServiceTest`; Frontend E2E Test dùng `npx cypress run` hoặc `npx cypress open` cho spec lọc trạng thái `BROKEN`.)*
 
 **Tài liệu hướng dẫn sử dụng chi tiết:**
 - Xem đầy đủ hướng dẫn thao tác từng bước trên giao diện web theo 4 vai trò tại: https://docs.google.com/document/d/1l4qxDJo6BE9TKoDVwN_6St1dBstWB0UMxWD0X_RQ3bw/edit?tab=t.0#heading=h.9zxsfb1a7nt2
@@ -111,9 +135,11 @@ python scripts/validate_submission.py submissions/quan_ly_thiet_bi_y_te_173820_n
 - `report/SECURITY_AND_AI_EVALUATION.md` — Báo cáo bảo mật & đánh giá sử dụng AI
 - `report/review_cheo/ReviewCheo_Nxx.md` — Thư mục & mẫu báo cáo review chéo (cập nhật và đổi tên thành `report/ReviewCheo_N<nhóm>.md` khi có phân công)
 - `slides/Slide_QuanLyThietBiYTe_N49.pptx` — Slide thuyết trình bản cuối (đã ẩn danh và tối ưu < 10MB)
-- `src/` — Mã nguồn ứng dụng web MEMS Pro chạy thực tế & kiểm chứng được:
-  - [`src/database.sql`](src/database.sql) — Lược đồ MySQL 18 bảng
+- `src/` — Mã nguồn ứng dụng web MEMS Pro, Flyway SQL migration, Docker Compose & bộ kiểm thử tự động:
+  - [`src/db/V1__init_schema.sql`](src/db/V1__init_schema.sql) & [`src/db/seed_data.sql`](src/db/seed_data.sql) — Flyway SQL migration chuẩn hóa 10 bảng (PostgreSQL) & dữ liệu mẫu synthetic (`department_id NULL` cho thiết bị lưu kho)
+  - [`src/database.sql`](src/database.sql) — Lược đồ MySQL 18 bảng chạy trực tiếp cho MEMS Pro
   - [`src/server.js`](src/server.js) — Backend REST API lõi, JWT/bcrypt, RBAC 4 vai trò & SSE Realtime
   - [`src/routes_extended.js`](src/routes_extended.js) — API nghiệp vụ mở rộng (Điều chuyển, Mượn/Trả, Thanh lý, Bảo dưỡng 01A/01B/02, Bảo hành, Kiểm định, Phiếu kho, Mua sắm, Kiểm kê, Import CSV Dry-Run, Kho lạnh GSP)
   - [`src/public/index.html`](src/public/index.html) & [`src/public/extended.js`](src/public/extended.js) — Giao diện web SPA
-  - [`src/README.md`](src/README.md), [`src/package.json`](src/package.json), [`src/.env.example`](src/.env.example), [`src/render.yaml`](src/render.yaml)
+  - [`src/tests/mems.test.js`](src/tests/mems.test.js) — Bộ kiểm thử tự động (`npm test`: 9/9 PASS)
+  - [`src/docker-compose.yml`](src/docker-compose.yml), [`src/README.md`](src/README.md), [`src/package.json`](src/package.json), [`src/.env.example`](src/.env.example), [`src/render.yaml`](src/render.yaml)
