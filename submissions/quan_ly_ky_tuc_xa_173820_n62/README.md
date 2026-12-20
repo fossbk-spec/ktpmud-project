@@ -11,6 +11,7 @@
   4. **Thanh toán VietQR, phản ánh, bảng tin & Audit Trail:** Tự động sinh mã VietQR động đúng số tiền và nội dung phòng (tài khoản demo giả lập, đối soát thủ công), quản lý phản ánh/bảng tin, sao lưu/khôi phục JSON, xuất báo cáo `.xlsx`/`.csv` và ghi nhật ký truy vết Audit Trail (`JSONL` + xuất `CSV`).
 - **Bản demo web tĩnh (Vercel):** https://quanlyktxb5hust-6fb3.vercel.app/
 - **Slide thuyết trình:** Xem đường dẫn Google Drive trong [slides/Slide](slides/Slide)
+- **Link video demo:** https://drive.google.com/file/d/1wq1493xqtghUf0s9X1OSWTcQ2H7XgMq4/view?usp=sharing
 
 ## 2. Phạm vi MVP
 | Trạng thái | Nội dung |
