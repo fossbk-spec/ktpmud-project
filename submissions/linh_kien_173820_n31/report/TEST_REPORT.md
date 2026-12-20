@@ -212,6 +212,6 @@ Kết quả này không đồng nghĩa với độ bao phủ mã nguồn
 
 ### 6. Minh chứng kiểm thử
 
-![Kết quả kiểm thử](Test_Result_01.png)
+![Kết quả kiểm thử](Test_Result_01.png.webp)
 
-![Tổng hợp kết quả](Test_Result_02.png)
+![Tổng hợp kết quả](Test_Result_02.png.webp)
