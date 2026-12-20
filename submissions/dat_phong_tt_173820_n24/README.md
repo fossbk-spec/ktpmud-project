@@ -11,7 +11,7 @@ Hệ thống StayEasy hỗ trợ khách hàng tìm kiếm cơ sở lưu trú, ki
   3. Tạo đơn đặt phòng và giữ phòng trong 15 phút để chờ thanh toán.
   4. Tra cứu đơn đặt phòng bằng mã đặt phòng và số điện thoại.
   5. Quản lý đơn đặt phòng, xác nhận thanh toán và thực hiện check-in/check-out.
-- **Demo:** Website: https://dat-phongtt.onrender.com/ · Video demo: Sẽ bổ sung sau · **Ảnh chụp:** `report/giao_dien.jpg`
+- **Demo:** Website: https://dat-phongtt.onrender.com/ · Video demo: https://drive.google.com/file/d/1xIbCwaBITXDOSVekU9HUubgj4wJxQ7Ep/view?fbclid=IwY2xjawWUzzhleHRuA2FlbQIxMABwZG9mAWJyaWQRMWJlRHlKZlpzc0FRalNLeFVzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEf6hn977quZ3iyx6qvAvYEWDLOEtR_GzGkPUzwGxXp_HxOFUkKw7rV4HxZguI_aem_-mTTnHFfTVINu8vpGR-5rQ · **Ảnh chụp:** `report/giao_dien.jpg`
 
 ## 2. Phạm vi MVP
 
