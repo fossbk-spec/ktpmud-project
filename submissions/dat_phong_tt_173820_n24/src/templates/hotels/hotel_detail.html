@@ -1,39 +1,64 @@
 {% extends 'base.html' %}
-{% block title %}{{ hotel.name }}{% endblock %}
+{% load static %}
+{% block title %}{{ hotel.name }} – StayEasy{% endblock %}
+{% block extra_head %}
+<style>
+/* Trang khách hàng: banner ảnh nghỉ dưỡng gọn, nội dung nổi bật */
+.detail-banner{position:relative;isolation:isolate;min-height:270px;display:flex;align-items:center;color:#fff;background:linear-gradient(90deg,rgba(4,38,69,.76) 0%,rgba(4,54,88,.43) 52%,rgba(4,54,88,.12) 100%),url("{% static 'images/stayeasy-customer-bg.png' %}") center 54%/cover no-repeat;overflow:hidden}
+.detail-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(3,35,67,.18),transparent 60%);z-index:-1}
+.detail-banner .container{padding-top:30px;padding-bottom:30px;position:relative;z-index:1}
+.detail-banner .back-link{display:inline-block;color:#fff;text-decoration:none;margin-bottom:18px;font-weight:600;transition:color .2s}
+.detail-banner .back-link:hover{color:#c6e8ff}
+.detail-banner .eyebrow{display:block;font-size:.72rem;letter-spacing:2px;font-weight:800;margin-bottom:9px;color:#d3edff}
+.detail-banner h1{font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:850;letter-spacing:-.7px;line-height:1.15;margin-bottom:10px;text-shadow:0 3px 18px #00345c55}
+.detail-banner p,.detail-time{font-size:.98rem;color:#f0f8ff;margin-bottom:0}
+.detail-time{margin-top:10px}
+.section-space{padding-top:38px;padding-bottom:44px}
+.search-panel{background:rgba(255,255,255,.97);padding:24px 28px;border:1px solid #e3edf6;border-radius:18px;box-shadow:0 10px 30px rgba(24,67,104,.09)}
+.search-panel .panel-title{margin-bottom:16px}
+.search-panel .eyebrow{font-size:.7rem;letter-spacing:1.7px}
+.search-panel h2{font-size:1.55rem;font-weight:800;color:#123b60;margin:5px 0 0}
+.search-fields{display:grid;grid-template-columns:1fr 1fr .78fr 1.08fr;gap:14px;align-items:end}
+.search-field label{display:block;font-size:.9rem;font-weight:650;color:#254764;margin-bottom:7px}
+.search-field input,.search-field select{width:100%;min-height:48px}
+.search-submit .btn{min-height:48px;white-space:nowrap}
+.description-panel{padding:24px!important;background:#fff}
+.description-panel h2{font-size:1.35rem;font-weight:800;color:#123b60}
+@media(max-width:767px){.detail-banner{min-height:245px;background-position:center}.detail-banner .container{padding-top:24px;padding-bottom:24px}.detail-banner .back-link{margin-bottom:14px}.section-space{padding-top:26px}.search-panel{padding:20px}.search-fields{grid-template-columns:1fr 1fr}.search-submit{grid-column:1/-1}.search-panel h2{font-size:1.35rem}}
+@media(max-width:420px){.search-fields{grid-template-columns:1fr}.search-submit{grid-column:auto}.detail-banner h1{font-size:1.8rem}}
+</style>
+{% endblock %}
 {% block content %}
-<div class="hero p-4 mb-4">
-  <h2 class="fw-bold">{{ hotel.name }}</h2>
-  <p class="mb-1">📍 {{ hotel.address }}</p>
-  <p class="mb-0">Nhận phòng từ {{ hotel.check_in_time|time:"H:i" }} · Trả phòng trước {{ hotel.check_out_time|time:"H:i" }}</p>
-</div>
-
-<div class="card mb-4"><div class="card-body">
-  <h5 class="mb-3">Tìm phòng trống</h5>
-  <form method="get" action="{% url 'availability' hotel.slug %}" class="row g-3 align-items-end">
-    <div class="col-md-3">{{ form.check_in.label_tag }}{{ form.check_in }}</div>
-    <div class="col-md-3">{{ form.check_out.label_tag }}{{ form.check_out }}</div>
-    <div class="col-md-3">{{ form.guests.label_tag }}{{ form.guests }}</div>
-    <div class="col-md-3"><button class="btn btn-primary w-100">Tìm phòng</button></div>
-  </form>
-</div></div>
-
-{% if hotel.description %}<p class="mb-4">{{ hotel.description|linebreaksbr }}</p>{% endif %}
-
-<h5 class="mb-3">Các loại phòng</h5>
-<div class="row g-3">
-  {% for rt in room_types %}
-  <div class="col-md-6 col-lg-4">
-    <div class="card h-100">
-      {% if rt.image %}<img src="{{ rt.image.url }}" class="card-img-top room-img" alt="{{ rt.name }}">
-      {% else %}<div class="room-placeholder rounded-top">{{ rt.name }}</div>{% endif %}
-      <div class="card-body">
-        <h5 class="card-title">{{ rt.name }}</h5>
-        <p class="mb-1">👥 Tối đa {{ rt.capacity }} khách</p>
-        <p class="text-muted small">{{ rt.amenities }}</p>
-        <p class="fw-bold text-primary mb-0">{{ rt.base_price|floatformat:"0g" }} đ / đêm</p>
-      </div>
-    </div>
+<section class="detail-banner">
+  <div class="container">
+    <a href="{% url 'home' %}" class="back-link">← Trang chủ</a>
+    <span class="eyebrow">THÔNG TIN LƯU TRÚ</span>
+    <h1>{{ hotel.name }}</h1>
+    <p>⌖ {{ hotel.address }}</p>
+    <div class="detail-time">Nhận phòng từ {{ hotel.check_in_time|time:"H:i" }} <span>·</span> Trả phòng trước {{ hotel.check_out_time|time:"H:i" }}</div>
   </div>
-  {% empty %}<p class="text-muted">Cơ sở chưa có loại phòng nào.</p>{% endfor %}
+</section>
+<div class="container section-space">
+  <div class="search-panel mb-5">
+    <div class="panel-title"><span class="eyebrow eyebrow-blue">LÊN KẾ HOẠCH LƯU TRÚ</span><h2>Tìm phòng phù hợp</h2></div>
+    <form method="get" action="{% url 'availability' hotel.slug %}">
+      <div class="search-fields">
+        <div class="search-field"><label for="{{ form.check_in.id_for_label }}">Ngày nhận phòng</label>{{ form.check_in }}</div>
+        <div class="search-field"><label for="{{ form.check_out.id_for_label }}">Ngày trả phòng</label>{{ form.check_out }}</div>
+        <div class="search-field"><label for="{{ form.guests.id_for_label }}">Số khách</label>{{ form.guests }}</div>
+        <div class="search-submit"><button class="btn btn-brand w-100">Tìm phòng trống →</button></div>
+      </div>
+    </form>
+  </div>
+  {% if hotel.description %}<div class="description-panel mb-5"><h2>Giới thiệu</h2><p class="mb-0">{{ hotel.description|linebreaksbr }}</p></div>{% endif %}
+  <div class="section-heading mb-4"><div><span class="eyebrow eyebrow-blue">KHÔNG GIAN NGHỈ NGƠI</span><h2>Các loại phòng</h2></div></div>
+  <div class="row g-4">
+    {% for rt in room_types %}
+    <div class="col-md-6 col-lg-4"><article class="stay-card room-card h-100">
+      {% if rt.image %}<img src="{{ rt.image.url }}" class="room-img" alt="{{ rt.name }}">{% else %}<div class="room-placeholder">{{ rt.name }}</div>{% endif %}
+      <div class="stay-card-body"><h3>{{ rt.name }}</h3><p class="stay-location">♙ Tối đa {{ rt.capacity }} khách</p>{% if rt.amenities %}<p class="stay-description">{{ rt.amenities }}</p>{% endif %}<p class="room-price">{{ rt.base_price|floatformat:"0g" }} đ <small>/ đêm</small></p></div>
+    </article></div>
+    {% empty %}<p class="text-muted">Cơ sở chưa có loại phòng nào.</p>{% endfor %}
+  </div>
 </div>
 {% endblock %}

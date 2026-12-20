@@ -75,7 +75,11 @@ urlpatterns = [
         views.room_toggle,
         name="room_toggle",
     ),
-
+    path(
+    "dashboard/hotels/<int:hotel_id>/rooms/<int:room_id>/finish-cleaning/",
+    views.room_finish_cleaning,
+    name="room_finish_cleaning",
+    ),
     # Nhân sự
     path(
         "dashboard/hotels/<int:hotel_id>/members/create/",
@@ -87,10 +91,21 @@ urlpatterns = [
         views.membership_toggle,
         name="membership_toggle",
     ),
+    path(
+        "dashboard/hotels/<int:hotel_id>/members/<int:membership_id>/role/",
+        views.membership_role_update,
+        name="membership_role_update",
+    ),
     # Thanh toán 
     path(
         "dashboard/hotels/<int:hotel_id>/bank-settings/",
         views.hotel_bank_settings,
         name="hotel_bank_settings",
+    ),
+    #HDSD
+    path(
+        "dashboard/user-guide/",
+        views.user_guide,
+        name="user_guide",
     ),
 ]

@@ -1,13 +1,22 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Tra cứu đơn{% endblock %}
+{% block extra_head %}
+<style>
+.lookup-scene{position:relative;isolation:isolate;min-height:calc(100vh - 150px);padding:48px 16px 56px;display:flex;align-items:flex-start;justify-content:center;overflow:hidden}
+.lookup-scene:before{content:"";position:absolute;z-index:-2;inset:0;background:url("{% static 'images/stayeasy-hotel-lobby.jpg' %}") center/cover no-repeat;opacity:.24;filter:blur(.3px);transform:scale(1.02)}
+.lookup-scene:after{content:"";position:absolute;z-index:-1;inset:0;background:rgba(241,247,252,.78)}
+.lookup-card{width:min(100%,820px);background:rgba(255,255,255,.96)!important;backdrop-filter:blur(4px)}
+</style>
+{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-md-6">
-  <div class="card"><div class="card-body">
+<section class="lookup-scene">
+  <div class="card lookup-card"><div class="card-body">
     <h4 class="mb-3">Tra cứu đơn đặt phòng</h4>
     <form method="post">{% csrf_token %}
       {% for field in form %}<div class="mb-3">{{ field.label_tag }}{{ field }}</div>{% endfor %}
       <button class="btn btn-primary">Tra cứu</button>
     </form>
   </div></div>
-</div></div>
+</section>
 {% endblock %}

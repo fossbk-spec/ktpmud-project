@@ -1,24 +1,63 @@
 {% extends 'base.html' %}
+{% block title %}StayEasy – Khám phá nơi lưu trú{% endblock %}
 {% block content %}
-<div class="hero p-5 mb-4">
-  <h1 class="fw-bold">Đặt phòng trực tuyến</h1>
-  <p class="lead mb-0">Chọn cơ sở lưu trú, xem phòng trống và đặt phòng chỉ trong vài bước.</p>
-</div>
-<h4 class="mb-3">Các cơ sở đang nhận đặt phòng</h4>
-<div class="row g-3">
-  {% for hotel in hotels %}
-  <div class="col-md-6 col-lg-4">
-    <div class="card h-100">
-      <div class="card-body">
-        <h5 class="card-title">{{ hotel.name }}</h5>
-        <p class="text-muted mb-2">📍 {{ hotel.address }}</p>
-        <p class="card-text">{{ hotel.description|truncatewords:25 }}</p>
-        <a href="{% url 'hotel_detail' hotel.slug %}" class="btn btn-primary">Xem phòng và đặt</a>
-      </div>
+<section class="home-hero">
+  <div class="hero-shade"></div>
+  <div class="container hero-content">
+    <div class="hero-copy">
+      <span class="eyebrow">STAY EASY · TRAVEL HAPPY</span>
+      <h1>Chuyến đi tuyệt vời<br> bắt đầu từ <span>nơi bạn ở.</span></h1>
+      <p>Khám phá những không gian nghỉ dưỡng phù hợp và đặt phòng dễ dàng chỉ trong vài bước.</p>
+      <a class="btn btn-light btn-lg hero-cta" href="#places">Khám phá nơi lưu trú <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="hero-search-hint">
+      <span class="search-hint-icon">⌕</span>
+      <div><strong>Bạn muốn nghỉ dưỡng ở đâu?</strong><small>Chọn một cơ sở lưu trú bên dưới để xem phòng và ngày còn trống.</small></div>
     </div>
   </div>
-  {% empty %}
-  <p class="text-muted">Chưa có cơ sở nào. Chạy lệnh <code>python manage.py seed_demo</code> để tạo dữ liệu mẫu.</p>
-  {% endfor %}
-</div>
+</section>
+
+<section class="container section-space" id="places">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow eyebrow-blue">ĐIỂM ĐẾN DÀNH CHO BẠN</span>
+      <h2>Các cơ sở đang nhận đặt phòng</h2>
+      <p>Lựa chọn nơi lưu trú phù hợp cho hành trình tiếp theo.</p>
+    </div>
+    <span class="result-label">{% with hotels|length as count %}{{ count }} cơ sở{% endwith %}</span>
+  </div>
+  <div class="row g-4">
+    {% for hotel in hotels %}
+    <div class="col-md-6 col-lg-4">
+      <article class="stay-card h-100">
+        <div class="stay-card-cover">
+          <div class="stay-card-symbol">⌂</div>
+          <span class="stay-tag">Đang nhận khách</span>
+        </div>
+        <div class="stay-card-body">
+          <h3>{{ hotel.name }}</h3>
+          <p class="stay-location">⌖ {{ hotel.address }}</p>
+          {% if hotel.description %}<p class="stay-description">{{ hotel.description|truncatewords:25 }}</p>{% else %}<p class="stay-description">Khám phá thông tin và các loại phòng tại cơ sở lưu trú này.</p>{% endif %}
+          <a href="{% url 'hotel_detail' hotel.slug %}" class="btn btn-brand w-100">Xem phòng và đặt <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="empty-state">
+        <div class="empty-icon">⌂</div>
+        <h3>Chưa có cơ sở lưu trú</h3>
+        <p>Hệ thống chưa có dữ liệu hiển thị. Có thể chạy lệnh <code>python manage.py seed_demo</code> để tạo dữ liệu mẫu.</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<section class="benefit-strip">
+  <div class="container row g-4 mx-auto">
+    <div class="col-md-4"><strong>✓ Dễ dàng lựa chọn</strong><span>Xem thông tin cơ sở và loại phòng rõ ràng.</span></div>
+    <div class="col-md-4"><strong>◷ Chủ động thời gian</strong><span>Kiểm tra tình trạng phòng theo ngày lưu trú.</span></div>
+    <div class="col-md-4"><strong>♡ Đặt phòng thuận tiện</strong><span>Thực hiện đặt phòng trực tuyến nhanh chóng.</span></div>
+  </div>
+</section>
 {% endblock %}

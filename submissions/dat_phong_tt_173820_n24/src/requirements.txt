@@ -6,3 +6,5 @@ gunicorn
 whitenoise
 python-dotenv>=1.0,<2
 qrcode[pil]>=7.4,<9
+cloudinary
+django-cloudinary-storage

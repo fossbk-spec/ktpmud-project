@@ -1,99 +1,55 @@
-
 {% extends "base.html" %}
-
-{% block title %}Đăng nhập{% endblock %}
-
-{% block content %}
-
-<div class="container mt-5 mb-5" style="max-width: 450px">
-
-    <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
-
-            <h3 class="text-center mb-2">
-                Đăng nhập hệ thống
-            </h3>
-
-            <p class="text-center text-muted mb-4">
-                Dành cho Chủ cơ sở, Quản lý và Lễ tân
-            </p>
-
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endif %}
-
-            {% if form.errors %}
-                <div class="alert alert-danger">
-                    Tên đăng nhập hoặc mật khẩu không đúng,
-                    hoặc tài khoản chưa được kích hoạt.
-                </div>
-            {% endif %}
-
-            <form method="post">
-                {% csrf_token %}
-
-                <div class="mb-3">
-                    <label class="form-label" for="id_username">
-                        Tên đăng nhập
-                    </label>
-
-                    <input
-                        type="text"
-                        name="username"
-                        id="id_username"
-                        class="form-control"
-                        placeholder="Nhập tên đăng nhập"
-                        autocomplete="username"
-                        autofocus
-                        required
-                    >
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label" for="id_password">
-                        Mật khẩu
-                    </label>
-
-                    <input
-                        type="password"
-                        name="password"
-                        id="id_password"
-                        class="form-control"
-                        placeholder="Nhập mật khẩu"
-                        autocomplete="current-password"
-                        required
-                    >
-                </div>
-
-                <input
-                    type="hidden"
-                    name="next"
-                    value="{{ next }}"
-                >
-
-                <button type="submit" class="btn btn-primary w-100">
-                    Đăng nhập
-                </button>
-
-            </form>
-
-            <hr>
-
-            <p class="text-center mb-0">
-                Chưa có tài khoản chủ cơ sở?
-                <a href="{% url 'owner_register' %}">
-                    Đăng ký tại đây
-                </a>
-            </p>
-
-        </div>
-    </div>
-
-</div>
-
+{% load static %}
+{% block title %}Đăng nhập – StayEasy{% endblock %}
+{% block extra_head %}
+<style>
+.login-scene{position:relative;isolation:isolate;min-height:calc(100vh - 245px);display:flex;align-items:center;justify-content:center;padding:58px 18px;background:linear-gradient(115deg,rgba(5,42,73,.72),rgba(7,111,177,.35)),url("{% static 'images/stayeasy-hotel-lobby.jpg' %}") center/cover no-repeat}
+.login-scene:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,35,62,.35),rgba(4,73,118,.12));backdrop-filter:blur(1.5px);z-index:-1}
+.login-card{width:100%;max-width:465px;border:1px solid rgba(255,255,255,.65)!important;border-radius:22px!important;background:rgba(255,255,255,.95)!important;backdrop-filter:blur(16px);box-shadow:0 24px 70px rgba(0,31,59,.25)!important}
+.login-card .card-body{padding:36px}
+.login-title{font-size:1.8rem;font-weight:800;color:#173b5d;text-align:center}
+.login-subtitle{text-align:center;color:#6d8296;margin:8px 0 28px}
+.login-card .form-label{font-weight:700;color:#254765}
+.login-card .form-control{min-height:50px}
+.login-card .btn{min-height:48px;font-weight:700}
+.login-brand{display:flex;justify-content:center;align-items:center;gap:9px;color:#0878d1;font-weight:800;margin-bottom:20px}
+.login-brand-mark{width:34px;height:34px;border-radius:11px;background:#e7f3ff;display:grid;place-items:center;font-size:21px}
+@media(max-width:575px){.login-scene{padding:35px 14px}.login-card .card-body{padding:26px 22px}}
+</style>
 {% endblock %}
+{% block content %}
+<section class="login-scene">
+  <div class="card login-card">
+    <div class="card-body">
+      <div class="login-brand"><span class="login-brand-mark">✦</span> StayEasy</div>
+      <h1 class="login-title">Đăng nhập hệ thống</h1>
+      <p class="login-subtitle">Dành cho Chủ cơ sở, Quản lý và Lễ tân</p>
 
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} rounded-3">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% if form.errors %}
+        <div class="alert alert-danger rounded-3">Tên đăng nhập hoặc mật khẩu không đúng, hoặc tài khoản chưa được kích hoạt.</div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label" for="id_username">Tên đăng nhập</label>
+          <input type="text" name="username" id="id_username" class="form-control" placeholder="Nhập tên đăng nhập" autocomplete="username" autofocus required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="id_password">Mật khẩu</label>
+          <input type="password" name="password" id="id_password" class="form-control" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-brand w-100">Đăng nhập</button>
+      </form>
+      <hr class="my-4">
+      <p class="text-center mb-0">Chưa có tài khoản chủ cơ sở? <a class="fw-semibold text-decoration-none" href="{% url 'owner_register' %}">Đăng ký tại đây</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -117,12 +117,17 @@ def dashboard(request):
         {
             "hotels": hotels,
             "can_create_hotel": (
-                is_approved_owner or request.user.is_superuser
+                is_approved_owner and not request.user.is_superuser
             ),
         },
     )
 
-
+@login_required
+def user_guide(request):
+    return render(
+        request,
+        "hotels/user_guide.html",
+    )
 @login_required
 def hotel_create(request):
     is_approved_owner = OwnerAccount.objects.filter(
@@ -130,7 +135,7 @@ def hotel_create(request):
         status=OwnerAccount.ACTIVE,
     ).exists()
 
-    if not is_approved_owner and not request.user.is_superuser:
+    if not is_approved_owner or request.user.is_superuser:
         messages.error(
             request,
             "Tài khoản chủ cơ sở phải được Admin phê duyệt trước.",
@@ -201,7 +206,6 @@ def hotel_manage(request, hotel_id):
             ),
         },
     )
-
 
 @login_required
 def hotel_update(request, hotel_id):
@@ -278,6 +282,34 @@ def hotel_bank_settings(request, hotel_id):
             "form": form,
         },
     )
+@login_required
+@require_POST
+def membership_role_update(request, hotel_id, membership_id):
+    hotel = _get_owner_hotel(request, hotel_id)
+
+    membership = get_object_or_404(
+        HotelMembership,
+        id=membership_id,
+        hotel=hotel,
+    )
+
+    new_role = request.POST.get("role")
+
+    valid_roles = dict(HotelMembership.ROLE_CHOICES)
+
+    if new_role not in valid_roles:
+        messages.error(request, "Vai trò không hợp lệ.")
+        return redirect("hotel_manage", hotel_id=hotel.id)
+
+    membership.role = new_role
+    membership.save(update_fields=["role"])
+
+    messages.success(
+        request,
+        f"Đã cập nhật vai trò của {membership.user.username}.",
+    )
+
+    return redirect("hotel_manage", hotel_id=hotel.id)
 
 @login_required
 @require_POST
@@ -684,6 +716,35 @@ def room_toggle(request, hotel_id, room_id):
         hotel_id=hotel.id,
     )
 
+@login_required
+@require_POST
+def room_finish_cleaning(request, hotel_id, room_id):
+    hotel = _get_manageable_hotel(request, hotel_id)
+
+    if hotel is None:
+        return redirect("dashboard")
+
+    room = get_object_or_404(
+        Room,
+        pk=room_id,
+        room_type__hotel=hotel,
+    )
+
+    if room.status != Room.CLEANING:
+        messages.error(
+            request,
+            "Chỉ có thể hoàn tất dọn phòng đang ở trạng thái Đang dọn.",
+        )
+    else:
+        room.status = Room.AVAILABLE
+        room.save(update_fields=["status"])
+
+        messages.success(
+            request,
+            f"Phòng {room.room_code} đã được chuyển sang trạng thái Sẵn sàng.",
+        )
+
+    return redirect("hotel_manage", hotel_id=hotel.id)
 
 @login_required
 def membership_create(request, hotel_id):

@@ -1,0 +1,432 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Hướng dẫn sử dụng – StayEasy{% endblock %}
+
+{% block extra_head %}
+<style>
+.guide-page {
+    background: linear-gradient(135deg, #f0f7ff, #ffffff);
+    min-height: calc(100vh - 150px);
+    padding: 45px 0 65px;
+}
+.guide-container {
+    max-width: 1050px;
+}
+.guide-header {
+    background: linear-gradient(120deg, #07569b, #128bdc);
+    color: white;
+    border-radius: 22px;
+    padding: 38px 32px;
+    margin-bottom: 30px;
+    box-shadow: 0 12px 30px rgba(7, 86, 155, .16);
+}
+.guide-header h1 {
+    font-weight: 800;
+}
+.guide-header p {
+    color: #e3f2ff;
+    margin-bottom: 0;
+}
+.guide-role {
+    display: inline-block;
+    background: rgba(255,255,255,.17);
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 30px;
+    padding: 7px 14px;
+    margin: 5px 4px 0 0;
+    font-size: .85rem;
+}
+.guide-section {
+    background: white;
+    border: 1px solid #e2edf7;
+    border-radius: 17px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 20px rgba(24,67,104,.045);
+}
+.guide-section-title {
+    color: #123b60;
+    font-weight: 800;
+    margin-bottom: 17px;
+}
+.guide-number {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #e6f3ff;
+    color: #0878d1;
+    margin-right: 9px;
+}
+.guide-page .accordion-item {
+    border: 1px solid #e5edf5;
+    border-radius: 12px !important;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+.guide-page .accordion-button {
+    font-weight: 700;
+    color: #244966;
+    background: #fff;
+    padding: 17px;
+    box-shadow: none;
+}
+.guide-page .accordion-button:not(.collapsed) {
+    background: #eaf5ff;
+    color: #0878d1;
+}
+.guide-page .accordion-body {
+    color: #536b80;
+    line-height: 1.8;
+    padding: 18px;
+}
+.guide-page .accordion-body ul {
+    padding-left: 21px;
+    margin-bottom: 0;
+}
+.guide-page .accordion-body li {
+    margin-bottom: 7px;
+}
+.guide-note {
+    background: #fff8e8;
+    border-left: 4px solid #e9ad36;
+    padding: 14px 17px;
+    border-radius: 9px;
+    color: #74551b;
+    margin-top: 14px;
+}
+.guide-role-card {
+    height: 100%;
+    border: 1px solid #e1edf7;
+    border-radius: 14px;
+    padding: 19px;
+    background: #fbfdff;
+}
+.guide-role-card h5 {
+    color: #0878d1;
+    font-weight: 800;
+}
+.guide-role-card p {
+    color: #61778b;
+    margin-bottom: 0;
+    line-height: 1.7;
+}
+.guide-back {
+    border-radius: 11px;
+    font-weight: 700;
+}
+@media(max-width:576px) {
+    .guide-header {
+        padding: 27px 21px;
+    }
+    .guide-section {
+        padding: 16px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="guide-page">
+<div class="container guide-container">
+
+    <!-- Tiêu đề -->
+    <div class="guide-header">
+        <div class="mb-3" style="font-size:38px;">📖</div>
+        <h1 class="mb-3">Hướng dẫn sử dụng StayEasy</h1>
+        <p class="mb-3">
+            Hướng dẫn các thao tác cơ bản giúp bạn quản lý cơ sở lưu trú,
+            phòng nghỉ, đơn đặt phòng và hoạt động thanh toán.
+        </p>
+
+        <div>
+            <span class="guide-role">Chủ cơ sở</span>
+            <span class="guide-role">Quản lý</span>
+            <span class="guide-role">Nhân viên</span>
+        </div>
+    </div>
+
+    <!-- Giới thiệu -->
+    <div class="guide-section">
+        <h4 class="guide-section-title">
+            <span class="guide-number">1</span>
+            Bắt đầu sử dụng
+        </h4>
+        <p>
+            StayEasy là hệ thống hỗ trợ quản lý hoạt động đặt phòng
+            tại các cơ sở lưu trú. Sau khi đăng nhập, người dùng có thể
+            truy cập các chức năng được cấp quyền thông qua menu bên trái.
+        </p>
+        <ul>
+            <li>Chọn <strong>Dashboard / Cơ sở</strong> để xem các cơ sở được phép quản lý.</li>
+            <li>Chọn <strong>Quản lý đơn đặt phòng</strong> để truy cập khu vực quản lý đặt phòng.</li>
+            <li>Chọn <strong>Hướng dẫn sử dụng</strong> để xem lại các thao tác khi cần.</li>
+            <li>Chọn <strong>Cài đặt tài khoản</strong> để quản lý thông tin tài khoản.</li>
+        </ul>
+    </div>
+
+    <!-- Hướng dẫn chức năng -->
+    <div class="guide-section">
+        <h4 class="guide-section-title">
+            <span class="guide-number">2</span>
+            Hướng dẫn các chức năng
+        </h4>
+
+        <div class="accordion" id="guideAccordion">
+
+            <!-- Dashboard -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#guideDashboard">
+                        🏠 Dashboard và quản lý cơ sở
+                    </button>
+                </h2>
+                <div id="guideDashboard" class="accordion-collapse collapse show"
+                    data-bs-parent="#guideAccordion">
+                    <div class="accordion-body">
+                        <ul>
+                            <li>Truy cập Dashboard / Cơ sở trên menu.</li>
+                            <li>Xem danh sách cơ sở mà tài khoản được cấp quyền truy cập.</li>
+                            <li>Chọn <strong>Quản lý cơ sở</strong> để vào trang quản lý chi tiết.</li>
+                            <li>Chọn <strong>Xem trang công khai</strong> để xem giao diện khách hàng nhìn thấy.</li>
+                            <li>Sử dụng đường dẫn đặt phòng để chia sẻ trang đặt phòng của cơ sở.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Room type -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#guideRoomType">
+                        🛏️ Quản lý loại phòng và phòng
+                    </button>
+                </h2>
+                <div id="guideRoomType" class="accordion-collapse collapse"
+                    data-bs-parent="#guideAccordion">
+                    <div class="accordion-body">
+                        <strong>Quản lý loại phòng:</strong>
+                        <ul>
+                            <li>Chọn chức năng thêm loại phòng tại trang quản lý cơ sở.</li>
+                            <li>Nhập thông tin loại phòng theo biểu mẫu.</li>
+                            <li>Có thể chỉnh sửa thông tin hoặc thay đổi trạng thái kinh doanh của loại phòng.</li>
+                        </ul>
+
+                        <hr>
+
+                        <strong>Quản lý phòng:</strong>
+                        <ul>
+                            <li>Chọn loại phòng tương ứng để thêm phòng.</li>
+                            <li>Nhập mã phòng và các thông tin theo biểu mẫu.</li>
+                            <li>Có thể tạo nhiều phòng cùng lúc bằng chức năng tạo phòng hàng loạt.</li>
+                            <li>Có thể chỉnh sửa thông tin hoặc bật/tắt trạng thái kinh doanh của phòng.</li>
+                        </ul>
+
+                        <div class="guide-note">
+                            Lưu ý: Không thể ngừng kinh doanh phòng khi phòng đang có khách
+                            hoặc đang trong trạng thái dọn phòng.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#guideBooking">
+                        📅 Quản lý đơn đặt phòng
+                    </button>
+                </h2>
+                <div id="guideBooking" class="accordion-collapse collapse"
+                    data-bs-parent="#guideAccordion">
+                    <div class="accordion-body">
+                        <ul>
+                            <li>Chọn <strong>Quản lý đơn đặt phòng</strong> trên menu.</li>
+                            <li>Tìm và xem thông tin các đơn đặt phòng hiển thị trong hệ thống.</li>
+                            <li>Kiểm tra kỹ thông tin khách hàng, cơ sở, phòng và thời gian lưu trú.</li>
+                            <li>Thực hiện các thao tác xử lý đơn theo chức năng và quyền được cấp trên tài khoản.</li>
+                        </ul>
+                        <div class="guide-note">
+                            Luôn kiểm tra thông tin đơn trước khi thực hiện thao tác cập nhật trạng thái.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#guidePayment">
+                        💳 Quản lý thanh toán
+                    </button>
+                </h2>
+                <div id="guidePayment" class="accordion-collapse collapse"
+                    data-bs-parent="#guideAccordion">
+                    <div class="accordion-body">
+                        <ul>
+                            <li>Truy cập khu vực quản lý đơn đặt phòng để kiểm tra thông tin thanh toán.</li>
+                            <li>Đối chiếu thông tin thanh toán của khách với đơn đặt phòng tương ứng.</li>
+                            <li>Chỉ xác nhận thanh toán khi đã kiểm tra và có căn cứ phù hợp.</li>
+                            <li>Nếu thông tin chưa chính xác, thực hiện xử lý theo chức năng được cấp trên hệ thống.</li>
+                        </ul>
+                        <div class="guide-note">
+                            Không xác nhận thanh toán chỉ dựa trên thông báo hoặc hình ảnh do khách cung cấp
+                            khi chưa kiểm tra thông tin thực tế.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#guideStaff">
+                        👥 Quản lý nhân viên
+                    </button>
+                </h2>
+                <div id="guideStaff" class="accordion-collapse collapse"
+                    data-bs-parent="#guideAccordion">
+                    <div class="accordion-body">
+                        <strong>Chức năng dành cho chủ cơ sở:</strong>
+                        <ul>
+                            <li>Truy cập trang quản lý cơ sở.</li>
+                            <li>Thêm tài khoản nhân viên vào cơ sở theo biểu mẫu.</li>
+                            <li>Thay đổi vai trò giữa Quản lý và Nhân viên.</li>
+                            <li>Kích hoạt hoặc ngừng quyền làm việc của nhân viên tại cơ sở.</li>
+                        </ul>
+                        <div class="guide-note">
+                            Chỉ chủ cơ sở mới có quyền thêm nhân viên, điều chỉnh vai trò
+                            và thay đổi trạng thái thành viên theo phân quyền hiện tại.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bank settings -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#guideBank">
+                        🏦 Cài đặt tài khoản ngân hàng
+                    </button>
+                </h2>
+                <div id="guideBank" class="accordion-collapse collapse"
+                    data-bs-parent="#guideAccordion">
+                    <div class="accordion-body">
+                        <strong>Chức năng dành cho chủ cơ sở:</strong>
+                        <ul>
+                            <li>Truy cập trang quản lý cơ sở.</li>
+                            <li>Mở mục cài đặt tài khoản ngân hàng.</li>
+                            <li>Nhập hoặc cập nhật thông tin tài khoản theo biểu mẫu.</li>
+                            <li>Kiểm tra kỹ thông tin trước khi lưu.</li>
+                        </ul>
+                        <div class="guide-note">
+                            Chỉ chủ cơ sở được phép chỉnh sửa thông tin tài khoản ngân hàng
+                            theo phân quyền hiện tại.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#guideAccount">
+                        ⚙️ Cài đặt tài khoản và đăng xuất
+                    </button>
+                </h2>
+                <div id="guideAccount" class="accordion-collapse collapse"
+                    data-bs-parent="#guideAccordion">
+                    <div class="accordion-body">
+                        <ul>
+                            <li>Chọn <strong>Cài đặt tài khoản</strong> trên menu để truy cập khu vực thông tin cá nhân.</li>
+                            <li>Kiểm tra thông tin tài khoản trước khi cập nhật.</li>
+                            <li>Chọn <strong>Đăng xuất</strong> sau khi hoàn tất công việc.</li>
+                            <li>Không chia sẻ mật khẩu hoặc thông tin đăng nhập cho người khác.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Roles -->
+    <div class="guide-section">
+        <h4 class="guide-section-title">
+            <span class="guide-number">3</span>
+            Phân quyền người dùng
+        </h4>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="guide-role-card">
+                    <h5>👑 Chủ cơ sở</h5>
+                    <p>
+                        Có quyền quản lý cơ sở, phòng, nhân viên,
+                        vai trò thành viên và thông tin ngân hàng
+                        theo quyền được hệ thống cấp.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="guide-role-card">
+                    <h5>🧑‍💼 Quản lý</h5>
+                    <p>
+                        Có quyền quản lý hoạt động cơ sở, loại phòng
+                        và phòng. Không có quyền quản lý nhân viên
+                        hoặc chỉnh sửa tài khoản ngân hàng.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="guide-role-card">
+                    <h5>🧑‍💻 Nhân viên</h5>
+                    <p>
+                        Truy cập và thực hiện các công việc được
+                        phân quyền, chẳng hạn các thao tác liên quan
+                        đến đơn đặt phòng và thanh toán nếu được cấp quyền.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="guide-note">
+            Quyền truy cập thực tế phụ thuộc vào vai trò thành viên,
+            trạng thái tài khoản và quyền được cấp cho từng cơ sở.
+        </div>
+    </div>
+
+    <!-- Support -->
+    <div class="guide-section text-center">
+        <h4 class="guide-section-title">Bạn đã sẵn sàng sử dụng StayEasy!</h4>
+        <p class="text-secondary">
+            Hãy truy cập các chức năng trên menu để bắt đầu công việc.
+            Nếu gặp khó khăn, hãy liên hệ chủ cơ sở hoặc người quản trị hệ thống.
+        </p>
+        <a href="{% url 'dashboard' %}" class="btn btn-primary guide-back px-4 py-2">
+            ← Quay lại Dashboard
+        </a>
+    </div>
+
+</div>
+</section>
+{% endblock %}
