@@ -1,0 +1,285 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 1499" width="1320" height="1499" font-family="Segoe UI, Arial, sans-serif">
+<title>5. Xử lý sự cố, bảo trì và kiểm định</title>
+<rect x="0" y="0" width="1320" height="1499" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="26" y="22" width="134" height="52" rx="9" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="93" y="55.70" font-weight="700" fill="#FFFFFF" font-size="23.00" text-anchor="middle">MỨC 2</text>
+<text x="184" y="57.73" font-weight="700" fill="#132F44" font-size="35.00" text-anchor="start">5. Xử lý sự cố, bảo trì và kiểm định</text>
+<text x="1292" y="56.70" font-weight="600" fill="#446072" font-size="23.00" text-anchor="end">MedEquip   /   DFD</text>
+<path d="M26 96 L1294 96" stroke="#CBDBE2" stroke-width="2" stroke-linecap="round" fill="none"/>
+<text x="129" y="138.37" font-weight="700" fill="#446072" font-size="19.00" text-anchor="middle">TÁC NHÂN</text>
+<text x="660" y="138.37" font-weight="700" fill="#446072" font-size="19.00" text-anchor="middle">TIẾN TRÌNH</text>
+<text x="1191" y="138.37" font-weight="700" fill="#446072" font-size="19.00" text-anchor="middle">KHO DỮ LIỆU</text>
+<text x="387" y="138.03" font-weight="600" fill="#446072" font-size="18.00" text-anchor="middle">LUỒNG DỮ LIỆU</text>
+<text x="933" y="138.03" font-weight="600" fill="#446072" font-size="18.00" text-anchor="middle">LUỒNG DỮ LIỆU</text>
+<path d="M26 162 L1294 162" stroke="#CBDBE2" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<rect x="538" y="178.5" width="244" height="193.0" rx="19" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="660.0" y="207.21" font-weight="700" fill="#D6F3EB" font-size="23.00" text-anchor="middle">5.1</text>
+<path d="M553 219.5 L767 219.5" stroke="#6EA6A1" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<text x="660.0" y="289.44" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">Ghi nhận</text>
+<text x="660.0" y="314.97" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">báo hỏng</text>
+<rect x="26" y="232.0" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="255.03" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A3</text>
+<text x="130.0" y="282.05" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Nhân viên</text>
+<text x="130.0" y="306.69" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">khoa</text>
+<path d="M234 265.0 L531.76 265.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,265.0 525.0,259.02 525.0,270.98"/>
+<text x="386.0" y="252.37" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Mã máy, sự cố, ưu tiên</text>
+<path d="M538 285.0 L240.24 285.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,285.0 247.0,290.98 247.0,279.02"/>
+<text x="386.0" y="311.37" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Mã phiếu và trạng thái</text>
+<rect x="1086" y="184.5" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 184.5 L1294 184.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 262.5 L1294 262.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 184.5 L1086 262.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 184.5 L1135 262.5" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="230.53" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D4</text>
+<text x="1214.5" y="218.33" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Hồ sơ</text>
+<text x="1214.5" y="243.41" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">thiết bị</text>
+<path d="M1086 213.5 L788.24 213.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,213.5 795.0,219.48 795.0,207.52"/>
+<text x="934.0" y="200.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Máy và khoa sử dụng</text>
+<path d="M782 233.5 L1079.76 233.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,233.5 1073.0,227.52 1073.0,239.48"/>
+<text x="934.0" y="259.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Trạng thái báo hỏng</text>
+<rect x="1086" y="287.5" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 287.5 L1294 287.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 365.5 L1294 365.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 287.5 L1086 365.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 287.5 L1135 365.5" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="333.54" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D5</text>
+<text x="1214.5" y="321.33" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Hồ sơ</text>
+<text x="1214.5" y="346.41" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">kỹ thuật</text>
+<path d="M1086 316.5 L788.24 316.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,316.5 795.0,322.48 795.0,310.52"/>
+<text x="934.0" y="303.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Phiếu sửa đang mở</text>
+<path d="M782 336.5 L1079.76 336.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,336.5 1073.0,330.52 1073.0,342.48"/>
+<text x="934.0" y="362.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Phiếu chờ tiếp nhận</text>
+<path d="M26 388 L1294 388" stroke="#CBDBE2" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<rect x="538" y="404.5" width="244" height="193.0" rx="19" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="660.0" y="433.20" font-weight="700" fill="#D6F3EB" font-size="23.00" text-anchor="middle">5.2</text>
+<path d="M553 445.5 L767 445.5" stroke="#6EA6A1" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<text x="660.0" y="515.44" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">Tiếp nhận và</text>
+<text x="660.0" y="540.97" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">sửa chữa</text>
+<rect x="26" y="406.5" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="429.53" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A4</text>
+<text x="130.0" y="468.87" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Kỹ thuật viên</text>
+<path d="M234 439.5 L531.76 439.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,439.5 525.0,433.52 525.0,445.48"/>
+<text x="386.0" y="426.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Kết quả, chi phí, lịch hẹn</text>
+<path d="M538 459.5 L240.24 459.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,459.5 247.0,465.48 247.0,453.52"/>
+<text x="386.0" y="485.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Phiếu sửa, lịch hẹn</text>
+<rect x="26" y="509.5" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="532.53" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A3</text>
+<text x="130.0" y="559.55" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Nhân viên</text>
+<text x="130.0" y="584.19" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">khoa</text>
+<path d="M234 542.5 L531.76 542.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,542.5 525.0,536.52 525.0,548.48"/>
+<text x="386.0" y="529.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Mã phiếu cần tra cứu</text>
+<path d="M538 562.5 L240.24 562.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,562.5 247.0,568.48 247.0,556.52"/>
+<text x="386.0" y="588.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Tiến độ sửa chữa</text>
+<rect x="1086" y="410.5" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 410.5 L1294 410.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 488.5 L1294 488.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 410.5 L1086 488.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 410.5 L1135 488.5" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="456.54" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D5</text>
+<text x="1214.5" y="444.33" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Hồ sơ</text>
+<text x="1214.5" y="469.41" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">kỹ thuật</text>
+<path d="M1086 439.5 L788.24 439.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,439.5 795.0,445.48 795.0,433.52"/>
+<text x="934.0" y="426.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Yêu cầu và lịch sử sửa</text>
+<path d="M782 459.5 L1079.76 459.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,459.5 1073.0,453.52 1073.0,465.48"/>
+<text x="934.0" y="485.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Kết quả từng lần, chi phí</text>
+<rect x="1086" y="513.5" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 513.5 L1294 513.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 591.5 L1294 591.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 513.5 L1086 591.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 513.5 L1135 591.5" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="559.53" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D4</text>
+<text x="1214.5" y="547.33" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Hồ sơ</text>
+<text x="1214.5" y="572.41" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">thiết bị</text>
+<path d="M1086 542.5 L788.24 542.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,542.5 795.0,548.48 795.0,536.52"/>
+<text x="934.0" y="529.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Tình trạng máy</text>
+<path d="M782 562.5 L1079.76 562.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,562.5 1073.0,556.52 1073.0,568.48"/>
+<text x="934.0" y="588.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Trạng thái sau xử lý</text>
+<path d="M26 614 L1294 614" stroke="#CBDBE2" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<rect x="538" y="624.0" width="244" height="114" rx="19" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="660.0" y="652.71" font-weight="700" fill="#D6F3EB" font-size="23.00" text-anchor="middle">5.3</text>
+<path d="M553 665.0 L767 665.0" stroke="#6EA6A1" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<text x="660.0" y="695.44" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">Nghiệm thu</text>
+<text x="660.0" y="720.97" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">sau sửa chữa</text>
+<rect x="26" y="638.0" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="661.03" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A2</text>
+<text x="130.0" y="688.05" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Quản lý</text>
+<text x="130.0" y="712.69" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">phòng vật tư</text>
+<path d="M234 671.0 L531.76 671.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,671.0 525.0,665.02 525.0,676.98"/>
+<text x="386.0" y="658.37" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Nhận xét và kết luận</text>
+<path d="M538 691.0 L240.24 691.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,691.0 247.0,696.98 247.0,685.02"/>
+<text x="386.0" y="717.37" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Hồ sơ sửa cần nghiệm thu</text>
+<rect x="1086" y="642.0" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 642.0 L1294 642.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 720.0 L1294 720.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 642.0 L1086 720.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 642.0 L1135 720.0" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="688.03" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D5</text>
+<text x="1214.5" y="675.83" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Hồ sơ</text>
+<text x="1214.5" y="700.91" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">kỹ thuật</text>
+<path d="M1086 671.0 L788.24 671.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,671.0 795.0,676.98 795.0,665.02"/>
+<text x="934.0" y="658.37" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Kết quả và người sửa</text>
+<path d="M782 691.0 L1079.76 691.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,691.0 1073.0,685.02 1073.0,696.98"/>
+<text x="934.0" y="717.37" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Biên bản, trạng thái phiếu</text>
+<path d="M26 748 L1294 748" stroke="#CBDBE2" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<rect x="538" y="764.5" width="244" height="193.0" rx="19" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="660.0" y="793.21" font-weight="700" fill="#D6F3EB" font-size="23.00" text-anchor="middle">5.4</text>
+<path d="M553 805.5 L767 805.5" stroke="#6EA6A1" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<text x="660.0" y="875.44" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">Xác nhận</text>
+<text x="660.0" y="900.97" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">bàn giao lại máy</text>
+<rect x="26" y="818.0" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="841.03" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A3</text>
+<text x="130.0" y="868.05" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Nhân viên</text>
+<text x="130.0" y="892.69" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">khoa</text>
+<path d="M234 851.0 L531.76 851.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,851.0 525.0,845.02 525.0,856.98"/>
+<text x="386.0" y="838.37" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Xác nhận đã nhận lại máy</text>
+<path d="M538 871.0 L240.24 871.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,871.0 247.0,876.98 247.0,865.02"/>
+<text x="386.0" y="897.37" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Kết quả bàn giao</text>
+<rect x="1086" y="770.5" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 770.5 L1294 770.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 848.5 L1294 848.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 770.5 L1086 848.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 770.5 L1135 848.5" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="816.53" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D5</text>
+<text x="1214.5" y="804.33" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Hồ sơ</text>
+<text x="1214.5" y="829.41" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">kỹ thuật</text>
+<path d="M1086 799.5 L788.24 799.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,799.5 795.0,805.48 795.0,793.52"/>
+<text x="934.0" y="786.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Nghiệm thu, việc còn mở</text>
+<path d="M782 819.5 L1079.76 819.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,819.5 1073.0,813.52 1073.0,825.48"/>
+<text x="934.0" y="845.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Thông tin bàn giao lại</text>
+<rect x="1086" y="873.5" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 873.5 L1294 873.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 951.5 L1294 951.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 873.5 L1086 951.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 873.5 L1135 951.5" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="919.53" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D4</text>
+<text x="1214.5" y="907.33" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Hồ sơ</text>
+<text x="1214.5" y="932.41" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">thiết bị</text>
+<path d="M1086 902.5 L788.24 902.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,902.5 795.0,908.48 795.0,896.52"/>
+<text x="934.0" y="889.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Khoa quản lý máy</text>
+<path d="M782 922.5 L1079.76 922.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,922.5 1073.0,916.52 1073.0,928.48"/>
+<text x="934.0" y="948.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Trạng thái đang sử dụng</text>
+<path d="M26 974 L1294 974" stroke="#CBDBE2" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<rect x="538" y="990.5" width="244" height="193.0" rx="19" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="660.0" y="1019.21" font-weight="700" fill="#D6F3EB" font-size="23.00" text-anchor="middle">5.5</text>
+<path d="M553 1031.5 L767 1031.5" stroke="#6EA6A1" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<text x="660.0" y="1101.44" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">Theo dõi bảo trì</text>
+<text x="660.0" y="1126.97" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">và kiểm định</text>
+<rect x="26" y="992.5" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="1015.53" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A2</text>
+<text x="130.0" y="1042.55" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Quản lý</text>
+<text x="130.0" y="1067.19" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">phòng vật tư</text>
+<path d="M234 1025.5 L531.76 1025.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,1025.5 525.0,1019.52 525.0,1031.48"/>
+<text x="386.0" y="1012.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Kế hoạch, hạn bảo hành</text>
+<path d="M538 1045.5 L240.24 1045.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,1045.5 247.0,1051.48 247.0,1039.52"/>
+<text x="386.0" y="1071.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Lịch đến hạn</text>
+<rect x="26" y="1095.5" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="1118.53" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A4</text>
+<text x="130.0" y="1157.87" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Kỹ thuật viên</text>
+<path d="M234 1128.5 L531.76 1128.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,1128.5 525.0,1122.52 525.0,1134.48"/>
+<text x="386.0" y="1115.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Kết quả bảo trì, kiểm định</text>
+<path d="M538 1148.5 L240.24 1148.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,1148.5 247.0,1154.48 247.0,1142.52"/>
+<text x="386.0" y="1174.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Lịch công việc</text>
+<rect x="1086" y="996.5" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 996.5 L1294 996.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 1074.5 L1294 1074.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 996.5 L1086 1074.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 996.5 L1135 1074.5" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="1042.54" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D4</text>
+<text x="1214.5" y="1030.33" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Hồ sơ</text>
+<text x="1214.5" y="1055.41" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">thiết bị</text>
+<path d="M1086 1025.5 L788.24 1025.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,1025.5 795.0,1031.48 795.0,1019.52"/>
+<text x="934.0" y="1012.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Thiết bị theo dõi</text>
+<path d="M782 1045.5 L1079.76 1045.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,1045.5 1073.0,1039.52 1073.0,1051.48"/>
+<text x="934.0" y="1071.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Trạng thái sử dụng</text>
+<rect x="1086" y="1099.5" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 1099.5 L1294 1099.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 1177.5 L1294 1177.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 1099.5 L1086 1177.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 1099.5 L1135 1177.5" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="1145.54" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D5</text>
+<text x="1214.5" y="1133.33" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Hồ sơ</text>
+<text x="1214.5" y="1158.41" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">kỹ thuật</text>
+<path d="M1086 1128.5 L788.24 1128.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,1128.5 795.0,1134.48 795.0,1122.52"/>
+<text x="934.0" y="1115.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Kế hoạch, hạn kiểm định</text>
+<path d="M782 1148.5 L1079.76 1148.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,1148.5 1073.0,1142.52 1073.0,1154.48"/>
+<text x="934.0" y="1174.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Kết quả, việc khắc phục</text>
+<path d="M26 1200 L1294 1200" stroke="#CBDBE2" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<rect x="538" y="1216.5" width="244" height="193.0" rx="19" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="660.0" y="1245.20" font-weight="700" fill="#D6F3EB" font-size="23.00" text-anchor="middle">5.6</text>
+<path d="M553 1257.5 L767 1257.5" stroke="#6EA6A1" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<text x="660.0" y="1327.44" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">Xác minh và</text>
+<text x="660.0" y="1352.97" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">đóng việc khắc phục</text>
+<rect x="26" y="1218.5" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="1241.53" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A4</text>
+<text x="130.0" y="1280.87" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Kỹ thuật viên</text>
+<path d="M234 1251.5 L531.76 1251.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,1251.5 525.0,1245.52 525.0,1257.48"/>
+<text x="386.0" y="1238.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Nội dung xử lý, lần kiểm tra</text>
+<path d="M538 1271.5 L240.24 1271.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,1271.5 247.0,1277.48 247.0,1265.52"/>
+<text x="386.0" y="1297.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Việc cần khắc phục</text>
+<rect x="26" y="1321.5" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="1344.53" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A2</text>
+<text x="130.0" y="1371.55" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Quản lý</text>
+<text x="130.0" y="1396.19" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">phòng vật tư</text>
+<path d="M234 1354.5 L531.76 1354.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,1354.5 525.0,1348.52 525.0,1360.48"/>
+<text x="386.0" y="1341.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Thông tin xác minh</text>
+<path d="M538 1374.5 L240.24 1374.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,1374.5 247.0,1380.48 247.0,1368.52"/>
+<text x="386.0" y="1400.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Kết quả khắc phục</text>
+<rect x="1086" y="1274.0" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 1274.0 L1294 1274.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 1352.0 L1294 1352.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 1274.0 L1086 1352.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 1274.0 L1135 1352.0" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="1320.04" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D5</text>
+<text x="1214.5" y="1307.83" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Hồ sơ</text>
+<text x="1214.5" y="1332.91" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">kỹ thuật</text>
+<path d="M1086 1303.0 L788.24 1303.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,1303.0 795.0,1308.98 795.0,1297.02"/>
+<text x="934.0" y="1290.36" font-weight="600" fill="#00746D" font-size="21.98" text-anchor="middle">Việc mở, kết quả kiểm tra lại</text>
+<path d="M782 1323.0 L1079.76 1323.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,1323.0 1073.0,1317.02 1073.0,1328.98"/>
+<text x="934.0" y="1349.37" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Kết quả xác minh</text>
+<path d="M26 1426 L1294 1426" stroke="#CBDBE2" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<path d="M30 1460 L70.76 1460.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="77,1460 64.0,1454.02 64.0,1465.98"/>
+<text x="88" y="1465.37" font-weight="600" fill="#00746D" font-size="19.00" text-anchor="start">Dữ liệu vào tiến trình</text>
+<path d="M325 1460 L365.76 1460.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="372,1460 359.0,1454.02 359.0,1465.98"/>
+<text x="383" y="1465.37" font-weight="600" fill="#244C70" font-size="19.00" text-anchor="start">Dữ liệu ra khỏi tiến trình</text>
+<text x="1294" y="1465.37" font-weight="400" fill="#446072" font-size="19.00" text-anchor="end">Các ô cùng mã biểu thị cùng một tác nhân hoặc kho dữ liệu.</text>
+</svg>

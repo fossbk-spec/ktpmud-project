@@ -1,10 +1,12 @@
-# Test Report v1
+# Test Report v1 · Mốc kiểm thử 09/12/2026
+
+> Tài liệu lịch sử của bản trước V12. Một số quy trình bên dưới đã dừng. Xem [kết quả mới](Test-Report-Final.md) để đối chiếu phạm vi hiện hành.
 
 **Hệ thống Quản lý thiết bị y tế (CS-9)**
 
 **Nhóm** `173820_n37`
 
-**MSSV** `202414086`, `202414055`, `202414331`
+**Thành viên** 173820_n37_tv1, 173820_n37_tv2, 173820_n37_tv3
 
 **Phiên bản kiểm thử lại** commit `83e9c58`, gồm bản sửa ngày duyệt điều chuyển
 
@@ -22,8 +24,8 @@
 | Gateway và chế độ mô phỏng | 09/12/2026, Windows | 8/8 đạt, 0 lỗi, 0 bỏ qua | Maven Surefire, `GatewayIntegrationTest` (7), `MockIntegrationTest` (1) |
 | Phiên đăng nhập ở frontend | 09/12/2026, Windows | 5/5 đạt, 0 lỗi, 0 bỏ qua | Node test runner, `frontend/tests/client.test.mjs` |
 | E2E trên Edge | 02/12/2026, bản kiểm thử có trước commit `2bdc213` | 7/7 đạt | Playwright, `demo.spec.js` và `workspace.spec.js`. Có ca hồ sơ thiết bị và sửa chữa, phạm vi khoa, kho, bảo trì, kiểm kê, quản trị và phê duyệt tài sản. |
-| E2E biểu đồ thiết bị và mua sắm | 04/12/2026, Gateway local | Hai kịch bản có kết quả đạt được lưu riêng | Có thao tác lọc và chọn khoa trên biểu đồ, đối chiếu thiết bị, duyệt đề xuất và kiểm tra danh sách chờ. [Nhật ký kiểm thử dự án](https://github.com/quangtfpearl/ktpmud_quan_ly_thiet_bi_y_te/blob/2bdc213/docs/testing/nghiep-vu-0.2.md) |
-| CI ứng dụng trên Linux | 04/12/2026, commit `2bdc213` | Workflow `Verify application` thành công | [Kết quả GitHub Actions](https://github.com/quangtfpearl/ktpmud_quan_ly_thiet_bi_y_te/actions/runs/47277755745). Workflow chạy test/build frontend và `verify` cho backend/Gateway. |
+| E2E biểu đồ thiết bị và mua sắm | 04/12/2026, Gateway local | Hai kịch bản có kết quả đạt được lưu riêng | Có thao tác lọc và chọn khoa trên biểu đồ, đối chiếu thiết bị, duyệt đề xuất và kiểm tra danh sách chờ. Nhật ký kiểm thử dự án |
+| CI ứng dụng trên Linux | 04/12/2026, commit `2bdc213` | Workflow `Verify application` thành công | Kết quả GitHub Actions. Workflow chạy test/build frontend và `verify` cho backend/Gateway. |
 
 Kết quả CI trong bảng thuộc commit `2bdc213`. Bản sửa điều chuyển được kiểm thử trên máy Windows. Các kết quả E2E thuộc những đợt ghi trong bảng.
 
@@ -65,10 +67,10 @@ Chạy từ thư mục chứa mã nguồn trên Windows sau khi chuẩn bị cô
 .\scripts\test-frontend.ps1
 ```
 
-Ba lệnh trên dùng các bộ kiểm thử đã có trong repo. Lần chạy backend/Gateway ngày 09/12 dùng Maven offline với thư viện đã tải. Đọc kết quả chi tiết trong `backend/target/surefire-reports/` và `gateway/target/surefire-reports/`. E2E chạy riêng sau khi khởi động ứng dụng demo local. Các lần chạy ngày 09/12 dùng PostgreSQL tạm hoặc dịch vụ mô phỏng, tách khỏi cơ sở dữ liệu triển khai. [Hướng dẫn kiểm thử frontend](https://github.com/quangtfpearl/ktpmud_quan_ly_thiet_bi_y_te/blob/2bdc213/frontend/README.md)
+Ba lệnh trên dùng các bộ kiểm thử đã có trong repo. Lần chạy backend/Gateway ngày 09/12 dùng Maven offline với thư viện đã tải. Đọc kết quả chi tiết trong `backend/target/surefire-reports/` và `gateway/target/surefire-reports/`. E2E chạy riêng sau khi khởi động ứng dụng demo local. Các lần chạy ngày 09/12 dùng PostgreSQL tạm hoặc dịch vụ mô phỏng, tách khỏi cơ sở dữ liệu triển khai. Hướng dẫn kiểm thử frontend
 
 ## 6. Kết luận và giới hạn
 
 Lần chạy sau sửa đạt 43/43 ca backend, 8/8 ca Gateway và 5/5 ca client. Chưa có số đo bao phủ module cốt lõi để xác nhận mục tiêu 60% của môn học. Chưa xác minh cài từ đầu chỉ bằng README trên một máy sạch hoặc chạy lại toàn bộ E2E với bản sửa.
 
-[Quy định nộp bài](https://fossbk-spec.github.io/ktpmud-book/nop_bai) · [Ma trận truy vết](https://github.com/quangtfpearl/ktpmud_quan_ly_thiet_bi_y_te/blob/2bdc213/docs/RTM.md) · [Kiểm thử Gateway](https://github.com/quangtfpearl/ktpmud_quan_ly_thiet_bi_y_te/blob/2bdc213/docs/testing/gateway.md)
+[Quy định nộp bài](https://fossbk-spec.github.io/ktpmud-book/nop_bai) · Ma trận truy vết · Kiểm thử Gateway

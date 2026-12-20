@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api';
-import { ErrorNotice, Loading } from '../../components/UI';
+import { ErrorNotice, Icon, Loading } from '../../components/UI';
 import './equipment-charts.css';
 
 const states = [
   { key: 'inUse', label: 'Đang sử dụng' },
+  { key: 'suspended', label: 'Tạm ngừng sử dụng' },
   { key: 'unused', label: 'Chưa sử dụng' },
   { key: 'broken', label: 'Báo hỏng' },
   { key: 'maintenance', label: 'Bảo trì / sửa chữa' },
@@ -12,15 +13,33 @@ const states = [
 type Counts = Record<typeof states[number]['key'], number>;
 type Row = Counts & { departmentId: number; departmentName: string; deviceId: number | null; deviceName: string | null };
 type Ward = { id: number; name: string; devices: Row[]; counts: Counts };
-const total = (counts: Counts) => counts.inUse + counts.unused + counts.broken + counts.maintenance;
+const total = (counts: Counts) => counts.inUse + counts.unused + counts.broken + counts.maintenance + counts.suspended;
 const percent = new Intl.NumberFormat('vi-VN', { style: 'percent', maximumFractionDigits: 1 });
+
+function EquipmentTotals({rows}: {rows: Row[]}) {
+  const sum = (key: keyof Counts) => rows.reduce((n,row) => n + row[key],0);
+  const cards = [
+    {label:'Tổng máy đang theo dõi', count:rows.reduce((n,row) => n + total(row),0), icon:'equipment', color:'teal'},
+    {label:'Đang sử dụng', count:sum('inUse'), icon:'check', color:'green'},
+    {label:'Tạm ngừng sử dụng', count:sum('suspended'), icon:'alert', color:'purple'},
+    {label:'Thiết bị báo hỏng', count:sum('broken'), icon:'alert', color:'red'},
+    {label:'Bảo trì / sửa chữa', count:sum('maintenance'), icon:'wrench', color:'amber'},
+  ];
+  return <div className="stats-grid equipment-totals">{cards.map(card =>
+    <article className="stat-card" key={card.label}>
+      <div><span>{card.label}</span><span className={'stat-icon '+card.color}><Icon name={card.icon}/></span></div>
+      <strong>{card.count.toLocaleString('vi-VN')}</strong>
+      {card.icon==='equipment' && <small>Gồm {sum('unused')} máy chưa sử dụng</small>}
+    </article>
+  )}</div>;
+}
 
 function byDepartment(rows: Row[], device: string) {
   const wards = new Map<number, Ward>();
   for (const row of rows) {
     let ward = wards.get(row.departmentId);
     if (!ward) {
-      ward = { id: row.departmentId, name: row.departmentName, devices: [], counts: { inUse: 0, unused: 0, broken: 0, maintenance: 0 } };
+      ward = { id: row.departmentId, name: row.departmentName, devices: [], counts: { inUse: 0, unused: 0, broken: 0, maintenance: 0, suspended: 0 } };
       wards.set(ward.id, ward);
     }
     if (row.deviceId === null) continue;
@@ -72,9 +91,11 @@ export function EquipmentStatusCharts({revision, wardView}: {revision: number; w
     setWardId(id);
     if (window.matchMedia('(max-width: 800px)').matches) detail.current?.scrollIntoView({block: 'start'});
   }
-  return <section className="panel eq-charts" aria-labelledby="eq-status-title">
+  return <>
+    {!wardView && rows && <EquipmentTotals rows={rows}/>}
+    <section className="panel eq-charts" aria-labelledby="eq-status-title">
     <h2 id="eq-status-title">{wardView ? 'Thiết bị tại khoa công tác' : 'Tình trạng thiết bị theo khoa'}</h2>
-    <p className="eq-note">Số máy theo trạng thái hiện tại, đã loại trừ thiết bị thanh lý.</p>
+    <p className="eq-note">Chỉ tính thiết bị đang được theo dõi tại mỗi khoa.</p>
     {error ? <ErrorNotice error={error}/> : !rows ? <Loading/> : !selected ? <p>Chưa có khoa trong phạm vi truy cập.</p> :
       <div className={wardView ? 'eq-ward-detail' : 'eq-columns'}>
         {wardView && wards.length > 1 && <label className="eq-filter">Khoa công tác
@@ -101,7 +122,7 @@ export function EquipmentStatusCharts({revision, wardView}: {revision: number; w
         <section id="eq-ward-detail" ref={detail} aria-labelledby="eq-detail-title">
           <h3 id="eq-detail-title">{selected.name}</h3>
           <p className="eq-note">{wardView && <strong>{total(selected.counts)} máy · </strong>}Tỷ lệ tính trên tổng số máy của từng loại.</p>
-          {!devices.length ? <p>Khoa chưa có thiết bị hoặc đã thanh lý toàn bộ.</p> :
+          {!devices.length ? <p>Khoa chưa có thiết bị đang theo dõi.</p> :
             <div className="eq-devices">{devices.map(row =>
               <article key={row.deviceId}>
                 <div className="eq-row-title"><strong>{row.deviceName}</strong><b>{total(row)} máy</b></div>
@@ -111,5 +132,5 @@ export function EquipmentStatusCharts({revision, wardView}: {revision: number; w
             )}</div>}
         </section>
       </div>}
-  </section>;
+  </section></>;
 }

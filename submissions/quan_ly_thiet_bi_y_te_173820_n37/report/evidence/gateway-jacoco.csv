@@ -1,0 +1,6 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Medical Equipment API Gateway,vn.edu.qltbyt.gateway,ProxyBoundary,0,40,0,6,0,5,0,6,0,3
+Medical Equipment API Gateway,vn.edu.qltbyt.gateway,MockController,0,96,0,0,0,3,0,2,0,2
+Medical Equipment API Gateway,vn.edu.qltbyt.gateway,ProxyBoundary.new HttpServletRequestWrapper() {...},6,44,2,4,1,4,3,6,1,5
+Medical Equipment API Gateway,vn.edu.qltbyt.gateway,GatewayRoutes,0,174,2,16,0,19,2,16,0,9
+Medical Equipment API Gateway,vn.edu.qltbyt.gateway,GatewayApplication,5,3,0,0,1,1,1,1,1,1
