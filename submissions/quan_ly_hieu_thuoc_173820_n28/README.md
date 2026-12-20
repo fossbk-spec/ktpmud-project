@@ -83,9 +83,9 @@ Hạn nộp mỗi mốc là 23:59 của ngày ghi trong cột đầu. Thông bá
 |:---:|---|---|---|---|:---:|
 | T11 (25/11) | Nộp PR #1 | Viết README đủ 6 mục, `submission.json`, validate `[PASSED]`, lập backlog trên Issue | 173820_n28_tv1 (README, `submission.json`), 173820_n28_tv2 (hướng dẫn cài đặt, `.sql`), 173820_n28_tv3 (ảnh chụp, video demo, mở PR) | CI xanh; README chạy được theo hướng dẫn | ✅ |
 | T12 (30/11) | Kiểm thử | Viết kịch bản và test cho luồng bán hàng, nhập hàng, báo cáo; Test Report v1 trong `report/Test_Report_v1.md`; sửa lỗi chặn luồng chính | 173820_n28_tv1 (TC-01–06, 17–20, 32–34; tổng hợp báo cáo), 173820_n28_tv2 (TC-21–31, 36; script `.sql`), 173820_n28_tv3 (TC-07–16, 35, 37; môi trường, mở PR) | Test Report v1 nộp đúng hạn; luồng chính không lỗi nghiêm trọng | ✅ |
-| T13 (7/12) | Bảo mật và đánh giá AI | Rà soát phân quyền, kiểm tra dữ liệu nhập, không lộ mật khẩu hay chuỗi kết nối; ghi rõ phạm vi AI hỗ trợ phát triển (sản phẩm không có thành phần AI) | 173820_n28_tv3 (phân quyền, kiểm tra dữ liệu nhập), 173820_n28_tv2 (mật khẩu, chuỗi kết nối, truy vấn SQL), 173820_n28_tv1 (phạm vi AI, tổng hợp báo cáo) | Báo cáo bảo mật và đánh giá AI trong `report/` | ⬜ |
-| T14 (14/12) | Review chéo và code freeze | Review mã nguồn của một nhóm khác, xử lý góp ý nhận được, quay video demo 3–5 phút | 173820_n28_tv1 (review chéo), 173820_n28_tv2 (xử lý góp ý, code freeze), 173820_n28_tv3 (video demo) | Review chéo đã nộp; code freeze; có video demo | ⬜ |
-| T15 (20/12) | Bản cuối | Hoàn thiện báo cáo, slide, README bản cuối, gắn tag `v1.0` | 173820_n28_tv1 (báo cáo cuối), 173820_n28_tv2 (mã nguồn, tag `v1.0`, slide), 173820_n28_tv3 (README bản cuối, slide, video, kiểm tra PR) | PR cuối đủ mã nguồn, báo cáo, slide, video, README | ⬜ |
+| T13 (7/12) | Bảo mật và đánh giá AI | Rà soát phân quyền, kiểm tra dữ liệu nhập, khai báo phạm vi AI hỗ trợ | 173820_n28_tv1–tv3 | Có báo cáo bảo mật và AI trong hồ sơ | Có tài liệu; còn nợ bảo mật được ghi rõ |
+| T14 (14/12) | Review chéo và code freeze | Review mã nguồn nhóm khác, ghi nhận góp ý và chuẩn bị video demo | 173820_n28_tv1–tv3 | Có review chéo và video demo truy cập được | Review chéo có trong report; link demo cần kiểm tra quyền truy cập |
+| T15 (20/12) | Bản cuối | Hoàn thiện báo cáo, slide, README, tag `v1.0` | 173820_n28_tv1–tv3 | PR có đủ mã nguồn, báo cáo, slide, video, README | Chưa đủ: báo cáo Word và slide chưa có trong nhánh này; mã nguồn ứng dụng cần xác nhận đầy đủ |
 
 ## 6. Nhóm & tuân thủ
 
@@ -97,3 +97,10 @@ Hạn nộp mỗi mốc là 23:59 của ngày ghi trong cột đầu. Thông bá
 - **Zero PII/PHI:** toàn bộ dữ liệu mẫu trong CSDL, báo cáo và ảnh chụp màn hình là dữ liệu mô phỏng; không có dữ liệu bệnh nhân hay khách hàng thật.
 - **Công cụ AI đã dùng và phạm vi hỗ trợ:** Sử dụng Gemini và ChatGPT để hỗ trợ sinh dữ liệu mẫu trong script SQL, gợi ý xử lý ngoại lệ kết nối JDBC và rà soát định dạng tài liệu Markdown (toàn bộ mã nguồn nghiệp vụ và giao diện do nhóm tự thiết kế, kiểm thử và tích hợp).
 - **Dữ liệu lớn (>10MB):** không có.
+
+
+## 7. Ghi chú trạng thái tệp trong nhánh nộp
+
+Tại thời điểm rà soát nhánh `feat/submit-quan-ly-hieu-thuoc-n28`, các tài liệu Markdown, SQL, Test Report, Security Review, Review chéo và CSV khảo sát có trong thư mục nộp. Thư mục `slides/` hiện chỉ có `.gitkeep`; chưa có tệp slide. Các ảnh minh họa được nhắc trong README cần được kiểm tra/bổ sung nếu chưa có trong repository. Báo cáo đồ án Word và ảnh ERD PNG chưa được tìm thấy trong nhánh này. Không coi các tệp đó là đã nộp cho đến khi chúng xuất hiện và mở được từ GitHub.
+
+Mã nguồn ứng dụng cần được kiểm tra đủ trong thư mục `src/`; không suy ra rằng đã có mã nguồn chỉ từ `pom.xml` hoặc hướng dẫn cài đặt.
