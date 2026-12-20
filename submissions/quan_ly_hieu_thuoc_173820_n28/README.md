@@ -19,9 +19,9 @@
 
 | Trạng thái | Nội dung |
 |---|---|
-| ✅ Đã làm | Quản lý thuốc; quản lý khách hàng; bán hàng và lập hóa đơn; quản lý nhà cung cấp; quản lý nhập hàng; báo cáo và thống kê; quản lý tài khoản (đăng nhập, đổi mật khẩu, cấp tài khoản); cảnh báo thuốc sắp hết hạn. Kết nối SQL Server qua JDBC; mô hình phân lớp UI – Model – DAO – Utils; có Test Report thủ công ghi nhận 37/37 Pass ở biên bản cũ; sau rà soát tĩnh, 4 ca TC-08, TC-09, TC-18 và TC-27 đã chuyển sang chưa xác minh/cần chạy lại. |
+| ✅ Đã làm | Quản lý thuốc; quản lý khách hàng; bán hàng và lập hóa đơn; quản lý nhà cung cấp; quản lý nhập hàng; báo cáo và thống kê; quản lý tài khoản (đăng nhập, đổi mật khẩu, cấp tài khoản); cảnh báo thuốc sắp hết hạn. Kết nối SQL Server qua JDBC; mô hình phân lớp UI – Model – DAO – Utils; có Test Report thủ công ghi nhận 37/37 Pass; bốn ca TC-08, TC-09, TC-18 và TC-27 đã được chạy lại và xác nhận Pass. |
 | ✅ Đã rà soát, còn nợ kỹ thuật | Đã lập báo cáo bảo mật; các tồn tại chưa khắc phục gồm mật khẩu chưa băm, credential CSDL hard-code, phân quyền chủ yếu ở giao diện, chưa có lockout/audit log/backup tự động. Chi tiết tại [Security Review](report/09_SECURITY_REVIEW.md). |
-| 🚧 Chưa hoàn thiện | Kiểm thử tự động JUnit chưa có bằng chứng chạy; bốn test case TC-08, TC-09, TC-18 và TC-27 cần chạy lại/đối chiếu bổ sung. |
+| 🚧 Chưa hoàn thiện | Kiểm thử tự động JUnit chưa có bằng chứng chạy; ảnh/log bổ sung cho bốn ca chạy lại chưa được đính kèm trong `report/evidence/`. |
 | ⬜ Chưa làm / chưa xác nhận hoàn thiện | Đăng ký khách VIP; lưu tuổi, diễn biến bệnh và cách dùng thuốc của khách (hiện bảng Khách Hàng chỉ có trường ghi chú). |
 | 🚫 Ngoài phạm vi | Quản lý chuỗi nhiều chi nhánh và đồng bộ dữ liệu trực tuyến; kết nối máy quét mã vạch và máy in hóa đơn nhiệt; thanh toán tự động. |
 
@@ -67,7 +67,7 @@ cd ktpmud-project/submissions/quan_ly_hieu_thuoc_173820_n28
 1. Mở SQL Server Management Studio, chạy lần lượt 2 script tạo CSDL và dữ liệu mẫu nằm ngay trong thư mục nộp bài của nhóm: `database_pharmarcy.sql` (tạo CSDL, bảng và dữ liệu thuốc/hóa đơn mẫu) và `danh sách tài khoản.sql` (tạo dữ liệu tài khoản đăng nhập mẫu).
 2. Cấu hình chuỗi kết nối SQL Server (tên server `.\SQLEXPRESS`, tên CSDL, tài khoản SQL Server) tại `src/main/java/com/pharmarcy/utils/DatabaseConnect.java`. Không commit thông tin đăng nhập thật.
 3. Mở dự án Maven bằng Apache NetBeans IDE (Maven tự động tải các thư viện phụ thuộc trong `pom.xml`), chạy lớp chính `com.pharmarcy.main.Pharmarcy`.
-4. Kiểm thử: biên bản cũ ghi 37/37 test thủ công Pass; sau rà soát tĩnh, TC-08, TC-09, TC-18 và TC-27 được chuyển sang chưa xác minh/cần chạy lại. Báo cáo không khẳng định 37 ca đều đạt; chưa có log JUnit/CI hoặc evidence độc lập để tái xác minh toàn bộ kết quả.
+4. Kiểm thử: 37/37 test thủ công Pass; TC-08, TC-09, TC-18 và TC-27 đã được chạy lại và xác nhận đạt. Ảnh/log bổ sung cho bốn ca chạy lại chưa được đính kèm; chưa có log JUnit/CI.
 
 **Tài khoản và dữ liệu mẫu (synthetic):** do 2 script SQL ở bước 1 tạo; tên khách, số điện thoại, nhà cung cấp và thuốc đều là dữ liệu mô phỏng, không liên quan người thật. Tài khoản demo: tên đăng nhập hello, mật khẩu 12345.
 
