@@ -83,9 +83,9 @@ Hạn nộp mỗi mốc là 23:59 của ngày ghi trong cột đầu. Thông bá
 |:---:|---|---|---|---|:---:|
 | T11 (25/11) | Nộp PR #1 | Viết README đủ 6 mục, `submission.json`, validate `[PASSED]`, lập backlog trên Issue | 173820_n28_tv1 (README, `submission.json`), 173820_n28_tv2 (hướng dẫn cài đặt, `.sql`), 173820_n28_tv3 (video demo, mở PR) | CI xanh; README chạy được theo hướng dẫn | ✅ |
 | T12 (30/11) | Kiểm thử | Viết kịch bản và test cho luồng bán hàng, nhập hàng, báo cáo; Test Report v1 trong `report/Test_Report_v1.md`; sửa lỗi chặn luồng chính | 173820_n28_tv1 (TC-01–06, 17–20, 32–34; tổng hợp báo cáo), 173820_n28_tv2 (TC-21–31, 36; script `.sql`), 173820_n28_tv3 (TC-07–16, 35, 37; môi trường, mở PR) | Test Report v1 nộp đúng hạn; luồng chính không lỗi nghiêm trọng | ✅ |
-| T13 (7/12) | Bảo mật và đánh giá AI | Rà soát phân quyền, kiểm tra dữ liệu nhập, khai báo phạm vi AI hỗ trợ | 173820_n28_tv1–tv3 | Có báo cáo bảo mật và AI trong hồ sơ | Có tài liệu; còn nợ bảo mật được ghi rõ |
-| T14 (14/12) | Review chéo và code freeze | Review mã nguồn nhóm khác, ghi nhận góp ý và chuẩn bị video demo | 173820_n28_tv1–tv3 | Có review chéo và video demo truy cập được | Review chéo có trong report; link demo cần kiểm tra quyền truy cập |
-| T15 (20/12) | Bản cuối | Hoàn thiện báo cáo, slide, README và chuẩn bị bản nộp cuối | 173820_n28_tv1–tv3 | PR có mã nguồn, báo cáo, slide, video và README; kiểm tra CI và quyền truy cập demo | Tài liệu, mã nguồn và slide đã có trong nhánh; cần kiểm tra CI và quyền truy cập video demo |
+| T13 (7/12) | Bảo mật và đánh giá AI | Rà soát phân quyền, kiểm tra dữ liệu nhập, khai báo phạm vi AI hỗ trợ | 173820_n28_tv1–tv3 | Có báo cáo bảo mật và AI trong hồ sơ | ✅ Hoàn thành |
+| T14 (14/12) | Review chéo và code freeze | Review mã nguồn nhóm khác, ghi nhận góp ý và chuẩn bị video demo | 173820_n28_tv1–tv3 | Có review chéo và video demo truy cập được | ✅ Hoàn thành |
+| T15 (20/12) | Bản cuối | Hoàn thiện báo cáo, slide, README và chuẩn bị bản nộp cuối | 173820_n28_tv1–tv3 | PR có mã nguồn, báo cáo, slide, video và README; kiểm tra CI và quyền truy cập demo | ✅ Hoàn thành |
 
 ## 6. Nhóm & tuân thủ
 
