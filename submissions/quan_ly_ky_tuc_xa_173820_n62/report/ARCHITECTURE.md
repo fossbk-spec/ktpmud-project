@@ -27,7 +27,7 @@ Theo khảo sát trong báo cáo, công tác quản lý KTX B5 đang sử dụng
 
 ## 2. Kiến trúc tổng thể
 
-Mô hình C4 mức Container trong tài liệu mô tả một **Web App dạng SPA**, sử dụng **HTML5 và JavaScript**, kết nối với một **Database**. Web App đảm nhiệm giao diện, nghiệp vụ và phân quyền giữa vai trò `student` và `manager`.
+Triển khai hiện có gồm SPA HTML/JavaScript trên trình duyệt, HTTP server Node.js xử lý API và kho JSON trên máy chạy server. Phần dưới mô tả triển khai trong repository; các yêu cầu nghiệp vụ gốc được phân biệt với chức năng đã có.
 
 ```mermaid
 flowchart TB
@@ -35,26 +35,26 @@ flowchart TB
     Manager["Cán bộ quản lý KTX B5<br/>Trình duyệt máy tính"]
 
     subgraph System["Hệ thống quản lý KTX B5 HUST"]
-        WebApp["Web App (SPA)<br/>HTML5, JavaScript<br/>Giao diện + nghiệp vụ<br/>Phân quyền student / manager"]
-        DB[("Database<br/>Lưu trữ dữ liệu hệ thống")]
-        WebApp <-->|Đọc / ghi| DB
+        WebApp["Web App (SPA)<br/>HTML5, JavaScript"]
+        API["HTTP Server + KTXStore<br/>Node.js >= 18<br/>API + RBAC + nghiệp vụ"]
+        DB[("JSON files<br/>data/db.json<br/>data/audit.jsonl")]
+        WebApp -->|"Same-origin HTTP / Bearer"| API
+        API -->|"Đọc / ghi"| DB
     end
 
     VietQR["VietQR<br/>Sinh ảnh mã QR"]
-    FormSubmit["FormSubmit<br/>Gửi email khôi phục"]
     CDN["CDN thư viện<br/>Script, CSS, font"]
     Bank["Ngân hàng<br/>Nhận chuyển khoản"]
 
     Student -->|"Đăng nhập, tra cứu, gửi yêu cầu,<br/>xem hóa đơn và thông báo"| WebApp
     Manager -->|"Quản lý tài khoản, phòng, CSVC,<br/>yêu cầu, hóa đơn và bảng tin"| WebApp
     WebApp -->|"GET ảnh QR<br/>(số tiền, nội dung)"| VietQR
-    WebApp -->|"POST yêu cầu khôi phục mật khẩu"| FormSubmit
     WebApp -->|"Tải script, CSS, font"| CDN
     Student -->|"Chuyển khoản theo mã QR"| Bank
     Manager -.->|"Đối soát thủ công theo báo cáo"| Bank
 ```
 
-**Lưu ý về mức độ chi tiết:** Sơ đồ C4 mức C2 trong báo cáo chỉ xác định rõ Web App SPA và Database. Tài liệu không nêu tên công nghệ cụ thể của hệ quản trị cơ sở dữ liệu, framework frontend, ngôn ngữ backend hoặc máy chủ triển khai.
+**Giới hạn:** Dữ liệu hiện nằm trong file JSON, không phải RDBMS. Email khôi phục tự động chưa được cấu hình; màn hình hướng dẫn liên hệ Ban Quản lý. Mật khẩu đổi được sau khi người dùng xác thực mật khẩu hiện tại.
 
 ## 3. Các nhóm chức năng
 
@@ -62,7 +62,7 @@ Hệ thống được chia thành sáu nhóm chức năng chính:
 
 | Nhóm | Chức năng chính |
 |---|---|
-| 1. Xác thực & Tài khoản | Đăng nhập, đăng xuất, khôi phục mật khẩu và quản lý tài khoản |
+| 1. Xác thực & Tài khoản | Đăng nhập, đăng xuất, đổi mật khẩu và hướng dẫn liên hệ khi quên mật khẩu |
 | 2. Quản lý sinh viên & Chỗ ở | Quản lý hồ sơ, nhập danh sách sinh viên, bố trí và trả phòng |
 | 3. Quản lý phòng & CSVC | Quản lý thông tin phòng, tình trạng phòng và thiết bị |
 | 4. Sửa chữa & Phản ánh | Gửi báo hỏng kèm ảnh, tiếp nhận yêu cầu, cập nhật trạng thái và xử lý phản ánh |
@@ -87,11 +87,11 @@ Hệ thống được chia thành sáu nhóm chức năng chính:
 
 | Thành phần | Trách nhiệm | Thông tin được tài liệu xác nhận |
 |---|---|---|
-| Web App (SPA) | Giao diện, nghiệp vụ và phân quyền | HTML5, JavaScript |
-| Database | Lưu trữ dữ liệu sinh viên, phòng, sửa chữa, hóa đơn, phản ánh và thông báo | Không nêu hệ quản trị CSDL cụ thể |
-| VietQR | Sinh ảnh mã QR theo số tiền và nội dung thanh toán | Web App gửi yêu cầu GET |
-| FormSubmit | Hỗ trợ gửi email khôi phục mật khẩu | Web App gửi yêu cầu POST |
-| CDN thư viện | Cung cấp script, CSS và font | Được thể hiện trong C4 mức C2 |
+| Web App (SPA) | Giao diện và gọi API cùng origin | HTML, JavaScript; dùng Tailwind, Chart.js, SheetJS và Font Awesome từ CDN |
+| HTTP Server + KTXStore | Xác thực, RBAC, nghiệp vụ, lưu dữ liệu | Node.js >= 18, module chuẩn; /api/* và /api/v1/* |
+| JSON files | Lưu sinh viên, phòng, sửa chữa, hóa đơn, phản ánh, thông báo và audit | data/db.json, data/audit.jsonl; ghi DB qua file tạm rồi rename |
+| VietQR | Cung cấp ảnh mã QR theo số tiền và nội dung thanh toán | Trình duyệt tạo URL ảnh; không tự đối soát giao dịch |
+| CDN thư viện | Cung cấp script, CSS và font | Tài nguyên giao diện ngoài |
 | Ngân hàng | Tiếp nhận khoản chuyển tiền của sinh viên | Báo cáo nêu ban quản lý đối soát thủ công, chưa kết nối API ngân hàng |
 
 ## 6. Luồng nghiệp vụ chính
@@ -146,7 +146,7 @@ Các yêu cầu phi chức năng được đề xuất trong báo cáo gồm:
 - **Tương thích:** hỗ trợ `.xlsx`, `.xls`, `.csv`; mã QR theo chuẩn Napas 247.
 - **Khả năng sử dụng:** giao diện responsive và nhận diện màu đỏ theo HUST.
 - **Độ tin cậy:** sao lưu dữ liệu hằng ngày; có thể khôi phục; dùng transaction cho thao tác quan trọng; xác nhận trước khi xóa.
-- **Bảo mật:** phân quyền RBAC; che mật khẩu; khôi phục mật khẩu qua email `@sis.hust.edu.vn`.
+- **Bảo mật:** phân quyền RBAC; không trả mật khẩu/hash/salt về client; mật khẩu lưu bằng scrypt và salt riêng; đổi mật khẩu yêu cầu mật khẩu hiện tại. Email reset tự động chưa được cấu hình.
 
 Đây là các tiêu chí yêu cầu/kiểm chứng được nêu trong tài liệu; không mặc định rằng tất cả đã được đo kiểm và đạt.
 

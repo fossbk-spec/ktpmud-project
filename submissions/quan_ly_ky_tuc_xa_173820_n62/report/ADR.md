@@ -37,4 +37,4 @@ Tài liệu ghi nhận các quyết định kiến trúc và thay đổi lớn s
   1. `seedData.js` sinh 100 SV giả lập (`SV_DEMO_001`–`100`), đọc mật khẩu từ `.env` (`MANAGER_PASSWORD`, `DEMO_STUDENT_PASSWORD`) hoặc tự sinh ngẫu nhiên bằng `crypto.randomBytes`.
   2. `serveFrontendStatic()` chỉ phục vụ trong `src/frontend/` kèm kiểm tra prefix chống path traversal (test `E2E-00` xác nhận `/backend/server.js` trả `404`).
   3. Ẩn danh thành viên trong `submission.json`, `README.md`, `report/*.md` thành `173820_tv1` và `173820_tv2`.
-- **Nợ kỹ thuật đã ghi nhận:** `KTXStore` vẫn giữ mật khẩu gốc trong JSON để tương thích luồng khôi phục qua FormSubmit ở frontend demo; khi lên production cần đổi sang `scrypt`/`bcrypt` và token đặt lại mật khẩu có thời hạn.
+- **Nợ kỹ thuật đã ghi nhận:** `KTXStore` lưu `password_hash` bằng scrypt với salt riêng và loại mật khẩu/hash/salt khỏi phản hồi client. Gửi email khôi phục tự động chưa cấu hình; người dùng được hướng dẫn liên hệ Ban Quản lý.

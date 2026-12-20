@@ -106,12 +106,12 @@ Các yêu cầu dưới đây được chuẩn hóa theo 12 User Stories và ma 
 - **Mô tả:** Phân tách quyền giữa cán bộ quản lý và sinh viên.
 - **Kết quả mong đợi:** Sinh viên không thể truy cập các chức năng chỉ dành cho quản lý; quản lý có quyền sử dụng các chức năng quản trị.
 
-### FR-06 — Khôi phục mật khẩu qua email HUST
+### FR-06 — Hỗ trợ khôi phục quyền truy cập tài khoản
 
 - **Tác nhân:** Sinh viên hoặc cán bộ quản lý.
-- **Mô tả:** Hỗ trợ khôi phục mật khẩu thông qua địa chỉ email trường có miền `@sis.hust.edu.vn`.
-- **Kết quả mong đợi:** Người dùng nhận được email phục vụ quy trình khôi phục mật khẩu.
-- **Ghi chú:** Tài liệu không mô tả chi tiết cơ chế token, thời hạn liên kết hoặc quy trình xác minh kỹ thuật.
+- **Mô tả yêu cầu:** Cung cấp quy trình an toàn để khôi phục quyền truy cập tài khoản.
+- **Hiện trạng trong mã nguồn:** Người dùng đã đăng nhập có thể đổi mật khẩu sau khi nhập mật khẩu hiện tại. Email reset tự động chưa được cấu hình; màn hình/API hướng dẫn liên hệ Ban Quản lý và không tiết lộ email có tài khoản hay không.
+- **Khoảng trống:** Chưa có reset token, thời hạn token hoặc xác minh qua email; yêu cầu đầy đủ về tự phục vụ chưa được đáp ứng.
 
 ### FR-07 — Quản lý hồ sơ và đăng ký trả phòng
 
@@ -185,7 +185,7 @@ Các yêu cầu dưới đây được chuẩn hóa theo 12 User Stories và ma 
 
 - Phân quyền RBAC giữa cán bộ quản lý và sinh viên.
 - Mật khẩu được che khi nhập.
-- Khôi phục mật khẩu gửi tới email `@sis.hust.edu.vn`.
+- Có thể đổi mật khẩu sau khi xác thực mật khẩu hiện tại; nếu quên mật khẩu, hệ thống hướng dẫn liên hệ Ban Quản lý. Email reset tự động chưa cấu hình.
 - Người dùng sinh viên không được truy cập trực tiếp chức năng quản lý.
 
 ## 5. Quy tắc nghiệp vụ và ràng buộc

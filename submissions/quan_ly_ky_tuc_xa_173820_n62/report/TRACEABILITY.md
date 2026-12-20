@@ -19,7 +19,7 @@ Chuỗi truy vết:
 | FR-03 | US-03 — Thanh toán tiền phòng qua VietQR | UC-03 — Thanh toán hóa đơn VietQR | Billing & Payment | `bills` | TC-03 |
 | FR-04 | US-04 — Xét duyệt thanh toán và đối soát công nợ | UC-04 — Xét duyệt thu tiền và đối soát | Revenue & Audit | `bills` | TC-04 |
 | FR-05 | US-05 — Phân quyền vai trò bảo mật RBAC | UC-05 — Kiểm soát phân quyền RBAC | Auth & Access Control | `managerAccount`, `students` | TC-05 |
-| FR-06 | US-06 — Khôi phục mật khẩu qua Email HUST | UC-06 — Khôi phục mật khẩu qua Email | Account Recovery | `students`, `managerAccount` | TC-06 |
+| FR-06 | US-06 — Khôi phục quyền truy cập | UC-06 — Đổi mật khẩu / hướng dẫn liên hệ khi quên mật khẩu | Account Recovery | `students`, `managerAccount` (credential hash/salt backend-only) | TC-06 |
 | FR-07 | US-07 — Quản lý hồ sơ và đăng ký trả phòng | UC-07 — Quản lý hồ sơ và đăng ký trả phòng | Student Profile & Checkout | `students`, `rooms` | TC-07 |
 | FR-08 | US-08 — Quản lý phòng và danh mục CSVC | UC-08 — Quản lý phòng và danh mục CSVC | Room & Asset Management | `rooms` | TC-08 |
 | FR-09 | US-09 — Điều phối và cập nhật tiến độ sửa chữa | UC-09 — Điều phối và cập nhật tiến độ sửa chữa | Maintenance | `repairs` | TC-09 |
@@ -36,7 +36,7 @@ Chuỗi truy vết:
 | US-03 | Thanh toán tiền phòng qua mã VietQR động | Sinh viên nội trú |
 | US-04 | Xét duyệt thanh toán và đối soát công nợ | Cán bộ quản lý |
 | US-05 | Phân quyền vai trò bảo mật (RBAC) | Cán bộ quản lý |
-| US-06 | Khôi phục mật khẩu qua Email HUST | Người dùng hệ thống |
+| US-06 | Khôi phục quyền truy cập tài khoản | Người dùng hệ thống |
 | US-07 | Quản lý hồ sơ và đăng ký trả phòng | Sinh viên nội trú |
 | US-08 | Quản lý phòng và danh mục CSVC | Cán bộ quản lý |
 | US-09 | Điều phối và cập nhật tiến độ sửa chữa | Cán bộ quản lý |
@@ -53,7 +53,7 @@ Chuỗi truy vết:
 | Billing & Payment | Hóa đơn và thanh toán VietQR |
 | Revenue & Audit | Xét duyệt khoản thu và đối soát công nợ |
 | Auth & Access Control | Đăng nhập và phân quyền |
-| Account Recovery | Khôi phục mật khẩu qua email |
+| Account Recovery | Đổi mật khẩu sau xác thực; hướng dẫn liên hệ Ban Quản lý nếu quên mật khẩu |
 | Student Profile & Checkout | Hồ sơ cá nhân và đăng ký trả phòng |
 | Room & Asset Management | Quản lý phòng và cơ sở vật chất |
 | Feedback Management | Tiếp nhận phản ánh/khiếu nại |
@@ -83,7 +83,7 @@ Chuỗi truy vết:
 | TC-03 | Kiểm tra tạo và sử dụng mã VietQR | FR-03 |
 | TC-04 | Kiểm tra xét duyệt thanh toán và đối soát | FR-04 |
 | TC-05 | Kiểm tra phân quyền giữa quản lý và sinh viên | FR-05 |
-| TC-06 | Kiểm tra khôi phục mật khẩu qua email HUST | FR-06 |
+| TC-06 | Kiểm tra đổi mật khẩu và thông báo chung khi quên mật khẩu | FR-06 |
 | TC-07 | Kiểm tra hồ sơ sinh viên và đăng ký trả phòng | FR-07 |
 | TC-08 | Kiểm tra quản lý phòng và CSVC | FR-08 |
 | TC-09 | Kiểm tra cập nhật trạng thái sửa chữa | FR-09 |
@@ -110,6 +110,7 @@ Trong báo cáo có sự khác nhau giữa mã Use Case của bảng RTM và b�
 - Bảng RTM ánh xạ FR-01 đến FR-12 với UC-01 đến UC-12 theo các nghiệp vụ trong ma trận.
 - Bảng đặc tả use case chi tiết trình bày UC01 đến UC11 theo một thứ tự/nhóm nghiệp vụ khác; ví dụ UC01 là đăng nhập/đăng xuất, UC02 là khôi phục mật khẩu, UC03 là tra cứu phòng, UC10 là lập hóa đơn và xác nhận thu tiền, UC11 là báo cáo/thống kê và bảng tin.
 - Vì vậy, mã UC trong RTM không khớp hoàn toàn với mã UC trong bảng đặc tả chi tiết.
+- FR-06 mô tả yêu cầu nghiệp vụ; triển khai hiện tại chưa có email reset tự động. TC-06 chưa có kết quả chạy được ghi nhận trong bộ kiểm thử tự động hiện có.
 
 **Đề xuất trước khi nộp bản cuối:**
 

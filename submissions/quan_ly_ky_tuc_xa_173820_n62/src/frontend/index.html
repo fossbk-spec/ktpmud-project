@@ -64,7 +64,7 @@
                     </div>
                     <div class="relative">
                         <i class="fas fa-lock absolute left-3 top-3 text-gray-400"></i>
-                        <input type="password" id="loginPassword" required autocomplete="new-password" placeholder="Nhập mật khẩu..."
+                        <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Nhập mật khẩu..."
                             class="w-full pl-9 pr-10 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-600">
                         <button type="button" onclick="toggleLoginPass()" class="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 p-1">
                             <i id="eyeIcon" class="fas fa-eye"></i>
@@ -339,7 +339,7 @@
                                         <th class="p-2.5 bg-gray-100">Phòng &uarr;</th>
                                         <th class="p-2.5 bg-gray-100">Lớp / SĐT</th>
                                         <th class="p-2.5 bg-gray-100">Tên ĐN</th>
-                                        <th class="p-2.5 bg-gray-100">Mật khẩu</th>
+                                        <th class="p-2.5 bg-gray-100">Thông tin bảo mật</th>
                                         <th class="p-2.5 bg-gray-100">Trạng thái</th>
                                         <th class="p-2.5 bg-gray-100 text-right">Thao tác</th>
                                     </tr>
@@ -692,7 +692,7 @@
     </div>
 
     <script>
-        const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:5000' : '';
+        const API_BASE = '';
 
         const VIETQR_CONFIG = Object.freeze({
             bankId: 'MB',
@@ -719,22 +719,37 @@
         let authToken = null;
         let db = JSON.parse(JSON.stringify(defaultData));
         let currentUser = null;
-        let visiblePasswords = {};
         let currentRepairImageBase64 = '';
         let activeBillIdForQR = null;
         let roomChartInstance = null;
         let repairChartInstance = null;
 
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+        }
+
+        function handlerArg(value) {
+            return escapeHTML(JSON.stringify(String(value ?? '')));
+        }
+
+        function safeSpreadsheetValue(value) {
+            const text = String(value ?? '');
+            return /^[\s]*[=+\-@]/.test(text) ? "'" + text : text;
+        }
+
+        function csvField(value) {
+            return '"' + safeSpreadsheetValue(value).replace(/"/g, '""') + '"';
+        }
+
         function generateDemoPassword(length = 12) {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-            const values = new Uint32Array(length);
-            if (typeof window.crypto !== 'undefined' && window.crypto.getRandomValues) {
-                window.crypto.getRandomValues(values);
-            } else {
-                for (let i = 0; i < length; i++) {
-                    values[i] = Math.floor(Math.random() * 0xffffffff);
-                }
+            if (typeof window.crypto === 'undefined' || !window.crypto.getRandomValues) {
+                throw new Error('Trình duyệt không hỗ trợ bộ sinh ngẫu nhiên an toàn.');
             }
+            const values = new Uint32Array(length);
+            window.crypto.getRandomValues(values);
             let result = '';
             for (let i = 0; i < length; i++) {
                 result += chars[values[i] % chars.length];
@@ -788,7 +803,7 @@
         async function saveDB() {
             sortAndSyncRoomsStudents(db);
             if (currentUser) renderAll();
-            if (!authToken) return;
+            if (!authToken) return false;
 
             try {
                 const res = await fetch(`${API_BASE}/api/sync`, {
@@ -803,12 +818,15 @@
                     const data = await res.json();
                     db = data.db;
                     if (currentUser) renderAll();
+                    return true;
                 } else {
                     const err = await res.json();
                     alert(err.message || 'Lỗi khi đồng bộ dữ liệu lên máy chủ!');
+                    return false;
                 }
             } catch (err) {
                 alert('Không thể kết nối Backend để lưu dữ liệu! Hãy kiểm tra Terminal (npm start).');
+                return false;
             }
         }
 
@@ -832,11 +850,17 @@
         // TẢI FILE MẪU & IMPORT EXCEL TỰ ĐỘNG
         // ============================================================================
         function downloadExcelTemplate() {
-            const sampleData = [
+            let sampleData;
+            try {
+                sampleData = [
                 { "MSSV": "SV_DEMO_101", "HoTen": "Nguyễn Văn Mẫu A", "LopKhoa": "Lớp Mẫu 01-K69", "MaPhong": "B5-101", "SDT": "DEMO_PHONE_101", "Email": "sv101@example.com", "TenDangNhap": "SV_DEMO_101", "MatKhau": generateDemoPassword(12) },
                 { "MSSV": "SV_DEMO_102", "HoTen": "Trần Thị Mẫu B", "LopKhoa": "Lớp Mẫu 02-K69", "MaPhong": "B5-102", "SDT": "DEMO_PHONE_102", "Email": "sv102@example.com", "TenDangNhap": "SV_DEMO_102", "MatKhau": generateDemoPassword(12) },
                 { "MSSV": "SV_DEMO_103", "HoTen": "Lê Văn Mẫu C", "LopKhoa": "Lớp Mẫu 03-K69", "MaPhong": "B5-101", "SDT": "DEMO_PHONE_103", "Email": "sv103@example.com", "TenDangNhap": "SV_DEMO_103", "MatKhau": generateDemoPassword(12) }
-            ];
+                ];
+            } catch (err) {
+                alert(err.message || 'Không thể tạo mật khẩu an toàn trên trình duyệt này.');
+                return;
+            }
 
             if (typeof XLSX !== 'undefined') {
                 const ws = XLSX.utils.json_to_sheet(sampleData);
@@ -856,7 +880,7 @@
             }
         }
 
-        function processImportedRows(rows) {
+        async function processImportedRows(rows) {
             if (!rows || rows.length === 0) {
                 alert('File trống hoặc không có dòng dữ liệu hợp lệ!');
                 return;
@@ -865,6 +889,7 @@
             let updatedCount = 0;
             let autoPassCount = 0;
 
+            try {
             rows.forEach(row => {
                 const mssv = String(row["MSSV"] || row["mssv"] || row["Mã số SV"] || row["MaSoSV"] || "").trim();
                 if (!mssv) return;
@@ -897,8 +922,12 @@
                     insertedCount++;
                 }
             });
+            } catch (err) {
+                alert(err.message || 'Không thể sinh mật khẩu an toàn cho dữ liệu đã nhập.');
+                return;
+            }
 
-            saveDB();
+            if (!await saveDB()) return;
             const passNote = autoPassCount > 0
                 ? `\n- Đã sinh mật khẩu ngẫu nhiên cho ${autoPassCount} SV mới chưa điền cột MatKhau.`
                 : '';
@@ -962,19 +991,21 @@
                 "SDT": s.phone,
                 "Email": s.email || '',
                 "TenDangNhap": s.username,
-                "MatKhau": s.password || '',
                 "TrangThai": s.status
             }));
 
             if (typeof XLSX !== 'undefined') {
-                const ws = XLSX.utils.json_to_sheet(dataToExport);
+                const safeData = dataToExport.map(row => Object.fromEntries(
+                    Object.entries(row).map(([key, value]) => [key, safeSpreadsheetValue(value)])
+                ));
+                const ws = XLSX.utils.json_to_sheet(safeData);
                 const wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, ws, "DanhSachSinhVien");
                 XLSX.writeFile(wb, "Danh_Sach_Sinh_Vien_KTX_B5.xlsx");
             } else {
-                let csv = '\uFEFFMSSV,HoTen,LopKhoa,MaPhong,SDT,Email,TenDangNhap,MatKhau,TrangThai\n';
+                let csv = '\uFEFFMSSV,HoTen,LopKhoa,MaPhong,SDT,Email,TenDangNhap,TrangThai\n';
                 dataToExport.forEach(s => {
-                    csv += `"${s.MSSV}","${s.HoTen}","${s.LopKhoa}","${s.MaPhong}","${s.SDT}","${s.Email}","${s.TenDangNhap}","${s.MatKhau}","${s.TrangThai}"\n`;
+                    csv += [s.MSSV, s.HoTen, s.LopKhoa, s.MaPhong, s.SDT, s.Email, s.TenDangNhap, s.TrangThai].map(csvField).join(',') + '\n';
                 });
                 const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
                 const link = document.createElement('a');
@@ -1094,28 +1125,13 @@
 
                 if (!checkRes.ok) {
                     alertBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-red-50 border border-red-300 text-red-700';
-                    alertBox.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i> ${checkData.message}`;
+                    alertBox.textContent = checkData.message || 'Không thể tiếp nhận yêu cầu.';
                     alertBox.classList.remove('hidden');
                     return;
                 }
 
-                const subject = '[KTX B5 - HUST] Khôi phục mật khẩu';
-                const accountDetails = checkData.matchedAccounts.map(acc =>
-                    `- ${acc.roleName}\n  Tên đăng nhập: ${acc.username}\n  Mật khẩu: ${acc.password}`
-                ).join('\n\n');
-
-                await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(emailInput)}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({
-                        _subject: subject,
-                        He_Thong: 'Quản lý KTX B5 - HUST',
-                        Thong_Tin_Tai_Khoan: accountDetails,
-                        _template: 'table'
-                    })
-                });
                 alertBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-green-50 border border-green-300 text-green-800';
-                alertBox.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Đã gửi mật khẩu về email của bạn!`;
+                alertBox.textContent = checkData.message || 'Yêu cầu đã được tiếp nhận.';
                 alertBox.classList.remove('hidden');
             } catch (err) {
                 alertBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-red-50 border border-red-300 text-red-700';
@@ -1238,26 +1254,26 @@
             document.getElementById('passModal').classList.add('hidden');
             document.getElementById('passModal').classList.remove('flex');
         }
-        function saveNewPassword() {
+        async function saveNewPassword() {
             const oldP = document.getElementById('oldPassInput').value;
-            const newP = document.getElementById('newPassInput').value.trim();
+            const newP = document.getElementById('newPassInput').value;
             if (!newP || newP.length < 6) return alert('Mật khẩu mới phải có ít nhất 6 ký tự!');
-
-            if (currentUser.role === 'manager') {
-                if (!db.managerAccount || !db.managerAccount.password || oldP !== db.managerAccount.password) {
-                    return alert('Mật khẩu hiện tại không đúng!');
-                }
-                db.managerAccount.password = newP;
-            } else {
-                const stu = db.students.find(s => s.username === currentUser.username);
-                if (!stu || !stu.password || oldP !== stu.password) {
-                    return alert('Mật khẩu hiện tại không đúng!');
-                }
-                stu.password = newP;
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/change-password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ old_password: oldP, new_password: newP })
+                });
+                const data = await response.json();
+                if (!response.ok) return alert(data.message || 'Không thể đổi mật khẩu.');
+                closeChangePassModal();
+                alert('Đã đổi mật khẩu thành công!');
+            } catch (err) {
+                alert('Không thể kết nối Backend để đổi mật khẩu.');
             }
-            saveDB();
-            closeChangePassModal();
-            alert('Đã đổi mật khẩu thành công!');
         }
 
         function showSection(sec, skipSync = false) {
@@ -1308,14 +1324,14 @@
             document.getElementById('accUsername').value = document.getElementById('accMSSV').value.trim();
         }
         function generateRandomPass() {
-            document.getElementById('accPassword').value = generateDemoPassword(12);
+            try {
+                document.getElementById('accPassword').value = generateDemoPassword(12);
+            } catch (err) {
+                document.getElementById('accPassword').value = '';
+                alert(err.message || 'Không thể tạo mật khẩu an toàn trên trình duyệt này.');
+            }
         }
-        function toggleRowPassword(username) {
-            visiblePasswords[username] = !visiblePasswords[username];
-            renderAccounts();
-        }
-
-        function createStudentAccount() {
+        async function createStudentAccount() {
             if (currentUser.role !== 'manager') return;
             const mssv = document.getElementById('accMSSV').value.trim();
             const name = document.getElementById('accName').value.trim();
@@ -1352,18 +1368,17 @@
             document.getElementById('accPhone').value = '';
             document.getElementById('accUsername').value = '';
             generateRandomPass();
-
-            saveDB();
+            if (!await saveDB()) return;
             alert(`Đã tạo tài khoản thành công cho SV ${name} (Phòng ${room})!`);
         }
 
         function renderAccounts() {
             sortAndSyncRoomsStudents(db);
 
-            const roomOptions = db.rooms.map(r => `<option value="${r.id}">${r.id} (${r.status})</option>`).join('');
+            const roomOptions = db.rooms.map(r => `<option value="${escapeHTML(r.id)}">${escapeHTML(r.id)} (${escapeHTML(r.status)})</option>`).join('');
             document.getElementById('accRoom').innerHTML = roomOptions;
-            document.getElementById('billRoom').innerHTML = db.rooms.map(r => `<option value="${r.id}">${r.id}</option>`).join('');
-            document.getElementById('noticeTarget').innerHTML = `<option value="Toàn bộ KTX B5">Toàn bộ KTX B5</option>` + db.rooms.map(r => `<option value="Phòng ${r.id}">Phòng ${r.id}</option>`).join('');
+            document.getElementById('billRoom').innerHTML = db.rooms.map(r => `<option value="${escapeHTML(r.id)}">${escapeHTML(r.id)}</option>`).join('');
+            document.getElementById('noticeTarget').innerHTML = `<option value="Toàn bộ KTX B5">Toàn bộ KTX B5</option>` + db.rooms.map(r => `<option value="Phòng ${escapeHTML(r.id)}">Phòng ${escapeHTML(r.id)}</option>`).join('');
 
             const filterRoomEl = document.getElementById('filterAccountRoom');
             if (filterRoomEl) {
@@ -1371,7 +1386,7 @@
                 filterRoomEl.innerHTML = `<option value="ALL">Tất cả phòng (${db.rooms.length} phòng)</option>` +
                     db.rooms.map(r => {
                         const cnt = db.students.filter(s => s.room === r.id).length;
-                        return `<option value="${r.id}">Phòng ${r.id} (${cnt} SV)</option>`;
+                        return `<option value="${escapeHTML(r.id)}">Phòng ${escapeHTML(r.id)} (${cnt} SV)</option>`;
                     }).join('');
                 if ([...filterRoomEl.options].some(o => o.value === currentSelectedRoom)) {
                     filterRoomEl.value = currentSelectedRoom;
@@ -1382,7 +1397,7 @@
             if (lblBadge) lblBadge.innerText = db.students.length;
 
             if (currentUser.role === 'student') {
-                document.getElementById('repRoom').innerHTML = `<option value="${currentUser.room}">Phòng ${currentUser.room}</option>`;
+                document.getElementById('repRoom').innerHTML = `<option value="${escapeHTML(currentUser.room)}">Phòng ${escapeHTML(currentUser.room)}</option>`;
                 const me = db.students.find(s => s.username === currentUser.username);
                 if (me) {
                     document.getElementById('profUsername').value = me.username;
@@ -1396,7 +1411,7 @@
                 }
                 return;
             } else {
-                document.getElementById('repRoom').innerHTML = db.rooms.map(r => `<option value="${r.id}">Phòng ${r.id}</option>`).join('');
+                document.getElementById('repRoom').innerHTML = db.rooms.map(r => `<option value="${escapeHTML(r.id)}">Phòng ${escapeHTML(r.id)}</option>`).join('');
             }
 
             const q = (document.getElementById('searchAccount').value || '').toLowerCase();
@@ -1430,46 +1445,45 @@
 
             filtered.forEach((s, index) => {
                 const stColor = s.status === 'Đang ở' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700';
-                const isShown = !!visiblePasswords[s.username];
-                const displayPass = isShown ? (s.password || '(đã ẩn)') : '••••••';
+                const displayPass = 'Mật khẩu được bảo vệ';
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-red-50/40 transition">
                         <td class="p-2.5 text-gray-400 font-semibold">${index + 1}</td>
-                        <td class="p-2.5 font-bold text-gray-800">${s.mssv}</td>
-                        <td class="p-2.5 font-medium">${s.name}</td>
-                        <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-red-50 border border-red-200 font-bold text-red-700">${s.room}</span></td>
-                        <td class="p-2.5 text-gray-500">${s.className || ''}<br><span class="text-[10px] text-gray-400">${s.phone || ''}</span></td>
-                        <td class="p-2.5 font-mono text-[11px] font-bold text-blue-700">${s.username}</td>
-                        <td class="p-2.5 font-mono text-[11px] whitespace-nowrap">
-                            <span class="bg-gray-100 px-1.5 py-0.5 rounded border">${displayPass}</span>
-                            <button onclick="toggleRowPassword('${s.username}')" class="ml-1 text-gray-500 hover:text-gray-800 p-0.5">
-                                <i class="fas ${isShown ? 'fa-eye-slash' : 'fa-eye'}"></i>
-                            </button>
-                        </td>
-                        <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${stColor}">${s.status}</span></td>
+                        <td class="p-2.5 font-bold text-gray-800">${escapeHTML(s.mssv)}</td>
+                        <td class="p-2.5 font-medium">${escapeHTML(s.name)}</td>
+                        <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-red-50 border border-red-200 font-bold text-red-700">${escapeHTML(s.room)}</span></td>
+                        <td class="p-2.5 text-gray-500">${escapeHTML(s.className || '')}<br><span class="text-[10px] text-gray-400">${escapeHTML(s.phone || '')}</span></td>
+                        <td class="p-2.5 font-mono text-[11px] font-bold text-blue-700">${escapeHTML(s.username)}</td>
+                        <td class="p-2.5 text-xs text-gray-500">${escapeHTML(displayPass)}</td>
+                        <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${stColor}">${escapeHTML(s.status)}</span></td>
                         <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
-                            <button onclick="changeStudentRoom('${s.username}')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2 py-1 rounded text-[11px]">Phòng</button>
-                            <button onclick="resetStudentPassword('${s.username}')" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-[11px]">Đổi MK</button>
-                            <button onclick="deleteStudentAccount('${s.username}')" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-[11px]">Xóa</button>
+                            <button onclick="changeStudentRoom(${handlerArg(s.username)})" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2 py-1 rounded text-[11px]">Phòng</button>
+                            <button onclick="resetStudentPassword(${handlerArg(s.username)})" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-[11px]">Đổi MK</button>
+                            <button onclick="deleteStudentAccount(${handlerArg(s.username)})" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-[11px]">Xóa</button>
                         </td>
                     </tr>
                 `;
             });
         }
 
-        function resetStudentPassword(username) {
+        async function resetStudentPassword(username) {
             if (currentUser.role !== 'manager') return;
             const stu = db.students.find(s => s.username === username);
             if (!stu) return;
-            const suggested = generateDemoPassword(12);
+            let suggested;
+            try {
+                suggested = generateDemoPassword(12);
+            } catch (err) {
+                return alert(err.message || 'Không thể tạo mật khẩu an toàn trên trình duyệt này.');
+            }
             const newPass = prompt(`Nhập mật khẩu mới cho SV ${stu.name} (Tên ĐN: ${stu.username}) — gợi ý ngẫu nhiên:`, suggested);
             if (newPass === null) return;
             const trimmed = newPass.trim();
             if (trimmed.length < 6) return alert('Mật khẩu mới phải có ít nhất 6 ký tự!');
 
             stu.password = trimmed;
-            saveDB();
+            if (!await saveDB()) return;
             alert(`Đã cập nhật mật khẩu cho SV ${stu.name}!`);
         }
 
@@ -1494,7 +1508,7 @@
             }
         }
 
-        function saveMyProfile() {
+        async function saveMyProfile() {
             const me = db.students.find(s => s.username === currentUser.username);
             if (!me) return;
             me.name = document.getElementById('profName').value.trim() || me.name;
@@ -1502,15 +1516,15 @@
             me.className = document.getElementById('profClass').value.trim();
             me.phone = document.getElementById('profPhone').value.trim();
             currentUser.name = me.name;
-            saveDB();
+            if (!await saveDB()) return;
             alert('Đã cập nhật thông tin cá nhân!');
         }
 
-        function requestCheckout() {
+        async function requestCheckout() {
             const me = db.students.find(s => s.username === currentUser.username);
             if (!me) return;
             me.status = 'Chờ duyệt trả phòng';
-            saveDB();
+            if (!await saveDB()) return;
             alert('Đã gửi yêu cầu trả phòng tới Cô quản lý!');
         }
 
@@ -1583,20 +1597,20 @@
                         <div class="bg-white p-3.5 rounded-xl shadow-sm border border-gray-200 flex flex-col justify-between">
                             <div>
                                 <div class="flex justify-between items-center mb-1.5">
-                                    <h4 class="text-base font-bold text-gray-800">${r.id}</h4>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeClass}">${r.status}</span>
+                                    <h4 class="text-base font-bold text-gray-800">${escapeHTML(r.id)}</h4>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeClass}">${escapeHTML(r.status)}</span>
                                 </div>
-                                <p class="text-[11px] text-gray-500 mb-2">${r.type} • Đang ở: <b>${occupants.length}/${r.capacity} SV</b></p>
+                                <p class="text-[11px] text-gray-500 mb-2">${escapeHTML(r.type)} • Đang ở: <b>${occupants.length}/${r.capacity} SV</b></p>
                                 <div class="bg-gray-50 p-2.5 rounded-lg border text-[11px] text-gray-700 mb-2">
                                     <p class="font-semibold text-gray-800 mb-0.5"><i class="fas fa-couch mr-1 text-red-600"></i>CSVC:</p>
-                                    <p class="line-clamp-2">${r.assets}</p>
+                                    <p class="line-clamp-2">${escapeHTML(r.assets)}</p>
                                 </div>
-                                <p class="text-[11px] text-gray-500"><b>SV (${occupants.length}):</b> ${occupants.length ? occupants.map(o => o.name).join(', ') : 'Chưa có'}</p>
+                                <p class="text-[11px] text-gray-500"><b>SV (${occupants.length}):</b> ${occupants.length ? occupants.map(o => escapeHTML(o.name)).join(', ') : 'Chưa có'}</p>
                             </div>
                             <div class="mt-3 pt-2.5 border-t flex justify-between items-center text-xs">
-                                <button onclick="cycleRoomStatus('${r.id}')" class="text-blue-600 hover:underline">Đổi TT</button>
-                                <button onclick="editRoomAssets('${r.id}')" class="text-amber-600 hover:underline">Sửa CSVC</button>
-                                <button onclick="deleteRoom('${r.id}')" class="text-red-600 hover:underline">Xóa</button>
+                                <button onclick="cycleRoomStatus(${handlerArg(r.id)})" class="text-blue-600 hover:underline">Đổi TT</button>
+                                <button onclick="editRoomAssets(${handlerArg(r.id)})" class="text-amber-600 hover:underline">Sửa CSVC</button>
+                                <button onclick="deleteRoom(${handlerArg(r.id)})" class="text-red-600 hover:underline">Xóa</button>
                             </div>
                         </div>
                     `;
@@ -1648,23 +1662,23 @@
             list.forEach(r => {
                 const badge = r.status === 'Đã hoàn thành' ? 'bg-green-100 text-green-700' : (r.status === 'Đang xử lý' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700');
                 const imgHtml = r.image
-                    ? `<img src="${r.image}" onclick="openImgModal('${r.image}', '${r.room} - ${r.asset}')" class="w-9 h-9 object-cover rounded border border-gray-300 mx-auto cursor-pointer" title="Xem ảnh">`
+                    ? `<img src="${escapeHTML(r.image)}" onclick="openImgModal(${handlerArg(r.image)}, ${handlerArg(r.room + ' - ' + r.asset)})" class="w-9 h-9 object-cover rounded border border-gray-300 mx-auto cursor-pointer" title="Xem ảnh">`
                     : `<span class="text-[10px] text-gray-400 italic">Không</span>`;
 
                 tbody.innerHTML += `
                     <tr>
-                        <td class="p-2.5 font-bold">${r.id}</td>
-                        <td class="p-2.5 font-semibold text-red-700">${r.room}</td>
-                        <td class="p-2.5">${r.asset}</td>
-                        <td class="p-2.5 max-w-[180px] truncate" title="${r.desc}">${r.desc}</td>
+                        <td class="p-2.5 font-bold">${escapeHTML(r.id)}</td>
+                        <td class="p-2.5 font-semibold text-red-700">${escapeHTML(r.room)}</td>
+                        <td class="p-2.5">${escapeHTML(r.asset)}</td>
+                        <td class="p-2.5 max-w-[180px] truncate" title="${escapeHTML(r.desc)}">${escapeHTML(r.desc)}</td>
                         <td class="p-2.5 text-center">${imgHtml}</td>
-                        <td class="p-2.5 text-gray-500">${r.reporter}</td>
-                        <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${badge}">${r.status}</span></td>
-                        <td class="p-2.5 text-gray-600 truncate max-w-[120px]">${r.reply}</td>
+                        <td class="p-2.5 text-gray-500">${escapeHTML(r.reporter)}</td>
+                        <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${badge}">${escapeHTML(r.status)}</span></td>
+                        <td class="p-2.5 text-gray-600 truncate max-w-[120px]">${escapeHTML(r.reply)}</td>
                         <td class="p-2.5 text-right whitespace-nowrap space-x-1">
                             ${currentUser.role === 'manager' ? `
-                                <button onclick="updateRepairStatus('${r.id}')" class="bg-blue-600 text-white px-2 py-1 rounded text-[11px]">Xử lý</button>
-                                <button onclick="deleteRepair('${r.id}')" class="bg-red-600 text-white px-2 py-1 rounded text-[11px]"><i class="fas fa-trash"></i></button>
+                                <button onclick="updateRepairStatus(${handlerArg(r.id)})" class="bg-blue-600 text-white px-2 py-1 rounded text-[11px]">Xử lý</button>
+                                <button onclick="deleteRepair(${handlerArg(r.id)})" class="bg-red-600 text-white px-2 py-1 rounded text-[11px]"><i class="fas fa-trash"></i></button>
                             ` : `<span class="text-[10px] text-gray-400">Theo dõi</span>`}
                         </td>
                     </tr>
@@ -1672,7 +1686,7 @@
             });
         }
 
-        function submitRepair() {
+        async function submitRepair() {
             const desc = document.getElementById('repDesc').value.trim();
             if (!desc) return alert('Vui lòng nhập mô tả sự cố!');
             const room = document.getElementById('repRoom').value;
@@ -1693,7 +1707,7 @@
             document.getElementById('repImgPreview').classList.add('hidden');
             document.getElementById('repImgLabel').innerText = 'Chụp/Chọn ảnh';
 
-            saveDB();
+            if (!await saveDB()) return;
             alert('Đã gửi yêu cầu sửa chữa thành công!');
         }
 
@@ -1724,17 +1738,17 @@
                     <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-200 flex flex-col sm:flex-row justify-between gap-2">
                         <div>
                             <div class="flex items-center space-x-1.5 mb-1">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${badge}">${f.status}</span>
-                                <h4 class="font-bold text-gray-800 text-xs">${f.title}</h4>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${badge}">${escapeHTML(f.status)}</span>
+                                <h4 class="font-bold text-gray-800 text-xs">${escapeHTML(f.title)}</h4>
                             </div>
-                            <p class="text-xs text-gray-600">${f.content}</p>
-                            <p class="text-[10px] text-gray-400 mt-1">${f.student} • ${f.date}</p>
-                            ${f.response ? `<p class="mt-1.5 text-xs bg-red-50 text-red-800 p-2 rounded border border-red-100"><b>BQL:</b> ${f.response}</p>` : ''}
+                            <p class="text-xs text-gray-600">${escapeHTML(f.content)}</p>
+                            <p class="text-[10px] text-gray-400 mt-1">${escapeHTML(f.student)} • ${escapeHTML(f.date)}</p>
+                            ${f.response ? `<p class="mt-1.5 text-xs bg-red-50 text-red-800 p-2 rounded border border-red-100"><b>BQL:</b> ${escapeHTML(f.response)}</p>` : ''}
                         </div>
                         ${currentUser.role === 'manager' ? `
                             <div class="flex items-center space-x-1 self-end sm:self-center">
-                                <button onclick="resolveFeedback('${f.id}')" class="hust-red text-white px-2.5 py-1 rounded text-xs">Phản hồi</button>
-                                <button onclick="deleteFeedback('${f.id}')" class="bg-gray-200 text-gray-700 px-2.5 py-1 rounded text-xs"><i class="fas fa-trash"></i></button>
+                                <button onclick="resolveFeedback(${handlerArg(f.id)})" class="hust-red text-white px-2.5 py-1 rounded text-xs">Phản hồi</button>
+                                <button onclick="deleteFeedback(${handlerArg(f.id)})" class="bg-gray-200 text-gray-700 px-2.5 py-1 rounded text-xs"><i class="fas fa-trash"></i></button>
                             </div>
                         ` : ''}
                     </div>
@@ -1781,22 +1795,22 @@
                 const badge = b.status === 'Đã thanh toán' ? 'bg-green-100 text-green-700' : (b.status === 'Chờ xác nhận' ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700');
                 tbody.innerHTML += `
                     <tr>
-                        <td class="p-2.5 font-bold">${b.id}</td>
-                        <td class="p-2.5 font-semibold text-red-700">${b.room}</td>
-                        <td class="p-2.5">${b.month}</td>
+                        <td class="p-2.5 font-bold">${escapeHTML(b.id)}</td>
+                        <td class="p-2.5 font-semibold text-red-700">${escapeHTML(b.room)}</td>
+                        <td class="p-2.5">${escapeHTML(b.month)}</td>
                         <td class="p-2.5 font-bold text-red-700">${total.toLocaleString('vi-VN')} đ</td>
-                        <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${badge}">${b.status}</span></td>
+                        <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${badge}">${escapeHTML(b.status)}</span></td>
                         <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
                             ${currentUser.role === 'student' ? (
                                 b.status !== 'Đã thanh toán' ? `
-                                    <button onclick="openVietQRModal('${b.id}')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded text-xs font-semibold">
+                                    <button onclick="openVietQRModal(${handlerArg(b.id)})" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded text-xs font-semibold">
                                         <i class="fas fa-qrcode mr-1"></i>Thanh toán QR
                                     </button>
                                 ` : `<span class="text-[11px] text-green-600 font-semibold"><i class="fas fa-check-circle mr-1"></i>Hoàn tất</span>`
                             ) : ''}
                             ${currentUser.role === 'manager' ? `
-                                ${b.status !== 'Đã thanh toán' ? `<button onclick="confirmBill('${b.id}')" class="bg-green-600 hover:bg-green-700 text-white px-2.5 py-1 rounded text-xs font-semibold">Duyệt</button>` : ''}
-                                <button onclick="deleteBill('${b.id}')" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-xs"><i class="fas fa-trash"></i></button>
+                                ${b.status !== 'Đã thanh toán' ? `<button onclick="confirmBill(${handlerArg(b.id)})" class="bg-green-600 hover:bg-green-700 text-white px-2.5 py-1 rounded text-xs font-semibold">Duyệt</button>` : ''}
+                                <button onclick="deleteBill(${handlerArg(b.id)})" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-xs"><i class="fas fa-trash"></i></button>
                             ` : ''}
                         </td>
                     </tr>
@@ -1827,13 +1841,13 @@
                     <div class="bg-white p-3 rounded-xl shadow-sm border-l-4 border-red-700 flex justify-between items-start">
                         <div>
                             <div class="flex items-center space-x-1.5 mb-0.5">
-                                <h4 class="font-bold text-gray-800 text-xs">${n.title}</h4>
-                                <span class="text-[9px] bg-red-50 text-red-700 px-1.5 py-0.5 rounded font-semibold">${n.target}</span>
+                                <h4 class="font-bold text-gray-800 text-xs">${escapeHTML(n.title)}</h4>
+                                <span class="text-[9px] bg-red-50 text-red-700 px-1.5 py-0.5 rounded font-semibold">${escapeHTML(n.target)}</span>
                             </div>
-                            <p class="text-xs text-gray-600">${n.content}</p>
-                            <p class="text-[10px] text-gray-400 mt-1">${n.date}</p>
+                            <p class="text-xs text-gray-600">${escapeHTML(n.content)}</p>
+                            <p class="text-[10px] text-gray-400 mt-1">${escapeHTML(n.date)}</p>
                         </div>
-                        ${currentUser.role === 'manager' ? `<button onclick="deleteNotice('${n.id}')" class="text-gray-400 hover:text-red-600 p-1"><i class="fas fa-trash text-xs"></i></button>` : ''}
+                        ${currentUser.role === 'manager' ? `<button onclick="deleteNotice(${handlerArg(n.id)})" class="text-gray-400 hover:text-red-600 p-1"><i class="fas fa-trash text-xs"></i></button>` : ''}
                     </div>
                 `;
             });

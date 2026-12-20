@@ -8,7 +8,7 @@
 | Nhóm | Nhóm 62 — Lớp 173820 |
 | Cơ sở lập tài liệu | Báo cáo BTL và slide PDF do nhóm cung cấp |
 | Phạm vi | Kiểm thử chức năng, yêu cầu phi chức năng và phản hồi trải nghiệm demo |
-| Trạng thái tài liệu | Tổng hợp test case và bằng chứng khảo sát có trong tài liệu nguồn |
+| Trạng thái tài liệu | Kết hợp test case, kết quả chạy backend được ghi nhận trước các chỉnh sửa bảo mật gần nhất và bằng chứng khảo sát có trong tài liệu nguồn |
 
 ## 2. Mục tiêu kiểm thử
 
@@ -34,7 +34,7 @@
 - Tương thích định dạng Excel/CSV và VietQR.
 - Responsive trên máy tính, máy tính bảng và điện thoại.
 - Sao lưu, khôi phục, transaction và xác nhận thao tác xóa.
-- Phân quyền RBAC, che mật khẩu và khôi phục mật khẩu qua email HUST.
+- Phân quyền RBAC, bảo vệ thông tin xác thực và đổi mật khẩu; email reset tự động chưa cấu hình.
 
 ## 4. Test case chức năng
 
@@ -45,14 +45,14 @@
 | Test ID | Yêu cầu | Nội dung kiểm thử | Kết quả mong đợi | Trạng thái theo tài liệu nguồn |
 |---|---|---|---|---|
 | TC-01 | FR-01 | Nhập file danh sách sinh viên `.xlsx`, `.xls`, `.csv`; thử file 100 dòng | Dữ liệu được nhập chính xác; đạt mục tiêu thời gian không quá 3 giây | Chưa có kết quả đo/log chi tiết |
-| TC-02 | FR-02 | Sinh viên gửi yêu cầu sửa chữa kèm mô tả và ảnh | Yêu cầu được lưu và hiển thị cho quản lý | Có màn hình demo; chưa có log Pass/Fail |
-| TC-03 | FR-03 | Tạo mã VietQR từ hóa đơn; quét bằng ứng dụng ngân hàng | QR chứa đúng số tiền và nội dung chuyển khoản | Có trang QR demo; chưa có biên bản quét xác nhận |
-| TC-04 | FR-04 | Quản lý kiểm tra giao dịch và cập nhật trạng thái hóa đơn | Trạng thái thu tiền được cập nhật đúng sau khi kiểm tra | Báo cáo nêu đối soát thủ công; chưa có log test |
-| TC-05 | FR-05 | Đăng nhập lần lượt bằng tài khoản quản lý và sinh viên; thử truy cập chức năng trái quyền | Sinh viên bị chặn khỏi chức năng quản lý | Có yêu cầu phân quyền; chưa có log test truy cập trái quyền |
-| TC-06 | FR-06 | Thực hiện quy trình khôi phục mật khẩu bằng email HUST | Email khôi phục được gửi tới địa chỉ `@sis.hust.edu.vn` | Có mô tả tích hợp; chưa có bằng chứng email thực tế |
+| TC-02 | FR-02 | Sinh viên gửi yêu cầu sửa chữa kèm mô tả và ảnh | Yêu cầu được lưu và hiển thị cho quản lý | API test E2E-05 kiểm tra PNG được nhận và PDF bị từ chối; chưa có test UI đầy đủ |
+| TC-03 | FR-03 | Tạo mã VietQR từ hóa đơn; quét bằng ứng dụng ngân hàng | QR chứa đúng số tiền và nội dung chuyển khoản | E2E-04 kiểm tra URL/số tiền/nội dung; chưa có biên bản quét bằng app ngân hàng |
+| TC-04 | FR-04 | Quản lý kiểm tra giao dịch và cập nhật trạng thái hóa đơn | Trạng thái thu tiền được cập nhật đúng sau khi kiểm tra | E2E-04 kiểm tra cập nhật trạng thái; đối soát giao dịch thật vẫn thủ công |
+| TC-05 | FR-05 | Đăng nhập lần lượt bằng tài khoản quản lý và sinh viên; thử truy cập chức năng trái quyền | Sinh viên bị chặn khỏi chức năng quản lý | E2E-02 có kiểm tra chặn quyền API; chưa có test UI đầy đủ |
+| TC-06 | FR-06 | Kiểm tra đổi mật khẩu sau khi xác thực và thông báo khi quên mật khẩu | Đổi mật khẩu thành công với mật khẩu hiện tại đúng; màn hình quên mật khẩu đưa hướng dẫn chung, không xác nhận email có tài khoản | Chưa có kết quả chạy được ghi nhận sau các chỉnh sửa bảo mật gần nhất |
 | TC-07 | FR-07 | Sinh viên xem/cập nhật hồ sơ và gửi yêu cầu trả phòng | Thông tin được cập nhật; yêu cầu trả phòng được ghi nhận | Có đặc tả use case; chưa có log test |
 | TC-08 | FR-08 | Quản lý thêm/sửa/xóa phòng và cập nhật CSVC | Dữ liệu phòng và CSVC được cập nhật đúng | Có màn hình demo; chưa có log test CRUD |
-| TC-09 | FR-09 | Quản lý tiếp nhận yêu cầu và cập nhật trạng thái xử lý | Trạng thái được lưu; sinh viên có thể theo dõi | Có màn hình demo; chưa có log test đầy đủ |
+| TC-09 | FR-09 | Quản lý tiếp nhận yêu cầu và cập nhật trạng thái xử lý | Trạng thái được lưu; sinh viên có thể theo dõi | E2E-05 kiểm tra luồng API cập nhật trạng thái; chưa có test UI đầy đủ |
 | TC-10 | FR-10 | Sinh viên gửi phản ánh/khiếu nại | Phản ánh được ghi nhận để quản lý xử lý | Có màn hình demo; chưa có log test |
 | TC-11 | FR-11 | Quản lý xem Dashboard và xuất dữ liệu | Thống kê hiển thị; file Excel/CSV được xuất đúng | Có giao diện Dashboard; chưa có kết quả kiểm tra file xuất |
 | TC-12 | FR-12 | Quản lý đăng thông báo chung/riêng; sinh viên xem thông báo | Thông báo được lưu và hiển thị đúng đối tượng | Có màn hình demo; chưa có log test |
@@ -66,11 +66,11 @@
 | NFR-03 | Đọc `.xlsx`, `.xls`, `.csv` | Thử đủ 3 định dạng, kiểm tra dữ liệu và font tiếng Việt | Chưa có bảng kết quả từng định dạng |
 | NFR-04 | VietQR tương thích Napas 247 | Quét bằng MB Bank và ít nhất một ứng dụng ngân hàng khác | Có QR demo; chưa có biên bản kiểm tra ngân hàng |
 | NFR-05 | Responsive | Thử Desktop, Tablet, Mobile và điện thoại thật | Khảo sát có người dùng trải nghiệm trên cả máy tính và điện thoại; có phản hồi về cỡ chữ/bảng trên điện thoại |
-| NFR-06 | Sao lưu và khôi phục | Khôi phục bản sao lưu ở môi trường thử, so sánh số bản ghi | Chưa có bằng chứng backup/restore |
-| NFR-07 | Transaction và rollback | Nạp file có một dòng sai; xác nhận không lưu dữ liệu dở dang | Chưa có log kiểm thử |
+| NFR-06 | Sao lưu và khôi phục | Khôi phục bản sao lưu ở môi trường thử, so sánh số bản ghi | E2E-06 kiểm tra API backup/restore; chưa có diễn tập phục hồi/retention ngoài test |
+| NFR-07 | Transaction và rollback | Nạp file có một dòng sai; xác nhận không lưu dữ liệu dở dang | E2E-03 kiểm tra rollback import qua API; chưa đo luồng file Excel UI |
 | NFR-08 | Xác nhận trước khi xóa | Bấm xóa, chọn hủy và kiểm tra dữ liệu còn nguyên | Chưa có log kiểm thử |
-| NFR-09 | RBAC | Đăng nhập sinh viên và truy cập đường dẫn chức năng quản lý | Chưa có log kiểm thử truy cập trái quyền |
-| NFR-10 | Khôi phục mật khẩu qua email | Kiểm tra thư đến email `@sis.hust.edu.vn` và đăng nhập bằng mật khẩu mới | Chưa có bằng chứng email thực tế |
+| NFR-09 | RBAC | Đăng nhập sinh viên và truy cập đường dẫn chức năng quản lý | E2E-02 ghi nhận API trả 403 với thao tác trái quyền; chưa có test UI đầy đủ |
+| NFR-10 | Khôi phục quyền truy cập an toàn | Kiểm tra đổi mật khẩu, thông báo chung khi quên mật khẩu và không lộ email tồn tại | Email reset tự động chưa cấu hình; chưa có kết quả chạy lại sau chỉnh sửa |
 
 ## 6. Kết quả khảo sát người dùng bản demo
 
@@ -153,6 +153,8 @@ Các hình ảnh này chứng minh nhóm có trình bày giao diện demo cho c�
 
 Ngày chạy: `2026-12-20` · Lệnh: `cd src && npm run test:coverage` · Môi trường: Node.js `v26.13.1`, zero external dependencies (tự khởi tạo server tạm trên `127.0.0.1` với tệp DB/audit tạm thời và dọn dẹp sau khi chạy).
 
+**Giới hạn thời điểm:** Đây là kết quả được ghi nhận trước các chỉnh sửa bảo mật hiện tại cho hashing, đổi/reset mật khẩu, lọc phản ánh theo người dùng, escaping UI và giới hạn mật khẩu ở backend. Bộ test không được chạy lại sau các chỉnh sửa đó; 14/14 không phải bằng chứng rằng phiên bản hiện tại đã pass.
+
 | Bộ kiểm thử | Mã test | Nội dung kiểm chứng | Trạng thái |
 |---|---|---|:---:|
 | `unit.test.js` | UT-01 | `createSeedData`: 18 phòng, 100 SV synthetic, không dùng mật khẩu cứng | ✅ Đạt |
@@ -182,11 +184,11 @@ Ngày chạy: `2026-12-20` · Lệnh: `cd src && npm run test:coverage` · Môi 
 | `backend/store.js` | 60.87% | 59.21% | 96.30% |
 | **Toàn bộ** | **72.71%** | **59.28%** | **82.42%** |
 
-> Ghi chú: Các phép đo trên là kiểm thử tự động trên backend Node.js và API. Các phép đo giao diện trình duyệt (chuyển trang Chrome DevTools, nạp file Excel thật trên UI, quét VietQR bằng app ngân hàng MB Bank) được trình bày thêm trong `report/report.docx` mục 4.5.
+> Ghi chú: Các phép đo trên là kiểm thử tự động trên backend Node.js và API ở lần chạy đã ghi nhận. Các phép đo giao diện trình duyệt (chuyển trang Chrome DevTools, nạp file Excel thật trên UI, quét VietQR bằng app ngân hàng MB Bank) được trình bày thêm trong `report/report.docx` mục 4.5.
 
 ## 10. Kết luận kiểm thử
 
-Tài liệu nguồn kết hợp kết quả kiểm thử tự động cho thấy nhóm đã xây dựng hoàn chỉnh cả giao diện demo SPA lẫn backend Node.js không phụ thuộc thư viện ngoài (`server.js`, `store.js`, `audit.js`, `seedData.js`). Bộ kiểm thử tự động `unit.test.js` và `e2e.test.js` đạt **14/14 test pass** với độ phủ dòng **72.71%**, bao phủ xác thực Bearer token, RBAC, rollback khi import lỗi, chống trùng hóa đơn, kiểm tra MIME ảnh, sinh mã VietQR, ghi/xuất Audit Trail và sao lưu/khôi phục JSON.
+Kết quả lần chạy được ghi nhận trước các chỉnh sửa bảo mật gần nhất cho thấy bộ `unit.test.js` và `e2e.test.js` đạt **14/14 test pass** với độ phủ dòng **72.71%**, bao phủ xác thực Bearer token, RBAC, rollback khi import lỗi, chống trùng hóa đơn, kiểm tra MIME ảnh, sinh mã VietQR, ghi/xuất Audit Trail và sao lưu/khôi phục JSON. Kết quả này chưa xác nhận bản mã hiện tại.
 
 Các mục còn nên bổ sung ở giai đoạn sau: kiểm thử UI di động sâu hơn (theo phản hồi khảo sát 2/17 người về chữ/bảng nhỏ trên điện thoại), kiểm thử tự động bằng Playwright trên trình duyệt thật, và biên bản quét VietQR trên nhiều ứng dụng ngân hàng.
 

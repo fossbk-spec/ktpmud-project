@@ -100,15 +100,15 @@ Theo [README](../README.md), cần Node.js 18+, vào `src/`, chạy `npm start` 
 
 Ba kịch bản: (1) quản lý import SV, thử batch lỗi; (2) SV gửi phiếu sửa chữa kèm ảnh, quản lý cập nhật; (3) SV tạo VietQR, quản lý đối soát/duyệt thủ công — không chuyển tiền thật.
 
-[TEST_REPORT](./TEST_REPORT.md) ghi 14/14 unit/E2E đạt, 0 fail/skip; lần chạy mới trong workspace mất 177,75 ms; line coverage 72,71%, branch 59,28%, function 82,42%. Có test token/RBAC, rollback, bill, ảnh, audit, backup/restore. Minh chứng chi tiết được liệt kê ngay dưới câu này.
+[TEST_REPORT](./TEST_REPORT.md) lưu mốc 14/14 unit/E2E, 0 fail/skip; thời gian 404,08 ms; line coverage 72,71%, branch 59,28%, function 82,42%. Đây là kết quả trước chỉnh sửa bảo mật gần nhất; chưa chạy lại. Có test token/RBAC, rollback, bill, ảnh, audit, backup/restore. Minh chứng chi tiết được liệt kê ngay dưới câu này.
 
 Giới hạn: kho JSON đơn tiến trình, không index/khóa ghi đa tiến trình; chưa thấy bằng chứng CI; các phép đo UI/NFR và quét QR nhiều ngân hàng chưa có log chi tiết; có phản hồi về cỡ chữ/bảng mobile. `report.docx` chưa đồng bộ mô tả backend cuối với demo localStorage giữa kỳ, cần phân biệt rõ hai phiên bản.
 
 ### Minh chứng câu 4
 
 • Tái lập theo [README](../README.md) và [package.json](../src/package.json); test trong [E2E suite](../src/tests/e2e.test.js) và [unit suite](../src/tests/unit.test.js).
-• Chạy thực tế trong workspace ngày 20/12/2026, Node v26.13.1/npm 11.20.0: npm run test:coverage; 14/14 đạt, 0 lỗi/skip, exit 0, 177.7484 ms; coverage line/branch/function 72.71/59.28/82.42%.
-• E2E-03 import; E2E-05 báo hỏng; E2E-04 hóa đơn/QR; E2E-06 backup/restore. Đây là test backend/API, không phải benchmark browser. Link demo/video trong README; Vercel frontend tĩnh và backend local là hai môi trường khác nhau.
+• [TEST_REPORT](./TEST_REPORT.md) lưu mốc 14/14, 0 lỗi/skip, coverage line/branch/function 72,71/59,28/82,42% và 404,08 ms. Đây là lần chạy trước các chỉnh sửa bảo mật gần nhất; chưa chạy lại.
+• E2E-03 import; E2E-05 báo hỏng; E2E-04 hóa đơn/QR; E2E-06 backup/restore. Đây là test backend/API, không phải benchmark browser. Link video: https://drive.google.com/file/d/1wq1493xqtghUf0s9X1OSWTcQ2H7XgMq4/view?usp=sharing; Vercel frontend tĩnh và backend local là hai môi trường khác nhau.
 
 ## 5. Đánh giá kết quả project
 
@@ -120,8 +120,8 @@ Giới hạn: kho JSON đơn tiến trình, không index/khóa ghi đa tiến tr
 
 | Nhóm chỉ số | Mục tiêu/phương pháp | Kết quả có bằng chứng | Kết luận |
 |---|---|---|---|
-| Chức năng/backend | 12 nhóm chức năng; test các luồng trọng yếu | 14/14 test tự động đạt; gồm RBAC, import rollback, bills, repairs, audit, backup/restore | Đạt phần đã test; không suy ra mọi UI use case đã test |
-| Chất lượng kỹ thuật | npm run test:coverage | Lần chạy mới 177,75 ms; line 72,71%, branch 59,28%, function 82,42% | Đo backend; chưa đại diện coverage frontend |
+| Chức năng/backend | 12 nhóm chức năng; test các luồng trọng yếu | Lần chạy được ghi nhận trước chỉnh sửa bảo mật: 14/14 test đạt; gồm RBAC, import rollback, bills, repairs, audit, backup/restore | Kết quả cũ; cần chạy lại cho bản hiện tại |
+| Chất lượng kỹ thuật | npm run test:coverage | 404,08 ms theo mốc ghi trong TEST_REPORT; line 72,71%, branch 59,28%, function 82,42% | Đo backend; chưa đại diện coverage frontend |
 | Hiệu năng NFR | chuyển trang ≤100 ms; import 100 SV ≤3 s | Chưa có log/bảng đo chi tiết trong TEST_REPORT | Chưa đủ bằng chứng kết luận đạt |
 | Người dùng | khảo sát demo | 19 phản hồi; 4,17/5 trên 8 tiêu chí trong `report.docx`; 16/17 (94,1%) không gặp trở ngại | Tích cực trong mẫu nhỏ, không suy rộng toàn KTX |
 | Nhu cầu/nghiệp vụ | tổng hợp đề xuất | 12/19 chọn đọc ảnh đồng hồ điện/nước; 9/19 chọn thông báo tự động; 2/17 nêu chữ/bảng nhỏ trên mobile | Backlog theo phản hồi, chưa đo tác động vận hành trước/sau |
@@ -131,7 +131,7 @@ Nguồn: [TEST_REPORT](./TEST_REPORT.md), `report.docx`, [SRS](./SRS.md). Chưa 
 ### Minh chứng câu 5
 
 • [TEST_REPORT](./TEST_REPORT.md), [SRS](./SRS.md); kết quả test thực tế nêu ở câu 4.
-• 14/14 test tự động đạt; survey tổng hợp 19 phản hồi, 4.17/5, 16/17 (94.1%) không gặp trở ngại theo report.docx/TEST_REPORT.
+• Lần chạy test được ghi nhận trước chỉnh sửa bảo mật đạt 14/14; survey tổng hợp 19 phản hồi, 4.17/5, 16/17 (94.1%) không gặp trở ngại theo report.docx/TEST_REPORT.
 • NFR giao diện chuyển trang ≤100 ms và nhập 100 sinh viên ≤3 giây chưa có log đo chi tiết; không kết luận đã đạt. Thời gian runner không phải tốc độ UI.
 
 ## 6. Khảo sát và phản hồi người dùng
@@ -185,12 +185,12 @@ Hồ sơ có ERD/data dictionary và seed data nhưng không có schema/migratio
 
 Luồng import: quản lý lấy Bearer token; endpoint kiểm tra vai trò, trường bắt buộc, email/điện thoại, trùng lặp và sức chứa; có dòng lỗi thì rollback batch; ghi JSON qua file tạm rồi rename; audit ghi import/rollback. E2E-03 xác nhận email lỗi trả 400 và phòng đầy trả 409. RBAC kiểm tra 401/403; E2E-06 kiểm tra backup/restore. Nguồn: [TEST_REPORT](./TEST_REPORT.md), [ERD](./ERD_AND_DATA_DICTIONARY.md).
 
-Đây không phải transaction đa bảng của PostgreSQL: không có query plan/index B-Tree/row lock và chưa giải quyết ghi đồng thời nhiều process. Không tuyên bố benchmark truy vấn khi chưa có số liệu. Dữ liệu seed synthetic, API có token và vai trò, static file bị giới hạn. Tuy nhiên ADR/ERD ghi mật khẩu còn lưu dạng có thể đọc trong JSON để tương thích luồng khôi phục demo; production cần hash chậm có salt, reset token hết hạn, HTTPS, session bền vững và diễn tập backup/restore. Không dùng credential hoặc dữ liệu demo trong vận hành thật.
+Đây không phải transaction đa bảng của PostgreSQL: không có query plan/index B-Tree/row lock và chưa giải quyết ghi đồng thời nhiều process. Không tuyên bố benchmark truy vấn khi chưa có số liệu. Dữ liệu seed synthetic, API có token và vai trò, static file bị giới hạn. Mật khẩu runtime được băm bằng scrypt với salt riêng; email khôi phục tự động chưa cấu hình nên người dùng cần liên hệ Ban Quản lý. Production vẫn cần reset token hết hạn, HTTPS, session bền vững và diễn tập backup/restore. Không dùng credential hoặc dữ liệu demo trong vận hành thật.
 
 ### Minh chứng câu 8
 
 • [Import handler](../src/backend/server.js#L581); [guard session/manager](../src/backend/server.js#L374); [persist](../src/backend/store.js#L97); [backup/restore](../src/backend/server.js#L956); [E2E](../src/tests/e2e.test.js); [unit](../src/tests/unit.test.js).
-• Lưu ý bảo mật: [hashPassword](../src/backend/server.js#L114) là SHA-256 và UT-04 test helper; nhưng [seedData](../src/backend/seedData.js#L52) gán mật khẩu vào field password, còn [ADR](./ADR.md) ghi password gốc trong JSON. Không thể kết luận runtime đã hash an toàn.
+• Lưu ý bảo mật: [KTXStore](../src/backend/store.js) chuyển mật khẩu seed/nhập cũ sang scrypt+salt khi khởi tạo; API dữ liệu thông thường không trả mật khẩu/hash/salt. Backup toàn bộ dành riêng cho manager có chứa hash/salt để phục hồi. Email khôi phục tự động chưa cấu hình.
 
 ## 9. Thiết kế API
 
@@ -225,9 +225,9 @@ Luồng import: quản lý lấy Bearer token; endpoint kiểm tra vai trò, tr�
 
 **Mức hoàn thành:** MVP/prototype có SPA, backend/API cục bộ, hai vai trò, dữ liệu synthetic, test tự động và artifact phân tích/thiết kế. Chưa sẵn sàng vận hành KTX thật.
 
-**Ba điểm mạnh:** (1) truy vết yêu cầu tới API/schema/test cho luồng chính; (2) 14/14 unit/E2E đạt, bao gồm RBAC/rollback/ảnh/backup; (3) dữ liệu demo synthetic, có audit, AI usage và contribution report.
+**Ba điểm mạnh:** (1) truy vết yêu cầu tới API/schema/test cho luồng chính; (2) lần chạy được ghi nhận trước chỉnh sửa bảo mật có 14/14 unit/E2E đạt, gồm RBAC/rollback/ảnh/backup; (3) dữ liệu demo synthetic, có audit, AI usage và contribution report.
 
-**Ba hạn chế/rủi ro:** (1) JSON đơn tiến trình, thiếu index và khóa ghi đồng thời; (2) mật khẩu dạng có thể đọc trong JSON và đối soát ngân hàng thủ công; (3) một số NFR/UI thiếu log, khảo sát nhỏ, report.docx chưa đồng bộ mô tả backend cuối.
+**Ba hạn chế/rủi ro:** (1) JSON đơn tiến trình, thiếu index và khóa ghi đồng thời; (2) email khôi phục tự động chưa cấu hình và đối soát ngân hàng thủ công; (3) một số NFR/UI thiếu log, khảo sát nhỏ, report.docx chưa đồng bộ mô tả backend cuối.
 
 **Roadmap:** P0 thống nhất báo cáo Word/README, xác nhận PR và commit; P1 hash mật khẩu/reset token/HTTPS, backup có quy trình, mobile và NFR logs; P2 SQLite/PostgreSQL, migration/FK/index/transaction và kiểm tra concurrency; P3 thông báo, tích hợp ngân hàng được phê duyệt, OCR đồng hồ và mở rộng tòa nhà sau kiểm thử.
 

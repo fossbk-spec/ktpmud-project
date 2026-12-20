@@ -7,7 +7,7 @@ Tài liệu mô tả mô hình kiến trúc C4 của hệ thống quản lý KTX
 - **System:** Hệ thống quản lý KTX B5 HUST.
 - **Primary users:** Sinh viên nội trú và cán bộ quản lý tòa nhà B5.
 - **C4 Level 1:** System Context — hệ thống, người dùng và hệ thống bên ngoài.
-- **C4 Level 2:** Container — Web App SPA và Database cùng các tích hợp bên ngoài.
+- **C4 Level 2:** Triển khai hiện có gồm Web App SPA, HTTP Server/KTXStore và kho JSON.
 - **Logical interaction:** Luồng API Gateway, Backend Service, Database và Notification Service được thể hiện riêng theo sơ đồ tuần tự trong báo cáo.
 
 > Lưu ý: Sơ đồ tuần tự có các thành phần API Gateway, Backend Service và Notification Service. Tuy nhiên, sơ đồ C4 mức C2 chỉ mô tả Web App SPA và Database. Vì vậy, không nên hiểu các thành phần trong sơ đồ tuần tự là các dịch vụ triển khai độc lập đã được xác nhận.
@@ -20,9 +20,8 @@ Tài liệu mô tả mô hình kiến trúc C4 của hệ thống quản lý KTX
 |---|---|
 | Sinh viên nội trú | Đăng nhập, xem/cập nhật thông tin cá nhân, tra cứu phòng, gửi báo hỏng, gửi phản ánh, xem hóa đơn và thông báo |
 | Cán bộ quản lý KTX B5 | Quản lý tài khoản, sinh viên, phòng, CSVC, sửa chữa, hóa đơn, thống kê và bảng tin |
-| Hệ thống quản lý KTX B5 | Web App HTML5/JavaScript và dữ liệu hệ thống |
+| Hệ thống quản lý KTX B5 | SPA HTML/JavaScript, HTTP API Node.js và kho JSON |
 | VietQR | Sinh ảnh mã QR theo số tiền và nội dung thanh toán |
-| FormSubmit | Gửi email phục vụ khôi phục mật khẩu |
 | Ngân hàng | Tiếp nhận khoản chuyển khoản; báo cáo thể hiện việc đối soát do ban quản lý thực hiện thủ công |
 
 ### 2.2. Sơ đồ Context
@@ -32,17 +31,15 @@ flowchart LR
     Student["Sinh viên nội trú<br/>Người dùng vai trò student"]
     Manager["Cán bộ quản lý KTX B5<br/>Người dùng vai trò manager"]
 
-    System["HỆ THỐNG QUẢN LÝ KTX B5 HUST<br/>Web App HTML5 / JavaScript<br/>Tài khoản, phòng, sửa chữa, phản ánh,<br/>hóa đơn và thông báo"]
+    System["HỆ THỐNG QUẢN LÝ KTX B5 HUST<br/>SPA HTML / JavaScript + HTTP API Node.js<br/>KTXStore + JSON files"]
 
     VietQR["VietQR<br/>Sinh ảnh mã QR"]
-    FormSubmit["FormSubmit<br/>Gửi email khôi phục mật khẩu"]
     Bank["Bank / Ngân hàng<br/>Nhận chuyển khoản"]
 
     Student -->|"Đăng nhập, tra cứu phòng,<br/>báo sửa chữa, phản ánh,<br/>xem và trả phí"| System
     Manager -->|"Quản lý tài khoản, phòng,<br/>xử lý yêu cầu, thu phí,<br/>xem thống kê và đăng tin"| System
 
     System -->|"Yêu cầu ảnh QR<br/>(số tiền, nội dung)"| VietQR
-    System -->|"POST email khôi phục"| FormSubmit
     Student -->|"Chuyển khoản theo QR"| Bank
     Manager -.->|"Đối soát thủ công;<br/>chưa có API ngân hàng"| Bank
 ```
@@ -53,10 +50,10 @@ flowchart LR
 
 | Container / hệ thống | Công nghệ hoặc giao tiếp được nêu | Trách nhiệm |
 |---|---|---|
-| Web App (SPA) | HTML5, JavaScript | Giao diện, nghiệp vụ và phân quyền `student` / `manager` |
-| Database | Không nêu công nghệ cụ thể | Lưu trữ dữ liệu; Web App đọc/ghi |
-| VietQR | GET ảnh QR với số tiền và nội dung | Sinh ảnh mã QR thanh toán |
-| FormSubmit | POST fetch phục vụ email khôi phục | Gửi email khôi phục mật khẩu |
+| Web App (SPA) | HTML, JavaScript; same-origin HTTP | Giao diện, gửi request và hiển thị dữ liệu |
+| HTTP Server + KTXStore | Node.js >= 18, module chuẩn; /api/*, /api/v1/* | API, xác thực, RBAC và nghiệp vụ |
+| JSON files | data/db.json, data/audit.jsonl | Lưu dữ liệu nghiệp vụ và audit trên server |
+| VietQR | URL ảnh QR | Hiển thị QR; không xác nhận thanh toán |
 | CDN thư viện | Tải script, CSS, font | Cung cấp tài nguyên giao diện |
 
 ### 3.2. Sơ đồ Container
@@ -67,20 +64,20 @@ flowchart TB
     Manager["Cán bộ quản lý KTX B5<br/>Trình duyệt máy tính"]
 
     subgraph KTX["Hệ thống quản lý KTX B5"]
-        Web["Web App (SPA)<br/>HTML5, JavaScript<br/>Giao diện + nghiệp vụ<br/>RBAC: student / manager"]
-        DB[("DATABASE<br/>Kho dữ liệu")]
-        Web <-->|"Đọc / ghi"| DB
+        Web["Web App (SPA)<br/>HTML, JavaScript"]
+        API["HTTP Server + KTXStore<br/>Node.js >= 18<br/>API + RBAC + nghiệp vụ"]
+        DB[("JSON files<br/>db.json + audit.jsonl")]
+        Web -->|"Same-origin HTTP / Bearer"| API
+        API -->|"Đọc / ghi"| DB
     end
 
     VietQR["VietQR<br/>Sinh ảnh QR"]
-    FormSubmit["FormSubmit<br/>Gửi email khôi phục"]
     CDN["CDN thư viện<br/>Script, CSS, font"]
 
     Student -->|"Xem phòng, hóa đơn,<br/>gửi yêu cầu"| Web
     Manager -->|"Quản lý, thu phí,<br/>đăng thông báo"| Web
 
     Web -->|"GET ảnh QR<br/>(số tiền, nội dung)"| VietQR
-    Web -->|"POST fetch<br/>(email khôi phục)"| FormSubmit
     Web -->|"Tải tài nguyên giao diện"| CDN
 ```
 
@@ -100,7 +97,7 @@ flowchart TB
     Web --> Report["6. Báo cáo & Bảng tin"]
 
     Auth --> A1["Đăng nhập / đăng xuất"]
-    Auth --> A2["Khôi phục mật khẩu"]
+    Auth --> A2["Đổi mật khẩu; quên mật khẩu thì liên hệ Ban Quản lý"]
 
     Student --> S1["Quản lý hồ sơ"]
     Student --> S2["Nhập danh sách sinh viên"]
@@ -161,19 +158,18 @@ sequenceDiagram
 | Tích hợp | Hướng giao tiếp được tài liệu mô tả | Ghi chú |
 |---|---|---|
 | VietQR | Web App gửi yêu cầu GET ảnh QR kèm số tiền và nội dung | Không đồng nghĩa với việc hệ thống tự xác nhận giao dịch ngân hàng |
-| FormSubmit | Web App gửi POST/fetch để gửi email khôi phục | Dùng trong luồng khôi phục mật khẩu |
 | CDN | Web App tải script, CSS và font | Dịch vụ ngoài |
 | Ngân hàng | Sinh viên chuyển khoản; ban quản lý kiểm tra giao dịch | Báo cáo ghi rõ chưa kết nối API ngân hàng |
 
 ## 7. Triển khai thực tế trong thư mục `src/`
 
-Ngoài bản demo SPA tĩnh triển khai trên Vercel được mô tả trong `report/report.docx` (lưu `localStorage`), mã nguồn cục bộ trong `src/` triển khai đầy đủ backend Node.js >= 18 không dùng thư viện ngoài:
+Mã nguồn cục bộ trong `src/` triển khai backend Node.js >= 18 không dùng thư viện ngoài. Bản SPA tĩnh trên Vercel và bản cục bộ này là hai triển khai khác nhau:
 
 - **HTTP Server:** `src/backend/server.js` (module chuẩn `node:http`, chỉ phục vụ tĩnh từ `src/frontend/`).
 - **Business & Storage:** `src/backend/store.js` (`KTXStore`), lưu JSON nguyên tử (`data/db.json`) và dữ liệu synthetic `src/backend/seedData.js`.
 - **Audit Trail:** `src/backend/audit.js` (`AuditLogger`), ghi JSONL (`data/audit.jsonl`) và xuất CSV UTF-8 BOM.
 - **API:** Hỗ trợ đồng thời `/api/*` (cho `src/frontend/index.html`) và REST API `/api/v1/*` dùng chung `KTXStore` và xác thực Bearer session token.
-- **Chưa triển khai ở mức production:** Cơ sở dữ liệu quan hệ PostgreSQL/MySQL, băm mật khẩu chậm có muối (`scrypt`/`bcrypt`), webhook ngân hàng tự động và dịch vụ thông báo thời gian thực.
+- **Chưa triển khai:** email khôi phục tự động, webhook ngân hàng, thông báo thời gian thực, HTTPS/session bền vững production và cơ sở dữ liệu quan hệ.
 
 ## 8. Nguồn đối chiếu
 

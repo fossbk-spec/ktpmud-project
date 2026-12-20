@@ -23,6 +23,17 @@ components:
           type: string
         message:
           type: string
+    ChangePasswordRequest:
+      type: object
+      required: [old_password, new_password]
+      properties:
+        old_password: { type: string, format: password }
+        new_password: { type: string, format: password, minLength: 6 }
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
     StudentImportRow:
       type: object
       required: [student_id, full_name, email]
@@ -91,17 +102,30 @@ paths:
     post:
       summary: Đổi mật khẩu tài khoản hiện tại
       security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangePasswordRequest' }
       responses:
         '200': { description: Đổi mật khẩu thành công }
-        '400': { description: Mật khẩu mới < 6 ký tự }
+        '400': { description: Thiếu mật khẩu hoặc mật khẩu mới < 6 ký tự }
         '401': { description: Chưa đăng nhập hoặc mật khẩu cũ sai }
   /api/v1/auth/forgot-password:
     post:
-      summary: Ghi nhận yêu cầu khôi phục mật khẩu (mô phỏng)
+      summary: Trả hướng dẫn liên hệ Ban Quản lý (email reset tự động chưa cấu hình)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ForgotPasswordRequest' }
       responses:
-        '200': { description: Đã ghi nhận yêu cầu }
-        '400': { description: Thiếu email }
-        '404': { description: Không tìm thấy tài khoản }
+        '200':
+          description: Thông báo chung không xác nhận email có tài khoản hay không
+          content:
+            application/json:
+              example: { message: Khôi phục tự động chưa được cấu hình. Vui lòng liên hệ Ban Quản lý để được hỗ trợ. }
+        '400': { description: Email thiếu hoặc sai định dạng }
   /api/v1/rooms:
     get:
       summary: Danh sách 18 phòng ở và trạng thái sức chứa
@@ -297,7 +321,7 @@ paths:
         '403': { description: Chỉ MANAGER }
   /api/v1/system/backup:
     get:
-      summary: Xuất bản sao lưu JSON toàn bộ dữ liệu (MANAGER)
+      summary: Xuất backup JSON gồm dữ liệu và credential hash/salt (MANAGER; cần bảo vệ file)
       security: [{ bearerAuth: [] }]
       responses:
         '200': { description: Thành công }

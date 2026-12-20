@@ -117,7 +117,7 @@ function hashPassword(plain) {
 
 function sanitizeStudent(student) {
   if (!student || typeof student !== 'object') return student;
-  const { password, password_hash, ...rest } = student;
+  const { password, password_hash, password_salt, ...rest } = student;
   return rest;
 }
 
@@ -199,18 +199,6 @@ function sendText(res, statusCode, contentType, text, extraHeaders = {}) {
     ...extraHeaders,
   });
   res.end(text);
-}
-
-function setCorsHeaders(req, res) {
-  const origin = req.headers.origin;
-  if (origin) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
-  } else {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-  }
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 }
 
 function readJsonBody(req, maxBytes = 6 * 1024 * 1024) {
@@ -406,7 +394,6 @@ function createApp({
   }
 
   const server = http.createServer(async (req, res) => {
-    setCorsHeaders(req, res);
     if (req.method === 'OPTIONS') {
       res.writeHead(204);
       res.end();
@@ -440,8 +427,18 @@ function createApp({
 
       if (method === 'POST' && pathname === '/api/auth/forgot-password') {
         const body = await readJsonBody(req);
-        const result = store.forgotPassword(body.email);
-        return sendJson(res, 200, result);
+        return sendJson(res, 200, store.forgotPassword(body.email));
+      }
+
+      if (method === 'POST' && pathname === '/api/auth/change-password') {
+        const session = requireSession(req, res);
+        if (!session) return;
+        const body = await readJsonBody(req);
+        if (!body.old_password || !body.new_password || String(body.new_password).length < 6) {
+          return sendJson(res, 400, { message: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
+        }
+        store.changePassword(session, body.old_password, body.new_password);
+        return sendJson(res, 200, { message: 'Đổi mật khẩu thành công.' });
       }
 
       if (method === 'GET' && pathname === '/api/sync') {
@@ -512,51 +509,13 @@ function createApp({
         if (!old_password || !new_password || String(new_password).length < 6) {
           return sendJson(res, 400, { error: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
         }
-        if (session.role === 'manager') {
-          if (store.db.managerAccount.password !== String(old_password)) {
-            return sendJson(res, 401, { error: 'Mật khẩu hiện tại không đúng.' });
-          }
-          store.db.managerAccount.password = String(new_password);
-        } else {
-          const sv = store.db.students.find((s) => s.username === session.username);
-          if (!sv || sv.password !== String(old_password)) {
-            return sendJson(res, 401, { error: 'Mật khẩu hiện tại không đúng.' });
-          }
-          sv.password = String(new_password);
-        }
-        store._persist(store.db);
-        store.audit.record({
-          actor: session.username,
-          role: session.role,
-          action: 'CHANGE_PASSWORD',
-          resource: 'auth',
-          detail: 'Đổi mật khẩu thành công',
-        });
+        store.changePassword(session, old_password, new_password);
         return sendJson(res, 200, { message: 'Đổi mật khẩu thành công.' });
       }
 
       if (method === 'POST' && pathname === '/api/v1/auth/forgot-password') {
         const body = await readJsonBody(req);
-        if (!body.email) {
-          return sendJson(res, 400, { error: 'Vui lòng nhập email.' });
-        }
-        const clean = String(body.email).trim().toLowerCase();
-        const exists =
-          String(store.db.managerAccount.email || '').toLowerCase() === clean ||
-          store.db.students.some((s) => String(s.email || '').toLowerCase() === clean);
-        if (!exists) {
-          return sendJson(res, 404, { error: 'Không tìm thấy tài khoản với email này.' });
-        }
-        store.audit.record({
-          actor: clean,
-          role: 'user',
-          action: 'FORGOT_PASSWORD',
-          resource: 'auth',
-          detail: 'Ghi nhận yêu cầu khôi phục mật khẩu (mô phỏng)',
-        });
-        return sendJson(res, 200, {
-          message: 'Đã ghi nhận yêu cầu khôi phục mật khẩu (bản demo mô phỏng gửi email).',
-        });
+        return sendJson(res, 200, store.forgotPassword(body.email));
       }
 
       // ---- Sinh viên ----
@@ -635,6 +594,7 @@ function createApp({
             }
           }
 
+          const password = row.password ? String(row.password) : crypto.randomBytes(18).toString('base64url');
           store.db.students.push({
             mssv: String(row.student_id).trim(),
             name: String(row.full_name).trim(),
@@ -643,7 +603,7 @@ function createApp({
             phone: String(row.phone || '').trim(),
             email: String(row.email).trim(),
             username: String(row.student_id).trim(),
-            password: row.password ? String(row.password) : crypto.randomBytes(9).toString('base64url'),
+            ...store.makePasswordCredential(password),
             status: roomId ? 'Đang ở' : 'Đã trả phòng',
           });
         }
