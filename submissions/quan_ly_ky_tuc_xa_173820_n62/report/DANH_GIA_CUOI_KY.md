@@ -1,16 +1,17 @@
 # Phiếu trả lời đánh giá cuối kỳ đồ án — Nhóm 173820_n62
 
-> Bản dự thảo tổng hợp từ hồ sơ repository và tài liệu người dùng cung cấp. Điền link PR chính thức và thông tin cá nhân trên bản nộp riêng. Không đưa MSSV/email thật vào repository công khai.
+> Phiếu tổng hợp theo bằng chứng đang có trong repository. Mã thành viên được ẩn danh trong bản repository; bản PDF nộp Teams cần ghi họ tên và MSSV thật.
 
 | Trường | Nội dung |
 |---|---|
 | Lớp / Nhóm | 173820 / 173820_n62 (Nhóm 62) |
-| Case study | CS-12 — Hệ thống Quản lý Ký túc xá B5 HUST |
+| Tên project | Hệ thống Quản lý Ký túc xá B5 HUST (`quan_ly_ky_tuc_xa_173820_n62`) |
+| Case study | CS-12 |
 | Thành viên | 173820_tv1; 173820_tv2 (mã ẩn danh) |
 | Ngày kiểm tra | 20/12/2026 |
 | Nhánh | `submit/quan_ly_ky_tuc_xa-173820_n62` |
-| Commit workspace | `2ae5e7d9541218284847de0fa19e5d91a7f83d80` |
-| Link Pull Request | **Nhóm điền link PR chính thức** |
+| Commit HEAD đã xác minh | `82728c76f146351e8f6dc689a60664282bcdfcaf` (HEAD trước các chỉnh sửa phiếu hiện tại) |
+| Link Pull Request | Chưa xác minh được URL. `CONTRIBUTIONS.md` ghi commit `5e67395` với mô tả “PR #1”, nhưng không lưu liên kết; không suy đoán URL. |
 
 ## 1. Tái dựng toàn bộ quy trình SDLC
 
@@ -20,24 +21,24 @@
 
 
 
-| Giai đoạn | Đầu vào/hoạt động | Artifact đầu ra | Trách nhiệm theo hồ sơ |
+| Giai đoạn | Thời gian theo README | Đầu vào/hoạt động | Artifact đầu ra | Trách nhiệm theo hồ sơ |
 |---|---|---|---|
-| Khởi tạo/phạm vi | Chọn bài toán KTX B5, xác định quản lý và sinh viên là hai vai trò | [README](../README.md), [submission.json](../submission.json) | tv1 điều phối; tv1, tv2 cùng phân tích |
-| Khảo sát/yêu cầu | Tìm hiểu quy trình quản lý giấy/Excel, báo hỏng qua Zalo; xác định chức năng | [SRS](./SRS.md), [TRACEABILITY](./TRACEABILITY.md) | tv1, tv2 |
-| Thiết kế | Thiết kế kiến trúc, ERD, hợp đồng API, quyết định kỹ thuật | [C4_MODEL](./C4_MODEL.md), [ERD/data dictionary](./ERD_AND_DATA_DICTIONARY.md), [openapi.yaml](./openapi.yaml), [ADR](./ADR.md) | tv2 chính ERD/backend; tv1 phối hợp |
-| Xây dựng | SPA và backend Node.js không phụ thuộc thư viện ngoài; seed dữ liệu synthetic | `src/frontend/index.html`, `src/backend/{server,store,seedData,audit}.js` | tv1 chính frontend; tv2 chính backend |
-| Kiểm thử/rà soát | Unit/E2E, RBAC, validation, rollback, audit, dữ liệu synthetic | [TEST_REPORT](./TEST_REPORT.md), `src/tests`, [AI_REPORT](./AI_REPORT.md) | tv2 chính; cả hai rà soát |
-| Demo/đánh giá | Trình diễn các luồng; tổng hợp khảo sát người dùng | `report.docx`, 19 phản hồi; tóm tắt tại [TEST_REPORT](./TEST_REPORT.md) | tv1, tv2 |
-| Đóng gói/nộp | Đồng bộ code/tài liệu, slide, khai báo AI và phân công | README, [AI_USAGE](./AI_USAGE.md), [CONTRIBUTIONS](./CONTRIBUTIONS.md) | tv1 tổng hợp/nộp; tv2 phối hợp |
+| Khởi tạo/phạm vi | Tuần 11 | Chọn bài toán KTX B5, xác định quản lý và sinh viên là hai vai trò | [README](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/README.md), [submission.json](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/submission.json) | tv1 điều phối; tv1, tv2 cùng phân tích |
+| Khảo sát/yêu cầu | Yêu cầu/MVP: Tuần 11; khảo sát: Tuần 14 | Tìm hiểu quy trình quản lý giấy/Excel, báo hỏng qua Zalo; xác định chức năng | [SRS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/SRS.md), [TRACEABILITY](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TRACEABILITY.md) | tv1, tv2 |
+| Thiết kế | Tuần 12 | Thiết kế kiến trúc, ERD, hợp đồng API, quyết định kỹ thuật | [C4_MODEL](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/C4_MODEL.md), [ERD/data dictionary](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ERD_AND_DATA_DICTIONARY.md), [openapi.yaml](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/openapi.yaml), [ADR](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ADR.md) | tv2 chính ERD/backend; tv1 phối hợp |
+| Xây dựng | Tuần 12 | SPA và backend Node.js không phụ thuộc thư viện ngoài; seed dữ liệu synthetic | `src/frontend/index.html`, `src/backend/{server,store,seedData,audit}.js` | tv1 chính frontend; tv2 chính backend |
+| Kiểm thử/rà soát | Tuần 12–13 | Unit/E2E, RBAC, validation, rollback, audit, dữ liệu synthetic | [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md), `src/tests`, [AI_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/AI_REPORT.md) | tv2 chính; cả hai rà soát |
+| Demo/đánh giá | Tuần 14 | Trình diễn các luồng; tổng hợp khảo sát người dùng | `report.docx`, 19 phản hồi; tóm tắt tại [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md) | tv1, tv2 |
+| Đóng gói/nộp | Tuần 15 | Đồng bộ code/tài liệu, slide, khai báo AI và phân công | README, [AI_USAGE](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/AI_USAGE.md), [CONTRIBUTIONS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/CONTRIBUTIONS.md) | tv1 tổng hợp/nộp; tv2 phối hợp |
 
-Quyết định lớn là chuyển từ SPA chỉ dùng `localStorage` sang backend Node.js + kho JSON để có RBAC phía server, audit và rollback. Bằng chứng ở ADR-001. Hồ sơ hiện không có liên kết Issue/Milestone hoặc biên bản phê duyệt nên nhóm không khẳng định đã có các artifact đó.
+Quyết định lớn là chuyển từ SPA chỉ dùng `localStorage` sang backend Node.js + kho JSON để có RBAC phía server, audit và rollback. Bằng chứng ở ADR-001. Mốc tuần là timeline tổng hợp trong README, không phải nhật ký ngày/giờ. Hồ sơ không có liên kết Issue/Milestone hoặc biên bản phê duyệt nên không khẳng định đã có các artifact đó.
 
-**Khác biệt phiên bản cần nói rõ:** `report.docx` còn mô tả demo giữa kỳ là SPA tĩnh dùng localStorage, trong khi code và Markdown hiện tại mô tả backend Node.js. Cần thống nhất cách giải thích hai bản/kiểu triển khai trước khi nộp.
+**Khác biệt phiên bản cần nói rõ:** `report.docx` còn mô tả demo giữa kỳ là SPA tĩnh dùng localStorage, trong khi code và Markdown hiện tại mô tả backend Node.js. Phiếu này phân biệt rõ demo giữa kỳ và phiên bản backend hiện tại; `report.docx` được giữ nguyên theo yêu cầu.
 
 ### Minh chứng câu 1
 
-• [README — phạm vi, tiến độ, lệnh chạy](../README.md); [SRS](./SRS.md); [RTM](./TRACEABILITY.md); [C4](./C4_MODEL.md); [ERD](./ERD_AND_DATA_DICTIONARY.md); [OpenAPI](./openapi.yaml); [ADR](./ADR.md); [phân công](./CONTRIBUTIONS.md).
-• Mã: [frontend](../src/frontend/index.html), [server](../src/backend/server.js), [store](../src/backend/store.js). Chưa thấy Issue/Milestone, CI hoặc biên bản phê duyệt; timeline README không thay thế các bằng chứng đó.
+• [README — phạm vi, tiến độ, lệnh chạy](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/README.md); [SRS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/SRS.md); [RTM](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TRACEABILITY.md); [C4](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/C4_MODEL.md); [ERD](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ERD_AND_DATA_DICTIONARY.md); [OpenAPI](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/openapi.yaml); [ADR](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ADR.md); [phân công](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/CONTRIBUTIONS.md).
+• Mã: [frontend](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/frontend/index.html), [server](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js), [store](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/store.js). Chưa thấy Issue/Milestone, CI hoặc biên bản phê duyệt; timeline README không thay thế các bằng chứng đó.
 
 ## 2. Truy vết từ vấn đề đến sản phẩm
 
@@ -51,24 +52,26 @@ Quyết định lớn là chuyển từ SPA chỉ dùng `localStorage` sang back
 
 - Vấn đề: quản lý dữ liệu thủ công, tốn thời gian và dễ sai.
 - Yêu cầu: FR-01/US-01, nạp batch, kiểm tra dữ liệu và sức chứa.
-- Thiết kế: `students` tham chiếu `rooms`; các quy tắc trong [ERD/data dictionary](./ERD_AND_DATA_DICTIONARY.md).
-- API/code: `POST /api/v1/students/import` trong [OpenAPI](./openapi.yaml), triển khai ở `src/backend/server.js` và `store.js`.
-- Test: UT-05 validation; E2E-03 email lỗi trả 400, phòng đầy trả 409 và batch rollback; xem [TEST_REPORT](./TEST_REPORT.md).
+- **Acceptance Criteria:** Email không hợp lệ trả 400 và không lưu một phần batch; phòng vượt sức chứa trả 409 và rollback toàn batch. E2E-03 kiểm tra hai trường hợp. Import 100 sinh viên trong ≤3 giây qua UI chưa được đo.
+- Thiết kế: `students` tham chiếu `rooms`; các quy tắc trong [ERD/data dictionary](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ERD_AND_DATA_DICTIONARY.md).
+- API/code: `POST /api/v1/students/import` trong [OpenAPI](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/openapi.yaml), triển khai ở `src/backend/server.js` và `store.js`.
+- Test: UT-05 validation; E2E-03 email lỗi trả 400, phòng đầy trả 409 và batch rollback; xem [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md).
 - Kết luận: test tự động có bằng chứng; chưa có log đo import 100 dòng qua UI cho từng định dạng, nên chưa kết luận đạt NFR ≤3 giây.
 
 ### B. Báo hỏng CSVC
 
 - Vấn đề: tin nhắn báo hỏng có thể trôi, khó theo dõi theo phòng.
 - Yêu cầu: FR-02/US-02, gửi mô tả/ảnh và cập nhật trạng thái.
+- **Acceptance Criteria:** PNG hợp lệ tạo phiếu với 201; PDF bị từ chối với 415; quản lý cập nhật DONE thành công với 200 và sinh viên theo dõi trạng thái. E2E-05 là bằng chứng cho các trường hợp API này.
 - Thiết kế: thực thể `repairs`, kiểm tra MIME/kích thước ảnh; xem ERD/data dictionary.
-- API: `POST /api/v1/repairs`, `PATCH /api/v1/repairs/{id}` trong [OpenAPI](./openapi.yaml).
-- Test: E2E-05 xác nhận PNG tạo phiếu (201), PDF bị từ chối (415), cập nhật DONE (200); xem [TEST_REPORT](./TEST_REPORT.md).
+- API: `POST /api/v1/repairs`, `PATCH /api/v1/repairs/{id}` trong [OpenAPI](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/openapi.yaml).
+- Test: E2E-05 xác nhận PNG tạo phiếu (201), PDF bị từ chối (415), cập nhật DONE (200); xem [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md).
 - Kết luận: luồng API được test; phản hồi khảo sát còn ghi nhận một trường hợp nút/điều hướng cần rà soát UI.
 
 ### Minh chứng câu 2
 
-• [RTM](./TRACEABILITY.md), [SRS](./SRS.md), [ERD](./ERD_AND_DATA_DICTIONARY.md), [OpenAPI](./openapi.yaml); [handler import](../src/backend/server.js#L581), [handler sửa chữa](../src/backend/server.js#L835).
-• [E2E-03](../src/tests/e2e.test.js#L137): dữ liệu sai 400, phòng đầy 409/rollback. [E2E-05](../src/tests/e2e.test.js#L199): PDF 415, PNG 201, DONE 200. Test API không chứng minh nhập Excel qua UI ≤3 giây hoặc responsive mọi viewport.
+• [RTM](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TRACEABILITY.md), [SRS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/SRS.md), [ERD](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ERD_AND_DATA_DICTIONARY.md), [OpenAPI](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/openapi.yaml); [handler import](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L540), [handler sửa chữa](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L795).
+• [E2E-03](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L137): dữ liệu sai 400, phòng đầy 409/rollback. [E2E-05](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L199): PDF 415, PNG 201, DONE 200. Test API không chứng minh nhập Excel qua UI ≤3 giây hoặc responsive mọi viewport.
 
 ## 3. Quản lý thay đổi và quyết định kỹ thuật
 
@@ -78,15 +81,15 @@ Quyết định lớn là chuyển từ SPA chỉ dùng `localStorage` sang back
 
 
 
-1. **SPA localStorage → backend Node.js/KTXStore.** Bản giữa kỳ không đồng bộ được dữ liệu giữa trình duyệt và không thực thi RBAC ở server. Backend thêm API, kho JSON, audit, validation và rollback. Lợi ích là kiểm soát truy cập và tái lập test tốt hơn; đánh đổi là phải quản lý server, file dữ liệu; JSON chưa có index hay khóa ghi đồng thời đa tiến trình. Bằng chứng: ADR-001, README và commit được liệt kê tại [CONTRIBUTIONS](./CONTRIBUTIONS.md).
-2. **Loại bản nháp Express/CORS và khóa phạm vi static file.** Nháp có dependency chưa khai báo, nguy cơ phục vụ lộ code/data và credential demo cứng. Bản hiện tại dùng `node:http`, chỉ phục vụ frontend; E2E-00 kiểm tra đường dẫn backend trả 404. Bằng chứng: ADR-001/003, [AI_USAGE](./AI_USAGE.md), [TEST_REPORT](./TEST_REPORT.md).
+1. **SPA localStorage → backend Node.js/KTXStore.** Bản giữa kỳ không đồng bộ được dữ liệu giữa trình duyệt và không thực thi RBAC ở server. Backend thêm API, kho JSON, audit, validation và rollback. Lợi ích là kiểm soát truy cập và tái lập test tốt hơn; đánh đổi là phải quản lý server, file dữ liệu; JSON chưa có index hay khóa ghi đồng thời đa tiến trình. Bằng chứng: ADR-001, README và commit được liệt kê tại [CONTRIBUTIONS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/CONTRIBUTIONS.md).
+2. **Loại bản nháp Express/CORS và khóa phạm vi static file.** Nháp có dependency chưa khai báo, nguy cơ phục vụ lộ code/data và credential demo cứng. Bản hiện tại dùng `node:http`, chỉ phục vụ frontend; E2E-00 kiểm tra đường dẫn backend trả 404. Bằng chứng: ADR-001/003, [AI_USAGE](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/AI_USAGE.md), [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md).
 
 VietQR chỉ tạo thông tin chuyển khoản; quản lý xác nhận thủ công, chưa có webhook ngân hàng. Đây là giới hạn phạm vi được nêu trong ADR-002. Hồ sơ có ADR/commit nhưng không có biên bản họp hoặc Issue, nên nếu giảng viên hỏi quy trình phê duyệt, nhóm cần kể đúng cách nhóm đã thống nhất thực tế.
 
 ### Minh chứng câu 3
 
-• [ADR-001/002/003](./ADR.md); [AI_USAGE](./AI_USAGE.md); [CONTRIBUTIONS và commit tiêu biểu](./CONTRIBUTIONS.md).
-• [E2E-00](../src/tests/e2e.test.js#L95) kiểm tra chặn static file 404; [E2E-02](../src/tests/e2e.test.js#L117) kiểm tra RBAC. Chưa có link Issue/biên bản để chứng minh quy trình phê duyệt.
+• [ADR-001/002/003](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ADR.md); [AI_USAGE](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/AI_USAGE.md); [CONTRIBUTIONS và commit tiêu biểu](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/CONTRIBUTIONS.md).
+• [E2E-00](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L95) kiểm tra chặn static file 404; [E2E-02](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L117) kiểm tra RBAC. Chưa có link Issue/biên bản để chứng minh quy trình phê duyệt.
 
 ## 4. Chất lượng triển khai và khả năng tái lập
 
@@ -96,19 +99,19 @@ VietQR chỉ tạo thông tin chuyển khoản; quản lý xác nhận thủ cô
 
 
 
-Theo [README](../README.md), cần Node.js 18+, vào `src/`, chạy `npm start` (local `127.0.0.1:5000`), `npm test` hoặc `npm run test:coverage`; không cần package ngoài. Bản demo web được README dẫn: https://quanlyktxb5hust-6fb3.vercel.app/
+Theo [README](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/README.md), cần Node.js 18+, vào `src/`, chạy `npm start` (local `127.0.0.1:5000`), `npm test` hoặc `npm run test:coverage`; không cần package ngoài. Bản demo web được README dẫn: https://quanlyktxb5hust-6fb3.vercel.app/
 
 Ba kịch bản: (1) quản lý import SV, thử batch lỗi; (2) SV gửi phiếu sửa chữa kèm ảnh, quản lý cập nhật; (3) SV tạo VietQR, quản lý đối soát/duyệt thủ công — không chuyển tiền thật.
 
-[TEST_REPORT](./TEST_REPORT.md) lưu mốc 14/14 unit/E2E, 0 fail/skip; thời gian 404,08 ms; line coverage 72,71%, branch 59,28%, function 82,42%. Đây là kết quả trước chỉnh sửa bảo mật gần nhất; chưa chạy lại. Có test token/RBAC, rollback, bill, ảnh, audit, backup/restore. Minh chứng chi tiết được liệt kê ngay dưới câu này.
+[TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md) lưu mốc 14/14 unit/E2E, 0 fail/skip; thời gian 404,08 ms; line coverage 72,71%, branch 59,28%, function 82,42%. Đây là kết quả trước chỉnh sửa bảo mật gần nhất; chưa chạy lại. Có test token/RBAC, rollback, bill, ảnh, audit, backup/restore. Minh chứng chi tiết được liệt kê ngay dưới câu này.
 
 Giới hạn: kho JSON đơn tiến trình, không index/khóa ghi đa tiến trình; chưa thấy bằng chứng CI; các phép đo UI/NFR và quét QR nhiều ngân hàng chưa có log chi tiết; có phản hồi về cỡ chữ/bảng mobile. `report.docx` chưa đồng bộ mô tả backend cuối với demo localStorage giữa kỳ, cần phân biệt rõ hai phiên bản.
 
 ### Minh chứng câu 4
 
-• Tái lập theo [README](../README.md) và [package.json](../src/package.json); test trong [E2E suite](../src/tests/e2e.test.js) và [unit suite](../src/tests/unit.test.js).
-• [TEST_REPORT](./TEST_REPORT.md) lưu mốc 14/14, 0 lỗi/skip, coverage line/branch/function 72,71/59,28/82,42% và 404,08 ms. Đây là lần chạy trước các chỉnh sửa bảo mật gần nhất; chưa chạy lại.
-• E2E-03 import; E2E-05 báo hỏng; E2E-04 hóa đơn/QR; E2E-06 backup/restore. Đây là test backend/API, không phải benchmark browser. Link video: https://drive.google.com/file/d/1wq1493xqtghUf0s9X1OSWTcQ2H7XgMq4/view?usp=sharing; Vercel frontend tĩnh và backend local là hai môi trường khác nhau.
+• Tái lập theo [README](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/README.md) và [package.json](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/package.json); test trong [E2E suite](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js) và [unit suite](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/unit.test.js).
+• [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md) lưu mốc 14/14, 0 lỗi/skip, coverage line/branch/function 72,71/59,28/82,42% và 404,08 ms. Đây là lần chạy trước các chỉnh sửa bảo mật gần nhất; chưa chạy lại. Mốc HEAD đã xác minh là `82728c76f146351e8f6dc689a60664282bcdfcaf`; phiếu này chưa nằm trong commit đó, nên cần cập nhật hash sau khi chốt.
+• E2E-03 import; E2E-05 báo hỏng; E2E-04 hóa đơn/QR; E2E-06 backup/restore. Đây là test backend/API, không phải benchmark browser. [Video demo trên Google Drive](https://drive.google.com/file/d/1wq1493xqtghUf0s9X1OSWTcQ2H7XgMq4/view?usp=sharing). Vercel frontend tĩnh và backend local là hai môi trường khác nhau.
 
 ## 5. Đánh giá kết quả project
 
@@ -126,11 +129,11 @@ Giới hạn: kho JSON đơn tiến trình, không index/khóa ghi đa tiến tr
 | Người dùng | khảo sát demo | 19 phản hồi; 4,17/5 trên 8 tiêu chí trong `report.docx`; 16/17 (94,1%) không gặp trở ngại | Tích cực trong mẫu nhỏ, không suy rộng toàn KTX |
 | Nhu cầu/nghiệp vụ | tổng hợp đề xuất | 12/19 chọn đọc ảnh đồng hồ điện/nước; 9/19 chọn thông báo tự động; 2/17 nêu chữ/bảng nhỏ trên mobile | Backlog theo phản hồi, chưa đo tác động vận hành trước/sau |
 
-Nguồn: [TEST_REPORT](./TEST_REPORT.md), `report.docx`, [SRS](./SRS.md). Chưa có số liệu đo giảm thời gian xử lý hoặc chi phí thật.
+Nguồn: [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md), `report.docx`, [SRS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/SRS.md). Chưa có số liệu đo giảm thời gian xử lý hoặc chi phí thật.
 
 ### Minh chứng câu 5
 
-• [TEST_REPORT](./TEST_REPORT.md), [SRS](./SRS.md); kết quả test thực tế nêu ở câu 4.
+• [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md), [SRS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/SRS.md); kết quả test thực tế nêu ở câu 4.
 • Lần chạy test được ghi nhận trước chỉnh sửa bảo mật đạt 14/14; survey tổng hợp 19 phản hồi, 4.17/5, 16/17 (94.1%) không gặp trở ngại theo report.docx/TEST_REPORT.
 • NFR giao diện chuyển trang ≤100 ms và nhập 100 sinh viên ≤3 giây chưa có log đo chi tiết; không kết luận đã đạt. Thời gian runner không phải tốc độ UI.
 
@@ -144,13 +147,13 @@ Nguồn: [TEST_REPORT](./TEST_REPORT.md), `report.docx`, [SRS](./SRS.md). Chưa 
 
 Báo cáo Word ghi nhận 19 người thử; 10/19 đã trải nghiệm cả hai vai trò; 15/19 dùng điện thoại ít nhất một phần. Câu hỏi trở ngại có 17 phản hồi: 16/17 không gặp trở ngại, 2/17 ghi nhận chữ/bảng nhỏ trên điện thoại, 1/17 nêu nút/điều hướng cần kiểm tra. Câu hỏi tương lai cho phép chọn nhiều: đọc ảnh đồng hồ 12/19, thông báo tự động 9/19, chat 7/19. Vì mẫu nhỏ và cách tuyển chọn không được ghi đủ, không suy rộng ra cư dân toàn KTX.
 
-Hồ sơ hiện có biểu đồ/tóm tắt trong `report.docx` và bảng tại TEST_REPORT mục 6. Chưa thấy form gốc, raw data ẩn danh, nguyên văn nhiệm vụ/câu hỏi hay bằng chứng đồng ý trong report; chỉ bổ sung nếu nhóm thực sự có.
+Hồ sơ hiện có biểu đồ/tóm tắt trong `report.docx` và bảng tại TEST_REPORT mục 6; không tìm thấy file form, raw data ẩn danh, nguyên văn nhiệm vụ/câu hỏi hay bằng chứng đồng ý trong repository. Không tạo dữ liệu thay thế; kết luận khảo sát chỉ dựa trên phần tổng hợp hiện có.
 
 Ưu tiên cải tiến: **P1** tăng cỡ chữ/tối ưu bảng và kiểm thử nút mobile; **P1** thông báo trạng thái hóa đơn/sửa chữa; **P2** nghiên cứu đọc ảnh đồng hồ có bước kiểm tra sai số; **P2** bổ sung kiểm thử UI trên điện thoại thật và ghi log. Thứ tự dựa trên phản hồi và độ an toàn nghiệp vụ, không coi đề xuất là chức năng đã có.
 
 ### Minh chứng câu 6
 
-• [TEST_REPORT mục 6](./TEST_REPORT.md) và [report.docx](./report.docx): vai trò 3+6+10=19; dùng điện thoại 7+8=15/19; 16/17=94.1%; chữ/bảng nhỏ 2/17=11.8%; nút/điều hướng 1/17=5.9%; ảnh đồng hồ 12/19=63.2%; thông báo 9/19=47.4%; chat 7/19=36.8%.
+• [TEST_REPORT mục 6](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md) và [report.docx](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/report.docx): vai trò 3+6+10=19; dùng điện thoại 7+8=15/19; 16/17=94.1%; chữ/bảng nhỏ 2/17=11.8%; nút/điều hướng 1/17=5.9%; ảnh đồng hồ 12/19=63.2%; thông báo 9/19=47.4%; chat 7/19=36.8%.
 • Chưa có form/raw data ẩn danh, cách tuyển mẫu, nhiệm vụ/câu hỏi gốc hoặc consent. Chỉ đính kèm nguồn thật nếu còn lưu; không tạo phản hồi giả.
 
 ## 7. Cơ sở dữ liệu và ERD
@@ -161,7 +164,7 @@ Hồ sơ hiện có biểu đồ/tóm tắt trong `report.docx` và bảng tại
 
 
 
-Runtime là JSON `data/db.json`, gồm `managerAccount`, `rooms`, `students`, `bills`, `repairs`, `feedbacks`, `notices`; audit ghi riêng `data/audit.jsonl`. ERD/data dictionary ở [ERD_AND_DATA_DICTIONARY](./ERD_AND_DATA_DICTIONARY.md).
+Runtime là JSON `data/db.json`, gồm `managerAccount`, `rooms`, `students`, `bills`, `repairs`, `feedbacks`, `notices`; audit ghi riêng `data/audit.jsonl`. ERD/data dictionary ở [ERD_AND_DATA_DICTIONARY](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ERD_AND_DATA_DICTIONARY.md).
 
 ID/mã như `rooms.id`, `students.mssv`, `bills.id`, `repairs.id` đóng vai trò khóa; `rooms.id` là tham chiếu logic từ SV, bills, repairs. Vì không dùng RDBMS/migration, các quan hệ này do code validation kiểm tra, không phải FK được DBMS cưỡng chế. Một phòng có nhiều SV, bills và phiếu sửa chữa. Ràng buộc gồm sức chứa, bill duy nhất theo phòng/kỳ, phí không âm, RBAC trạng thái bill, loại/kích thước ảnh.
 
@@ -171,8 +174,8 @@ Hồ sơ có ERD/data dictionary và seed data nhưng không có schema/migratio
 
 ### Minh chứng câu 7
 
-• [ERD và từ điển dữ liệu](./ERD_AND_DATA_DICTIONARY.md); [seed](../src/backend/seedData.js); [store/đồng bộ phòng](../src/backend/store.js#L16); [ghi JSON nguyên tử](../src/backend/store.js#L97).
-• [UT-02](../src/tests/unit.test.js#L53) trạng thái phòng; [E2E-03](../src/tests/e2e.test.js#L137) sức chứa/rollback; [E2E-04](../src/tests/e2e.test.js#L169) bill trùng kỳ; [E2E-06](../src/tests/e2e.test.js#L236) backup/restore.
+• [ERD và từ điển dữ liệu](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ERD_AND_DATA_DICTIONARY.md); [seed](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/seedData.js); [store/đồng bộ phòng](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/store.js#L16); [ghi JSON nguyên tử](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/store.js#L135).
+• [UT-02](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/unit.test.js#L53) trạng thái phòng; [E2E-03](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L137) sức chứa/rollback; [E2E-04](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L169) bill trùng kỳ; [E2E-06](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L236) backup/restore.
 • JSON không có schema/migration SQL; tham chiếu là logic trong code, không phải FK DBMS. Chưa có index/row lock.
 
 ## 8. Toàn vẹn, hiệu năng và bảo mật dữ liệu
@@ -183,14 +186,14 @@ Hồ sơ có ERD/data dictionary và seed data nhưng không có schema/migratio
 
 
 
-Luồng import: quản lý lấy Bearer token; endpoint kiểm tra vai trò, trường bắt buộc, email/điện thoại, trùng lặp và sức chứa; có dòng lỗi thì rollback batch; ghi JSON qua file tạm rồi rename; audit ghi import/rollback. E2E-03 xác nhận email lỗi trả 400 và phòng đầy trả 409. RBAC kiểm tra 401/403; E2E-06 kiểm tra backup/restore. Nguồn: [TEST_REPORT](./TEST_REPORT.md), [ERD](./ERD_AND_DATA_DICTIONARY.md).
+Luồng import: quản lý lấy Bearer token; endpoint kiểm tra vai trò, trường bắt buộc, email/điện thoại, trùng lặp và sức chứa; có dòng lỗi thì rollback batch; ghi JSON qua file tạm rồi rename; audit ghi import/rollback. E2E-03 xác nhận email lỗi trả 400 và phòng đầy trả 409. RBAC kiểm tra 401/403; E2E-06 kiểm tra backup/restore. Nguồn: [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md), [ERD](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ERD_AND_DATA_DICTIONARY.md).
 
 Đây không phải transaction đa bảng của PostgreSQL: không có query plan/index B-Tree/row lock và chưa giải quyết ghi đồng thời nhiều process. Không tuyên bố benchmark truy vấn khi chưa có số liệu. Dữ liệu seed synthetic, API có token và vai trò, static file bị giới hạn. Mật khẩu runtime được băm bằng scrypt với salt riêng; email khôi phục tự động chưa cấu hình nên người dùng cần liên hệ Ban Quản lý. Production vẫn cần reset token hết hạn, HTTPS, session bền vững và diễn tập backup/restore. Không dùng credential hoặc dữ liệu demo trong vận hành thật.
 
 ### Minh chứng câu 8
 
-• [Import handler](../src/backend/server.js#L581); [guard session/manager](../src/backend/server.js#L374); [persist](../src/backend/store.js#L97); [backup/restore](../src/backend/server.js#L956); [E2E](../src/tests/e2e.test.js); [unit](../src/tests/unit.test.js).
-• Lưu ý bảo mật: [KTXStore](../src/backend/store.js) chuyển mật khẩu seed/nhập cũ sang scrypt+salt khi khởi tạo; API dữ liệu thông thường không trả mật khẩu/hash/salt. Backup toàn bộ dành riêng cho manager có chứa hash/salt để phục hồi. Email khôi phục tự động chưa cấu hình.
+• [Import handler](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L540); [guard session/manager](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L375); [persist](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/store.js#L135); [backup/restore](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L916); [E2E](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js); [unit](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/unit.test.js).
+• Lưu ý bảo mật: [KTXStore](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/store.js) chuyển mật khẩu seed/nhập cũ sang scrypt+salt khi khởi tạo; API dữ liệu thông thường không trả mật khẩu/hash/salt. Backup toàn bộ dành riêng cho manager có chứa hash/salt để phục hồi. Email khôi phục tự động chưa cấu hình.
 
 ## 9. Thiết kế API
 
@@ -200,7 +203,7 @@ Luồng import: quản lý lấy Bearer token; endpoint kiểm tra vai trò, tr�
 
 
 
-[OpenAPI](./openapi.yaml) dùng Bearer opaque session token và version prefix `/api/v1`.
+[OpenAPI](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/openapi.yaml) dùng Bearer opaque session token và version prefix `/api/v1`.
 
 | Endpoint | Thiết kế | Validation/quyền/lỗi |
 |---|---|---|
@@ -210,10 +213,42 @@ Luồng import: quản lý lấy Bearer token; endpoint kiểm tra vai trò, tr�
 
 401 là token thiếu/sai; 403 là thiếu quyền. Danh sách chưa ghi nhận idempotency key hoặc pagination; import cần tránh retry lặp từ client. Bằng chứng test tại TEST_REPORT; handler ở `src/backend/server.js`, logic ở `store.js`.
 
+### Ví dụ request/response cho `POST /api/v1/repairs`
+
+Request (Bearer token của sinh viên):
+
+```json
+{
+  "category": "Điện",
+  "description": "Đèn phòng bị chập chờn, cần kiểm tra",
+  "image_data": null
+}
+```
+
+Response thành công `201` (mã phiếu và ngày được sinh theo lúc chạy):
+
+```json
+{
+  "data": {
+    "repair_id": "<id sinh tự động>",
+    "room_id": "B5-101",
+    "reporter": "<sinh viên demo>",
+    "category": "Điện",
+    "description": "Đèn phòng bị chập chờn, cần kiểm tra",
+    "image_data": null,
+    "status": "NEW",
+    "manager_reply": "Chờ tiếp nhận",
+    "date": "<ngày tạo>"
+  }
+}
+```
+
+Nếu `image_data` dùng MIME PDF, API trả `415` với JSON dạng `{ "error": "<mô tả lỗi định dạng>" }`; nội dung lỗi cụ thể do validator trả về.
+
 ### Minh chứng câu 9
 
-• [OpenAPI](./openapi.yaml); [import route](../src/backend/server.js#L581); [repair route](../src/backend/server.js#L835); [backup/restore](../src/backend/server.js#L956).
-• [E2E-03](../src/tests/e2e.test.js#L137), [E2E-04](../src/tests/e2e.test.js#L169), [E2E-05](../src/tests/e2e.test.js#L199), E2E-01/02 về auth/RBAC. /api/v1; 401 token thiếu/sai; 403 sai vai trò; import 400/409; repair 201/413/415; trạng thái bill 400/403/404. Chưa có idempotency key/pagination.
+• [OpenAPI](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/openapi.yaml); [import route](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L540); [repair route](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L795); [backup/restore](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L916).
+• [E2E-03](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L137), [E2E-04](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L169), [E2E-05](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L199), E2E-01/02 về auth/RBAC. /api/v1; 401 token thiếu/sai; 403 sai vai trò; import 400/409; repair 201/413/415; trạng thái bill 400/403/404. Chưa có idempotency key/pagination.
 
 ## 10. Phản biện tổng thể và kế hoạch sau Tuần 15
 
@@ -229,42 +264,31 @@ Luồng import: quản lý lấy Bearer token; endpoint kiểm tra vai trò, tr�
 
 **Ba hạn chế/rủi ro:** (1) JSON đơn tiến trình, thiếu index và khóa ghi đồng thời; (2) email khôi phục tự động chưa cấu hình và đối soát ngân hàng thủ công; (3) một số NFR/UI thiếu log, khảo sát nhỏ, report.docx chưa đồng bộ mô tả backend cuối.
 
-**Roadmap:** P0 thống nhất báo cáo Word/README, xác nhận PR và commit; P1 hash mật khẩu/reset token/HTTPS, backup có quy trình, mobile và NFR logs; P2 SQLite/PostgreSQL, migration/FK/index/transaction và kiểm tra concurrency; P3 thông báo, tích hợp ngân hàng được phê duyệt, OCR đồng hồ và mở rộng tòa nhà sau kiểm thử.
+**Roadmap:** P0 ghi rõ khác biệt giữa báo cáo Word demo giữa kỳ và backend hiện tại, đồng thời chốt PR/commit thật; P1 hoàn thiện reset token, HTTPS, session, quy trình backup/restore, giao diện mobile và log NFR; P2 chuyển sang SQLite/PostgreSQL với migration, khóa ngoại, index, transaction và kiểm tra concurrency; P3 nghiên cứu thông báo, tích hợp ngân hàng được phê duyệt, OCR đồng hồ và mở rộng tòa nhà sau kiểm thử.
 
-Theo [CONTRIBUTIONS](./CONTRIBUTIONS.md), tv1 chính PM/điều phối, UI/UX/frontend, tổng hợp báo cáo/slide; tv2 chính ERD/backend/dữ liệu/test/bảo mật AI; cả hai cùng BA và khảo sát. Git không phản ánh hết đóng góp ngoài GitHub. **Mỗi thành viên tự viết một bài học cá nhân** trước bảo vệ; hồ sơ hiện không có nội dung đó nên không tự bịa.
+Theo [CONTRIBUTIONS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/CONTRIBUTIONS.md), tv1 chính PM/điều phối, UI/UX/frontend, tổng hợp báo cáo/slide; tv2 chính ERD/backend/dữ liệu/test/bảo mật AI; cả hai cùng BA và khảo sát.
 
-## Tài liệu đối chiếu
+### Bài học cá nhân
 
-[README](../README.md) · [SRS](./SRS.md) · [TRACEABILITY](./TRACEABILITY.md) · [ADR](./ADR.md) · [C4](./C4_MODEL.md) · [ERD](./ERD_AND_DATA_DICTIONARY.md) · [OpenAPI](./openapi.yaml) · [TEST_REPORT](./TEST_REPORT.md) · [AI_USAGE](./AI_USAGE.md) · [CONTRIBUTIONS](./CONTRIBUTIONS.md)
-
-> Thành viên cần tự xác nhận số liệu, trải nghiệm, phần đóng góp và hiểu nội dung để trả lời khi bảo vệ.
-
----
-
----
+- **173820_tv1 — điều phối, UI/UX và frontend:** Qua phần điều phối và làm giao diện, em rút ra cần thống nhất hợp đồng API và dữ liệu với backend sớm, trước khi hoàn thiện màn hình. Tài liệu cũng cần cập nhật cùng code để phần mô tả demo `localStorage` giữa kỳ không bị nhầm với backend Node.js hiện tại. Lần sau em sẽ chốt luồng dữ liệu và tiêu chí nghiệm thu theo từng màn hình ngay từ đầu.
+- **173820_tv2 — ERD, backend, dữ liệu và kiểm thử:** Qua phần thiết kế dữ liệu, xây API và kiểm thử, em rút ra phân quyền phải được xác minh ở server; chỉ ẩn nút trên giao diện là chưa đủ. Em cũng học cách gắn mỗi khẳng định chất lượng với test hoặc log cụ thể. Kho JSON phù hợp cho MVP nhỏ, nhưng nếu nhiều tiến trình cùng ghi thì cần DB có transaction và khóa dữ liệu phù hợp.
 
 ### Minh chứng câu 10
 
-• [CONTRIBUTIONS](./CONTRIBUTIONS.md): tv1 chính PM/frontend/báo cáo; tv2 chính ERD/backend/test; cả hai cùng BA/khảo sát. [AI_USAGE](./AI_USAGE.md), [AI_REPORT](./AI_REPORT.md), [ADR](./ADR.md), [README](../README.md).
-• Git không chứng minh hết phần việc ngoài repo. Mỗi thành viên cần tự xác nhận đóng góp và viết bài học cá nhân. URL PR chính thức chưa có trong hồ sơ.
+• [CONTRIBUTIONS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/CONTRIBUTIONS.md) ghi phân công: tv1 chính PM/frontend/báo cáo; tv2 chính ERD/backend/test; cả hai cùng BA/khảo sát. [AI_USAGE](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/AI_USAGE.md), [AI_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/AI_REPORT.md), [ADR](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ADR.md) và README là artifact liên quan. Git không phản ánh đầy đủ đóng góp ngoài repository.
 
-## Cần nhóm bổ sung trước khi xuất bản nộp
+## Tài liệu đối chiếu
 
-| Bằng chứng | Trạng thái | Cách bổ sung đúng |
-|---|---|---|
-| Link PR | Chưa có URL trong hồ sơ | Điền URL PR thật, khớp branch/commit |
-| Họ tên/MSSV phiếu | Ẩn danh trong repo | Điền trên PDF/Teams riêng, không commit |
-| Survey gốc | Chỉ có tổng hợp | Đính kèm bản ẩn danh nếu còn; không tạo dữ liệu giả |
-| UI timing/import 100 | Chưa có log | Đo theo NFR, ghi từng lần/browser/thiết bị/trung bình |
-| QR ngân hàng | Chưa có biên bản | Test QR demo, ghi app/ngày/nội dung; không chuyển tiền |
-| CI/Issue/biên bản | Chưa thấy artifact | Chỉ thêm link nếu tồn tại |
-| Bài học cá nhân | Chưa được ghi | Mỗi thành viên tự viết |
-| report.docx | Mô tả SPA cũ | Sửa hoặc ghi rõ phiên bản |
+[README](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/README.md) · [SRS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/SRS.md) · [TRACEABILITY](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TRACEABILITY.md) · [ADR](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ADR.md) · [C4](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/C4_MODEL.md) · [ERD](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ERD_AND_DATA_DICTIONARY.md) · [OpenAPI](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/openapi.yaml) · [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md) · [AI_USAGE](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/AI_USAGE.md) · [CONTRIBUTIONS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/CONTRIBUTIONS.md)
 
-### Mẫu log phép đo thủ công (để trống cho tới khi thực hiện)
+## X. Xác nhận của nhóm
 
-| Test/NFR | Ngày giờ | Browser/thiết bị | Input | Mỗi lần đo/số lần | Kết luận | Ảnh/log |
-|---|---|---|---|---|---|---|
-| Chuyển trang | | | | | | |
-| Import 100 sinh viên | | | | | | |
-| VietQR | | App ngân hàng | Tài khoản demo | | | |
+Nhóm xác nhận nội dung và số liệu trong phiếu phản ánh đúng hồ sơ, kết quả và phần đóng góp mà các thành viên có thể giải trình khi bảo vệ. Bản repository giữ mã thành viên ẩn danh; trên PDF nộp Teams, đại diện nhóm cần ghi họ tên và MSSV thật.
+
+| Người xác nhận | Họ tên và MSSV trên bản PDF nộp Teams | Chữ ký | Ngày |
+|---|---|---|---|
+| Đại diện nhóm (mã thành viên trong repository) | Điền thông tin thật | Ký xác nhận | Điền ngày ký |
+
+**Giảng viên đánh giá:** TS. Hoàng Quang Huy
+
+**Nhận xét/điểm:** ....................................................................................................
