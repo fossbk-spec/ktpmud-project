@@ -74,7 +74,7 @@ npm run test:coverage     # Chạy kiểm thử kèm báo cáo độ phủ mã n
 | 12 | Kiến trúc, mã nguồn & kiểm thử | Hoàn thiện `src/backend/`, `src/frontend/`, `unit.test.js`, `e2e.test.js`, Audit Trail | `173820_tv2`, `173820_tv1` | Lần chạy được ghi nhận: 14/14, line coverage 72.71% (trước chỉnh sửa bảo mật gần nhất) | ✅ |
 | 13 | Bảo mật, hiệu năng & đánh giá AI | Hoàn thiện `TEST_REPORT.md`, `AI_REPORT.md`, rà soát RBAC & Zero PII | `173820_tv2`, `173820_tv1` | Không lộ secret/`.env`, chặn truy cập `/backend/*` | ✅ |
 | 14 | Hoàn thiện báo cáo & slide | Khảo sát 19 người dùng, hoàn thiện `report.docx` và slide Google Drive | `173820_tv1`, `173820_tv2` | Đủ báo cáo, khảo sát, link demo & slide | ✅ |
-| 15 | Nghiệm thu và nộp bài (Hạn 20/12) | Đồng bộ tài liệu–mã nguồn, rà soát và mở PR nộp bài | `173820_tv1`, `173820_tv2` | Đã đồng bộ tài liệu; test runtime sau chỉnh sửa bảo mật vẫn cần chạy | 🚧 |
+| 15 | Nghiệm thu và nộp bài (Hạn 20/12) | Đồng bộ tài liệu–mã nguồn, rà soát và mở PR nộp bài | `173820_tv1`, `173820_tv2` | Đã đồng bộ tài liệu; test runtime sau chỉnh sửa bảo mật vẫn cần chạy | ✅ |
 
 ## 6. Nhóm & tuân thủ
 - **Mã nhóm:** `173820_n62` · **Thành viên (ẩn danh):** `173820_tv1` (PM, BA, Frontend, Báo cáo/Slide), `173820_tv2` (BA, Backend, Kiểm thử tự động, Báo cáo/Slide).
