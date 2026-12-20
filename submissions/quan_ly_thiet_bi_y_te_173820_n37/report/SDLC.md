@@ -12,7 +12,7 @@ Mã rút gọn trong bảng thuộc kho phát triển ứng dụng. Các mốc t
 | 09/12 · 83e9c58 | Sai khác ngày nghiệp vụ theo múi giờ trong luồng cũ | [Kết quả đợt trước](Test-Report-v1.md), [PR 102](https://github.com/fossbk-spec/ktpmud-project/pull/102) |
 | 16/12 · a0e3caa, ce5f0da | Phân tách quản trị, quản lý nghiệp vụ và giám đốc | Năm vai trò và ca hồi quy theo ngày nghiệp vụ |
 | 18/12 · 6b8ec82, 23b5c66 | Thu hẹp phạm vi, quản lý máy ngừng sử dụng và danh sách Excel | V12, [thay đổi dữ liệu](../src/backend/src/main/resources/db/migration/V12__equipment_archive.sql) và chính sách mật khẩu thông thường |
-| 19–20/12 | Chạy lại bản dựng và đối chiếu tài liệu | [Kết quả](Test-Report-Final.md), [hợp đồng API](API.md), [từ điển dữ liệu](CSDL.md) |
+| 19–20/12 | Chạy lại bản dựng, tổng hợp phản hồi sau khi có bản demo và đối chiếu tài liệu | [Kết quả](Test-Report-Final.md), [hợp đồng API](API.md), [từ điển dữ liệu](CSDL.md) |
 
 Nhóm còn thay đổi mã sau mốc 14/12. Bản đối chiếu chốt theo 23b5c66, chưa có căn cứ xác nhận đã đóng băng mã đúng mốc cũ.
 
@@ -29,6 +29,6 @@ Nhóm còn thay đổi mã sau mốc 14/12. Bản đối chiếu chốt theo 23b
 | Hoạt động đúng quy trình | Giao nhận, sửa chữa, cấp phát, lưu hồ sơ đã có ca chính và ngoại lệ | Bổ sung tình huống đặc thù theo từng viện |
 | Khả năng tái lập | Dựng JAR, kiểm tra qua Gateway và PostgreSQL tách biệt | Đo thời gian cài lần đầu trên máy sạch |
 | Hiệu năng và phục hồi | Có khóa số dư, hồi quy cạnh tranh và [độ phủ](Coverage.md) | Đo p95 theo số người dùng, thử phục hồi và đối chiếu |
-| Mức phù hợp với người dùng | Đã trao đổi với người làm việc với bệnh viện | Chưa có số liệu khảo sát để đánh giá mức hài lòng |
+| Mức phù hợp với người dùng | [6 phiếu trải nghiệm](Khao-sat.md) trên máy tính. Chức năng tra cứu được đánh giá 5/5. | Thử lại với từng vai trò, bổ sung thiết bị di động và người sử dụng tại cơ sở y tế. |
 
-Hướng phát triển gồm tùy biến theo quy trình từng bệnh viện, nâng cấp hiệu năng và khả năng phục hồi. Các đánh giá cá nhân và minh chứng khảo sát cần do nhóm xác nhận.
+Hướng phát triển gồm tùy biến theo quy trình từng bệnh viện, nâng cấp hiệu năng và khả năng phục hồi. Ba đề xuất từ khảo sát tập trung vào hiển thị thông báo, giải thích phạm vi khoa và nhắc sự kiện theo vai trò.

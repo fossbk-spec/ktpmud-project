@@ -1,6 +1,6 @@
 # Ma trận truy vết V12
 
-Mã US và TC theo [phụ lục A](Bao-cao-cuoi-ky.pdf#page=35) và [đặc tả](SRS.md). Các mã BE liên kết tới phương thức chạy trong lần kiểm thử này. Một bài thử có thể kiểm tra nhiều quy tắc. Ca liên quan không chứng minh mọi nhánh của từng TC đã được chạy. Các số trang trỏ đến [hướng dẫn sử dụng](Huong-dan-su-dung.pdf).
+Mã US và TC theo [phụ lục A](Bao-cao-cuoi-ky.pdf#page=36) và [đặc tả](SRS.md). Các mã BE liên kết tới phương thức chạy trong lần kiểm thử này. Một bài thử có thể kiểm tra nhiều quy tắc. Ca liên quan không chứng minh mọi nhánh của từng TC đã được chạy. Các số trang trỏ đến [hướng dẫn sử dụng](Huong-dan-su-dung.pdf).
 
 | Yêu cầu | Nhu cầu | TC thiết kế | Xử lý | Bảng chính | Bằng chứng liên quan | Trang |
 |---|---|---|---|---|---|---|

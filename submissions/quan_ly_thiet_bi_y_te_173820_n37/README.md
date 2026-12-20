@@ -10,6 +10,8 @@ MedEquip giúp khoa sử dụng, phòng vật tư, kỹ thuật viên và ban gi
 - Quản lý số dư vật tư, cấp phát cho khoa và truy xuất lô cần thu hồi.
 - So sánh tình trạng thiết bị và chi phí sửa chữa theo khoa.
 
+[Video demo MedEquip (6 phút 27 giây)](https://drive.google.com/file/d/1JbXmGoMz2vB9oYkse6Qqk_GbLmPTAHYy/view) · [Phiếu khảo sát người dùng](https://docs.google.com/forms/d/e/1FAIpQLSfdOIfZs1ppRitymiofGnGRNzDI_7PlWgoZIGyTmcFnECsQOQ/viewform) · [Kết quả khảo sát ẩn danh](report/Khao-sat.md)
+
 [Bản trình diễn qua Gateway](https://ktpmud-demo-gateway.onrender.com/) · [Báo cáo](report/Bao-cao-cuoi-ky.pdf) · [Hướng dẫn thao tác](report/Huong-dan-su-dung.pdf) · [Danh mục minh chứng](report/Minh-chung.md)
 
 ## 2. Phạm vi MVP
@@ -102,7 +104,7 @@ Các tuần dưới đây theo mẫu README của lớp. Mốc ngày dùng để
 | 11 | Chốt luồng chính, phân công | 173820_n37_tv1, 173820_n37_tv3 | Đặc tả và hướng dẫn chạy | Có bản đầu, PR chung nộp bổ sung ngày 09/12 |
 | 12 | Kiểm thử nghiệp vụ và giao diện | 173820_n37_tv2, 173820_n37_tv3 | Có kết quả và khả năng tái lập | Đã có báo cáo v1 và kết quả V12 |
 | 13 | Rà soát quyền truy cập và AI | 173820_n37_tv2, 173820_n37_tv3 | Có minh chứng và giới hạn | Đã có báo cáo, chưa đo tải |
-| 14 | Hoàn thiện sản phẩm và đối chiếu phản hồi | Cả nhóm | Có review chéo, video và phiên bản chốt | Có [review chéo N01](report/ReviewCheo_N01.md) bổ sung ngày 20/12. Còn thay đổi chức năng sau 14/12. |
+| 14 | Hoàn thiện sản phẩm và đối chiếu phản hồi | Cả nhóm | Có review chéo, video và phiên bản chốt | Đã bổ sung [review N01](report/ReviewCheo_N01.md) và video ngày 20/12. Có thay đổi mã sau 14/12. |
 | 15 | Đồng bộ V12 và hồ sơ bảo vệ | Cả nhóm | Tài liệu khớp mã, đủ sản phẩm và tag | Đã chạy kiểm thử V12. Chờ tài liệu bổ sung và duyệt bản nộp. |
 
 ## 6. Nhóm & tuân thủ
@@ -113,4 +115,4 @@ Bản công khai dùng mã thành viên nội bộ. Dữ liệu nghiệp vụ mi
 
 **Review chéo.** [Nhận xét sản phẩm An Tâm của N01](report/ReviewCheo_N01.md) theo phân công N37 → N01.
 
-**Hồ sơ đang chờ bổ sung** gồm slide, video demo 3–5 phút và kết quả khảo sát ẩn danh. Phiên bản ứng dụng đối chiếu là `23b5c66`. Tag phát hành chỉ được tạo sau khi nhóm chốt hồ sơ.
+**Còn bổ sung slide bảo vệ và rút gọn video theo yêu cầu 3–5 phút.** Phiên bản ứng dụng đối chiếu là `23b5c66`. Tag phát hành chỉ được tạo sau khi nhóm chốt hồ sơ.

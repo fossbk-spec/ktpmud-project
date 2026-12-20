@@ -17,6 +17,7 @@ Nhóm N37 đã trao đổi với một số người làm việc tại bệnh vi
 | 16–18/12/2026 | Tách quyền, bỏ nghiệp vụ tài sản, thêm Excel và xóa mềm | Sửa API, giao diện và cấu trúc dữ liệu. Kiểm tra [quyền đã gỡ](report/evidence/backend.md#be-30) và [khả năng khôi phục hồ sơ](report/evidence/backend.md#be-10). | tv1, tv2, tv3 |
 | 19–20/12/2026 | Kiểm thử và chuẩn bị hồ sơ công khai | Chạy các bộ thử, xuất [OpenAPI](report/API.md) và [cấu trúc dữ liệu](report/CSDL.md), hỗ trợ biên tập báo cáo, sơ đồ, README và ẩn danh tài liệu. [Danh mục minh chứng](report/Minh-chung.md). | tv1, tv2, tv3 |
 | 20/12/2026 | Review chéo N01 | Đối chiếu mã nguồn tại commit `0b23932` với OpenAPI, thử riêng hàm đồng bộ trong bốn tình huống giả lập và soạn [bản nhận xét](report/ReviewCheo_N01.md). N37 chưa chạy lại toàn bộ 96 ca của N01. | Nhóm N37 |
+| 20/12/2026 | Tổng hợp khảo sát và video | Codex tổng hợp số lượt theo từng câu, tính điểm trung bình, tách câu hỏi về phiên bản cũ và hỗ trợ cập nhật báo cáo, README. Dữ liệu gốc do người dùng thử cung cấp. [Kết quả ẩn danh](report/Khao-sat.md). | Nhóm N37 |
 
 Mã viết gọn trong bảng tương ứng với `173820_n37_tv1` (tài liệu và giao diện), `173820_n37_tv2` (kiểm thử và tài liệu), `173820_n37_tv3` (backend và triển khai).
 
