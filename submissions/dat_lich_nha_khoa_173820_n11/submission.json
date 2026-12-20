@@ -3,10 +3,10 @@
   "case_study_id": "CS-17",
   "group_code": "173820_n11",
   "members": [
-    "TV1",
-    "TV2",
-    "TV3"
+    "173820_n11_tv1",
+    "173820_n11_tv2",
+    "173820_n11_tv3"
   ],
   "scenario": "khong_ap_dung",
-  "submitted_at": "2026-12-19"
+  "submitted_at": "2026-12-20"
 }

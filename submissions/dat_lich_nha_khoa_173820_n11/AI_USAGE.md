@@ -4,17 +4,19 @@ Nhóm N11 sử dụng AI để hỗ trợ phân tích yêu cầu, viết mã, th
 
 ## Công cụ và phạm vi sử dụng
 
-Bản khai ngày 19/12/2026 do TV2 tổng hợp và xác nhận cho phần mình phụ trách. Mã thành viên được đối chiếu với [bảng phân công](PHAN_CONG.md). Với các công việc tuần 13, nhóm ghi theo người phụ trách trong [nhật ký ngày 03/12](report/Security_AI_Report.md). Nhật ký này không lưu phiên bản mô hình hay tài khoản trực tiếp nhập từng yêu cầu.
+Bản khai ngày 19/12/2026, bổ sung ngày 20/12/2026, do 173820_n11_tv2 tổng hợp và xác nhận cho phần mình phụ trách. Mã thành viên được đối chiếu với [bảng phân công](PHAN_CONG.md). Với các công việc tuần 13, nhóm ghi theo người phụ trách trong [nhật ký ngày 03/12](report/Security_AI_Report.md). Nhật ký này không lưu phiên bản mô hình hay tài khoản trực tiếp nhập từng yêu cầu.
 
 | Thời gian | Công cụ và nhà cung cấp | Người phụ trách | Nội dung yêu cầu và kết quả sử dụng |
 |---|---|---|---|
-| Tuần 13 | Gemini và Antigravity của Google | TV2 | Hệ thống hóa đặc tả, user story và hướng dẫn chạy. Dùng bố cục đề xuất cho README và báo cáo kiểm thử, bỏ các mô tả chưa có trong mã nguồn. |
-| Tuần 13 | GitHub Copilot của GitHub và Antigravity của Google | TV2 | Gợi ý cấu trúc các màn hình đặt lịch, thành viên, quản trị và đăng ký. Nhóm chỉnh lại cách kiểm tra số điện thoại, ngày khám và trạng thái. |
-| Tuần 13 | Gemini và Antigravity của Google | TV1 | Rà chính sách truy cập theo dòng, cách tạo hồ sơ và hủy lịch. Đối chiếu quyền cập nhật vai trò, điểm và quyền của chủ lịch trong [schema](src/supabase/setup.sql). |
-| Tuần 13 | Antigravity của Google | TV3 | Gợi ý tình huống kiểm thử, các bước thao tác và danh mục kiểm tra bảo mật. Nhóm lưu danh sách tình huống làm tài liệu tham khảo. |
-| Tháng 12/2026 | OpenAI Codex, GPT-6 | TV2 điều phối | Đối chiếu góp ý của phòng khám với yêu cầu, đề xuất bố cục, hình minh họa và sơ đồ. Nhóm chọn lại đúng bản trình chiếu, rà mô tả theo [bảng truy vết](report/SRS_RTM.md) và [sơ đồ](report/ktpm.drawio). |
-| Tháng 12/2026 | OpenAI Codex, GPT-6 | TV2 điều phối | Hỗ trợ triển khai và rà soát cơ chế giữ chỗ, đổi lịch, xóa tài khoản, PWA và nhắc hẹn. Đối chiếu phần xử lý ở giao diện với [các migration và Edge Functions](src/supabase). |
-| 19/12/2026 | OpenAI Codex, GPT-6 | TV2 | Tổng hợp phiếu trải nghiệm, soạn gợi ý bài học theo vai trò và chuẩn bị hồ sơ công khai. Nhóm cập nhật bài học, bỏ thông tin truy cập và hợp nhất kết quả vào [báo cáo kiểm thử cuối kỳ](report/Test_Report_v1.md). |
+| Tuần 13 | Gemini và Antigravity của Google | 173820_n11_tv2 | Hệ thống hóa đặc tả, user story và hướng dẫn chạy. Dùng bố cục đề xuất cho README và báo cáo kiểm thử, bỏ các mô tả chưa có trong mã nguồn. |
+| Tuần 13 | GitHub Copilot của GitHub và Antigravity của Google | 173820_n11_tv2 | Gợi ý cấu trúc các màn hình đặt lịch, thành viên, quản trị và đăng ký. Nhóm chỉnh lại cách kiểm tra số điện thoại, ngày khám và trạng thái. |
+| Tuần 13 | Gemini và Antigravity của Google | 173820_n11_tv1 | Rà chính sách truy cập theo dòng, cách tạo hồ sơ và hủy lịch. Đối chiếu quyền cập nhật vai trò, điểm và quyền của chủ lịch trong [schema](src/supabase/setup.sql). |
+| Tuần 13 | Antigravity của Google | 173820_n11_tv3 | Gợi ý tình huống kiểm thử, các bước thao tác và danh mục kiểm tra bảo mật. Nhóm lưu danh sách tình huống làm tài liệu tham khảo. |
+| Tháng 12/2026 | OpenAI Codex, GPT-6 | 173820_n11_tv2 điều phối | Đối chiếu góp ý của phòng khám với yêu cầu, đề xuất bố cục, hình minh họa và sơ đồ. Nhóm chọn lại đúng bản trình chiếu, rà mô tả theo [bảng truy vết](report/SRS_RTM.md) và [sơ đồ](report/ktpm.drawio). |
+| Tháng 12/2026 | OpenAI Codex, GPT-6 | 173820_n11_tv2 điều phối | Hỗ trợ triển khai và rà soát cơ chế giữ chỗ, đổi lịch, xóa tài khoản, PWA và nhắc hẹn. Đối chiếu phần xử lý ở giao diện với [các migration và Edge Functions](src/supabase). |
+| 19/12/2026 | OpenAI Codex, GPT-6 | 173820_n11_tv2 | Tổng hợp phiếu trải nghiệm, soạn gợi ý bài học theo vai trò và chuẩn bị hồ sơ công khai. Nhóm cập nhật bài học, bỏ thông tin truy cập và hợp nhất kết quả vào [báo cáo kiểm thử cuối kỳ](report/Test_Report_v1.md). |
+| 20/12/2026 | OpenAI Codex, GPT-6 | 173820_n11_tv2 | Hỗ trợ lập phiếu trả lời nhóm, rà mã thành viên, gợi ý kịch bản video và soạn [đánh giá chéo N24](report/ReviewCheo_N24.md). Đối chiếu báo cáo, RTM và test với mã ở commit 05a3b3e4 của PR #73. Phân biệt kết quả N24 công bố với ca kiểm thử đề xuất. Không chạy phần mềm của N24. |
+| 20/12/2026 | OpenAI Codex và FFmpeg | 173820_n11_tv2 | Hỗ trợ cắt gọn bản quay của nhóm, thêm tiêu đề, che thông tin liên hệ và nén video. Đã kiểm tra liên kết trong [README](README.md) ở chế độ chưa đăng nhập và đối chiếu thời lượng 4 phút 48 giây. |
 
 ## Kiểm chứng và điều chỉnh
 
@@ -27,8 +29,8 @@ Bản khai ngày 19/12/2026 do TV2 tổng hợp và xác nhận cho phần mình
 
 ## Trách nhiệm đối với bản nộp
 
-- **TV1 – BA** chịu trách nhiệm về phạm vi nghiệp vụ, yêu cầu, tiêu chí nghiệm thu, cách diễn giải khảo sát và tính nhất quán của báo cáo.
-- **TV2 – BE** chịu trách nhiệm về cơ sở dữ liệu, phân quyền, API, tích hợp, kết quả kiểm thử kỹ thuật và bản tổng hợp sử dụng AI.
-- **TV3 – FE** chịu trách nhiệm về giao diện, xử lý lỗi, minh chứng trình duyệt, slide và kịch bản trình diễn.
+- **173820_n11_tv1 – BA** chịu trách nhiệm về phạm vi nghiệp vụ, yêu cầu, tiêu chí nghiệm thu, cách diễn giải khảo sát và tính nhất quán của báo cáo.
+- **173820_n11_tv2 – BE** chịu trách nhiệm về cơ sở dữ liệu, phân quyền, API, tích hợp, kết quả kiểm thử kỹ thuật và bản tổng hợp sử dụng AI.
+- **173820_n11_tv3 – FE** chịu trách nhiệm về giao diện, xử lý lỗi, minh chứng trình duyệt, slide và kịch bản trình diễn.
 
 Mỗi thành viên chịu trách nhiệm giải thích phần việc của mình và dẫn chứng bằng tài liệu, mã hoặc kết quả kiểm tra tương ứng. Phân công rà soát bản cuối được ghi riêng với người phụ trách từng công việc ở tuần 13.

@@ -2,11 +2,13 @@
 
 Nhóm phát triển hệ thống đặt lịch khám tại Nha khoa Ngọc Diệu. Bảng dưới đây trình bày trách nhiệm theo mục 1.1 của [báo cáo cuối kỳ](report/Bao_Cao_Cuoi_Ky.pdf). Các thành viên cùng tham gia biên soạn báo cáo và chuẩn bị slide.
 
-| Thành viên | Phạm vi phụ trách | Kết quả đối chiếu |
+Các ký hiệu TV1, TV2 và TV3 trong báo cáo, slide và nhật ký trước đây lần lượt tương ứng với ba dòng dưới đây. [Tệp khai báo](submission.json) dùng mã đầy đủ của lớp và nhóm.
+
+| Mã thành viên và vai trò | Phạm vi phụ trách | Kết quả đối chiếu |
 |---|---|---|
-| TV1 – BA | Phân tích nhu cầu, mô hình hóa quy trình đặt lịch, xác định yêu cầu và tiêu chí nghiệm thu | [Yêu cầu và truy vết](report/SRS_RTM.md), [phản hồi người dùng](report/User_Feedback.md), [quy trình phát triển](report/SDLC.md) |
-| TV2 – BE | Thiết kế cơ sở dữ liệu, xử lý nghiệp vụ, phân quyền, tích hợp ứng dụng, thông báo và triển khai | [Thiết kế dữ liệu](report/Database_Design.md), [SQL và Edge Functions](src/supabase), [đặc tả API](report/openapi.json), [kiểm thử kỹ thuật](report/evidence) |
-| TV3 – FE | Xây dựng giao diện, xử lý tương tác, kiểm tra bố cục trên máy tính và điện thoại, chuẩn bị trình diễn | [Kiểm thử giao diện](report/UI_Test_Report.md), [kịch bản D1–D3](report/Demo_Scenarios.md), [slide](slides/Slide_Cuoi_Ky.pdf) |
+| 173820_n11_tv1 – BA | Phân tích nhu cầu, mô hình hóa quy trình đặt lịch, xác định yêu cầu và tiêu chí nghiệm thu | [Yêu cầu và truy vết](report/SRS_RTM.md), [phản hồi người dùng](report/User_Feedback.md), [quy trình phát triển](report/SDLC.md) |
+| 173820_n11_tv2 – BE | Thiết kế cơ sở dữ liệu, xử lý nghiệp vụ, phân quyền, tích hợp ứng dụng, thông báo và triển khai | [Thiết kế dữ liệu](report/Database_Design.md), [SQL và Edge Functions](src/supabase), [đặc tả API](report/openapi.json), [kiểm thử kỹ thuật](report/evidence) |
+| 173820_n11_tv3 – FE | Xây dựng giao diện, xử lý tương tác, kiểm tra bố cục trên máy tính và điện thoại, chuẩn bị trình diễn | [Kiểm thử giao diện](report/UI_Test_Report.md), [kịch bản D1–D3](report/Demo_Scenarios.md), [slide](slides/Slide_Cuoi_Ky.pdf) |
 
 ## Minh chứng đóng góp trên GitHub
 

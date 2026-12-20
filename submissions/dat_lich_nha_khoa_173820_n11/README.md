@@ -2,11 +2,15 @@
 
 Lớp 173820, nhóm N11, CS-17. [Báo cáo](report/Bao_Cao_Cuoi_Ky.pdf) · [Slide](slides/Slide_Cuoi_Ky.pdf) · [Sơ đồ](report/ktpm.drawio) · [Kịch bản demo](report/Demo_Scenarios.md) · [PR nhóm](https://github.com/fossbk-spec/ktpmud-project/pull/65)
 
+**[Xem video demo N11 trên Google Drive (4 phút 48 giây)](https://drive.google.com/file/d/1WXtyIs0Dzr0oARbCBuXfC8Hv9yJt762X/view?usp=sharing)**
+
+Video minh họa cách khách đặt lịch trực tiếp, chọn dịch vụ từ bảng giá, xem thông báo, kiểm tra điểm thưởng và đổi giờ khám. [Các mốc trong video và kịch bản kiểm thử](report/Demo_Scenarios.md) · [Ảnh giao diện](report/UI_Test_Report.md)
+
 ## Tra cứu minh chứng cuối kỳ
 
-[Báo cáo kiểm thử cuối kỳ](report/Test_Report_v1.md) · [Rà soát bảo mật](report/Security_AI_Report.md)
+[Báo cáo kiểm thử cuối kỳ](report/Test_Report_v1.md) · [Rà soát bảo mật](report/Security_AI_Report.md) · [N11 đánh giá chéo N24 – StayEasy](report/ReviewCheo_N24.md)
 
-Mốc nguồn sản phẩm là `35a3344` ngày 19/12/2026. Để tái lập, dùng thư mục [src](src) trong cùng phiên bản của PR. SHA dùng chấm là mã của nhánh bài nộp sau khi đủ phần của cả nhóm. Hai kho có lịch sử riêng.
+Mốc nguồn sản phẩm là `35a3344` ngày 19/12/2026. Để tái lập, dùng thư mục [src](src) trong cùng phiên bản của PR. Commit dùng để chấm được ghi ở đầu phiếu nộp Teams và thuộc [lịch sử PR #65](https://github.com/fossbk-spec/ktpmud-project/pull/65/commits). Hai kho có lịch sử riêng.
 
 | Câu | Cách đối chiếu |
 |---|---|
@@ -17,8 +21,6 @@ Mốc nguồn sản phẩm là `35a3344` ngày 19/12/2026. Để tái lập, dù
 | 7, 8 | [ERD, từ điển, giao dịch](report/Database_Design.md) → [SQL](src/supabase) → [kết quả đo](report/evidence/postgres.txt) |
 | 9 | [Đặc tả](report/openapi.json) → [điều kiện và kết quả kiểm thử API](report/API_Test_Report.md) |
 | 10 | [Phân công](PHAN_CONG.md) → [lộ trình sau tuần 15](report/Evaluation_Report.md) → [khai báo công cụ](AI_USAGE.md) |
-
-**Video đang được chuẩn bị.** [Thư mục Drive dành cho bản quay](https://drive.google.com/drive/folders/1EzLjiClumEAh16Q_DA04w9U03YrUFK50?usp=sharing) · [Ba kịch bản D1–D3](report/Demo_Scenarios.md) · [Ảnh minh họa](report/UI_Test_Report.md)
 
 **Đánh giá sau trải nghiệm.** Trong 18 phiếu ngày 17–18/11/2026, 15 phiếu chấm trải nghiệm chung ở mức 4–5. Điểm trung bình là 4,39/5. Xem [bảng điểm đã ẩn danh, nhận xét và ba cải tiến ưu tiên](report/User_Feedback.md). Mẫu này có trước các thay đổi tháng 12.
 
@@ -73,16 +75,16 @@ Kiểm thử máy chủ, độ bao phủ và PostgreSQL có hướng dẫn [tạ
 | 14 | Cả nhóm rà giao diện, giới hạn và thông báo | Kiểm tra 4 chỗ, đổi giờ và tin đầu ngày |
 | 15 | BA, FE, BE tổng hợp minh chứng | Kiểm tra phiên bản SQL 1–9, kịch bản, log, slide và quyền truy cập |
 
-**Kết quả đối chiếu tuần 15.** [CI cấu trúc cũ của PR](https://github.com/fossbk-spec/ktpmud-project/pull/65/checks) phải chạy lại sau mỗi lần nộp. Log npm ci là bằng chứng cài gói. Nhóm kiểm tra sản phẩm cục bộ và chưa có bằng chứng về pipeline kiểm thử ứng dụng tự động trên GitHub.
+**Kết quả đối chiếu tuần 15.** [Kiểm tra cấu trúc trên PR #65](https://github.com/fossbk-spec/ktpmud-project/pull/65/checks) phải chạy lại sau mỗi lần nộp. Log npm ci là bằng chứng cài gói. Nhóm kiểm tra sản phẩm cục bộ và chưa có bằng chứng về pipeline kiểm thử ứng dụng tự động trên GitHub.
 
 ## 6. Nhóm và tuân thủ
 
-TV1 BA, TV2 BE, TV3 FE. Xem [phân công và trạng thái xác nhận](PHAN_CONG.md), [sử dụng AI](AI_USAGE.md). Bản công khai dùng mã thành viên, thông tin liên hệ và hồ sơ bác sĩ minh họa. Hai chân dung gốc được thay bằng ảnh không gian trong bản nộp. Các thay đổi này không tác động tới quy tắc đặt lịch. Chỉ dùng dữ liệu giả trên môi trường thử.
+Mã thành viên theo [submission.json](submission.json) gồm 173820_n11_tv1 (BA), 173820_n11_tv2 (BE) và 173820_n11_tv3 (FE). Xem [phân công và trạng thái xác nhận](PHAN_CONG.md), [sử dụng AI](AI_USAGE.md). Bản công khai dùng mã thành viên, thông tin liên hệ và hồ sơ bác sĩ minh họa. Hai chân dung gốc được thay bằng ảnh không gian trong bản nộp. Các thay đổi này không tác động tới quy tắc đặt lịch. Chỉ dùng dữ liệu giả trên môi trường thử.
 
 ## Đã làm/Chưa làm
 
 | Trạng thái | Nội dung |
 |---|---|
-| Đã làm | Mã nguồn, schema và migration, API, sơ đồ, kiểm thử cục bộ, đánh giá kỹ thuật, phân tích nhu cầu và 18 phiếu trải nghiệm, báo cáo và slide |
+| Đã làm | Mã nguồn, schema và migration, API, sơ đồ, kiểm thử cục bộ, đánh giá kỹ thuật, phân tích nhu cầu và 18 phiếu trải nghiệm, báo cáo, slide và [đánh giá chéo N24](report/ReviewCheo_N24.md) |
 | Chưa làm hoặc chưa đủ chứng cứ | Lịch theo thời lượng và từng bác sĩ, đo tỷ lệ hoàn thành và thời gian thực hiện trên bản tháng 12, kiểm chứng HTTP trên máy chủ thử, diễn tập khôi phục và đo độ bao phủ toàn ứng dụng |
 | Ngoài phạm vi | Bệnh án điện tử, thanh toán trực tuyến và đồng bộ tự động phần mềm khác |
