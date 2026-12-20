@@ -71,9 +71,9 @@ cd ktpmud-project/submissions/quan_ly_hieu_thuoc_173820_n28
 **Tài khoản và dữ liệu mẫu (synthetic):** do 2 script SQL ở bước 1 tạo; tên khách, số điện thoại, nhà cung cấp và thuốc đều là dữ liệu mô phỏng, không liên quan người thật. Tài khoản demo: tên đăng nhập hello, mật khẩu 12345.
 
 **Kịch bản sử dụng:**
-1. *Bán thuốc cho khách:* đăng nhập → vào màn hình Bán hàng → tìm khách theo số điện thoại (hoặc tạo mới) → tìm và thêm thuốc kèm số lượng → lập hóa đơn. Kết quả: hóa đơn có đủ ngày, khách, danh sách thuốc, thành tiền, tổng tiền; tồn kho của các thuốc giảm đúng số lượng. Ảnh: `docs/screenshot-01.png`.
-2. *Nhập hàng từ nhà cung cấp:* vào Quản lý nhập hàng → chọn nhà cung cấp → thêm thuốc, số lượng, đơn giá nhập → lưu phiếu. Kết quả: phiếu nhập được lưu và tồn kho tăng tương ứng. Ảnh: `docs/screenshot-02.png`.
-3. *Xem báo cáo doanh thu:* vào Báo cáo và thống kê → chọn ngày, tháng hoặc năm. Kết quả: hiển thị doanh thu, chi phí, lợi nhuận của kỳ đã chọn, khớp với các hóa đơn và phiếu nhập đã lập. Ảnh: `docs/screenshot-03.png`.
+1. *Bán thuốc cho khách:* đăng nhập → vào màn hình Bán hàng → tìm khách theo số điện thoại (hoặc tạo mới) → tìm và thêm thuốc kèm số lượng → lập hóa đơn. Kết quả: hóa đơn có đủ ngày, khách, danh sách thuốc, thành tiền, tổng tiền; tồn kho của các thuốc giảm đúng số lượng.
+2. *Nhập hàng từ nhà cung cấp:* vào Quản lý nhập hàng → chọn nhà cung cấp → thêm thuốc, số lượng, đơn giá nhập → lưu phiếu. Kết quả: phiếu nhập được lưu và tồn kho tăng tương ứng.
+3. *Xem báo cáo doanh thu:* vào Báo cáo và thống kê → chọn ngày, tháng hoặc năm. Kết quả: hiển thị doanh thu, chi phí, lợi nhuận của kỳ đã chọn, khớp với các hóa đơn và phiếu nhập đã lập.
 
 ## 5. Hướng phát triển Tuần 11–15
 
@@ -81,11 +81,11 @@ Hạn nộp mỗi mốc là 23:59 của ngày ghi trong cột đầu. Thông bá
 
 | Tuần (hạn nộp) | Mục tiêu | Đầu việc chính | Phụ trách (mã thành viên) | Tiêu chí hoàn thành | Trạng thái |
 |:---:|---|---|---|---|:---:|
-| T11 (25/11) | Nộp PR #1 | Viết README đủ 6 mục, `submission.json`, validate `[PASSED]`, lập backlog trên Issue | 173820_n28_tv1 (README, `submission.json`), 173820_n28_tv2 (hướng dẫn cài đặt, `.sql`), 173820_n28_tv3 (ảnh chụp, video demo, mở PR) | CI xanh; README chạy được theo hướng dẫn | ✅ |
+| T11 (25/11) | Nộp PR #1 | Viết README đủ 6 mục, `submission.json`, validate `[PASSED]`, lập backlog trên Issue | 173820_n28_tv1 (README, `submission.json`), 173820_n28_tv2 (hướng dẫn cài đặt, `.sql`), 173820_n28_tv3 (video demo, mở PR) | CI xanh; README chạy được theo hướng dẫn | ✅ |
 | T12 (30/11) | Kiểm thử | Viết kịch bản và test cho luồng bán hàng, nhập hàng, báo cáo; Test Report v1 trong `report/Test_Report_v1.md`; sửa lỗi chặn luồng chính | 173820_n28_tv1 (TC-01–06, 17–20, 32–34; tổng hợp báo cáo), 173820_n28_tv2 (TC-21–31, 36; script `.sql`), 173820_n28_tv3 (TC-07–16, 35, 37; môi trường, mở PR) | Test Report v1 nộp đúng hạn; luồng chính không lỗi nghiêm trọng | ✅ |
 | T13 (7/12) | Bảo mật và đánh giá AI | Rà soát phân quyền, kiểm tra dữ liệu nhập, khai báo phạm vi AI hỗ trợ | 173820_n28_tv1–tv3 | Có báo cáo bảo mật và AI trong hồ sơ | Có tài liệu; còn nợ bảo mật được ghi rõ |
 | T14 (14/12) | Review chéo và code freeze | Review mã nguồn nhóm khác, ghi nhận góp ý và chuẩn bị video demo | 173820_n28_tv1–tv3 | Có review chéo và video demo truy cập được | Review chéo có trong report; link demo cần kiểm tra quyền truy cập |
-| T15 (20/12) | Bản cuối | Hoàn thiện báo cáo, slide, README, tag `v1.0` | 173820_n28_tv1–tv3 | PR có đủ mã nguồn, báo cáo, slide, video, README | Chưa đủ: báo cáo Word và slide chưa có trong nhánh này; mã nguồn ứng dụng cần xác nhận đầy đủ |
+| T15 (20/12) | Bản cuối | Hoàn thiện báo cáo, slide, README và chuẩn bị bản nộp cuối | 173820_n28_tv1–tv3 | PR có mã nguồn, báo cáo, slide, video và README; kiểm tra CI và quyền truy cập demo | Tài liệu, mã nguồn và slide đã có trong nhánh; cần kiểm tra CI và quyền truy cập video demo |
 
 ## 6. Nhóm & tuân thủ
 
@@ -99,8 +99,8 @@ Hạn nộp mỗi mốc là 23:59 của ngày ghi trong cột đầu. Thông bá
 - **Dữ liệu lớn (>10MB):** không có.
 
 
-## 7. Ghi chú trạng thái tệp trong nhánh nộp
+## 7. Ghi chú trạng thái hồ sơ trong nhánh nộp
 
-Tại thời điểm rà soát nhánh `feat/submit-quan-ly-hieu-thuoc-n28`, các tài liệu Markdown, SQL, Test Report, Security Review, Review chéo và CSV khảo sát có trong thư mục nộp. Thư mục `slides/` hiện chỉ có `.gitkeep`; chưa có tệp slide. Các ảnh minh họa được nhắc trong README cần được kiểm tra/bổ sung nếu chưa có trong repository. Báo cáo đồ án Word và ảnh ERD PNG chưa được tìm thấy trong nhánh này. Không coi các tệp đó là đã nộp cho đến khi chúng xuất hiện và mở được từ GitHub.
+Tại thời điểm cập nhật README trên nhánh `feat/submit-quan-ly-hieu-thuoc-n28`, hồ sơ đã có các tài liệu Markdown 01–08, `DECISIONS.md`, ERD (Markdown, DOT và PNG), mã nguồn Java trong `src/`, `pom.xml`, các script SQL, Test Report, Security Review, Review chéo, CSV khảo sát, báo cáo đồ án Word và slide PowerPoint.
 
-Mã nguồn ứng dụng cần được kiểm tra đủ trong thư mục `src/`; không suy ra rằng đã có mã nguồn chỉ từ `pom.xml` hoặc hướng dẫn cài đặt.
+Link demo được khai báo ở mục 1; nhóm cần tự kiểm tra lại quyền truy cập bằng tài khoản không thuộc nhóm trước khi nộp. Kết quả CI/validator và trạng thái PR cần căn cứ trực tiếp vào GitHub Actions và trang PR tại thời điểm nộp; README này không thay thế các kết quả kiểm tra đó.
