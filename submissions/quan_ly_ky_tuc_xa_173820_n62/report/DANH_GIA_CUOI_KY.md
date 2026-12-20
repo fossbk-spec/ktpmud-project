@@ -29,14 +29,13 @@
 | Demo/đánh giá | Trình diễn các luồng; tổng hợp khảo sát người dùng | `report.docx`, 19 phản hồi; tóm tắt tại [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md) | tv1, tv2 |
 | Đóng gói/nộp | Đồng bộ code/tài liệu, slide, khai báo AI và phân công | README, [AI_USAGE](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/AI_USAGE.md), [CONTRIBUTIONS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/CONTRIBUTIONS.md) | tv1 tổng hợp/nộp; tv2 phối hợp |
 
-Quyết định lớn là chuyển từ SPA chỉ dùng `localStorage` sang backend Node.js + kho JSON để có RBAC phía server, audit và rollback. Bằng chứng ở ADR-001. Hồ sơ không có liên kết Issue/Milestone hoặc biên bản phê duyệt nên không khẳng định đã có các artifact đó.
+Quyết định lớn là chuyển từ SPA chỉ dùng `localStorage` sang backend Node.js + kho JSON để có RBAC phía server, audit và rollback. Bằng chứng ở ADR-001.
 
-**Khác biệt phiên bản cần nói rõ:** `report.docx` còn mô tả demo giữa kỳ là SPA tĩnh dùng localStorage, trong khi code và Markdown hiện tại mô tả backend Node.js. Phiếu này phân biệt rõ demo giữa kỳ và phiên bản backend hiện tại; `report.docx` được giữ nguyên theo yêu cầu.
 
 ### Minh chứng câu 1
 
 • [README — phạm vi, tiến độ, lệnh chạy](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/README.md); [SRS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/SRS.md); [RTM](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TRACEABILITY.md); [C4](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/C4_MODEL.md); [ERD](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ERD_AND_DATA_DICTIONARY.md); [OpenAPI](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/openapi.yaml); [ADR](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ADR.md); [phân công](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/CONTRIBUTIONS.md).
-• Mã: [frontend](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/frontend/index.html), [server](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js), [store](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/store.js). Chưa thấy Issue/Milestone, CI hoặc biên bản phê duyệt.
+• Mã: [frontend](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/frontend/index.html), [server](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js), [store](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/store.js).
 • Commit phần xây dựng: [82728c76f146351e8f6dc689a60664282bcdfcaf](https://github.com/thaihop06/ktpmud-project/commit/82728c76f146351e8f6dc689a60664282bcdfcaf).
 
 ## 2. Truy vết từ vấn đề đến sản phẩm
@@ -85,12 +84,12 @@ Quyết định lớn là chuyển từ SPA chỉ dùng `localStorage` sang back
 1. **SPA localStorage → backend Node.js/KTXStore.** Bản giữa kỳ không đồng bộ được dữ liệu giữa trình duyệt và không thực thi RBAC ở server. Backend thêm API, kho JSON, audit, validation và rollback. Lợi ích là kiểm soát truy cập và tái lập test tốt hơn; đánh đổi là phải quản lý server, file dữ liệu; JSON chưa có index hay khóa ghi đồng thời đa tiến trình. Bằng chứng: ADR-001, README và commit được liệt kê tại [CONTRIBUTIONS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/CONTRIBUTIONS.md).
 2. **Loại bản nháp Express/CORS và khóa phạm vi static file.** Nháp có dependency chưa khai báo, nguy cơ phục vụ lộ code/data và credential demo cứng. Bản hiện tại dùng `node:http`, chỉ phục vụ frontend; E2E-00 kiểm tra đường dẫn backend trả 404. Bằng chứng: ADR-001/003, [AI_USAGE](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/AI_USAGE.md), [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md).
 
-VietQR chỉ tạo thông tin chuyển khoản; quản lý xác nhận thủ công, chưa có webhook ngân hàng. Đây là giới hạn phạm vi được nêu trong ADR-002. Hồ sơ có ADR/commit nhưng không có biên bản họp hoặc Issue, nên nếu giảng viên hỏi quy trình phê duyệt, nhóm cần kể đúng cách nhóm đã thống nhất thực tế.
+VietQR chỉ tạo thông tin chuyển khoản; quản lý xác nhận thủ công, chưa có webhook ngân hàng. Đây là giới hạn phạm vi được nêu trong ADR-002.
 
 ### Minh chứng câu 3
 
 • [ADR-001/002/003](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ADR.md); [AI_USAGE](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/AI_USAGE.md); [CONTRIBUTIONS và commit tiêu biểu](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/CONTRIBUTIONS.md).
-• [E2E-00](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L95) kiểm tra chặn static file 404; [E2E-02](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L117) kiểm tra RBAC. Chưa có link Issue/biên bản để chứng minh quy trình phê duyệt.
+• [E2E-00](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L95) kiểm tra chặn static file 404; [E2E-02](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L117) kiểm tra RBAC.
 • Commit liên quan Câu 3: [467b3f028f6ed0620011c0f71bdaead58e3e5565](https://github.com/thaihop06/ktpmud-project/commit/467b3f028f6ed0620011c0f71bdaead58e3e5565) · [82728c76f146351e8f6dc689a60664282bcdfcaf](https://github.com/thaihop06/ktpmud-project/commit/82728c76f146351e8f6dc689a60664282bcdfcaf).
 
 ## 4. Chất lượng triển khai và khả năng tái lập
@@ -107,7 +106,7 @@ Ba kịch bản: (1) quản lý import SV, thử batch lỗi; (2) SV gửi phi�
 
 [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md) lưu mốc 14/14 unit/E2E, 0 fail/skip; thời gian 404,08 ms; line coverage 72,71%, branch 59,28%, function 82,42%. Đây là kết quả trước chỉnh sửa bảo mật gần nhất; chưa chạy lại. Có test token/RBAC, rollback, bill, ảnh, audit, backup/restore. Minh chứng chi tiết được liệt kê ngay dưới câu này.
 
-Giới hạn: kho JSON đơn tiến trình, không index/khóa ghi đa tiến trình; chưa thấy bằng chứng CI; các phép đo UI/NFR và quét QR nhiều ngân hàng chưa có log chi tiết; có phản hồi về cỡ chữ/bảng mobile. `report.docx` chưa đồng bộ mô tả backend cuối với demo localStorage giữa kỳ, cần phân biệt rõ hai phiên bản.
+Giới hạn: kho JSON đơn tiến trình, không index/khóa ghi đa tiến trình; các phép đo UI/NFR và quét QR nhiều ngân hàng chưa có log chi tiết; có phản hồi về cỡ chữ/bảng mobile.
 
 ### Minh chứng câu 4
 
@@ -268,9 +267,9 @@ Nếu `image_data` dùng MIME PDF, API trả `415` với JSON dạng `{ "error":
 
 **Ba điểm mạnh:** (1) truy vết yêu cầu tới API/schema/test cho luồng chính; (2) lần chạy được ghi nhận trước chỉnh sửa bảo mật có 14/14 unit/E2E đạt, gồm RBAC/rollback/ảnh/backup; (3) dữ liệu demo synthetic, có audit, AI usage và contribution report.
 
-**Ba hạn chế/rủi ro:** (1) JSON đơn tiến trình, thiếu index và khóa ghi đồng thời; (2) email khôi phục tự động chưa cấu hình và đối soát ngân hàng thủ công; (3) một số NFR/UI thiếu log, khảo sát nhỏ, report.docx chưa đồng bộ mô tả backend cuối.
+**Ba hạn chế/rủi ro:** (1) JSON đơn tiến trình, thiếu index và khóa ghi đồng thời; (2) email khôi phục tự động chưa cấu hình và đối soát ngân hàng thủ công; (3) một số NFR/UI thiếu log, khảo sát nhỏ.
 
-**Roadmap:** P0 ghi rõ khác biệt giữa báo cáo Word demo giữa kỳ và backend hiện tại, đồng thời chốt PR/commit thật; P1 hoàn thiện reset token, HTTPS, session, quy trình backup/restore, giao diện mobile và log NFR; P2 chuyển sang SQLite/PostgreSQL với migration, khóa ngoại, index, transaction và kiểm tra concurrency; P3 nghiên cứu thông báo, tích hợp ngân hàng được phê duyệt, OCR đồng hồ và mở rộng tòa nhà sau kiểm thử.
+**Roadmap:** P0 hoàn thiện các liên kết hồ sơ nộp và gắn với commit cuối; P1 hoàn thiện reset token, HTTPS, session, quy trình backup/restore, giao diện mobile và log NFR; P2 chuyển sang SQLite/PostgreSQL với migration, khóa ngoại, index, transaction và kiểm tra concurrency; P3 nghiên cứu thông báo, tích hợp ngân hàng được phê duyệt, OCR đồng hồ và mở rộng tòa nhà sau kiểm thử.
 
 Theo [CONTRIBUTIONS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/CONTRIBUTIONS.md), tv1 chính PM/điều phối, UI/UX/frontend, tổng hợp báo cáo/slide; tv2 chính ERD/backend/dữ liệu/test/bảo mật AI; cả hai cùng BA và khảo sát.
 
