@@ -234,7 +234,6 @@ Tham khảo danh sách kiểm thử trong [`TEST_REPORT.md`](./TEST_REPORT.md) v
 ## 9. Ánh xạ mã Use Case
 
 Mã Use Case thống nhất theo định dạng UC-xx (UC-01..UC-12), tương ứng 1-1 với FR-01..FR-12.
-Bảng đặc tả Use Case chi tiết đã được đánh lại mã theo danh sách này.
 
 | FR | UC | Ghi chú |
 |---|---|---|
