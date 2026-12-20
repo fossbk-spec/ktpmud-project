@@ -209,3 +209,9 @@ cốt lõi đáp ứng những kịch bản kiểm thử đã xây dựng.
 
 Kết quả này không đồng nghĩa với độ bao phủ mã nguồn
 100% và chưa thay thế kiểm thử hiệu năng quy mô lớn.
+
+### 6. Minh chứng kiểm thử
+
+![Kết quả kiểm thử](Test_Result_01.png)
+
+![Tổng hợp kết quả](Test_Result_02.png)
