@@ -35,8 +35,8 @@
 | ✅ Đã làm | Mục Sản phẩm Demo với luồng trao đổi sửa lỗi hai chiều giữa Giảng viên và Nhóm trưởng |
 | ✅ Đã làm | Chấm điểm thành phần (ĐQT 30%, ĐGK 20%, ĐCK 50%) & xuất bảng điểm Excel (`.xlsx`) |
 | ✅ Đã làm | Bộ kiểm thử tự động `src/tests/run_tests.js` (28/28 PASS, gồm test HTTP API & coverage) |
-| ✅ Đã làm | Hoàn thiện hồ sơ (`DATABASE_DESIGN.md`, `OPENAPI_SPEC.yaml`, `SRS_RTM_ADR.md`, `SURVEY_REPORT.md`, `SECURITY_AND_AI_REPORT.md`, `PEER_REVIEW.md`, `AI_USAGE.md`, `report/BaoCao_CuoiKy.docx`), slide bảo vệ (`slides/Slide_CuoiKy.pptx`) và video demo 3–5 phút |
-| 🚧 Đang làm | Gắn tag `v1.0` khi chốt nộp |
+| ✅ Đã làm | Hoàn thiện hồ sơ (`DATABASE_DESIGN.md`, `OPENAPI_SPEC.yaml`, `SRS_RTM_ADR.md`, `SURVEY_REPORT.md`, `SECURITY_AND_AI_REPORT.md`, `ReviewCheo_N57.md`, `PEER_REVIEW.md`, `AI_USAGE.md`, `report/BaoCao_CuoiKy.docx`), slide bảo vệ (`slides/Slide_CuoiKy.pptx`) và video demo 3–5 phút |
+| ✅ Đã làm | Gắn tag `v1.0` cho bản nộp cuối |
 | ⬜ Chưa làm | Tích hợp xác thực Single Sign-On (SSO) trực tiếp qua cổng thông tin trường |
 | 🚫 Ngoài phạm vi | Hệ thống gọi video hoặc chat thời gian thực dạng WebSocket |
 
@@ -106,19 +106,19 @@ node --test --experimental-test-coverage tests/run_tests.js
 ## 5. Hướng phát triển Tuần 11–15
 | Tuần | Mục tiêu | Đầu việc chính | Phụ trách | Tiêu chí hoàn thành | Trạng thái |
 |:---:|---|---|---|---|:---:|
-| 11 (từ 18/11) | Chốt MVP & CI | Chuẩn hóa README đủ 6 mục, cấu hình `submission.json` và CI nộp bài | Thành viên 1, Thành viên 2 | PR hợp lệ, CI báo `[PASSED]` | ✅ |
-| 12 | Kiểm thử & tích hợp | Xây dựng `tests/run_tests.js` và hoàn thành Test Report v1 | Thành viên 1 | `report/TEST_REPORT.md` | ✅ |
-| 13 | Bảo mật, hiệu năng & AI | Rà soát bảo mật (scrypt, token, RBAC, XSS, chặn tải DB), đo `EXPLAIN QUERY PLAN`, đánh giá AI | Thành viên 2 | `report/SECURITY_AND_AI_REPORT.md` | ✅ |
-| 14 | Review chéo & code freeze | Đóng băng mã nguồn (`src/`), review chéo nhóm `173820_n03`, hoàn thiện hồ sơ kỹ thuật & khảo sát | Thành viên 1, Thành viên 2 | `PEER_REVIEW.md`, `src/`, `SURVEY_REPORT.md`, `AI_USAGE.md` | ✅ |
-| 15 | Nghiệm thu & bảo vệ | Quay video demo 3–5 phút, tổng hợp slide (`slides/`), nộp bản cuối tag `v1.0` | Thành viên 1, Thành viên 2 | Slide & link video hoàn chỉnh, sẵn sàng bảo vệ | ✅ |
+| 11 (từ 18/11) | Chốt MVP & CI | Chuẩn hóa README đủ 6 mục, cấu hình `submission.json` và CI nộp bài | 173820_n19_tv1, 173820_n19_tv2 | PR hợp lệ, CI báo `[PASSED]` | ✅ |
+| 12 | Kiểm thử & tích hợp | Xây dựng `tests/run_tests.js` và hoàn thành Test Report v1 | 173820_n19_tv1 | `report/TEST_REPORT.md` | ✅ |
+| 13 | Bảo mật, hiệu năng & AI | Rà soát bảo mật (scrypt, token, RBAC, XSS, chặn tải DB), đo `EXPLAIN QUERY PLAN`, đánh giá AI | 173820_n19_tv2 | `report/SECURITY_AND_AI_REPORT.md` | ✅ |
+| 14 | Review chéo & code freeze | Đóng băng mã nguồn (`src/`), review chéo nhóm `173820_n03`, hoàn thiện hồ sơ kỹ thuật & khảo sát | 173820_n19_tv1, 173820_n19_tv2 | `PEER_REVIEW.md`, `src/`, `SURVEY_REPORT.md`, `AI_USAGE.md` | ✅ |
+| 15 | Nghiệm thu & bảo vệ | Quay video demo 3–5 phút, tổng hợp slide (`slides/`), review chéo nhóm `173820_n57` theo phân công, nộp bản cuối tag `v1.0` | 173820_n19_tv1, 173820_n19_tv2 | `ReviewCheo_N57.md`, slide & link video hoàn chỉnh, sẵn sàng bảo vệ | ✅ |
 
 ---
 
 ## 6. Nhóm & tuân thủ
 - **Mã nhóm:** `173820_n19`
 - **Thành viên:**
-  - `Thành viên 1` – Nhóm trưởng (Kiến trúc hệ thống, Backend API, CSDL SQLite, bảo mật & kiểm thử tự động).
-  - `Thành viên 2` – Thành viên (Giao diện Frontend, Kanban, Báo cáo tuần, Sản phẩm Demo, khảo sát & tài liệu).
+  - `173820_n19_tv1` – Nhóm trưởng (Kiến trúc hệ thống, Backend API, CSDL SQLite, bảo mật & kiểm thử tự động).
+  - `173820_n19_tv2` – Thành viên (Giao diện Frontend, Kanban, Báo cáo tuần, Sản phẩm Demo, khảo sát & tài liệu).
 - **Zero PII/PHI:** Toàn bộ dữ liệu trong mã nguồn và tài liệu nộp là dữ liệu giả lập (synthetic), không chứa email thật, mật khẩu thật hay thông tin cá nhân sinh viên lớp.
 - **Công cụ AI đã dùng & phạm vi:** Chi tiết khai báo đầy đủ trong [AI_USAGE.md](AI_USAGE.md).
 - **Dữ liệu lớn (>10MB):** Không có tệp vượt quá 10MB trong Git; video demo lưu tại [Google Drive](https://drive.google.com/file/d/1e4f5OGMK6ATfbCgoizt3PB6G9whvVWe2/view?usp=sharing).

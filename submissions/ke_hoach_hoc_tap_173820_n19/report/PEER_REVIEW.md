@@ -1,6 +1,6 @@
 # Báo Cáo Review Chéo (Peer Review) — Tuần 15
 
-- **Nhóm thực hiện review:** `173820_n19` (`Thành viên 1`, `Thành viên 2`)
+- **Nhóm thực hiện review:** `173820_n19` (`173820_n19_tv1`, `173820_n19_tv2`)
 - **Nhóm được review:** `173820_n03` (`submissions/ke_hoach_hoc_tap_173820_n03/`)
 - **Đề tài nhóm bạn:** CS-8 — Hệ thống hỗ trợ theo dõi tiến độ và lập kế hoạch học tập cho sinh viên
 
@@ -10,7 +10,7 @@
 
 1. **Tuân thủ quy ước thư mục & quyền riêng tư:**
    - Đặt đúng tên thư mục `submissions/ke_hoach_hoc_tap_173820_n03/`, phân tách rõ `report/`, `slides/`, `src/`.
-   - Tuân thủ Zero PII, không phát hiện tệp `.env` hay khóa bí mật trong thư mục.
+   - Trang bìa báo cáo tuần 6 còn ghi họ tên và MSSV, nên gỡ khỏi repo công khai. Không phát hiện tệp `.env` hay khóa bí mật trong thư mục.
 2. **Điểm mạnh nổi bật:**
    - Tài liệu phân tích yêu cầu giai đoạn đầu được chuẩn bị bài bản: có `24` yêu cầu chức năng, NFR định lượng, `12` User Story viết theo chuẩn BDD, `5` Use Case, DFD mức 0–1 và ma trận RTM.
    - Có báo cáo và slide tiến độ từ Tuần 6 (`report/BaoCao_Tuan6.docx`, `slides/Slide_Tuan6.pptx`).
