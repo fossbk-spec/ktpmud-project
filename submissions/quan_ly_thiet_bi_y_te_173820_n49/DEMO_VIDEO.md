@@ -2,9 +2,10 @@
 
 ## Link xem trực tiếp
 
-- **Link Video Demo (YouTube Unlisted / Google Drive Public):** `[DÁN_LINK_VIDEO_DEMO_CUA_NHOM_TAI_DAY]`
-- **Thời lượng:** `3–5 phút`
-- **Ghi chú:** Sau khi tải video lên YouTube (chế độ *Không công khai / Unlisted*) hoặc Google Drive (chế độ *Bất kỳ ai có đường liên kết đều có thể xem*), hãy dán cùng link này vào cả **file này** và **Mục 1 của `README.md`**.
+- **Link Demo Web & Video Demo (Google Drive):** https://drive.google.com/drive/folders/1pIHD8UhdVZXh2YSNrKdjBWtzOPAUtev3?usp=sharing
+- **Tài liệu Hướng dẫn sử dụng Web (Google Docs):** https://docs.google.com/document/d/1l4qxDJo6BE9TKoDVwN_6St1dBstWB0UMxWD0X_RQ3bw/edit?tab=t.0#heading=h.9zxsfb1a7nt2
+- **Thời lượng video:** `3–5 phút`
+- **Ghi chú:** Đảm bảo cả thư mục Google Drive và tài liệu Google Docs đều bật quyền chia sẻ *Bất kỳ ai có đường liên kết đều có thể xem (Viewer)* và kiểm tra lại bằng cửa sổ ẩn danh.
 
 ## Checklist tự kiểm tra trước khi push
 

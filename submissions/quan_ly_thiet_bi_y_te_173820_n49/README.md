@@ -12,14 +12,15 @@
   3. **Báo cáo Sự cố & Tự động cập nhật trạng thái:** Cán bộ y tế lập phiếu sự cố theo mức ưu tiên (`THAP`, `TRUNG_BINH`, `KHAN_CAP`); hệ thống tự động chuyển trạng thái thiết bị sang `BROKEN`/`HONG`.
   4. **Lập lịch Bảo trì & Kiểm định:** Kỹ thuật viên ghi nhận nhật ký bảo dưỡng định kỳ/sửa chữa/kiểm định (`maintenance_logs`), chi phí sửa chữa và khôi phục trạng thái hoạt động.
   5. **Quản lý Hồ sơ Chứng từ & Thống kê:** Đính kèm tài liệu HDSD, hóa đơn, giấy kiểm định (`documents` qua Object Storage S3/MinIO) và xuất báo cáo danh sách/khấu hao thiết bị.
-- **Video Demo (3–5 phút):** `[CẬP_NHẬT_LINK_VIDEO_DEMO_TAI_DAY]` *(xem hướng dẫn cập nhật và kiểm tra quyền xem ở [DEMO_VIDEO.md](DEMO_VIDEO.md) — đảm bảo mở quyền công khai/không công khai và kiểm tra bằng tab ẩn danh).*
+- **Link Demo Web & Video Demo (Google Drive):** https://drive.google.com/drive/folders/1pIHD8UhdVZXh2YSNrKdjBWtzOPAUtev3?usp=sharing *(chi tiết & checklist xem tại [DEMO_VIDEO.md](DEMO_VIDEO.md))*
+- **Hướng dẫn sử dụng Web MEMS (Google Docs):** https://docs.google.com/document/d/1l4qxDJo6BE9TKoDVwN_6St1dBstWB0UMxWD0X_RQ3bw/edit?tab=t.0#heading=h.9zxsfb1a7nt2
 
 ## 2. Phạm vi MVP
 
 | Trạng thái | Nội dung |
 |---|---|
-| ✅ Đã làm | Phân tích bài toán, đặc tả SRS v1.0, thiết kế kiến trúc C4, mô hình CSDL 3NF (6 bảng), đặc tả OpenAPI 3.0, kịch bản kiểm thử BDD/Unit/E2E & Ma trận RTM, báo cáo bảo mật & đánh giá AI, báo cáo & slide thuyết trình đã ẩn danh. |
-| 🚧 Đang làm | Cập nhật link video demo 3–5 phút (tự gắn vào `README.md` và `DEMO_VIDEO.md`), thực hiện bài Review chéo ngay khi giảng viên xác nhận nhóm phân công cho N49. |
+| ✅ Đã làm | Phân tích bài toán, đặc tả SRS v1.0, thiết kế kiến trúc C4, mô hình CSDL 3NF (6 bảng), đặc tả OpenAPI 3.0, kịch bản kiểm thử BDD/Unit/E2E & Ma trận RTM, báo cáo bảo mật & đánh giá AI, khai báo `AI_USAGE.md` đủ 8 mục, báo cáo & slide thuyết trình đã ẩn danh, cập nhật link Demo Web (Google Drive) và Hướng dẫn sử dụng Web (Google Docs). |
+| 🚧 Đang làm | Thực hiện bài Review chéo ngay khi giảng viên xác nhận nhóm phân công cho N49. |
 | ⬜ Chưa làm | Đóng gói hoàn chỉnh Docker Compose kèm seed data mẫu chạy trực tiếp trong `src/` cho bản nghiệm thu cuối. |
 | 🚫 Ngoài phạm vi | Điều khiển phần cứng thiết bị y tế từ xa, quản lý hồ sơ bệnh án điện tử (EMR/HIS), lập hóa đơn kế toán nội bộ bệnh viện. |
 
@@ -66,6 +67,10 @@ python scripts/validate_submission.py submissions/quan_ly_thiet_bi_y_te_173820_n
 - Kỹ thuật viên: `tech.demo@mems.local` / mật khẩu cấu hình trong seed cục bộ
 - Cán bộ y tế: `staff.demo@mems.local` / mật khẩu cấu hình trong seed cục bộ
 
+**Tài liệu hướng dẫn sử dụng chi tiết:**
+- Xem đầy đủ hướng dẫn thao tác từng bước trên giao diện web theo 4 vai trò tại: https://docs.google.com/document/d/1l4qxDJo6BE9TKoDVwN_6St1dBstWB0UMxWD0X_RQ3bw/edit?tab=t.0#heading=h.9zxsfb1a7nt2
+- Xem Demo Web & Video Demo tại: https://drive.google.com/drive/folders/1pIHD8UhdVZXh2YSNrKdjBWtzOPAUtev3?usp=sharing
+
 **Kịch bản sử dụng chính:**
 1. **Tra cứu & thêm mới thiết bị (Admin):** Đăng nhập bằng tài khoản `ADMIN` → Mở danh mục Thiết bị → Thêm thiết bị mới kèm số Serial duy nhất, loại thiết bị, khoa/phòng và hạn bảo hành → Thiết bị hiển thị ở trạng thái `ACTIVE`.
 2. **Báo cáo sự cố hỏng hóc (Cán bộ Y tế):** Đăng nhập bằng tài khoản `BAC_SI` → Chọn thiết bị tại khoa/phòng đang quản lý → Tạo phiếu báo sự cố kèm mô tả và mức ưu tiên `KHAN_CAP` → Hệ thống tự động chuyển trạng thái thiết bị sang `BROKEN` và ghi nhận log.
@@ -78,7 +83,7 @@ python scripts/validate_submission.py submissions/quan_ly_thiet_bi_y_te_173820_n
 | 11 (từ 18/11) | Chốt thiết kế & cấu trúc nộp bài | Hoàn thiện SRS v1.0, ERD 3NF, chuẩn hóa thư mục nộp bài `quan_ly_thiet_bi_y_te_173820_n49` | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | `validate_submission.py` PASS | ✅ |
 | 12 | Kiểm thử & ma trận RTM | Hoàn thiện bộ kịch bản Unit Test (Mockito), E2E (Cypress), Ma trận RTM & `report/TEST_REPORT.md` | `173820_n49_tv2`, `173820_n49_tv3` | Độ phủ yêu cầu 100%, ghi nhận kết quả kiểm thử | ✅ |
 | 13 | Bảo mật, ẩn danh & đánh giá AI | Ẩn danh toàn bộ MSSV/họ tên/email/điểm trên repo, lập `SECURITY_AND_AI_EVALUATION.md` và `AI_USAGE.md` | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | Zero PII/PHI trên toàn bộ PR & tài liệu đính kèm | ✅ |
-| 14 | Review chéo & Video demo | Nhận phân công nhóm review chéo từ giảng viên, hoàn thiện `report/ReviewCheo_N<xx>.md`, quay & gắn link video demo 3–5 phút | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | Link video mở được ẩn danh, nộp đủ báo cáo review chéo | 🚧 |
+| 14 | Review chéo & Video demo | Hoàn thiện `AI_USAGE.md` đủ 8 mục, gắn link Demo Web & Hướng dẫn sử dụng Web vào `README.md`/`DEMO_VIDEO.md`; nhận phân công nhóm review chéo từ giảng viên và hoàn thiện `report/ReviewCheo_N<xx>.md` | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | Link mở được ẩn danh, nộp đủ báo cáo review chéo | 🚧 |
 | 15 | Nghiệm thu & bảo vệ | Chốt PR bản cuối, nộp bản PDF kèm bảng đối chiếu mã thành viên riêng trên MS Teams Assignment | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | CI xanh, hoàn tất bảo vệ | ⬜ |
 
 ## 6. Nhóm & tuân thủ
@@ -97,7 +102,7 @@ python scripts/validate_submission.py submissions/quan_ly_thiet_bi_y_te_173820_n
 
 - `submission.json` — Metadata chuẩn hóa nhóm `173820_n49`, case study `CS-9` (`quan_ly_thiet_bi_y_te`), mã thành viên ẩn danh
 - `README.md` — Tài liệu tổng quan (đủ 6 mục chuẩn CI) & vị trí gắn link video demo 3–5 phút
-- `DEMO_VIDEO.md` — File mẫu gắn link video demo và checklist kiểm tra quyền truy cập
+- `DEMO_VIDEO.md` — Đường dẫn Demo Web / Video Demo (Google Drive), Hướng dẫn sử dụng Web (Google Docs) và checklist kiểm tra quyền truy cập
 - `AI_USAGE.md` — Báo cáo minh bạch việc sử dụng công cụ AI
 - `report/BaoCao_QuanLyThietBiYTe_N49.docx` — Báo cáo đầy đủ của nhóm (đã ẩn danh MSSV/họ tên/điểm)
 - `report/SRS_v1.0.md` — Tài liệu đặc tả yêu cầu phần mềm (SRS) dạng Markdown
