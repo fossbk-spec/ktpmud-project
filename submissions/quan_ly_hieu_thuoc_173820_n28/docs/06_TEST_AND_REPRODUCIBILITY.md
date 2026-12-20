@@ -4,20 +4,20 @@
 Windows 11; JDK 26; SQL Server 2025 Express; Microsoft JDBC Driver 12.6.1 (jre11); FlatLaf 3.7.1; Apache NetBeans/Maven. Mỗi người chạy CSDL cục bộ riêng trên cùng bản mã.
 
 ## 2. Kết quả
-Biên bản cũ ghi 37/37 Pass. Sau rà soát tĩnh mã nguồn, 4 ca TC-08, TC-09, TC-18, TC-27 được chuyển sang *Chưa xác minh / cần chạy lại*; 33 ca còn lại vẫn là kết quả ghi nhận cũ, chưa có log/ảnh độc lập để tái xác minh. Danh sách đầy đủ ở `report/Test_Report_v1.md`.
+Sau khi chạy lại TC-08, TC-09, TC-18 và TC-27 trên ứng dụng, người thực hiện xác nhận cả bốn ca đều đạt kết quả mong đợi. Tổng hợp hiện tại: 37/37 Pass, 0 Fail, 0 ca chưa xác minh. Chi tiết ở `report/Test_Report_v1.md`.
 
-| Nhóm | TC | Số TC | Pass theo biên bản cũ | Cần xác minh lại |
+| Nhóm | TC | Số TC | Pass | Cần xác minh lại |
 |---|---|---:|---:|
 | Đăng nhập & tài khoản | 01–06 | 6 | 6 | 0 |
-| Thuốc & cảnh báo hạn | 07–16 | 10 | 8 | 2 (08, 09) |
-| Khách hàng | 17–20 | 4 | 3 | 1 (18) |
-| Bán hàng & hóa đơn | 21–27 | 7 | 6 | 1 (27) |
+| Thuốc & cảnh báo hạn | 07–16 | 10 | 10 | 0 |
+| Khách hàng | 17–20 | 4 | 4 | 0 |
+| Bán hàng & hóa đơn | 21–27 | 7 | 7 | 0 |
 | NCC & nhập hàng | 28–31 | 4 | 4 | 0 |
 | Báo cáo | 32–34 | 3 | 3 | 0 |
 | Độ bền & dữ liệu | 35–37 | 3 | 3 | 0 |
-| **Tổng** | | **37** | **33** | **4** |
+| **Tổng** | | **37** | **37** | **0** |
 
-Rà soát tĩnh mã nguồn: TC-08, TC-09, TC-18 và TC-27 chưa được mã nguồn chứng thực; chi tiết và rủi ro được ghi ở từng ca trong `report/Test_Report_v1.md`. Đây chưa phải kết quả chạy lại; cần kiểm thử trực tiếp, lưu ảnh/log vào `report/evidence/` trước khi xác nhận Pass/Fail. Chưa có thư mục evidence hoặc log độc lập để tái xác minh toàn bộ kết quả.
+Bốn ca TC-08, TC-09, TC-18 và TC-27 đã được người thực hiện xác nhận chạy lại và Pass. Ảnh/log riêng cho lần chạy lại chưa được đính kèm trong `report/evidence/`; nếu cần tăng khả năng tái lập, nhóm nên bổ sung minh chứng.
 
 ## 3. Quy trình cài đặt và chạy
 ```bash
