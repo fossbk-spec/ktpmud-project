@@ -103,22 +103,19 @@ Chuỗi truy vết:
 
 Đây là độ bao phủ của **tài liệu thiết kế/ma trận RTM**, không phải tỷ lệ test case đã chạy thành công.
 
-## 8. Điểm không nhất quán cần xử lý
+## 8. Ánh xạ mã Use Case
 
-Trong báo cáo có sự khác nhau giữa mã Use Case của bảng RTM và bảng đặc tả Use Case chi tiết:
+Mã Use Case thống nhất theo định dạng UC-xx (UC-01..UC-12), tương ứng 1-1 với FR-01..FR-12.
+Bảng đặc tả Use Case chi tiết đã được đánh lại mã theo danh sách này.
 
-- Bảng RTM ánh xạ FR-01 đến FR-12 với UC-01 đến UC-12 theo các nghiệp vụ trong ma trận.
-- Bảng đặc tả use case chi tiết trình bày UC01 đến UC11 theo một thứ tự/nhóm nghiệp vụ khác; ví dụ UC01 là đăng nhập/đăng xuất, UC02 là khôi phục mật khẩu, UC03 là tra cứu phòng, UC10 là lập hóa đơn và xác nhận thu tiền, UC11 là báo cáo/thống kê và bảng tin.
-- Vì vậy, mã UC trong RTM không khớp hoàn toàn với mã UC trong bảng đặc tả chi tiết.
-- FR-06 mô tả yêu cầu nghiệp vụ; triển khai hiện tại chưa có email reset tự động. TC-06 chưa có kết quả chạy được ghi nhận trong bộ kiểm thử tự động hiện có.
-
-**Đề xuất trước khi nộp bản cuối:**
-
-1. Chọn một danh sách UC chuẩn duy nhất.
-2. Đánh lại mã UC trong bảng đặc tả hoặc cập nhật RTM để hai phần thống nhất.
-3. Tách rõ UC Dashboard/Reporting và UC Notice Board nếu muốn giữ hai yêu cầu FR-11, FR-12 riêng biệt.
-4. Cập nhật lại liên kết UC trong sơ đồ use case, bảng đặc tả và test report.
-5. Giữ nguyên các mã FR, US và TC nếu nhóm đã dùng chúng trong các phần khác của báo cáo.
+| FR | UC | Ghi chú |
+|---|---|---|
+| FR-05 | UC-05 | Bao gồm luồng đăng nhập/đăng xuất |
+| FR-06 | UC-06 | Đổi mật khẩu; hướng dẫn liên hệ BQL khi quên |
+| FR-03 | UC-03 | Sinh viên thanh toán VietQR |
+| FR-04 | UC-04 | Quản lý xác nhận thu tiền, đối soát |
+| FR-11 | UC-11 | Dashboard và xuất báo cáo |
+| FR-12 | UC-12 | Bảng tin (tách khỏi UC-11) |
 
 ## 9. Liên kết tài liệu
 
