@@ -1,12 +1,12 @@
 {
   "case_study_slug": "linh_kien",
-  "case_study_id": "TU_CHON",
+  "case_study_id": "CS-23",
   "group_code": "173820_n31",
   "members": [
-    "202414205",
-    "202414265",
-    "202414410"
+    "173820_n31_tv1",
+    "173820_n31_tv2",
+    "173820_n31_tv3"
   ],
   "scenario": "khong_ap_dung",
-  "submitted_at": "2026-11-30"
+  "submitted_at": "2026-12-20"
 }
