@@ -9,9 +9,10 @@
   2. **Quản lý phòng, CSVC & nhập danh sách sinh viên hàng loạt:** Theo dõi trạng thái 18 phòng (`B5-101` đến `B5-306`), nạp danh sách sinh viên từ tệp `.xlsx`/`.xls`/`.csv` (hoặc qua REST API `/api/v1/students/import`), kiểm tra ràng buộc và rollback nếu có dòng lỗi.
   3. **Báo hỏng CSVC kèm ảnh & theo dõi tiến độ:** Sinh viên gửi phiếu báo hỏng kèm ảnh (`jpg`/`png`/`webp`); Cán bộ Quản lý tiếp nhận và cập nhật trạng thái xử lý (`Đang chờ` → `Đang xử lý` → `Đã hoàn thành`).
   4. **Thanh toán VietQR, phản ánh, bảng tin & Audit Trail:** Tự động sinh mã VietQR động đúng số tiền và nội dung phòng (tài khoản demo giả lập, đối soát thủ công), quản lý phản ánh/bảng tin, sao lưu/khôi phục JSON, xuất báo cáo `.xlsx`/`.csv` và ghi nhật ký truy vết Audit Trail (`JSONL` + xuất `CSV`).
-- **Bản demo tĩnh cũ trên Vercel (chưa đồng bộ backend hiện tại):** https://quanlyktxb5hust-6fb3.vercel.app/
+- **Bản demo trên Vercel:** https://quanlyktxb5hust-6fb3.vercel.app/
 - **Slide thuyết trình:** Xem đường dẫn Google Drive trong [slides/Slide](slides/Slide)
 - **Link video demo:** https://drive.google.com/file/d/1wq1493xqtghUf0s9X1OSWTcQ2H7XgMq4/view?usp=sharing
+- **Form khảo sát người dùng:** https://docs.google.com/forms/d/e/1FAIpQLSd9jPEZs5dIdeEsZ8IcgbMmdxeUHGLkfn-0NeppT3URvw6KVQ/viewform
 
 ## 2. Phạm vi MVP
 | Trạng thái | Nội dung |
