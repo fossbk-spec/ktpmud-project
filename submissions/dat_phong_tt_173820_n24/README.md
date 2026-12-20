@@ -135,8 +135,10 @@ Cập nhật cột *Trạng thái* (⬜ chưa / 🚧 đang / ✅ xong) vào cu�
 - **Mã nhóm:** n24 · **Mã lớp:** 173820 · **Case study slug:** `dat_phong_tt`.
 - **Thành viên:**
   - `202414457` – Backend Developer.
-  - `202414353` – [Bổ sung vai trò].
-  - `202414397` – [Bổ sung vai trò].
+  - `202414353` – Tester/QA.
+  - `202414397` – Frontend Developer.
+Chi tiết vai trò, nhiệm vụ và tỷ lệ đóng góp của từng thành viên được trình bày tại:
+- [Bảng phân công công việc và tỷ lệ đóng góp](./report/PHAN_CONG_CONG_VIEC.md)
 - **Zero PII/PHI:** Nhóm sử dụng dữ liệu minh họa và dữ liệu kiểm thử (synthetic), không đưa thông tin cá nhân hoặc dữ liệu nhạy cảm thật vào repository.
 - **Công cụ AI đã dùng & phạm vi:** Nhóm sử dụng ChatGPT để hỗ trợ giải thích lỗi, tham khảo giải pháp kỹ thuật, phân tích vấn đề, rà soát mã nguồn và hoàn thiện tài liệu. Các kết quả do AI đề xuất được thành viên kiểm tra, điều chỉnh và xác nhận trước khi áp dụng. Chi tiết được trình bày trong `AI_USAGE.md`.
 - **Dữ liệu lớn (>10MB):** Không sử dụng bộ dữ liệu lớn bên ngoài trong phiên bản hiện tại.
