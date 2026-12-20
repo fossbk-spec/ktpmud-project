@@ -170,6 +170,7 @@ describe('E2E Tests - KTX B5 HUST (SPA Sync API + REST API /api/v1)', () => {
     const qr = await req('GET', '/api/v1/bills/HD1001/vietqr', null, studentToken);
     assert.equal(qr.status, 200);
     assert.equal(qr.data.total_amount, 1150000);
+    assert.ok(String(qr.data.transfer_note || '').includes('HD1001'));
     assert.ok(qr.data.qr_url.includes('img.vietqr.io'));
 
     const dup = await req(
@@ -226,11 +227,19 @@ describe('E2E Tests - KTX B5 HUST (SPA Sync API + REST API /api/v1)', () => {
     const updated = await req(
       'PATCH',
       `/api/v1/repairs/${repairId}`,
+      { status: 'DONE', manager_reply: 'ok' },
+      managerToken
+    );
+    assert.equal(updated.status, 400);
+
+    const done = await req(
+      'PATCH',
+      `/api/v1/repairs/${repairId}`,
       { status: 'DONE', manager_reply: 'Đã thay bóng đèn mới xong.' },
       managerToken
     );
-    assert.equal(updated.status, 200);
-    assert.equal(updated.data.data.status, 'DONE');
+    assert.equal(done.status, 200);
+    assert.equal(done.data.data.status, 'DONE');
   });
 
   it('E2E-06 (TC-10, TC-12, Audit CSV & Backup/Restore)', async () => {
@@ -260,5 +269,8 @@ describe('E2E Tests - KTX B5 HUST (SPA Sync API + REST API /api/v1)', () => {
 
     const restore = await req('POST', '/api/v1/system/restore', { backup: bkp.data.backup }, managerToken);
     assert.equal(restore.status, 200);
+
+    const healthAfter = await req('GET', '/api/health');
+    assert.equal(healthAfter.data.students, 100);
   });
 });
