@@ -39,8 +39,8 @@ flowchart LR
 **Yêu cầu:** Trình duyệt web hiện đại (Chrome, Edge, Firefox) và Python 3 (hoặc VS Code Live Server).
 
 ```bash
-git clone https://github.com/nguyennhuhienfpt718-svg/ktpmud-project.git cd ktpmud-project/submissions/cho_bk_173820_n56/src
-
+git clone https://github.com/nguyennhuhienfpt718-svg/ktpmud-project.git
+cd ktpmud-project/submissions/cho_bk_173820_n56/src
 # Chạy máy chủ cục bộ (không cần cài thư viện)
 python -m http.server 8000
 # Mở trình duyệt tại: http://localhost:8000
