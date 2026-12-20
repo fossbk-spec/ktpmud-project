@@ -18,7 +18,7 @@
 
 **Trả lời:**
 
-Minh chứng chi tiết và giới hạn bằng chứng: phụ lục minh chứng được gộp ở cuối tài liệu.
+
 
 | Giai đoạn | Đầu vào/hoạt động | Artifact đầu ra | Trách nhiệm theo hồ sơ |
 |---|---|---|---|
@@ -34,13 +34,18 @@ Quyết định lớn là chuyển từ SPA chỉ dùng `localStorage` sang back
 
 **Khác biệt phiên bản cần nói rõ:** `report.docx` còn mô tả demo giữa kỳ là SPA tĩnh dùng localStorage, trong khi code và Markdown hiện tại mô tả backend Node.js. Cần thống nhất cách giải thích hai bản/kiểu triển khai trước khi nộp.
 
+### Minh chứng câu 1
+
+• [README — phạm vi, tiến độ, lệnh chạy](../README.md); [SRS](./SRS.md); [RTM](./TRACEABILITY.md); [C4](./C4_MODEL.md); [ERD](./ERD_AND_DATA_DICTIONARY.md); [OpenAPI](./openapi.yaml); [ADR](./ADR.md); [phân công](./CONTRIBUTIONS.md).
+• Mã: [frontend](../src/frontend/index.html), [server](../src/backend/server.js), [store](../src/backend/store.js). Chưa thấy Issue/Milestone, CI hoặc biên bản phê duyệt; timeline README không thay thế các bằng chứng đó.
+
 ## 2. Truy vết từ vấn đề đến sản phẩm
 
 **Câu hỏi:** Chọn ít nhất hai yêu cầu quan trọng và chứng minh chuỗi truy vết: vấn đề người dùng → yêu cầu/User Story → acceptance criteria → thiết kế → mã nguồn/API/database → test case → kết quả demo. Nêu khoảng trống nếu có.
 
 **Trả lời:**
 
-Minh chứng chi tiết và giới hạn bằng chứng: phụ lục minh chứng được gộp ở cuối tài liệu.
+
 
 ### A. Import sinh viên
 
@@ -60,18 +65,28 @@ Minh chứng chi tiết và giới hạn bằng chứng: phụ lục minh chứn
 - Test: E2E-05 xác nhận PNG tạo phiếu (201), PDF bị từ chối (415), cập nhật DONE (200); xem [TEST_REPORT](./TEST_REPORT.md).
 - Kết luận: luồng API được test; phản hồi khảo sát còn ghi nhận một trường hợp nút/điều hướng cần rà soát UI.
 
+### Minh chứng câu 2
+
+• [RTM](./TRACEABILITY.md), [SRS](./SRS.md), [ERD](./ERD_AND_DATA_DICTIONARY.md), [OpenAPI](./openapi.yaml); [handler import](../src/backend/server.js#L581), [handler sửa chữa](../src/backend/server.js#L835).
+• [E2E-03](../src/tests/e2e.test.js#L137): dữ liệu sai 400, phòng đầy 409/rollback. [E2E-05](../src/tests/e2e.test.js#L199): PDF 415, PNG 201, DONE 200. Test API không chứng minh nhập Excel qua UI ≤3 giây hoặc responsive mọi viewport.
+
 ## 3. Quản lý thay đổi và quyết định kỹ thuật
 
 **Câu hỏi:** Nêu hai thay đổi lớn so với kế hoạch ban đầu. Phân tích nguyên nhân, tác động đến phạm vi/kiến trúc/tiến độ/chất lượng và cách nhóm phê duyệt hoặc kiểm soát thay đổi.
 
 **Trả lời:**
 
-Minh chứng chi tiết và giới hạn bằng chứng: phụ lục minh chứng được gộp ở cuối tài liệu.
+
 
 1. **SPA localStorage → backend Node.js/KTXStore.** Bản giữa kỳ không đồng bộ được dữ liệu giữa trình duyệt và không thực thi RBAC ở server. Backend thêm API, kho JSON, audit, validation và rollback. Lợi ích là kiểm soát truy cập và tái lập test tốt hơn; đánh đổi là phải quản lý server, file dữ liệu; JSON chưa có index hay khóa ghi đồng thời đa tiến trình. Bằng chứng: ADR-001, README và commit được liệt kê tại [CONTRIBUTIONS](./CONTRIBUTIONS.md).
 2. **Loại bản nháp Express/CORS và khóa phạm vi static file.** Nháp có dependency chưa khai báo, nguy cơ phục vụ lộ code/data và credential demo cứng. Bản hiện tại dùng `node:http`, chỉ phục vụ frontend; E2E-00 kiểm tra đường dẫn backend trả 404. Bằng chứng: ADR-001/003, [AI_USAGE](./AI_USAGE.md), [TEST_REPORT](./TEST_REPORT.md).
 
 VietQR chỉ tạo thông tin chuyển khoản; quản lý xác nhận thủ công, chưa có webhook ngân hàng. Đây là giới hạn phạm vi được nêu trong ADR-002. Hồ sơ có ADR/commit nhưng không có biên bản họp hoặc Issue, nên nếu giảng viên hỏi quy trình phê duyệt, nhóm cần kể đúng cách nhóm đã thống nhất thực tế.
+
+### Minh chứng câu 3
+
+• [ADR-001/002/003](./ADR.md); [AI_USAGE](./AI_USAGE.md); [CONTRIBUTIONS và commit tiêu biểu](./CONTRIBUTIONS.md).
+• [E2E-00](../src/tests/e2e.test.js#L95) kiểm tra chặn static file 404; [E2E-02](../src/tests/e2e.test.js#L117) kiểm tra RBAC. Chưa có link Issue/biên bản để chứng minh quy trình phê duyệt.
 
 ## 4. Chất lượng triển khai và khả năng tái lập
 
@@ -79,15 +94,21 @@ VietQR chỉ tạo thông tin chuyển khoản; quản lý xác nhận thủ cô
 
 **Trả lời:**
 
-Minh chứng chi tiết và giới hạn bằng chứng: phụ lục minh chứng được gộp ở cuối tài liệu.
+
 
 Theo [README](../README.md), cần Node.js 18+, vào `src/`, chạy `npm start` (local `127.0.0.1:5000`), `npm test` hoặc `npm run test:coverage`; không cần package ngoài. Bản demo web được README dẫn: https://quanlyktxb5hust-6fb3.vercel.app/
 
 Ba kịch bản: (1) quản lý import SV, thử batch lỗi; (2) SV gửi phiếu sửa chữa kèm ảnh, quản lý cập nhật; (3) SV tạo VietQR, quản lý đối soát/duyệt thủ công — không chuyển tiền thật.
 
-[TEST_REPORT](./TEST_REPORT.md) ghi 14/14 unit/E2E đạt, 0 fail/skip; lần chạy mới trong workspace mất 177,75 ms; line coverage 72,71%, branch 59,28%, function 82,42%. Có test token/RBAC, rollback, bill, ảnh, audit, backup/restore. Chi tiết xem phần phụ lục minh chứng ở cuối tài liệu.
+[TEST_REPORT](./TEST_REPORT.md) ghi 14/14 unit/E2E đạt, 0 fail/skip; lần chạy mới trong workspace mất 177,75 ms; line coverage 72,71%, branch 59,28%, function 82,42%. Có test token/RBAC, rollback, bill, ảnh, audit, backup/restore. Minh chứng chi tiết được liệt kê ngay dưới câu này.
 
 Giới hạn: kho JSON đơn tiến trình, không index/khóa ghi đa tiến trình; chưa thấy bằng chứng CI; các phép đo UI/NFR và quét QR nhiều ngân hàng chưa có log chi tiết; có phản hồi về cỡ chữ/bảng mobile. `report.docx` chưa đồng bộ mô tả backend cuối với demo localStorage giữa kỳ, cần phân biệt rõ hai phiên bản.
+
+### Minh chứng câu 4
+
+• Tái lập theo [README](../README.md) và [package.json](../src/package.json); test trong [E2E suite](../src/tests/e2e.test.js) và [unit suite](../src/tests/unit.test.js).
+• Chạy thực tế trong workspace ngày 20/12/2026, Node v26.13.1/npm 11.20.0: npm run test:coverage; 14/14 đạt, 0 lỗi/skip, exit 0, 177.7484 ms; coverage line/branch/function 72.71/59.28/82.42%.
+• E2E-03 import; E2E-05 báo hỏng; E2E-04 hóa đơn/QR; E2E-06 backup/restore. Đây là test backend/API, không phải benchmark browser. Link demo/video trong README; Vercel frontend tĩnh và backend local là hai môi trường khác nhau.
 
 ## 5. Đánh giá kết quả project
 
@@ -95,7 +116,7 @@ Giới hạn: kho JSON đơn tiến trình, không index/khóa ghi đa tiến tr
 
 **Trả lời:**
 
-Minh chứng chi tiết và giới hạn bằng chứng: phụ lục minh chứng được gộp ở cuối tài liệu.
+
 
 | Nhóm chỉ số | Mục tiêu/phương pháp | Kết quả có bằng chứng | Kết luận |
 |---|---|---|---|
@@ -107,13 +128,19 @@ Minh chứng chi tiết và giới hạn bằng chứng: phụ lục minh chứn
 
 Nguồn: [TEST_REPORT](./TEST_REPORT.md), `report.docx`, [SRS](./SRS.md). Chưa có số liệu đo giảm thời gian xử lý hoặc chi phí thật.
 
+### Minh chứng câu 5
+
+• [TEST_REPORT](./TEST_REPORT.md), [SRS](./SRS.md); kết quả test thực tế nêu ở câu 4.
+• 14/14 test tự động đạt; survey tổng hợp 19 phản hồi, 4.17/5, 16/17 (94.1%) không gặp trở ngại theo report.docx/TEST_REPORT.
+• NFR giao diện chuyển trang ≤100 ms và nhập 100 sinh viên ≤3 giây chưa có log đo chi tiết; không kết luận đã đạt. Thời gian runner không phải tốc độ UI.
+
 ## 6. Khảo sát và phản hồi người dùng
 
 **Câu hỏi:** Mô tả đối tượng, số lượng, cách tuyển chọn, nhiệm vụ dùng thử, câu hỏi khảo sát và cách bảo vệ dữ liệu. Tổng hợp phản hồi tích cực, vấn đề chính và ít nhất ba cải tiến ưu tiên.
 
 **Trả lời:**
 
-Minh chứng chi tiết và giới hạn bằng chứng: phụ lục minh chứng được gộp ở cuối tài liệu.
+
 
 Báo cáo Word ghi nhận 19 người thử; 10/19 đã trải nghiệm cả hai vai trò; 15/19 dùng điện thoại ít nhất một phần. Câu hỏi trở ngại có 17 phản hồi: 16/17 không gặp trở ngại, 2/17 ghi nhận chữ/bảng nhỏ trên điện thoại, 1/17 nêu nút/điều hướng cần kiểm tra. Câu hỏi tương lai cho phép chọn nhiều: đọc ảnh đồng hồ 12/19, thông báo tự động 9/19, chat 7/19. Vì mẫu nhỏ và cách tuyển chọn không được ghi đủ, không suy rộng ra cư dân toàn KTX.
 
@@ -121,13 +148,18 @@ Hồ sơ hiện có biểu đồ/tóm tắt trong `report.docx` và bảng tại
 
 Ưu tiên cải tiến: **P1** tăng cỡ chữ/tối ưu bảng và kiểm thử nút mobile; **P1** thông báo trạng thái hóa đơn/sửa chữa; **P2** nghiên cứu đọc ảnh đồng hồ có bước kiểm tra sai số; **P2** bổ sung kiểm thử UI trên điện thoại thật và ghi log. Thứ tự dựa trên phản hồi và độ an toàn nghiệp vụ, không coi đề xuất là chức năng đã có.
 
+### Minh chứng câu 6
+
+• [TEST_REPORT mục 6](./TEST_REPORT.md) và [report.docx](./report.docx): vai trò 3+6+10=19; dùng điện thoại 7+8=15/19; 16/17=94.1%; chữ/bảng nhỏ 2/17=11.8%; nút/điều hướng 1/17=5.9%; ảnh đồng hồ 12/19=63.2%; thông báo 9/19=47.4%; chat 7/19=36.8%.
+• Chưa có form/raw data ẩn danh, cách tuyển mẫu, nhiệm vụ/câu hỏi gốc hoặc consent. Chỉ đính kèm nguồn thật nếu còn lưu; không tạo phản hồi giả.
+
 ## 7. Cơ sở dữ liệu và ERD
 
 **Câu hỏi:** Bảo vệ ERD hiện tại: thực thể, thuộc tính, khóa chính/ngoại, cardinality, ràng buộc và cách xử lý lịch sử dữ liệu. Chọn một quan hệ quan trọng và giải thích vì sao thiết kế tránh được bất nhất hoặc dư thừa không cần thiết. Nêu bằng chứng schema/migration, dữ liệu mẫu và code truy cập dữ liệu.
 
 **Trả lời:**
 
-Minh chứng chi tiết và giới hạn bằng chứng: phụ lục minh chứng được gộp ở cuối tài liệu.
+
 
 Runtime là JSON `data/db.json`, gồm `managerAccount`, `rooms`, `students`, `bills`, `repairs`, `feedbacks`, `notices`; audit ghi riêng `data/audit.jsonl`. ERD/data dictionary ở [ERD_AND_DATA_DICTIONARY](./ERD_AND_DATA_DICTIONARY.md).
 
@@ -137,17 +169,28 @@ Quan hệ phòng–sinh viên: trạng thái đầy/trống và occupancy đư�
 
 Hồ sơ có ERD/data dictionary và seed data nhưng không có schema/migration RDBMS. Cần gọi đây là mô hình logic cộng JSON implementation, không khẳng định DBMS cưỡng chế FK.
 
+### Minh chứng câu 7
+
+• [ERD và từ điển dữ liệu](./ERD_AND_DATA_DICTIONARY.md); [seed](../src/backend/seedData.js); [store/đồng bộ phòng](../src/backend/store.js#L16); [ghi JSON nguyên tử](../src/backend/store.js#L97).
+• [UT-02](../src/tests/unit.test.js#L53) trạng thái phòng; [E2E-03](../src/tests/e2e.test.js#L137) sức chứa/rollback; [E2E-04](../src/tests/e2e.test.js#L169) bill trùng kỳ; [E2E-06](../src/tests/e2e.test.js#L236) backup/restore.
+• JSON không có schema/migration SQL; tham chiếu là logic trong code, không phải FK DBMS. Chưa có index/row lock.
+
 ## 8. Toàn vẹn, hiệu năng và bảo mật dữ liệu
 
 **Câu hỏi:** Phân tích một truy vấn hoặc luồng ghi dữ liệu quan trọng. Nêu transaction, validation, index, phân quyền, backup, xử lý lỗi/truy cập đồng thời phù hợp với project.
 
 **Trả lời:**
 
-Minh chứng chi tiết và giới hạn bằng chứng: phụ lục minh chứng được gộp ở cuối tài liệu.
+
 
 Luồng import: quản lý lấy Bearer token; endpoint kiểm tra vai trò, trường bắt buộc, email/điện thoại, trùng lặp và sức chứa; có dòng lỗi thì rollback batch; ghi JSON qua file tạm rồi rename; audit ghi import/rollback. E2E-03 xác nhận email lỗi trả 400 và phòng đầy trả 409. RBAC kiểm tra 401/403; E2E-06 kiểm tra backup/restore. Nguồn: [TEST_REPORT](./TEST_REPORT.md), [ERD](./ERD_AND_DATA_DICTIONARY.md).
 
 Đây không phải transaction đa bảng của PostgreSQL: không có query plan/index B-Tree/row lock và chưa giải quyết ghi đồng thời nhiều process. Không tuyên bố benchmark truy vấn khi chưa có số liệu. Dữ liệu seed synthetic, API có token và vai trò, static file bị giới hạn. Tuy nhiên ADR/ERD ghi mật khẩu còn lưu dạng có thể đọc trong JSON để tương thích luồng khôi phục demo; production cần hash chậm có salt, reset token hết hạn, HTTPS, session bền vững và diễn tập backup/restore. Không dùng credential hoặc dữ liệu demo trong vận hành thật.
+
+### Minh chứng câu 8
+
+• [Import handler](../src/backend/server.js#L581); [guard session/manager](../src/backend/server.js#L374); [persist](../src/backend/store.js#L97); [backup/restore](../src/backend/server.js#L956); [E2E](../src/tests/e2e.test.js); [unit](../src/tests/unit.test.js).
+• Lưu ý bảo mật: [hashPassword](../src/backend/server.js#L114) là SHA-256 và UT-04 test helper; nhưng [seedData](../src/backend/seedData.js#L52) gán mật khẩu vào field password, còn [ADR](./ADR.md) ghi password gốc trong JSON. Không thể kết luận runtime đã hash an toàn.
 
 ## 9. Thiết kế API
 
@@ -155,7 +198,7 @@ Luồng import: quản lý lấy Bearer token; endpoint kiểm tra vai trò, tr�
 
 **Trả lời:**
 
-Minh chứng chi tiết và giới hạn bằng chứng: phụ lục minh chứng được gộp ở cuối tài liệu.
+
 
 [OpenAPI](./openapi.yaml) dùng Bearer opaque session token và version prefix `/api/v1`.
 
@@ -167,13 +210,18 @@ Minh chứng chi tiết và giới hạn bằng chứng: phụ lục minh chứn
 
 401 là token thiếu/sai; 403 là thiếu quyền. Danh sách chưa ghi nhận idempotency key hoặc pagination; import cần tránh retry lặp từ client. Bằng chứng test tại TEST_REPORT; handler ở `src/backend/server.js`, logic ở `store.js`.
 
+### Minh chứng câu 9
+
+• [OpenAPI](./openapi.yaml); [import route](../src/backend/server.js#L581); [repair route](../src/backend/server.js#L835); [backup/restore](../src/backend/server.js#L956).
+• [E2E-03](../src/tests/e2e.test.js#L137), [E2E-04](../src/tests/e2e.test.js#L169), [E2E-05](../src/tests/e2e.test.js#L199), E2E-01/02 về auth/RBAC. /api/v1; 401 token thiếu/sai; 403 sai vai trò; import 400/409; repair 201/413/415; trạng thái bill 400/403/404. Chưa có idempotency key/pagination.
+
 ## 10. Phản biện tổng thể và kế hoạch sau Tuần 15
 
 **Câu hỏi:** Tự đánh giá mức độ hoàn thành. Nêu ba điểm mạnh, ba hạn chế/rủi ro, nợ kỹ thuật, mức sẵn sàng triển khai và kế hoạch cải tiến ưu tiên. Mỗi thành viên nêu phần đóng góp và một bài học cá nhân.
 
 **Trả lời:**
 
-Minh chứng chi tiết và giới hạn bằng chứng: phụ lục minh chứng được gộp ở cuối tài liệu.
+
 
 **Mức hoàn thành:** MVP/prototype có SPA, backend/API cục bộ, hai vai trò, dữ liệu synthetic, test tự động và artifact phân tích/thiết kế. Chưa sẵn sàng vận hành KTX thật.
 
@@ -193,134 +241,12 @@ Theo [CONTRIBUTIONS](./CONTRIBUTIONS.md), tv1 chính PM/điều phối, UI/UX/fr
 
 ---
 
-# Minh chứng chi tiết được gộp theo từng câu
+---
 
-# Phụ lục minh chứng đánh giá cuối kỳ — Nhóm 173820_n62
+### Minh chứng câu 10
 
-> Ghi rõ bằng chứng có thể kiểm tra và việc chưa có bằng chứng. Không tạo kết quả khảo sát, phép đo UI hoặc hoạt động PR giả.
-
-## 0. Biên bản kiểm tra có thể tái lập
-
-- Ngày: 20/12/2026.
-- Nhánh: submit/quan_ly_ky_tuc_xa-173820_n62.
-- Commit HEAD: 2ae5e7d9541218284847de0fa19e5d91a7f83d80.
-- Môi trường: Node.js v26.13.1; npm 11.20.0.
-- Lệnh: từ thư mục src, npm run test:coverage.
-- Kết quả lần chạy workspace: 14 tests, 14 pass, 0 fail, 0 skipped, exit code 0; runner duration 177.7484 ms.
-- Coverage: line 72.71%, branch 59.28%, function 82.42%.
-- Phạm vi: unit/backend/API trong src/tests/unit.test.js và src/tests/e2e.test.js. Không bao gồm đo UI bằng Chrome, import Excel thật qua browser hoặc quét QR bằng app ngân hàng.
-- TEST_REPORT.md và README ghi lần chạy trước 404.08 ms. Thời gian thay đổi theo môi trường/lần chạy; dùng số mới 177.75 ms cho lần chạy này.
-
-| Test ID | Kết quả lần chạy | Tệp kiểm chứng |
-|---|---|---|
-| E2E-00 | Pass: SPA 200; backend/server.js 404 | src/tests/e2e.test.js |
-| E2E-01 | Pass: health check; token thiếu/sai 401 | src/tests/e2e.test.js |
-| E2E-02 | Pass: RBAC; student bị chặn endpoint quản trị/tự duyệt bill, 403 | src/tests/e2e.test.js |
-| E2E-03 | Pass: import lỗi 400, phòng đầy 409, rollback | src/tests/e2e.test.js |
-| E2E-04 | Pass: VietQR/bill; bill trùng kỳ 409, manager duyệt PAID | src/tests/e2e.test.js |
-| E2E-05 | Pass: ảnh PDF 415; PNG tạo phiếu 201; cập nhật DONE 200 | src/tests/e2e.test.js |
-| E2E-06 | Pass: phản ánh/thông báo, audit CSV và backup/restore JSON | src/tests/e2e.test.js |
-| UT-01…UT-07 | Pass: seed, sức chứa, VietQR, password helper, validation, audit, RBAC | src/tests/unit.test.js |
-
-## Q1 — SDLC, phạm vi và trách nhiệm
-
-Có bằng chứng: README.md mục 1–5 ghi bài toán, MVP, công nghệ, lệnh chạy, lịch tuần và vai trò. SRS.md ghi yêu cầu/actor. TRACEABILITY.md nối FR–US–UC–module–schema–test. C4_MODEL.md, ERD_AND_DATA_DICTIONARY.md, openapi.yaml là artifact thiết kế. ADR.md ghi quyết định kỹ thuật. CONTRIBUTIONS.md ghi phân vai/commit.
-
-Trình bày theo thứ tự khởi tạo → khảo sát/yêu cầu → thiết kế → code → kiểm thử → demo/đánh giá → đóng gói; ở mỗi giai đoạn nêu đầu vào, đầu ra và tv1/tv2 theo CONTRIBUTIONS.md.
-
-Khoảng trống: chưa thấy Issue/Milestone/biên bản nhóm/CI. Timeline README là hồ sơ nhóm tự tổng hợp, không phải log độc lập. Không khẳng định có Issue/phê duyệt nếu thiếu URL/biên bản.
-
-## Q2 — Truy vết từ vấn đề đến sản phẩm
-
-### A. Import sinh viên
-- Vấn đề/yêu cầu: SRS FR-01; TRACEABILITY FR-01 → US-01 → UC-01 → Student Management → students/rooms → TC-01.
-- Thiết kế/schema: ERD_AND_DATA_DICTIONARY.md, students và rooms.
-- API: openapi.yaml, POST /api/v1/students/import.
-- Code: src/backend/server.js handler import; src/backend/store.js persistence/validation.
-- Test thực thi: src/tests/e2e.test.js E2E-03; test run mục 0 pass với lỗi 400, phòng đầy 409 và rollback.
-- Giới hạn: chứng minh API/payload test, không chứng minh UI Excel 100 dòng ≤3 giây hoặc đọc đủ xlsx/xls/csv trong browser.
-
-### B. Sửa chữa CSVC
-- Vấn đề/yêu cầu: SRS FR-02/FR-09; TRACEABILITY US-02/US-09.
-- Thiết kế: repairs và quy tắc ảnh ở ERD_AND_DATA_DICTIONARY.md.
-- API: POST /api/v1/repairs, PATCH /api/v1/repairs/{id} trong openapi.yaml.
-- Test: E2E-05, PDF 415, PNG tạo phiếu 201, cập nhật DONE 200.
-- Giới hạn: backend/API có test; không chứng minh mọi nút UI mọi viewport. Báo cáo survey còn ghi một phản hồi cần rà nút/điều hướng.
-
-## Q3 — Thay đổi và quyết định kỹ thuật
-
-1. SPA localStorage chuyển sang backend Node.js/KTXStore. ADR.md ADR-001 ghi lý do, lựa chọn, tác động/debt; README.md ghi cách chạy; server.js/store.js là source hiện tại; E2E-00/01/02/03/06 kiểm tra boundary/auth/RBAC/rollback/backup. History có frontend cũ 0f7d2b3, b49443c; commit backend liệt kê ở CONTRIBUTIONS.md.
-2. Bỏ nháp Express/CORS, giới hạn static serving và bỏ credential cứng. ADR.md ADR-001/003 và AI_USAGE.md ghi lý do; E2E-00 xác nhận /backend/server.js bị chặn 404.
-
-Đây là quyết định ghi trong ADR/code/test. Hồ sơ không có biên bản họp/Issue phê duyệt; nếu được hỏi, thành viên cần mô tả đúng cách nhóm quyết định thực tế.
-
-## Q4 — Tái lập, test và demo
-
-- README.md mục 4 và src/package.json: Node >=18, npm start, npm test, npm run test:coverage; server local 127.0.0.1:5000.
-- Bằng chứng thực thi mới: mục 0, Node v26.13.1, exit 0, 14/14 pass.
-- Ba kịch bản: quản lý import SV và test batch lỗi; SV gửi repair kèm ảnh/quản lý cập nhật; SV tạo VietQR/quản lý đối soát thủ công. Không chuyển tiền thật.
-- Demo/video trong README là bằng chứng trình diễn UI, không thay thế API test.
-- Chưa có log CI đính kèm hoặc workflow được xác nhận trong hồ sơ đang rà.
-- Vercel là frontend tĩnh; backend repo chạy local. Không gộp hai môi trường thành một production deployment.
-
-## Q5 — Chỉ số kết quả
-
-| Chỉ số | Kết quả | Kết luận |
-|---|---|---|
-| Unit/E2E tự động | 14 pass, 0 fail/skip | Đạt test đã chạy, không suy ra toàn bộ UI |
-| Coverage backend | line 72.71%, branch 59.28%, function 82.42% | Không đại diện coverage frontend |
-| Runtime test | 177.7484 ms lần chạy 20/12 | Thời gian runner, không phải performance UI |
-| Khảo sát | 19 phản hồi; 4.17/5 trên 8 tiêu chí trong report.docx; 16/17 (94.1%) không gặp trở ngại | Tự báo cáo qua tổng hợp, chưa có raw data |
-| Performance UI | TEST_REPORT mục 5 ghi chưa có log đo chi tiết | Chưa đủ căn cứ kết luận đạt NFR 100 ms/3 s |
-
-## Q6 — Khảo sát: nguồn, phép tính, phần còn thiếu
-
-TEST_REPORT.md mục 6 tổng hợp từ report.docx:
-- Vai trò: 3 manager + 6 student + 10 cả hai = 19.
-- Thiết bị: 4 desktop/laptop + 7 phone + 8 cả hai = 19; có dùng phone là 15/19.
-- Trở ngại: 16/17 = 94.1%; chữ/bảng nhỏ 2/17 = 11.8%; nút/điều hướng 1/17 = 5.9%.
-- Tính năng: ảnh đồng hồ 12/19 = 63.2%; thông báo 9/19 = 47.4%; chat 7/19 = 36.8%. Cho chọn nhiều nên tỷ lệ không cần cộng thành 100%.
-
-Chưa thấy form gốc, raw response ẩn danh, cách tuyển mẫu, nhiệm vụ/câu hỏi nguyên văn, thời điểm khảo sát hoặc bằng chứng đồng ý. Phụ lục này không thể tái tạo khảo sát đã diễn ra. Nếu nhóm còn file gốc và có quyền chia sẻ, đính kèm bản ẩn danh; nếu không, khai báo hạn chế.
-
-## Q7 — Dữ liệu và ERD
-
-- ERD_AND_DATA_DICTIONARY.md ghi managerAccount, rooms, students, bills, repairs, feedbacks, notices; audit ở JSONL.
-- Runtime là data/db.json, code ở src/backend/store.js; seed ở src/backend/seedData.js.
-- store.js ghi qua file tạm rồi rename; occupancy/trạng thái room đồng bộ từ student; UT-02 kiểm tra trạng thái phòng; E2E-03 test phòng đầy; E2E-04 test bill trùng kỳ; E2E-05 test ảnh.
-- Quan hệ logic không phải SQL FK do không có RDBMS/schema migration. JSON không có SQL index/isolation/row-lock.
-- Một số người gửi repair/feedback lưu chuỗi tên+mã; tài liệu ERD ghi đây là debt chuẩn hóa.
-
-## Q8 — Toàn vẹn, hiệu năng, bảo mật
-
-- Import: server.js xác thực manager, validate và trả 400/409; store.js persist; E2E-03 kiểm rollback khi dữ liệu sai/phòng đầy.
-- Persistence: ghi file .tmp rồi rename giảm rủi ro file dở; đây là atomic replacement file, không phải SQL transaction đa bảng.
-- Backup: server.js có /api/v1/system/backup và /restore; E2E-06 gọi cả hai. Chứng minh endpoint trong test, không chứng minh backup tự động hằng ngày/recovery production.
-- RBAC: requireSession/requireManager; E2E-01 test 401; E2E-02 test 403.
-- Audit/static: UT-06 test JSONL/CSV; E2E-00 test chặn backend file.
-
-**Mật khẩu cần nói chính xác:** server.js khoảng dòng 114 có helper hashPassword dùng SHA-256, UT-04 test helper. Nhưng seedData.js đặt secret vào field password của student/manager; ADR.md ADR-003 cũng ghi KTXStore giữ password gốc cho luồng demo. Có helper không chứng minh seed/login dùng hash. Kết luận phù hợp: mật khẩu trong JSON còn đọc được; đây là debt. Trước production cần hash chậm có salt, reset token hết hạn và bảo vệ HTTPS/session. Không nói mật khẩu đã được băm an toàn.
-
-## Q9 — API
-
-openapi.yaml mô tả Bearer auth/version /api/v1; server.js là handler; e2e.test.js là test:
-1. POST /api/v1/students/import: manager-only, validation, 400/409, rollback; E2E-03.
-2. POST /api/v1/repairs: student, kiểm MIME/size, 201 hoặc 400/413/415; E2E-05.
-3. PATCH /api/v1/bills/{id}/status: manager duyệt, 403 nếu student; E2E-02/E2E-04.
-4. Token thiếu/sai 401; vai trò sai 403; E2E-01/E2E-02.
-5. Prefix /api/v1 version hóa REST; /api/* còn hỗ trợ SPA.
-
-Chưa có bằng chứng idempotency key, pagination hoặc response replay; không khẳng định đã có. Import retry cần tránh lặp batch.
-
-## Q10 — Phản biện, đóng góp và roadmap
-
-Điểm mạnh có artifact: RTM/SRS nối yêu cầu; test run 14/14 đạt; dữ liệu synthetic, audit, AI_USAGE và contribution report.
-
-Hạn chế có căn cứ: JSON đơn tiến trình thiếu index/khóa đồng thời; password lưu raw trong seed/runtime JSON; NFR UI/raw survey thiếu log; QR đối soát thủ công; Word chưa đồng bộ mô tả localStorage với backend cuối.
-
-Roadmap: P0 thống nhất report.docx/README, điền URL PR và xác nhận commit; P1 hash mật khẩu/reset token, backup có quy trình, mobile/UI NFR logs; P2 chuyển SQLite/PostgreSQL, migration/FK/index/transaction, concurrency tests; P3 thông báo, tích hợp ngân hàng được phê duyệt, OCR đồng hồ và mở rộng sau test.
-
-CONTRIBUTIONS.md phân vai tv1 chính PM/frontend/tài liệu; tv2 chính backend/ERD/test; cả hai cùng BA/khảo sát. Git history không chứng minh toàn bộ đóng góp ngoài GitHub. Hai thành viên cần tự ghi bài học cá nhân.
+• [CONTRIBUTIONS](./CONTRIBUTIONS.md): tv1 chính PM/frontend/báo cáo; tv2 chính ERD/backend/test; cả hai cùng BA/khảo sát. [AI_USAGE](./AI_USAGE.md), [AI_REPORT](./AI_REPORT.md), [ADR](./ADR.md), [README](../README.md).
+• Git không chứng minh hết phần việc ngoài repo. Mỗi thành viên cần tự xác nhận đóng góp và viết bài học cá nhân. URL PR chính thức chưa có trong hồ sơ.
 
 ## Cần nhóm bổ sung trước khi xuất bản nộp
 
