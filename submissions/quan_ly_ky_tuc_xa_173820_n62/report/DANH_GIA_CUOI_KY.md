@@ -8,8 +8,8 @@
 | Thành viên | 173820_tv1; 173820_tv2 (mã ẩn danh) |
 | Ngày kiểm tra | 20/12/2026 |
 | Nhánh | `submit/quan_ly_ky_tuc_xa-173820_n62` |
-| Commit HEAD đã xác minh | `82728c76f146351e8f6dc689a60664282bcdfcaf` (HEAD trước các chỉnh sửa phiếu hiện tại) |
-| Link Pull Request | Chưa xác minh được URL. `CONTRIBUTIONS.md` ghi commit `5e67395` với mô tả “PR #1”, nhưng không lưu liên kết; không suy đoán URL. |
+| Commit HEAD đã xác minh | `35c5092c66c0b6c8cc32e46bc180a95f9b5cb8dc` |
+| Link Pull Request | https://github.com/fossbk-spec/ktpmud-project/pull/113 |
 
 ## 1. Tái dựng toàn bộ quy trình SDLC
 
