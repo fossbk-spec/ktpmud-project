@@ -204,22 +204,43 @@ Luồng import: quản lý lấy Bearer token; endpoint kiểm tra vai trò, tr�
 
 **Trả lời:**
 
+Hợp đồng trong [OpenAPI](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/openapi.yaml) dùng Bearer opaque session token; các endpoint đã chọn có version prefix `/api/v1`.
 
-
-[OpenAPI](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/openapi.yaml) dùng Bearer opaque session token và version prefix `/api/v1`.
-
-| Endpoint | Thiết kế | Validation/quyền/lỗi |
+| Endpoint | Request và response | Validation, quyền và lỗi |
 |---|---|---|
-| `POST /api/v1/students/import` | POST tạo batch SV | MANAGER; 400 dữ liệu sai; 409 trùng/phòng đầy; rollback batch |
-| `POST /api/v1/repairs` | POST tạo phiếu báo hỏng | STUDENT; kiểm tra mô tả/ảnh; 201 thành công, 400 dữ liệu sai, 413 ảnh quá lớn, 415 MIME không hỗ trợ |
-| `PATCH /api/v1/bills/{id}/status` | PATCH trạng thái bill | MANAGER duyệt; 403 không quyền, 404 không có ID, 400 trạng thái sai |
+| `POST /api/v1/students/import` | JSON gồm mảng `students`; mỗi dòng cần `student_id`, `full_name`, `email`. Thành công trả `201` với `message` và `count`. | MANAGER; kiểm tra dữ liệu SV, email/điện thoại, phòng và trùng MSSV/email. `400` dữ liệu sai/phòng không tồn tại; `409` trùng hoặc phòng đầy. Lỗi giữa batch sẽ rollback toàn bộ. |
+| `POST /api/v1/repairs` | JSON gồm `category`, `description`, `image_data` tùy chọn/null. Thành công trả `201` với `{ "data": { ... repair_id, room_id, status: "NEW" ... } }`. | STUDENT; mô tả tối thiểu 10 ký tự; ảnh Data URL chỉ nhận jpg/jpeg/png/webp, giới hạn 2 MB theo kiểm tra trong OpenAPI. `400` mô tả không hợp lệ; `413` ảnh quá lớn; `415` MIME không hỗ trợ. |
+| `PATCH /api/v1/bills/{id}/status` | JSON `{ "payment_status": "PAID" }`; thành công `200` trả `{ "data": { ... bill_id, payment_status, paid_at ... } }`. | MANAGER; trạng thái thuộc `UNPAID`, `PENDING_VERIFY`, `PAID`. `400` trạng thái sai; `404` không tìm thấy hóa đơn. |
 
-401 là token thiếu/sai; 403 là thiếu quyền. Danh sách chưa ghi nhận idempotency key hoặc pagination; import cần tránh retry lặp từ client. Bằng chứng test tại TEST_REPORT; handler ở `src/backend/server.js`, logic ở `store.js`.
+**Ví dụ import sinh viên:**
 
-### Ví dụ request/response cho `POST /api/v1/repairs`
+Request:
+```json
+{
+  "students": [
+    {
+      "student_id": "SV_DEMO_101",
+      "full_name": "Sinh viên Mẫu 101",
+      "email": "sv101@example.test",
+      "class_name": "Điện tử 01-K69",
+      "phone": "0900000101",
+      "room_id": "B5-306"
+    }
+  ]
+}
+```
 
-Request (Bearer token của sinh viên):
+Response `201`:
+```json
+{
+  "message": "Đã nạp thành công 1 sinh viên.",
+  "count": 1
+}
+```
 
+**Ví dụ gửi phiếu báo hỏng:**
+
+Request:
 ```json
 {
   "category": "Điện",
@@ -228,8 +249,7 @@ Request (Bearer token của sinh viên):
 }
 ```
 
-Response thành công `201` (mã phiếu và ngày được sinh theo lúc chạy):
-
+Response `201` (mã phiếu và ngày được sinh khi chạy):
 ```json
 {
   "data": {
@@ -246,13 +266,13 @@ Response thành công `201` (mã phiếu và ngày được sinh theo lúc chạ
 }
 ```
 
-Nếu `image_data` dùng MIME PDF, API trả `415` với JSON dạng `{ "error": "<mô tả lỗi định dạng>" }`; nội dung lỗi cụ thể do validator trả về.
+Xác thực thiếu/sai token trả `401`; đăng nhập hợp lệ nhưng sai vai trò trả `403`. Hợp đồng đang dùng `/api/v1`; OpenAPI không khai báo idempotency key và không định nghĩa pagination cho các danh sách liên quan. Vì import là `POST`, client cần tránh gửi lại một batch đã thành công; dữ liệu trùng sẽ bị phát hiện và trả `409`.
 
 ### Minh chứng câu 9
 
-• [OpenAPI](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/openapi.yaml); [import route](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L540); [repair route](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L795); [backup/restore](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L916).
-• [E2E-03](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L137), [E2E-04](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L169), [E2E-05](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L199), E2E-01/02 về auth/RBAC. /api/v1; 401 token thiếu/sai; 403 sai vai trò; import 400/409; repair 201/413/415; trạng thái bill 400/403/404. Chưa có idempotency key/pagination.
-
+• [OpenAPI mới](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/openapi.yaml), [commit cập nhật OpenAPI `a4c29dd`](https://github.com/thaihop06/ktpmud-project/commit/a4c29dd71a4b6193e83b5f52d1574f24c9b34446).
+• [Handler import](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L439), [handler cập nhật trạng thái bill](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L630), [handler repair](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/backend/server.js#L649).
+• [E2E-03](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L137) kiểm tra import và rollback; [E2E-04](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L169), [E2E-05](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L199) kiểm tra các luồng bill/repair.
 ## 10. Phản biện tổng thể và kế hoạch sau Tuần 15
 
 **Câu hỏi:** Tự đánh giá mức độ hoàn thành. Nêu ba điểm mạnh, ba hạn chế/rủi ro, nợ kỹ thuật, mức sẵn sàng triển khai và kế hoạch cải tiến ưu tiên. Mỗi thành viên nêu phần đóng góp và một bài học cá nhân.
