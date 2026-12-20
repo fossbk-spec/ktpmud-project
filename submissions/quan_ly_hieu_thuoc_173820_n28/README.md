@@ -114,4 +114,4 @@ Tại thời điểm cập nhật, hồ sơ trên nhánh `feat/submit-quan-ly-hi
 
 **Demo:** [Mở thư mục video demo trên Google Drive](https://drive.google.com/drive/folders/1qAURnztQ2D8s_WRqDNM11exBHIWJh6fI?usp=drive_link). Link đã được ghi nhận trong hồ sơ nhưng công cụ kiểm tra hiện không xác minh được quyền truy cập; nhóm cần bảo đảm người chấm có quyền xem.
 
-**CI/PR:** Repo có workflow `validate-submission` trên nhánh chính, nhưng nhánh nộp hiện không có workflow run được ghi nhận và danh sách PR của repo không trả về PR tương ứng. Vì vậy README không khẳng định CI đã xanh hoặc PR đã được tạo/merge.
+**CI/PR:** Hồ sơ đang được gửi qua [Pull Request #85](https://github.com/fossbk-spec/ktpmud-project/pull/85) tới `fossbk-spec/ktpmud-project:main`. Workflow `Validate Submission` đã được kích hoạt cho commit hiện tại nhưng đang ở trạng thái `action_required` (chờ maintainer của repo gốc phê duyệt lượt chạy từ fork); chưa có kết quả PASS/FAIL. PR vẫn đang mở, chưa được merge.
