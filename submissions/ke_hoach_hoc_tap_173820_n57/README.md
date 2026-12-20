@@ -7,6 +7,21 @@ Lớp 173820, nhóm N57, học kỳ 2026.1. Nhóm cập nhật đề tài cuối
 - Video demo: https://youtu.be/bSF1dqLusP0
 - [Báo cáo cuối kỳ Word](report/BaoCaoCuoiKy_N57.docx), [slide bảo vệ](slides/SlideBaoVe_N57.pdf), [báo cáo sử dụng AI](AI_USAGE.md), [review chéo N26](report/ReviewCheo_N26.md), [kiểm thử thủ công](report/Test_Report.md), [khảo sát](report/User_Survey.md), [bảo mật](report/Security_Report.md), [hồ sơ kỹ thuật](report/HoSo_KyThuat.md), [ảnh minh chứng](docs/minh-chung-cuoi-ky/README.md).
 
+## Giới thiệu sản phẩm
+
+Sử Quán là nền tảng khám phá lịch sử Việt Nam qua bản đồ tương tác, hồ sơ nhân vật, sự kiện, địa danh và tư liệu ảnh. Người đọc có thể tra cứu thông tin, khám phá địa điểm gần điểm chọn và theo dõi các mối liên hệ lịch sử. Nhóm ưu tiên trải nghiệm trực quan và khả năng kiểm chứng nguồn tư liệu.
+
+## Phạm vi MVP
+
+- Trang chủ, tìm kiếm tiếng Việt, danh mục và 134 hồ sơ lịch sử đã xuất bản.
+- Bản đồ vector với lớp sự kiện, địa danh, tên đường; lọc địa phương và bán kính.
+- Dòng thời gian trong hồ sơ, bộ sưu tập Xưa và Nay, liên kết nội dung và nguồn tham khảo.
+- CMS quản trị hồ sơ, ảnh, lưu nháp, xem trước và xuất bản.
+
+## Kiến trúc & công nghệ
+
+Frontend JavaScript ES modules, HTML/CSS và Vite; bản đồ MapLibre GL JS, OpenFreeMap và GeoJSON. API nội dung/CMS dùng Node.js với SQLite ở local, Cloudflare Workers và D1 trên môi trường công khai. Dữ liệu và nguồn tư liệu được tổ chức theo hồ sơ, liên kết và lịch sử chỉnh sửa. Chi tiết xem [hồ sơ kỹ thuật](report/HoSo_KyThuat.md).
+
 ## Cài đặt, chạy và kiểm thử
 
 Yêu cầu Node.js 24, npm, trình duyệt WebGL và mạng cho lớp nền. Từ thư mục bài nộp:
@@ -37,3 +52,14 @@ npm run preview
 | Khảo sát 7 người, video demo, 24 bước test (21 Pass, 1 Fail, 2 N/A) | Kiểm thử lại bước lỗi, khảo sát mở rộng và đo phục hồi |
 
 Bài kiểm tra 3 được nộp riêng trên Teams. Nguồn sản phẩm: https://github.com/ndm2006/su-quan (commit 6c7a056).
+
+## Hướng phát triển Tuần 11–15
+
+Tuần 11–13: xác định lại phạm vi, thiết kế kiến trúc và phát hành MVP Sử Quán. Tuần 14–15: mở rộng 134 hồ sơ, đồng bộ CMS, triển khai, khảo sát 7 người, kiểm thử thủ công 24 bước và chuẩn bị hồ sơ nghiệm thu. Hướng tiếp theo: khắc phục bước kiểm thử Fail, kiểm tra tải bản đồ, chuẩn hóa ảnh và nguồn, nghiên cứu lọc thời gian và đồ thị liên kết.
+
+## Nhóm & tuân thủ
+
+- 173820_n57_tv1: định hướng sản phẩm, backend, dữ liệu và kiến trúc.
+- 173820_n57_tv2: frontend, bản đồ và QA theo phân công của nhóm.
+- Mã case CS-8, thư mục nhóm và mã thành viên theo `submission.json`. Mã số sinh viên và thông tin xác thực được loại khỏi hồ sơ công khai.
+- AI được khai báo trong [AI_USAGE.md](AI_USAGE.md); nguồn sử liệu, giấy phép ảnh và kết quả kiểm thử được ghi trong tài liệu dự án. Hai thành viên chịu trách nhiệm kiểm chứng đầu ra và bàn giao sản phẩm.
