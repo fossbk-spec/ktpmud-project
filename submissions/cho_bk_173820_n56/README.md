@@ -75,5 +75,4 @@ python -m http.server 8000
   - `173820_n56_tv2` – Business Analysis / Architect
   - `173820_n56_tv3` – Backend Dev / Data Engineer, QA
 - ✅ **Zero PII/PHI:** Toàn bộ dữ liệu sản phẩm, tài khoản mẫu và thông tin thành viên trên GitHub đều đã được ẩn danh (synthetic). Bảng đối chiếu mã thành viên với họ tên/MSSV được nộp riêng trên MS Teams Assignment.
-- **Công cụ AI đã dùng & phạm vi:** ChatGPT, Gemini, Claude (hỗ trợ gợi ý cấu trúc tài liệu, giao diện và mã nguồn; toàn bộ đã được nhóm kiểm tra lại). Chi tiết xem tại `AI_USAGE.md`.hệ thống là dữ liệu mẫu (synthetic).
-- **Công cụ AI đã dùng & phạm vi:** ChatGPT, Gemini (hỗ trợ gợi ý cấu trúc tài liệu, giao diện và mã nguồn; toàn bộ đã được nhóm kiểm tra lại).
+- **Công cụ AI đã dùng & phạm vi:** ChatGPT, Gemini, Claude (hỗ trợ gợi ý cấu trúc tài liệu, giao diện và mã nguồn; toàn bộ đã được nhóm kiểm tra lại). Chi tiết xem tại `AI_USAGE.md`.
