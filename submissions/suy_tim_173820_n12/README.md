@@ -69,7 +69,8 @@ Tài liệu trong `report/`:
 | Đánh giá kết quả theo chỉ số | [`EVALUATION.md`](report/EVALUATION.md) |
 | Khảo sát người dùng (ẩn danh) | [`SURVEY.md`](report/SURVEY.md) |
 | Backlog sau đánh giá, roadmap | [`BACKLOG_ROADMAP.md`](report/BACKLOG_ROADMAP.md) |
-| Review chéo nhóm 07 (CardioCare, PR #98) | [`PEER_REVIEW_N07.md`](report/PEER_REVIEW_N07.md) |
+| **Review chéo theo phân công: nhóm 27 (HFCARE, PR #90)** | [`ReviewCheo_N27.md`](report/ReviewCheo_N27.md) |
+| Review bổ sung nhóm 07 (CardioCare, PR #98), làm trước khi có bảng phân công | [`PEER_REVIEW_N07.md`](report/PEER_REVIEW_N07.md) |
 | Phân công, đóng góp | [`../CONTRIBUTIONS.md`](CONTRIBUTIONS.md) |
 | Khai báo dùng AI | [`AI_USAGE.md`](AI_USAGE.md) |
 | Slide bảo vệ | [`slides/Slide_BaoVe_N12.pdf`](slides/Slide_BaoVe_N12.pdf) |

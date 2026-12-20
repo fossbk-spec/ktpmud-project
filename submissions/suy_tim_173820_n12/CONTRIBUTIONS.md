@@ -1,12 +1,12 @@
 # Bảng phân công và đóng góp — nhóm N12
 
-Repo công khai nên thành viên được ghi bằng mã `TV1–TV3` và tài khoản GitHub; bảng ánh xạ sang họ tên, MSSV nằm trong bài PDF nộp trên MS Teams.
+Repo công khai nên thành viên được ghi bằng mã thành viên (`TV1` = `173820_n12_tv1`, `TV2` = `173820_n12_tv2`, `TV3` = `173820_n12_tv3`, giống trường `members` trong `submission.json`) và tài khoản GitHub; bảng ánh xạ sang họ tên, MSSV chỉ nằm trong bài PDF nộp trên MS Teams.
 
 | Mã | GitHub | Vai trò chính |
 |---|---|---|
-| TV1 | [`ngnth26`](https://github.com/ngnth26) | Trưởng nhóm, BA, kiểm thử, báo cáo |
-| TV2 | [`truonghoanglong364`](https://github.com/truonghoanglong364) | Backend, thiết kế hệ thống, triển khai, tích hợp |
-| TV3 | [`nguyentungf`](https://github.com/nguyentungf) | Frontend, UI/UX, slide |
+| TV1 (`173820_n12_tv1`) | [`ngnth26`](https://github.com/ngnth26) | Trưởng nhóm, BA, kiểm thử, báo cáo |
+| TV2 (`173820_n12_tv2`) | [`truonghoanglong364`](https://github.com/truonghoanglong364) | Backend, thiết kế hệ thống, triển khai, tích hợp |
+| TV3 (`173820_n12_tv3`) | [`nguyentungf`](https://github.com/nguyentungf) | Frontend, UI/UX, slide |
 
 ## Phân công theo giai đoạn
 
@@ -25,7 +25,7 @@ Repo công khai nên thành viên được ghi bằng mã `TV1–TV3` và tài k
 | Báo cáo cuối kỳ | **Chính** (biên tập) | Phần kỹ thuật ch. 4–6 | Phần giao diện ch. 5 |
 | Slide bảo vệ | Hỗ trợ | Hỗ trợ | **Chính** |
 | Video demo | Kịch bản 3 luồng demo | **Chính** (quay, dựng, tải lên) | Kiểm tra giao diện trước khi quay |
-| Review chéo nhóm khác ([`PEER_REVIEW_N07.md`](report/PEER_REVIEW_N07.md), PHAN_BIEN.md hạn 25/12) | Yêu cầu, tài liệu, tổng hợp | **Chính** (đọc PR, soạn bài review) | Giao diện, trải nghiệm người dùng |
+| Review chéo N27 theo phân công ([`ReviewCheo_N27.md`](report/ReviewCheo_N27.md)); bổ sung N07 ([`PEER_REVIEW_N07.md`](report/PEER_REVIEW_N07.md)) | Yêu cầu, tài liệu, tổng hợp | **Chính** (đọc PR, soạn bài review) | Giao diện, trải nghiệm người dùng |
 
 ## Tỷ lệ đóng góp (nhóm tự đánh giá, thống nhất)
 

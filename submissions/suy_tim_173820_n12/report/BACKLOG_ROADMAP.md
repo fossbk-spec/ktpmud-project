@@ -23,6 +23,7 @@ Backlog được theo dõi bằng GitHub Issues trong milestone [Sau Tuần 15](
 | B-15 | Cao | Ngưỡng cảnh báo sinh hiệu có mặc định, bác sĩ chỉnh theo bệnh nhân; cân nặng theo mức thay đổi (khảo sát: ưu tiên số 1, 11/13) | Người dùng | [#17](https://github.com/truonghoanglong364/CRE-HINT/issues/17) |
 | B-16 | Trung bình | Thông báo đẩy cho cảnh báo ưu tiên (khảo sát: 12/13) | Người dùng | [#18](https://github.com/truonghoanglong364/CRE-HINT/issues/18) |
 | B-17 | Trung bình | Biểu đồ xu hướng sinh hiệu phía bác sĩ (khảo sát: 7/13) | Người dùng | [#19](https://github.com/truonghoanglong364/CRE-HINT/issues/19) |
+| B-18 | Trung bình | Khoá lạc quan (`row_version` + `If-Match`) khi lưu nháp kết luận (học từ review chéo N27) | Toàn vẹn dữ liệu | [#20](https://github.com/truonghoanglong364/CRE-HINT/issues/20) |
 
 Căn cứ ưu tiên: B-01…B-03 cho phép truy cập trái phép hoặc làm bệnh nhân mất kết quả đã công bố (ảnh hưởng an toàn người bệnh nếu dùng thật); B-04 là bằng chứng còn thiếu cho NFR-01 và tác động người dùng; B-05, B-09 là rủi ro dữ liệu; phần còn lại là chất lượng và nợ kỹ thuật.
 
