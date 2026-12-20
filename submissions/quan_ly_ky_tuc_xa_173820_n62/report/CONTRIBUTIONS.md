@@ -24,4 +24,4 @@ Tính đến trước commit hoàn thiện cuối ngày `2026-12-20` (tổng **1
 | `173820_tv1` | `huyvanle04112006` | 17 | `5e67395` (PR #1 README + submission.json), `99b1463` (mã nguồn), `0f7d2b3` (frontend), `897ca72` (báo cáo), `658dde5` (AI report), `ddf50d0` (cập nhật link slide), `b49443c` (index.html), `3d2c58a` (random password + seedData), `cc8f10a` (ẩn danh submission.json), `e39afdd` (server.js) |
 | `173820_tv2` | `thaihop06` | 1 | `4541229` (cập nhật `submission.json`) |
 
-> **Giải thích minh bạch về phân bổ commit:** `173820_tv1` làm đại diện tổng hợp và push phần lớn tệp tài liệu/mã nguồn lên fork chung; `173820_tv2` đồng phát triển logic backend, dữ liệu, kiểm thử, nội dung báo cáo và phản biện trực tiếp trong quá trình làm việc nhóm (ngoài GitHub). Hai thành viên đều có trách nhiệm giải trình phần việc của mình trong buổi bảo vệ & `PHAN_BIEN.md` (hạn 25/12/2026).
+
