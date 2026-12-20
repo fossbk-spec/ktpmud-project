@@ -471,16 +471,16 @@ Nguồn [test_mvp_e2e.py](../src/tests/test_mvp_e2e.py); các hàm dưới tồn
 
 | Mã | Hàm trong test_mvp_e2e.py | Phạm vi tham chiếu | Kết quả |
 | --- | --- | --- | --- |
-| <a id="tc01"></a>TC01 | [test_tc01_patients_and_two_isolated_visits](../src/tests/test_mvp_e2e.py#L303) | Hai lượt tách biệt và đúng hồ sơ. | Chưa chạy |
-| <a id="tc02"></a>TC02 | [test_tc02_three_state_draft_validation_and_concurrency](../src/tests/test_mvp_e2e.py#L353) | Giá trị thiếu/Chưa rõ, kiểm tra lưu và xung đột. | Chưa chạy |
-| <a id="tc03"></a>TC03 | [test_tc03_repeating_records_units_and_role_separation](../src/tests/test_mvp_e2e.py#L411) | Dữ liệu lặp, đơn vị và tách vai trò. | Chưa chạy |
-| <a id="tc04"></a>TC04 | [test_tc04_review_confirm_lock_revision_and_v2_export](../src/tests/test_mvp_e2e.py#L457) | Xem lại, xác nhận, khóa, bản sửa và xuất hợp đồng. | Chưa chạy |
-| <a id="tc05"></a>TC05 | [test_tc05_role_boundaries_temporary_password_and_audit](../src/tests/test_mvp_e2e.py#L524) | Biên quyền, mật khẩu tạm và nhật ký. | Chưa chạy |
-| <a id="tc06"></a>TC06 | [test_tc06_form_publish_keeps_existing_visit_bound](../src/tests/test_mvp_e2e.py#L573) | Phát hành giữ phiên bản của lượt cũ. | Chưa chạy |
-| <a id="tc07"></a>TC07 | [test_tc07_refresh_and_visit_persist_across_app_restart](../src/tests/test_mvp_e2e.py#L708) | Phiên và lượt sau khởi động lại ứng dụng. | Chưa chạy |
+| <a id="tc01"></a>TC01 | [test_tc01_patients_and_two_isolated_visits](../src/tests/test_mvp_e2e.py#L329) | Hai lượt tách biệt và đúng hồ sơ. | Chưa chạy |
+| <a id="tc02"></a>TC02 | [test_tc02_three_state_draft_validation_and_concurrency](../src/tests/test_mvp_e2e.py#L379) | Giá trị thiếu/Chưa rõ, kiểm tra lưu và xung đột. | Chưa chạy |
+| <a id="tc03"></a>TC03 | [test_tc03_repeating_records_units_and_role_separation](../src/tests/test_mvp_e2e.py#L437) | Dữ liệu lặp, đơn vị và tách vai trò. | Chưa chạy |
+| <a id="tc04"></a>TC04 | [test_tc04_review_confirm_lock_revision_and_v2_export](../src/tests/test_mvp_e2e.py#L483) | Xem lại, xác nhận, khóa, bản sửa và xuất hợp đồng. | Chưa chạy |
+| <a id="tc05"></a>TC05 | [test_tc05_role_boundaries_temporary_password_and_audit](../src/tests/test_mvp_e2e.py#L550) | Biên quyền, mật khẩu tạm và nhật ký. | Chưa chạy |
+| <a id="tc06"></a>TC06 | [test_tc06_form_publish_keeps_existing_visit_bound](../src/tests/test_mvp_e2e.py#L599) | Phát hành giữ phiên bản của lượt cũ. | Chưa chạy |
+| <a id="tc07"></a>TC07 | [test_tc07_refresh_and_visit_persist_across_app_restart](../src/tests/test_mvp_e2e.py#L734) | Phiên và lượt sau khởi động lại ứng dụng. | Chưa chạy |
 | <a id="tc08"></a>TC08 | [test_d1_auth_lifecycle_problem_details_and_web_mount](../src/tests/test_mvp_e2e.py#L89) | Vòng đời xác thực, lỗi và mount web. | Chưa chạy |
 | <a id="tc09"></a>TC09 | [test_change_own_password_keeps_current_session](../src/tests/test_mvp_e2e.py#L163) | Đổi mật khẩu giữ phiên hiện hành theo hợp đồng. | Chưa chạy |
-| <a id="tc10"></a>TC10 | [test_custom_form_label_keeps_v2_data_contract](../src/tests/test_mvp_e2e.py#L671) | Đổi nhãn biểu mẫu không làm sai hợp đồng dữ liệu. | Chưa chạy |
+| <a id="tc10"></a>TC10 | [test_custom_form_label_keeps_v2_data_contract](../src/tests/test_mvp_e2e.py#L697) | Đổi nhãn biểu mẫu không làm sai hợp đồng dữ liệu. | Chưa chạy |
 
 ### 6.3 Ca còn cần bổ sung/chạy
 
