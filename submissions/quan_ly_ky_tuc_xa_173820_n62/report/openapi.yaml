@@ -6,6 +6,16 @@ info:
     Đặc tả REST API chính thức khớp mã nguồn `src/backend/server.js` (Nhóm 62, Lớp 173820, CS-12).
     Hệ thống chạy bằng Node.js >= 18 (zero external dependencies), xác thực bằng Bearer opaque session token
     và dùng chung `KTXStore` (`data/db.json`) kèm `AuditLogger` (`data/audit.jsonl`).
+
+    **Hai nhóm API dùng chung một kho dữ liệu**
+    - `/api/*` (health, auth, sync, reset, audit-logs): phục vụ frontend SPA; dữ liệu trao đổi theo cấu trúc lưu trữ nội bộ (khóa như `mssv`, `room`, trạng thái tiếng Việt).
+    - `/api/v1/*`: REST API bám sát ERD; tên trường dạng snake_case (`student_id`, `room_id`) và trạng thái dạng mã (`UNPAID`, `IN_PROGRESS`...).
+
+    **Quy ước chung**
+    - Xác thực bằng header `Authorization: Bearer <token>`; thiếu hoặc sai token trả `401`.
+    - Endpoint nhận body JSON có thể trả `400` (JSON không hợp lệ) và `413` (body vượt 6 MB), qua `catch` chung trả `{ "message": "...", "error": "..." }`.
+    - Lỗi validation riêng trong `/api/v1/*` có dạng `{ "error": "..." }`; lỗi từ `requireSession`, `requireManager`, `readJsonBody` và các lỗi ném từ lớp lưu trữ có cả `message` và `error`.
+    - Sinh viên truy cập endpoint chỉ dành cho MANAGER nhận `403` và sự kiện `RBAC_DENIED` được ghi vào nhật ký audit.
 servers:
   - url: http://127.0.0.1:5000
     description: Local development server (npm start)
@@ -15,6 +25,15 @@ components:
       type: http
       scheme: bearer
       description: Opaque session token (48 hex chars) trả về từ `/api/auth/login` hoặc `/api/v1/auth/login`.
+  responses:
+    Unauthorized:
+      description: Chưa đăng nhập hoặc phiên làm việc đã hết hạn
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          example:
+            message: Chưa đăng nhập hoặc phiên làm việc đã hết hạn.
+            error: Chưa đăng nhập hoặc phiên làm việc đã hết hạn.
   schemas:
     ErrorResponse:
       type: object
@@ -23,6 +42,12 @@ components:
           type: string
         message:
           type: string
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, example: SV_DEMO_001 }
+        password: { type: string, format: password }
     ChangePasswordRequest:
       type: object
       required: [old_password, new_password]
@@ -43,7 +68,33 @@ components:
         class_name: { type: string, example: Điện tử 01-K69 }
         email: { type: string, format: email, example: sv101@example.test }
         phone: { type: string, pattern: '^0\d{9}$', example: '0900000101' }
-        room_id: { type: string, example: B5-306 }
+        room_id:
+          type: string
+          example: B5-306
+          description: Để trống thì sinh viên được nạp với trạng thái Đã trả phòng (chưa xếp phòng).
+        password:
+          type: string
+          format: password
+          description: Mật khẩu ban đầu; nếu bỏ trống hệ thống sinh mật khẩu ngẫu nhiên.
+    StudentRoomRequest:
+      type: object
+      properties:
+        room_id:
+          type: string
+          nullable: true
+          example: B5-104
+          description: Mã phòng mới; chuỗi rỗng hoặc null nghĩa là trả phòng.
+    RoomUpdateRequest:
+      type: object
+      properties:
+        capacity:
+          type: integer
+          minimum: 1
+          example: 6
+          description: Phải lớn hơn 0 và không nhỏ hơn số sinh viên đang ở.
+        monthly_fee: { type: number, minimum: 0, example: 800000 }
+        facilities_note: { type: string, example: 1 Điều hòa 1 Bình nóng lạnh 3 Giường tầng }
+        status: { type: string, enum: [AVAILABLE, FULL, MAINTENANCE], example: MAINTENANCE }
     BillCreateRequest:
       type: object
       required: [room_id, billing_period, room_fee]
@@ -53,6 +104,11 @@ components:
         room_fee: { type: number, minimum: 0, example: 800000 }
         electricity_fee: { type: number, minimum: 0, example: 320000 }
         water_fee: { type: number, minimum: 0, example: 100000 }
+    BillStatusRequest:
+      type: object
+      required: [payment_status]
+      properties:
+        payment_status: { type: string, enum: [UNPAID, PENDING_VERIFY, PAID], example: PAID }
     RepairCreateRequest:
       type: object
       required: [category, description]
@@ -62,13 +118,45 @@ components:
         image_data:
           type: string
           nullable: true
-          description: Data URL base64 (chỉ chấp nhận jpg/jpeg/png/webp, tối đa 2 MB)
+          description: Data URL base64 (chỉ chấp nhận jpg/jpeg/png/webp; kiểm tra `dataUrl.length <= 2 * 1024 * 1024` ký tự/bytes UTF-8, không decode raw bytes)
           example: data:image/png;base64,iVBORw0KGgo=
     RepairUpdateRequest:
       type: object
       properties:
         status: { type: string, enum: [NEW, IN_PROGRESS, DONE, REJECTED], example: DONE }
         manager_reply: { type: string, example: Đã thay bóng đèn mới xong. }
+    FeedbackCreateRequest:
+      type: object
+      required: [title, content]
+      properties:
+        category: { type: string, enum: [FEEDBACK, COMPLAINT, CHECKOUT_REQUEST], default: FEEDBACK }
+        title: { type: string, example: Đề xuất bổ sung máy giặt }
+        content: { type: string, example: Cuối tuần máy giặt thường quá tải }
+    NoticeCreateRequest:
+      type: object
+      required: [title, content]
+      properties:
+        title: { type: string, example: Kiểm tra định kỳ hệ thống PCCC }
+        content: { type: string, example: Ban quản lý kiểm tra thiết bị điện lúc 08:30 Thứ Bảy. }
+        target_scope:
+          type: string
+          default: Toàn bộ KTX B5
+          description: Toàn tòa hoặc mã phòng (chuỗi tự do; chưa hỗ trợ lọc theo tầng).
+        priority: { type: string, enum: [NORMAL, IMPORTANT, URGENT], default: NORMAL }
+    RestoreRequest:
+      type: object
+      required: [backup]
+      properties:
+        backup:
+          type: object
+          description: Nội dung tệp sao lưu từ `GET /api/v1/system/backup`; phải có các mảng rooms students bills repairs feedbacks notices.
+    SyncRequest:
+      type: object
+      description: Có thể gửi `{ "db": {...} }` hoặc gửi trực tiếp đối tượng dữ liệu.
+      properties:
+        db:
+          type: object
+          description: MANAGER gửi toàn bộ dữ liệu (cần rooms và students). STUDENT chỉ được cập nhật hồ sơ của mình, thêm phiếu sửa chữa hoặc phản ánh mới và chuyển hóa đơn từ Chưa thanh toán sang Chờ xác nhận.
 paths:
   /api/health:
     get:
@@ -79,6 +167,66 @@ paths:
           content:
             application/json:
               example: { status: ok, rooms: 18, students: 100, timestamp: '2026-12-20T04:00:00.000Z' }
+  /api/v1/health:
+    get:
+      summary: Kiểm tra trạng thái hệ thống (bí danh của /api/health)
+      responses:
+        '200':
+          description: Server sẵn sàng
+          content:
+            application/json:
+              example: { status: ok, rooms: 18, students: 100, timestamp: '2026-12-20T04:00:00.000Z' }
+  /api/auth/login:
+    post:
+      summary: Đăng nhập cho frontend SPA (trả token kèm dữ liệu theo phân quyền)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Đăng nhập thành công
+          content:
+            application/json:
+              example:
+                token: '<48-hex-session-token>'
+                user: { username: SV_DEMO_001, mssv: SV_DEMO_001, name: Sinh viên Mẫu 001, room: B5-101, email: sv001@example.com, role: student }
+                db: {}
+        '401':
+          description: Sai tên đăng nhập hoặc mật khẩu
+          content:
+            application/json:
+              example: { message: Tên đăng nhập hoặc mật khẩu không đúng! }
+  /api/auth/change-password:
+    post:
+      summary: Đổi mật khẩu tài khoản hiện tại (bản cho frontend SPA)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangePasswordRequest' }
+      responses:
+        '200': { description: Đổi mật khẩu thành công }
+        '400':
+          description: Thiếu mật khẩu hoặc mật khẩu mới < 6 ký tự (body chỉ có trường message)
+        '401': { description: Chưa đăng nhập hoặc mật khẩu cũ sai }
+  /api/auth/forgot-password:
+    post:
+      summary: Trả hướng dẫn liên hệ Ban Quản lý (bản cho frontend SPA; email reset tự động chưa cấu hình)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ForgotPasswordRequest' }
+      responses:
+        '200':
+          description: Thông báo chung không xác nhận email có tài khoản hay không
+          content:
+            application/json:
+              example: { message: Khôi phục tự động chưa được cấu hình. Vui lòng liên hệ Ban Quản lý để được hỗ trợ. }
+        '400': { description: Email thiếu hoặc sai định dạng }
   /api/v1/auth/login:
     post:
       summary: Đăng nhập cấp Bearer session token
@@ -86,6 +234,7 @@ paths:
         required: true
         content:
           application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
             example: { username: SV_DEMO_001, password: '<env DEMO_STUDENT_PASSWORD>' }
       responses:
         '200':
@@ -133,7 +282,7 @@ paths:
       responses:
         '200':
           description: Thành công
-        '401': { description: Chưa xác thực }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /api/v1/rooms/{id}:
     put:
       summary: Cập nhật thông tin phòng và CSVC (MANAGER)
@@ -143,9 +292,15 @@ paths:
           in: path
           required: true
           schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RoomUpdateRequest' }
       responses:
         '200': { description: Cập nhật thành công }
         '400': { description: Sức chứa hoặc đơn giá không hợp lệ }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Chỉ MANAGER được phép }
         '404': { description: Không tìm thấy phòng }
   /api/v1/students:
@@ -186,6 +341,7 @@ paths:
               example: { message: Đã nạp thành công 1 sinh viên., count: 1 }
         '400':
           description: Dữ liệu sai định dạng / phòng không tồn tại (đã rollback)
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Chỉ MANAGER }
         '409': { description: Trùng MSSV/email hoặc phòng đã đầy (đã rollback) }
   /api/v1/students/{id}/room:
@@ -197,8 +353,14 @@ paths:
           in: path
           required: true
           schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StudentRoomRequest' }
       responses:
         '200': { description: Cập nhật thành công }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Chỉ MANAGER }
         '404': { description: Không tìm thấy SV/phòng }
         '409': { description: Phòng mới đã đầy }
@@ -219,7 +381,8 @@ paths:
             schema: { $ref: '#/components/schemas/BillCreateRequest' }
       responses:
         '201': { description: Tạo thành công }
-        '400': { description: Sai định dạng kỳ YYYY-MM hoặc phí âm }
+        '400': { description: Thiếu room_id / sai định dạng kỳ YYYY-MM / phí không hợp lệ hoặc âm / phòng không tồn tại }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Chỉ MANAGER }
         '409': { description: Trùng hóa đơn phòng và kỳ }
   /api/v1/bills/{id}/vietqr:
@@ -239,8 +402,9 @@ paths:
               example:
                 bill_id: HD1001
                 total_amount: 1150000
-                transfer_note: KTX B5 B5-101 HD1001 T112026
+                transfer_note: KTX B5 B5-101 HD1001 T11/2026
                 qr_url: https://img.vietqr.io/image/MB-0000000000000-compact2.png?amount=1150000&...
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Sinh viên chỉ được xem hóa đơn phòng mình }
         '404': { description: Không tìm thấy hóa đơn }
   /api/v1/bills/{id}/status:
@@ -252,16 +416,24 @@ paths:
           in: path
           required: true
           schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BillStatusRequest' }
       responses:
         '200': { description: Cập nhật thành công }
         '400': { description: Trạng thái không hợp lệ }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Chỉ MANAGER }
+        '404': { description: Không tìm thấy hóa đơn }
   /api/v1/repairs:
     get:
       summary: Danh sách phiếu báo hỏng (SV chỉ xem phòng mình)
       security: [{ bearerAuth: [] }]
       responses:
         '200': { description: Thành công }
+        '401': { $ref: '#/components/responses/Unauthorized' }
     post:
       summary: Sinh viên gửi phiếu báo hỏng kèm ảnh (STUDENT)
       security: [{ bearerAuth: [] }]
@@ -273,6 +445,7 @@ paths:
       responses:
         '201': { description: Tạo phiếu trạng thái NEW }
         '400': { description: Mô tả < 10 ký tự }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Chỉ STUDENT }
         '413': { description: Dung lượng ảnh > 2 MB }
         '415': { description: Định dạng ảnh không phải jpg/png/webp }
@@ -293,6 +466,7 @@ paths:
       responses:
         '200': { description: Cập nhật thành công }
         '400': { description: Đóng phiếu DONE nhưng thiếu manager_reply >= 5 ký tự }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Chỉ MANAGER }
         '404': { description: Không tìm thấy phiếu }
   /api/v1/feedbacks:
@@ -301,38 +475,70 @@ paths:
       security: [{ bearerAuth: [] }]
       responses:
         '200': { description: Thành công }
+        '401': { $ref: '#/components/responses/Unauthorized' }
     post:
       summary: Gửi phản ánh / khiếu nại / yêu cầu trả phòng (STUDENT)
       security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FeedbackCreateRequest' }
       responses:
         '201': { description: Tạo thành công }
         '400': { description: Dữ liệu không hợp lệ }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Chỉ STUDENT }
   /api/v1/notices:
     get:
       summary: Xem bảng tin KTX B5
       security: [{ bearerAuth: [] }]
       responses:
         '200': { description: Thành công }
+        '401': { $ref: '#/components/responses/Unauthorized' }
     post:
       summary: Đăng thông báo mới (MANAGER)
       security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NoticeCreateRequest' }
       responses:
         '201': { description: Đăng thành công }
+        '400': { description: Dữ liệu thông báo không hợp lệ }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Chỉ MANAGER }
   /api/v1/system/backup:
     get:
       summary: Xuất backup JSON gồm dữ liệu và credential hash/salt (MANAGER; cần bảo vệ file)
       security: [{ bearerAuth: [] }]
       responses:
-        '200': { description: Thành công }
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [backup, exported_at]
+                properties:
+                  backup: { type: object }
+                  exported_at: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Chỉ MANAGER }
   /api/v1/system/restore:
     post:
       summary: Khôi phục dữ liệu từ bản sao lưu JSON (MANAGER)
       security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RestoreRequest' }
       responses:
         '200': { description: Khôi phục thành công }
         '400': { description: Tệp sao lưu sai cấu trúc }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Chỉ MANAGER }
   /api/sync:
     get:
@@ -340,31 +546,59 @@ paths:
       security: [{ bearerAuth: [] }]
       responses:
         '200': { description: Thành công }
+        '401': { $ref: '#/components/responses/Unauthorized' }
     put:
       summary: Đồng bộ thay đổi từ SPA frontend (rollback nếu lỗi, chặn SV tự duyệt hóa đơn)
       security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SyncRequest' }
       responses:
-        '200': { description: Đồng bộ thành công }
-        '400': { description: Thiếu MSSV/username (rollback) }
+        '200': { description: Đồng bộ thành công (trả về { db } theo phân quyền) }
+        '400': { description: Thiếu MSSV/username hoặc thiếu rooms/students (rollback) }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: SV tự đổi trạng thái hóa đơn sang Đã thanh toán }
+        '404': { description: Không tìm thấy hồ sơ sinh viên }
   /api/reset:
     post:
-      summary: Khôi phục dữ liệu synthetic gốc (MANAGER)
+      summary: Khôi phục dữ liệu synthetic gốc (MANAGER; route guard chỉ check session, store enforce RBAC)
       security: [{ bearerAuth: [] }]
       responses:
-        '200': { description: Thành công }
-        '403': { description: Chỉ MANAGER }
+        '200': { description: Thành công (trả về { db }) }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Chỉ MANAGER (ném từ KTXStore.reset, có ghi RBAC_DENIED) }
   /api/audit-logs:
     get:
-      summary: Truy vấn nhật ký Audit Trail (MANAGER)
+      summary: Truy vấn nhật ký Audit Trail (MANAGER; route guard chỉ check session, store enforce RBAC)
       security: [{ bearerAuth: [] }]
+      parameters:
+        - name: action
+          in: query
+          schema: { type: string, example: LOGIN }
+        - name: outcome
+          in: query
+          schema: { type: string, enum: [SUCCESS, DENIED, FAILED] }
+        - name: actor
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
       responses:
-        '200': { description: Thành công }
-        '403': { description: Chỉ MANAGER }
+        '200': { description: Thành công (trả về { data: [...] }) }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Chỉ MANAGER (ném từ KTXStore.getAuditLogs, có ghi RBAC_DENIED) }
   /api/audit-logs/export:
     get:
       summary: Xuất nhật ký Audit Trail dạng CSV UTF-8 BOM (MANAGER)
       security: [{ bearerAuth: [] }]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 200 }
       responses:
         '200': { description: Tải tệp audit_logs.csv }
+        '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: Chỉ MANAGER }
