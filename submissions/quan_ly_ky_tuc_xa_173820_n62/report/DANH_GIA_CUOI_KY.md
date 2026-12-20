@@ -104,7 +104,7 @@ Theo [README](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky
 
 Ba kịch bản: (1) quản lý import SV, thử batch lỗi; (2) SV gửi phiếu sửa chữa kèm ảnh, quản lý cập nhật; (3) SV tạo VietQR, quản lý đối soát/duyệt thủ công — không chuyển tiền thật.
 
-[TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md) lưu mốc 14/14 unit/E2E, 0 fail/skip; thời gian 404,08 ms; line coverage 72,71%, branch 59,28%, function 82,42%. Đây là kết quả trước chỉnh sửa bảo mật gần nhất; chưa chạy lại. Có test token/RBAC, rollback, bill, ảnh, audit, backup/restore. Minh chứng chi tiết được liệt kê ngay dưới câu này.
+[TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md) lưu mốc 14/14 unit/E2E, 0 fail/skip; thời gian 404,08 ms; line coverage 72,71%, branch 59,28%, function 82,42%. Có test token/RBAC, rollback, bill, ảnh, audit, backup/restore. Minh chứng chi tiết được liệt kê ngay dưới câu này.
 
 Giới hạn: kho JSON đơn tiến trình, không index/khóa ghi đa tiến trình; các phép đo UI/NFR và quét QR nhiều ngân hàng chưa có log chi tiết; có phản hồi về cỡ chữ/bảng mobile.
 
