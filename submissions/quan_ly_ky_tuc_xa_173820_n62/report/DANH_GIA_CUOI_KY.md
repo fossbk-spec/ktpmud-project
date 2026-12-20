@@ -91,6 +91,7 @@ VietQR chỉ tạo thông tin chuyển khoản; quản lý xác nhận thủ cô
 
 • [ADR-001/002/003](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/ADR.md); [AI_USAGE](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/AI_USAGE.md); [CONTRIBUTIONS và commit tiêu biểu](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/CONTRIBUTIONS.md).
 • [E2E-00](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L95) kiểm tra chặn static file 404; [E2E-02](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/src/tests/e2e.test.js#L117) kiểm tra RBAC. Chưa có link Issue/biên bản để chứng minh quy trình phê duyệt.
+• Commit liên quan Câu 3: [467b3f028f6ed0620011c0f71bdaead58e3e5565](https://github.com/thaihop06/ktpmud-project/commit/467b3f028f6ed0620011c0f71bdaead58e3e5565) · [82728c76f146351e8f6dc689a60664282bcdfcaf](https://github.com/thaihop06/ktpmud-project/commit/82728c76f146351e8f6dc689a60664282bcdfcaf).
 
 ## 4. Chất lượng triển khai và khả năng tái lập
 
@@ -137,6 +138,8 @@ Nguồn: [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/q
 • [TEST_REPORT](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md), [SRS](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/SRS.md); kết quả test thực tế nêu ở câu 4.
 • Lần chạy test được ghi nhận trước chỉnh sửa bảo mật đạt 14/14; survey tổng hợp 19 phản hồi, 4.17/5, 16/17 (94.1%) không gặp trở ngại theo report.docx/TEST_REPORT.
 • NFR giao diện chuyển trang ≤100 ms và nhập 100 sinh viên ≤3 giây chưa có log đo chi tiết; không kết luận đã đạt. Thời gian runner không phải tốc độ UI.
+• Bản tổng hợp phương pháp, kết quả và giới hạn khảo sát: [Survey.md](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/Survey.md).
+• Commit liên quan Câu 5: [82728c76f146351e8f6dc689a60664282bcdfcaf](https://github.com/thaihop06/ktpmud-project/commit/82728c76f146351e8f6dc689a60664282bcdfcaf).
 
 ## 6. Khảo sát và phản hồi người dùng
 
@@ -153,6 +156,8 @@ Hồ sơ hiện có biểu đồ/tóm tắt trong `report.docx` và bảng tại
 Ưu tiên cải tiến: **P1** tăng cỡ chữ/tối ưu bảng và kiểm thử nút mobile; **P1** thông báo trạng thái hóa đơn/sửa chữa; **P2** nghiên cứu đọc ảnh đồng hồ có bước kiểm tra sai số; **P2** bổ sung kiểm thử UI trên điện thoại thật và ghi log. Thứ tự dựa trên phản hồi và độ an toàn nghiệp vụ, không coi đề xuất là chức năng đã có.
 
 ### Minh chứng câu 6
+
+• [Survey.md](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/Survey.md) — bản tổng hợp số liệu khảo sát có trong hồ sơ; không kèm phản hồi thô.
 
 • [TEST_REPORT mục 6](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/TEST_REPORT.md) và [report.docx](https://github.com/thaihop06/ktpmud-project/blob/submit/quan_ly_ky_tuc_xa-173820_n62/submissions/quan_ly_ky_tuc_xa_173820_n62/report/report.docx): vai trò 3+6+10=19; dùng điện thoại 7+8=15/19; 16/17=94.1%; chữ/bảng nhỏ 2/17=11.8%; nút/điều hướng 1/17=5.9%; ảnh đồng hồ 12/19=63.2%; thông báo 9/19=47.4%; chat 7/19=36.8%.
 • Chưa có form/raw data ẩn danh, cách tuyển mẫu, nhiệm vụ/câu hỏi gốc hoặc consent. Chỉ đính kèm nguồn thật nếu còn lưu; không tạo phản hồi giả.
