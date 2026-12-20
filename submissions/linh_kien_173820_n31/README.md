@@ -19,7 +19,7 @@ Component Lab là website hỗ trợ sinh viên, người học điện tử tra
 
 **Mã nguồn gốc:** https://github.com/tranlam592006-beep/website-linh-kien
 
-**Video demo:** [Xem video demo Component Lab](https://drive.google.com/file/d/1qCLejCHRH8SXb1FIQz-aCuHNHDX4FXG0/view)
+**Video demo:** [Xem video demo Component Lab](https://youtu.be/wWhzb2p8-Rg)
 
 ## 2. Phạm vi MVP
 
