@@ -11,7 +11,7 @@
   4. Nhắn tin trao đổi trực tiếp giữa người mua và người bán; gửi báo cáo khiếu nại.
   5. Trang quản trị kiểm duyệt, khóa tài khoản, thống kê và xuất báo cáo Excel (.CSV).
 - **Demo trực tuyến:** https://vocal-babka-db2d30.netlify.app/
-- **Video demo (3–5 phút):** <DÁN_LINK_VIDEO_DEMO_3_5_PHUT_VAO_DAY>
+- **Video demo (3–5 phút):** 
 - **Ảnh chụp:** `docs/home.png`
 
 ## 2. Phạm vi MVP
@@ -39,8 +39,7 @@ flowchart LR
 **Yêu cầu:** Trình duyệt web hiện đại (Chrome, Edge, Firefox) và Python 3 (hoặc VS Code Live Server).
 
 ```bash
-git clone [https://github.com/nguyennhuhienfpt718-svg/ktpmud-project.git](https://github.com/nguyennhuhienfpt718-svg/ktpmud-project.git)
-cd ktpmud-project/submissions/cho_bk_173820_n56/src
+git clone https://github.com/nguyennhuhienfpt718-svg/ktpmud-project.gitcd ktpmud-project/submissions/cho_bk_173820_n56/src
 
 # Chạy máy chủ cục bộ (không cần cài thư viện)
 python -m http.server 8000
