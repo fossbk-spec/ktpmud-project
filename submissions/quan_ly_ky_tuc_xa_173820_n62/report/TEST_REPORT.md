@@ -8,7 +8,7 @@
 | Nhóm | Nhóm 62 — Lớp 173820 |
 | Cơ sở lập tài liệu | Báo cáo BTL và slide PDF do nhóm cung cấp |
 | Phạm vi | Kiểm thử chức năng, yêu cầu phi chức năng và phản hồi trải nghiệm demo |
-| Trạng thái tài liệu | Kết hợp test case, kết quả chạy backend được ghi nhận trước các chỉnh sửa bảo mật gần nhất và bằng chứng khảo sát có trong tài liệu nguồn |
+| Trạng thái tài liệu | Kết hợp test case, kết quả chạy backend được ghi nhận trước các chỉnh sửa bảo mật và cập nhật assertion gần nhất, cùng bằng chứng khảo sát có trong tài liệu nguồn |
 
 ## 2. Mục tiêu kiểm thử
 
@@ -46,13 +46,13 @@
 |---|---|---|---|---|
 | TC-01 | FR-01 | Nhập file danh sách sinh viên `.xlsx`, `.xls`, `.csv`; thử file 100 dòng | Dữ liệu được nhập chính xác; đạt mục tiêu thời gian không quá 3 giây | Chưa có kết quả đo/log chi tiết |
 | TC-02 | FR-02 | Sinh viên gửi yêu cầu sửa chữa kèm mô tả và ảnh | Yêu cầu được lưu và hiển thị cho quản lý | API test E2E-05 kiểm tra PNG được nhận và PDF bị từ chối; chưa có test UI đầy đủ |
-| TC-03 | FR-03 | Tạo mã VietQR từ hóa đơn; quét bằng ứng dụng ngân hàng | QR chứa đúng số tiền và nội dung chuyển khoản | E2E-04 kiểm tra URL/số tiền/nội dung; chưa có biên bản quét bằng app ngân hàng |
+| TC-03 | FR-03 | Tạo mã VietQR từ hóa đơn; quét bằng ứng dụng ngân hàng | QR chứa đúng số tiền và nội dung chuyển khoản | E2E-04 kiểm tra URL/số tiền/nội dung (`HD1001`); chưa có biên bản quét bằng app ngân hàng |
 | TC-04 | FR-04 | Quản lý kiểm tra giao dịch và cập nhật trạng thái hóa đơn | Trạng thái thu tiền được cập nhật đúng sau khi kiểm tra | E2E-04 kiểm tra cập nhật trạng thái; đối soát giao dịch thật vẫn thủ công |
 | TC-05 | FR-05 | Đăng nhập lần lượt bằng tài khoản quản lý và sinh viên; thử truy cập chức năng trái quyền | Sinh viên bị chặn khỏi chức năng quản lý | E2E-02 có kiểm tra chặn quyền API; chưa có test UI đầy đủ |
 | TC-06 | FR-06 | Kiểm tra đổi mật khẩu sau khi xác thực và thông báo khi quên mật khẩu | Đổi mật khẩu thành công với mật khẩu hiện tại đúng; màn hình quên mật khẩu đưa hướng dẫn chung, không xác nhận email có tài khoản | Chưa có kết quả chạy được ghi nhận sau các chỉnh sửa bảo mật gần nhất |
 | TC-07 | FR-07 | Sinh viên xem/cập nhật hồ sơ và gửi yêu cầu trả phòng | Thông tin được cập nhật; yêu cầu trả phòng được ghi nhận | Có đặc tả use case; chưa có log test |
 | TC-08 | FR-08 | Quản lý thêm/sửa/xóa phòng và cập nhật CSVC | Dữ liệu phòng và CSVC được cập nhật đúng | Có màn hình demo; chưa có log test CRUD |
-| TC-09 | FR-09 | Quản lý tiếp nhận yêu cầu và cập nhật trạng thái xử lý | Trạng thái được lưu; sinh viên có thể theo dõi | E2E-05 kiểm tra luồng API cập nhật trạng thái; chưa có test UI đầy đủ |
+| TC-09 | FR-09 | Quản lý tiếp nhận yêu cầu và cập nhật trạng thái xử lý | Trạng thái được lưu; sinh viên có thể theo dõi | E2E-05 kiểm tra luồng API cập nhật trạng thái (chặn `DONE` thiếu phản hồi `400` → `DONE` `200`); chưa có test UI đầy đủ |
 | TC-10 | FR-10 | Sinh viên gửi phản ánh/khiếu nại | Phản ánh được ghi nhận để quản lý xử lý | Có màn hình demo; chưa có log test |
 | TC-11 | FR-11 | Quản lý xem Dashboard và xuất dữ liệu | Thống kê hiển thị; file Excel/CSV được xuất đúng | Có giao diện Dashboard; chưa có kết quả kiểm tra file xuất |
 | TC-12 | FR-12 | Quản lý đăng thông báo chung/riêng; sinh viên xem thông báo | Thông báo được lưu và hiển thị đúng đối tượng | Có màn hình demo; chưa có log test |
@@ -66,7 +66,7 @@
 | NFR-03 | Đọc `.xlsx`, `.xls`, `.csv` | Thử đủ 3 định dạng, kiểm tra dữ liệu và font tiếng Việt | Chưa có bảng kết quả từng định dạng |
 | NFR-04 | VietQR tương thích Napas 247 | Quét bằng MB Bank và ít nhất một ứng dụng ngân hàng khác | Có QR demo; chưa có biên bản kiểm tra ngân hàng |
 | NFR-05 | Responsive | Thử Desktop, Tablet, Mobile và điện thoại thật | Khảo sát có người dùng trải nghiệm trên cả máy tính và điện thoại; có phản hồi về cỡ chữ/bảng trên điện thoại |
-| NFR-06 | Sao lưu và khôi phục | Khôi phục bản sao lưu ở môi trường thử, so sánh số bản ghi | E2E-06 kiểm tra API backup/restore; chưa có diễn tập phục hồi/retention ngoài test |
+| NFR-06 | Sao lưu và khôi phục | Khôi phục bản sao lưu ở môi trường thử, so sánh số bản ghi | E2E-06 kiểm tra API backup/restore và xác nhận số lượng sinh viên qua `/api/health`; chưa có diễn tập phục hồi/retention ngoài test |
 | NFR-07 | Transaction và rollback | Nạp file có một dòng sai; xác nhận không lưu dữ liệu dở dang | E2E-03 kiểm tra rollback import qua API; chưa đo luồng file Excel UI |
 | NFR-08 | Xác nhận trước khi xóa | Bấm xóa, chọn hủy và kiểm tra dữ liệu còn nguyên | Chưa có log kiểm thử |
 | NFR-09 | RBAC | Đăng nhập sinh viên và truy cập đường dẫn chức năng quản lý | E2E-02 ghi nhận API trả 403 với thao tác trái quyền; chưa có test UI đầy đủ |
@@ -153,24 +153,24 @@ Các hình ảnh này chứng minh nhóm có trình bày giao diện demo cho c�
 
 Ngày chạy: `2026-12-20` · Lệnh: `cd src && npm run test:coverage` · Môi trường: Node.js `v26.13.1`, zero external dependencies (tự khởi tạo server tạm trên `127.0.0.1` với tệp DB/audit tạm thời và dọn dẹp sau khi chạy).
 
-**Giới hạn thời điểm:** Đây là kết quả được ghi nhận trước các chỉnh sửa bảo mật hiện tại cho hashing, đổi/reset mật khẩu, lọc phản ánh theo người dùng, escaping UI và giới hạn mật khẩu ở backend. Bộ test không được chạy lại sau các chỉnh sửa đó; 14/14 không phải bằng chứng rằng phiên bản hiện tại đã pass.
+**Giới hạn thời điểm:** Đây là kết quả được ghi nhận trước các chỉnh sửa bảo mật hiện tại (hashing, đổi/reset mật khẩu, lọc phản ánh theo người dùng, escaping UI, giới hạn mật khẩu ở backend) và trước các bổ sung assertion mới nhất trong `unit.test.js` / `e2e.test.js`. Bộ test chưa được chạy lại sau các chỉnh sửa đó; 14/14 không phải bằng chứng rằng phiên bản hiện tại đã pass.
 
 | Bộ kiểm thử | Mã test | Nội dung kiểm chứng | Trạng thái |
 |---|---|---|:---:|
 | `unit.test.js` | UT-01 | `createSeedData`: 18 phòng, 100 SV synthetic, không dùng mật khẩu cứng | ✅ Đạt |
 | `unit.test.js` | UT-02 | `compareRoomAsc`, `sortAndSyncRoomsStudents`: cập nhật `Đã đầy` / `Còn trống` / `Đang bảo trì` | ✅ Đạt |
-| `unit.test.js` | UT-03 | `buildVietQRUrl`: tính đúng tổng tiền, từ chối hóa đơn `<= 0` | ✅ Đạt |
-| `unit.test.js` | UT-04 | `hashPassword`, `sanitizeStudent`, `monthToPeriod` / `periodToMonth` | ✅ Đạt |
-| `unit.test.js` | UT-05 | `validateStudentRow`, `calcBillTotal`, `isValidImageDataUrl` (`NEG-05` trả `415`) | ✅ Đạt |
+| `unit.test.js` | UT-03 | `buildVietQRUrl`: tính đúng tổng tiền, kiểm tra `transferInfo` chứa `B5-101` và `T112026`, từ chối hóa đơn `<= 0` | ✅ Đạt |
+| `unit.test.js` | UT-04 | `hashPassword`, `sanitizeStudent` (xóa `password`, `password_hash`, `password_salt`), `monthToPeriod` / `periodToMonth` | ✅ Đạt |
+| `unit.test.js` | UT-05 | `validateStudentRow`, `calcBillTotal`, `isValidImageDataUrl` (`NEG-05` trả `415`, ảnh base64 vượt `2 * 1024 * 1024` ký tự trả `413`) | ✅ Đạt |
 | `unit.test.js` | UT-06 | `AuditLogger`: ghi JSONL, lọc sự kiện, đọc lại file, xuất CSV UTF-8 BOM | ✅ Đạt |
-| `unit.test.js` | UT-07 | `KTXStore`: RBAC chặn SV tự duyệt hóa đơn, reset DB, xem audit logs (`403`) | ✅ Đạt |
+| `unit.test.js` | UT-07 | `KTXStore`: đăng nhập sinh token 48 hex chars, RBAC chặn SV tự duyệt hóa đơn, reset DB, xem audit logs (`403`) | ✅ Đạt |
 | `e2e.test.js` | E2E-00 | Serve `src/frontend/index.html` (`200`) và chặn truy cập `/backend/server.js` (`404`) | ✅ Đạt |
 | `e2e.test.js` | E2E-01 | `/api/health` (`18` phòng, `100` SV) và chặn thiếu/sai Bearer token (`401`) | ✅ Đạt |
 | `e2e.test.js` | E2E-02 | `TC-05`, `NEG-04`: RBAC chặn SV truy cập `/api/v1/students`, `/api/reset`, `/api/audit-logs`, tự duyệt hóa đơn (`403`) | ✅ Đạt |
 | `e2e.test.js` | E2E-03 | `NEG-01`, `NEG-02`: import lỗi email rollback (`400`), phòng đầy `B5-102` (`409`) | ✅ Đạt |
-| `e2e.test.js` | E2E-04 | `TC-03`, `TC-04`, `NEG-03`: VietQR `HD1001` (`1,150,000`), chặn trùng kỳ (`409`), duyệt `PAID` | ✅ Đạt |
-| `e2e.test.js` | E2E-05 | `TC-02`, `TC-09`, `NEG-05`: ảnh PDF bị chặn (`415`), ảnh PNG tạo phiếu (`201`) → `DONE` (`200`) | ✅ Đạt |
-| `e2e.test.js` | E2E-06 | `TC-10`, `TC-12`, Audit CSV export & Backup/Restore JSON (`200`/`201`) | ✅ Đạt |
+| `e2e.test.js` | E2E-04 | `TC-03`, `TC-04`, `NEG-03`: VietQR `HD1001` (`1,150,000`, `transfer_note` chứa `HD1001`), chặn trùng kỳ (`409`), duyệt `PAID` | ✅ Đạt |
+| `e2e.test.js` | E2E-05 | `TC-02`, `TC-09`, `NEG-05`: ảnh PDF bị chặn (`415`), ảnh PNG tạo phiếu (`201`), chặn đóng `DONE` khi `manager_reply` quá ngắn (`400`) → `DONE` (`200`) | ✅ Đạt |
+| `e2e.test.js` | E2E-06 | `TC-10`, `TC-12`, Audit CSV export & Backup/Restore JSON (`200`/`201`), xác nhận `/api/health` giữ `100` sinh viên sau restore | ✅ Đạt |
 
 **Tổng hợp kết quả:** **14/14 đạt** (`0 fail`, `0 skipped`), thời gian chạy **404.08 ms**.
 
@@ -188,7 +188,7 @@ Ngày chạy: `2026-12-20` · Lệnh: `cd src && npm run test:coverage` · Môi 
 
 ## 10. Kết luận kiểm thử
 
-Kết quả lần chạy được ghi nhận trước các chỉnh sửa bảo mật gần nhất cho thấy bộ `unit.test.js` và `e2e.test.js` đạt **14/14 test pass** với độ phủ dòng **72.71%**, bao phủ xác thực Bearer token, RBAC, rollback khi import lỗi, chống trùng hóa đơn, kiểm tra MIME ảnh, sinh mã VietQR, ghi/xuất Audit Trail và sao lưu/khôi phục JSON. Kết quả này chưa xác nhận bản mã hiện tại.
+Kết quả lần chạy được ghi nhận trước các chỉnh sửa bảo mật và cập nhật assertion gần nhất cho thấy bộ `unit.test.js` và `e2e.test.js` đạt **14/14 test pass** với độ phủ dòng **72.71%**, bao phủ xác thực Bearer token, RBAC, rollback khi import lỗi, chống trùng hóa đơn, kiểm tra MIME/kích thước ảnh, sinh mã VietQR, ghi/xuất Audit Trail và sao lưu/khôi phục JSON. Kết quả này chưa xác nhận bản mã hiện tại.
 
 Các mục còn nên bổ sung ở giai đoạn sau: kiểm thử UI di động sâu hơn (theo phản hồi khảo sát 2/17 người về chữ/bảng nhỏ trên điện thoại), kiểm thử tự động bằng Playwright trên trình duyệt thật, và biên bản quét VietQR trên nhiều ứng dụng ngân hàng.
 
