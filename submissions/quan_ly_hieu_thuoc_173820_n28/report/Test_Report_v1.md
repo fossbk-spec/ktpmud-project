@@ -135,7 +135,7 @@ Mức nghiêm trọng của lỗi: **Chặn** (không dùng được luồng ch�
 
 ## 7. Danh sách lỗi phát hiện
 
-Không có lỗi nào được ghi nhận trong lần chạy v1: cả 37 test case cho kết quả đúng như mong đợi. Nếu phát hiện lỗi ở các lần kiểm thử sau, nhóm bổ sung vào bảng với các cột: mã lỗi, test case liên quan, các bước tái hiện, mức nghiêm trọng, người sửa (MSSV), trạng thái.
+Không có lỗi nào được ghi nhận trong lần chạy v1: cả 37 test case cho kết quả đúng như mong đợi. Nếu phát hiện lỗi ở các lần kiểm thử sau, nhóm bổ sung vào bảng với các cột: mã lỗi, test case liên quan, các bước tái hiện, mức nghiêm trọng, người sửa (mã thành viên), trạng thái.
 
 ## 8. Truy vết yêu cầu sang test case
 
