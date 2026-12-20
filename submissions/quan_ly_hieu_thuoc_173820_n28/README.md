@@ -59,11 +59,11 @@ src/
 **Yêu cầu môi trường:** Java Development Kit (`JDK 26`), Microsoft SQL Server 2025 (bản Express) kèm SQL Server Management Studio, Apache Maven (`pom.xml` tự động tải thư viện `mssql-jdbc-12.6.1.jre11` và `flatlaf-3.7.1`).
 
 ```bash
-git clone https://github.com/tranvan130106-hub/ktpmud-project.git
-cd submissions/quan_ly_hieu_thuoc_173820_n28/src
+git clone -b feat/submit-quan-ly-hieu-thuoc-n28 https://github.com/tranvan130106-hub/ktpmud-project.git
+cd ktpmud-project/submissions/quan_ly_hieu_thuoc_173820_n28
 ```
 
-1. Mở SQL Server Management Studio, chạy lần lượt 2 script tạo CSDL và dữ liệu mẫu nằm ở thư mục gốc dự án: `database_pharmacy.sql` (tạo CSDL, bảng và dữ liệu thuốc/hóa đơn mẫu) và `danh sách tài khoản.sql` (tạo dữ liệu tài khoản đăng nhập mẫu).
+1. Mở SQL Server Management Studio, chạy lần lượt 2 script tạo CSDL và dữ liệu mẫu nằm ngay trong thư mục nộp bài của nhóm: `database_pharmarcy.sql` (tạo CSDL, bảng và dữ liệu thuốc/hóa đơn mẫu) và `danh sách tài khoản.sql` (tạo dữ liệu tài khoản đăng nhập mẫu).
 2. Cấu hình chuỗi kết nối SQL Server (tên server `.\SQLEXPRESS`, tên CSDL, tài khoản SQL Server) tại `src/main/java/com/pharmarcy/utils/DatabaseConnect.java`. Không commit thông tin đăng nhập thật.
 3. Mở dự án Maven bằng Apache NetBeans IDE (Maven tự động tải các thư viện phụ thuộc trong `pom.xml`), chạy lớp chính `com.pharmarcy.main.Pharmarcy`.
 4. Kiểm thử: đã hoàn thành kiểm thử hộp đen thủ công 37 test case (chi tiết xem tại report/Test_Report_v1.md); kịch bản test tự động sẽ được bổ sung ở các tuần tiếp theo.
@@ -79,21 +79,21 @@ cd submissions/quan_ly_hieu_thuoc_173820_n28/src
 
 Hạn nộp mỗi mốc là 23:59 của ngày ghi trong cột đầu. Thông báo của giảng viên đánh số các mốc này là tuần 12 đến tuần 16 (cùng ngày), nên nhóm ghi kèm ngày để không nhầm.
 
-| Tuần (hạn nộp) | Mục tiêu | Đầu việc chính | Phụ trách (MSSV) | Tiêu chí hoàn thành | Trạng thái |
+| Tuần (hạn nộp) | Mục tiêu | Đầu việc chính | Phụ trách (mã thành viên) | Tiêu chí hoàn thành | Trạng thái |
 |:---:|---|---|---|---|:---:|
-| T11 (25/11) | Nộp PR #1 | Viết README đủ 6 mục, `submission.json`, validate `[PASSED]`, lập backlog trên Issue | 202414289 (README, `submission.json`), 202414446 (hướng dẫn cài đặt, `.sql`), 202414122 (ảnh chụp, video demo, mở PR) | CI xanh; README chạy được theo hướng dẫn | ✅ |
-| T12 (30/11) | Kiểm thử | Viết kịch bản và test cho luồng bán hàng, nhập hàng, báo cáo; Test Report v1 trong `report/Test_Report_v1.md`; sửa lỗi chặn luồng chính | 202414289 (TC-01–06, 17–20, 32–34; tổng hợp báo cáo), 202414446 (TC-21–31, 36; script `.sql`), 202414122 (TC-07–16, 35, 37; môi trường, mở PR) | Test Report v1 nộp đúng hạn; luồng chính không lỗi nghiêm trọng | ✅ |
-| T13 (7/12) | Bảo mật và đánh giá AI | Rà soát phân quyền, kiểm tra dữ liệu nhập, không lộ mật khẩu hay chuỗi kết nối; ghi rõ phạm vi AI hỗ trợ phát triển (sản phẩm không có thành phần AI) | 202414122 (phân quyền, kiểm tra dữ liệu nhập), 202414446 (mật khẩu, chuỗi kết nối, truy vấn SQL), 202414289 (phạm vi AI, tổng hợp báo cáo) | Báo cáo bảo mật và đánh giá AI trong `report/` | ⬜ |
-| T14 (14/12) | Review chéo và code freeze | Review mã nguồn của một nhóm khác, xử lý góp ý nhận được, quay video demo 3–5 phút | 202414289 (review chéo), 202414446 (xử lý góp ý, code freeze), 202414122 (video demo) | Review chéo đã nộp; code freeze; có video demo | ⬜ |
-| T15 (20/12) | Bản cuối | Hoàn thiện báo cáo, slide, README bản cuối, gắn tag `v1.0` | 202414289 (báo cáo cuối), 202414446 (mã nguồn, tag `v1.0`, slide), 202414122 (README bản cuối, slide, video, kiểm tra PR) | PR cuối đủ mã nguồn, báo cáo, slide, video, README | ⬜ |
+| T11 (25/11) | Nộp PR #1 | Viết README đủ 6 mục, `submission.json`, validate `[PASSED]`, lập backlog trên Issue | 173820_n28_tv1 (README, `submission.json`), 173820_n28_tv2 (hướng dẫn cài đặt, `.sql`), 173820_n28_tv3 (ảnh chụp, video demo, mở PR) | CI xanh; README chạy được theo hướng dẫn | ✅ |
+| T12 (30/11) | Kiểm thử | Viết kịch bản và test cho luồng bán hàng, nhập hàng, báo cáo; Test Report v1 trong `report/Test_Report_v1.md`; sửa lỗi chặn luồng chính | 173820_n28_tv1 (TC-01–06, 17–20, 32–34; tổng hợp báo cáo), 173820_n28_tv2 (TC-21–31, 36; script `.sql`), 173820_n28_tv3 (TC-07–16, 35, 37; môi trường, mở PR) | Test Report v1 nộp đúng hạn; luồng chính không lỗi nghiêm trọng | ✅ |
+| T13 (7/12) | Bảo mật và đánh giá AI | Rà soát phân quyền, kiểm tra dữ liệu nhập, không lộ mật khẩu hay chuỗi kết nối; ghi rõ phạm vi AI hỗ trợ phát triển (sản phẩm không có thành phần AI) | 173820_n28_tv3 (phân quyền, kiểm tra dữ liệu nhập), 173820_n28_tv2 (mật khẩu, chuỗi kết nối, truy vấn SQL), 173820_n28_tv1 (phạm vi AI, tổng hợp báo cáo) | Báo cáo bảo mật và đánh giá AI trong `report/` | ⬜ |
+| T14 (14/12) | Review chéo và code freeze | Review mã nguồn của một nhóm khác, xử lý góp ý nhận được, quay video demo 3–5 phút | 173820_n28_tv1 (review chéo), 173820_n28_tv2 (xử lý góp ý, code freeze), 173820_n28_tv3 (video demo) | Review chéo đã nộp; code freeze; có video demo | ⬜ |
+| T15 (20/12) | Bản cuối | Hoàn thiện báo cáo, slide, README bản cuối, gắn tag `v1.0` | 173820_n28_tv1 (báo cáo cuối), 173820_n28_tv2 (mã nguồn, tag `v1.0`, slide), 173820_n28_tv3 (README bản cuối, slide, video, kiểm tra PR) | PR cuối đủ mã nguồn, báo cáo, slide, video, README | ⬜ |
 
 ## 6. Nhóm & tuân thủ
 
 - **Mã nhóm:** N28 · **Mã lớp:** 173820
-- **Thành viên (MSSV – vai trò):**
-  - 202414289 – Phân tích nghiệp vụ (BA), viết báo cáo, thuyết trình
-  - 202414446 – Lập trình backend (BE), viết báo cáo, làm slide
-  - 202414122 – Lập trình giao diện (FE), viết báo cáo, làm slide
+- **Thành viên (mã ẩn danh – vai trò):**
+  - 173820_n28_tv1 – Phân tích nghiệp vụ (BA), viết báo cáo, thuyết trình
+  - 173820_n28_tv2 – Lập trình backend (BE), viết báo cáo, làm slide
+  - 173820_n28_tv3 – Lập trình giao diện (FE), viết báo cáo, làm slide
 - **Zero PII/PHI:** toàn bộ dữ liệu mẫu trong CSDL, báo cáo và ảnh chụp màn hình là dữ liệu mô phỏng; không có dữ liệu bệnh nhân hay khách hàng thật.
 - **Công cụ AI đã dùng và phạm vi hỗ trợ:** Sử dụng Gemini và ChatGPT để hỗ trợ sinh dữ liệu mẫu trong script SQL, gợi ý xử lý ngoại lệ kết nối JDBC và rà soát định dạng tài liệu Markdown (toàn bộ mã nguồn nghiệp vụ và giao diện do nhóm tự thiết kế, kiểm thử và tích hợp).
 - **Dữ liệu lớn (>10MB):** không có.
