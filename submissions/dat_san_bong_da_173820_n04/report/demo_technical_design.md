@@ -2,7 +2,7 @@
 ## Dự án: Soccer Booker – Hệ thống Đặt sân bóng đá trực tuyến & Quản lý Sân bóng (Phạm vi MVP: Nhánh 1, 2, 4)
 
 **Phiên bản:** 2.0 (Static GitHub Pages Architecture — Không phụ thuộc Database hay dịch vụ bên thứ 3)  
-**Nhóm thực hiện:** Nhóm 04 (`173820_n04`) — MSSV: `202414021`, `20233605`, `202414018`
+**Nhóm thực hiện:** Nhóm 04 (`173820_n04`) — MSSV: `173820_n04_tv1`, `173820_n04_tv2`, `173820_n04_tv3`
 
 ---
 

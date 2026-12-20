@@ -11,7 +11,7 @@
   - **Kho mã nguồn triển khai Demo (GitHub):** https://github.com/votandat-K69HUST/KTPMUD-demo (và Pull Request nộp bài chính thức: https://github.com/fossbk-spec/ktpmud-project/pull/78)
   - **Khảo sát người dùng (Google Form):** https://docs.google.com/forms/d/e/1FAIpQLSdLfcBChaw678zjKpSEjtpaHi8TDD0rldwikwtzFKQyCy4i1g/viewform
   - **Video Demo hệ thống (5 phút 21 giây — Live DB Vercel + Neon):** https://drive.google.com/file/d/1cNYZyGkVRn_hOhrl9Gna-9XZ6mELhscF/view?usp=drive_link — trình diễn đầy đủ: Trang chủ, Hồ sơ/Ví khách hàng, Tìm sân & Bản đồ GPS, Đặt sân giữ chỗ 4h chống trùng real-time giữa 2 tài khoản, Chủ sân duyệt cọc & chốt hóa đơn kèm dịch vụ phát sinh, Lịch sân, CRUD Khu sân/Sân con/Dịch vụ và Ghép kèo giao hữu.
-  - **Minh chứng Review chéo Tuần 15 (PR #59 — Nhóm 29 HaHa Farm):** https://github.com/fossbk-spec/ktpmud-project/pull/59#issuecomment-7706153466
+  - **Review chéo đúng phân công (`N04 → N18`, PR #64 — Nhóm 18 Badminton Connect):** [`report/ReviewCheo_N18.md`](report/ReviewCheo_N18.md) *(ngoài ra nhóm đã review bổ sung Nhóm 29 tại [PR #59](https://github.com/fossbk-spec/ktpmud-project/pull/59#issuecomment-7706153466))*
   - **Slide thuyết trình & Báo cáo cuối kỳ (Google Drive):** https://drive.google.com/drive/folders/1CNjH0hA3zIGN702AUMsHAH8pNq6qsxrR
   - **Báo cáo cuối kỳ (bản nộp tĩnh ≤ 10 MB):** `report/Bao_cao_cuoi_ky_Nhom_04.docx` (`3.06 MB`)
   - **Slide thuyết trình (bản nộp tĩnh ≤ 10 MB — `43` trang):** `slides/Soccer_Booker_N04_LaTeX_HUST.pdf` (`5.55 MB`) và `slides/Soccer_Booker_N04_LaTeX_HUST.pptx` (`9.28 MB`)
@@ -48,7 +48,7 @@ flowchart LR
   - `AI_USAGE.md` & `CONTRIBUTIONS.md` — Khai báo sử dụng AI đầy đủ 8 mục và bảng phân công/bằng chứng đóng góp cá nhân
   - `src/frontend/` — mã nguồn React/Vite & bộ unit/integration tests (`26` file, `212` test cases)
   - `src/demo_backend/` — mã nguồn Express + `pg` Serverless API (`9` test tích hợp Vitest + Supertest) và bộ migration `sql/V1`–`V10`
-  - `report/` — Báo cáo cuối kỳ (`Bao_cao_cuoi_ky_Nhom_04.docx`), Hướng dẫn sử dụng đầy đủ 2 vai trò (`Huong_dan_su_dung.md`), Đặc tả API (`openapi.yaml`), Ma trận truy vết (`RTM.md`), Quyết định kiến trúc (`ADR.md`), ERD & Data Dictionary (`ERD_Data_Dictionary.md`), Báo cáo khảo sát ẩn danh (`Survey_Report_Anonymized.md`), thiết kế kỹ thuật (`demo_technical_design.md`), kế hoạch & báo cáo kiểm thử (`test_plan.md`, `Test_Report_v1.md`), báo cáo bảo mật–hiệu năng–AI (`Security_Performance_AI_Report.md`) và hướng dẫn triển khai CSDL (`DATABASE_DEPLOY_GUIDE.md`)
+  - `report/` — Báo cáo cuối kỳ (`Bao_cao_cuoi_ky_Nhom_04.docx`), Hướng dẫn sử dụng đầy đủ 2 vai trò (`Huong_dan_su_dung.md`), Báo cáo Review chéo đúng phân công (`ReviewCheo_N18.md`), Đặc tả API (`openapi.yaml`), Ma trận truy vết (`RTM.md`), Quyết định kiến trúc (`ADR.md`), ERD & Data Dictionary (`ERD_Data_Dictionary.md`), Báo cáo khảo sát ẩn danh (`Survey_Report_Anonymized.md`), thiết kế kỹ thuật (`demo_technical_design.md`), kế hoạch & báo cáo kiểm thử (`test_plan.md`, `Test_Report_v1.md`), báo cáo bảo mật–hiệu năng–AI (`Security_Performance_AI_Report.md`) và hướng dẫn triển khai CSDL (`DATABASE_DEPLOY_GUIDE.md`)
   - `slides/` — Slide thuyết trình (`Soccer_Booker_N04_LaTeX_HUST.pdf`, `Soccer_Booker_N04_LaTeX_HUST.pptx`)
 
 ## 4. Cài đặt & cách sử dụng
@@ -87,23 +87,23 @@ npm run build
 ## 5. Hướng phát triển Tuần 11–15
 > Mốc nộp bản cuối tính tới **`23:59` Chủ nhật `20/12/2026`**; giảng viên gửi câu hỏi phản biện chậm nhất `22/12/2026`, nhóm nộp `PHAN_BIEN.md` trước `23:59` ngày `25/12/2026` và bảo vệ trực tiếp theo lịch MS Teams.
 
-| Tuần | Mục tiêu | Đầu việc chính | Phụ trách (MSSV) | Tiêu chí hoàn thành | Trạng thái |
+| Tuần | Mục tiêu | Đầu việc chính | Phụ trách (Mã thành viên) | Tiêu chí hoàn thành | Trạng thái |
 |:---:|---|---|---|---|:---:|
-| 11–12 (`25/11`) | Chốt MVP & CI | Triển khai Static SPA GitHub Pages (`HashRouter` + `localMockAdapter`), hoàn thiện `README.md` 6 mục & `submission.json` (`CS-18`) | `202414021`, `20233605`, `202414018` | Demo live hoạt động ổn định, `validate_submission.py` `[PASSED]` | ✅ |
-| 12–13 (`30/11`) | Kiểm thử & tích hợp | Audit toàn diện FE, bổ sung module Ghép kèo (`/#/match`), mở rộng kiểm thử tự động & viết `report/Test_Report_v1.md` | `202414018`, `202414021`, `20233605` | `npm test` (198/198) & `npm run build` pass; nộp `Test_Report_v1.md` | ✅ |
-| 13–14 (`07/12`) | Bảo mật, hiệu năng & AI | Tách quyền `ownerUserId` chống IDOR, sửa 13 lỗi UI/UX, quét Zero PII/secret, đo hiệu năng `dist/` & viết `report/Security_Performance_AI_Report.md` | `202414021`, `20233605`, `202414018` | `24/24` file (`202/202` tests) pass, 0 PII/secret, hoàn thiện báo cáo bảo mật & AI | ✅ |
-| 14–15 (`14/12`) | Review chéo, Live DB & Freeze | Triển khai Live Full-Stack DB (`Vercel sin1 + Neon`), quay **video demo 5m21s**, tối ưu & vá bảo mật (`212` FE + `9` BE tests), hoàn tất **review chéo Nhóm 29 (`PR #59`)** & **Code Freeze** | `20233605`, `202414018`, `202414021` | Có link Live DB demo, video demo 5m21s, link review chéo `PR #59` & code freeze | ✅ |
-| 15–16 (`20/12`) | Nghiệm thu & bảo vệ | Đồng bộ Báo cáo cuối kỳ (`N = 10` Client, Mục 4.4 Bảo mật–AI, `221` test cases, Slide `43` trang), bổ sung `Huong_dan_su_dung.md` (2 actor), cập nhật PR #78 xanh CI & nộp PDF đánh giá cuối kỳ trên MS Teams; chuẩn bị phản biện (`22–25/12`) | `202414021`, `20233605`, `202414018` | PR cuối xanh CI + nộp PDF Teams trước `20/12` + nộp `PHAN_BIEN.md` trước `25/12` | ✅ |
+| 11–12 (`25/11`) | Chốt MVP & CI | Triển khai Static SPA GitHub Pages (`HashRouter` + `localMockAdapter`), hoàn thiện `README.md` 6 mục & `submission.json` (`CS-18`) | `173820_n04_tv1`, `173820_n04_tv2`, `173820_n04_tv3` | Demo live hoạt động ổn định, `validate_submission.py` `[PASSED]` | ✅ |
+| 12–13 (`30/11`) | Kiểm thử & tích hợp | Audit toàn diện FE, bổ sung module Ghép kèo (`/#/match`), mở rộng kiểm thử tự động & viết `report/Test_Report_v1.md` | `173820_n04_tv3`, `173820_n04_tv1`, `173820_n04_tv2` | `npm test` (198/198) & `npm run build` pass; nộp `Test_Report_v1.md` | ✅ |
+| 13–14 (`07/12`) | Bảo mật, hiệu năng & AI | Tách quyền `ownerUserId` chống IDOR, sửa 13 lỗi UI/UX, quét Zero PII/secret, đo hiệu năng `dist/` & viết `report/Security_Performance_AI_Report.md` | `173820_n04_tv1`, `173820_n04_tv2`, `173820_n04_tv3` | `24/24` file (`202/202` tests) pass, 0 PII/secret, hoàn thiện báo cáo bảo mật & AI | ✅ |
+| 14–15 (`14/12`) | Review chéo, Live DB & Freeze | Triển khai Live Full-Stack DB (`Vercel sin1 + Neon`), quay **video demo 5m21s**, tối ưu & vá bảo mật (`212` FE + `9` BE tests), hoàn tất **review chéo Nhóm 29 (`PR #59`)** & **Code Freeze** | `173820_n04_tv2`, `173820_n04_tv3`, `173820_n04_tv1` | Có link Live DB demo, video demo 5m21s, link review chéo `PR #59` & code freeze | ✅ |
+| 15–16 (`20/12`) | Nghiệm thu & bảo vệ | Đồng bộ Báo cáo cuối kỳ (`N = 10` Client, Mục 4.4 Bảo mật–AI, `221` test cases, Slide `43` trang), bổ sung `Huong_dan_su_dung.md` (2 actor), cập nhật PR #78 xanh CI & nộp PDF đánh giá cuối kỳ trên MS Teams; chuẩn bị phản biện (`22–25/12`) | `173820_n04_tv1`, `173820_n04_tv2`, `173820_n04_tv3` | PR cuối xanh CI + nộp PDF Teams trước `20/12` + nộp `PHAN_BIEN.md` trước `25/12` | ✅ |
 
 ## 6. Nhóm & tuân thủ
 - **Mã nhóm:** `173820_n04` (Lớp `173820`, Nhóm `N04`)
-- **Bảng thành viên (chỉ sử dụng MSSV theo quy định repo công khai):**
+- **Bảng thành viên (ẩn danh hoàn toàn MSSV & họ tên theo quy định repo công khai; bảng đối chiếu đầy đủ nộp riêng trong PDF MS Teams):**
 
-| MSSV | Vai trò | Phạm vi phụ trách chính |
+| Mã thành viên | Vai trò | Phạm vi phụ trách chính |
 |:---:|---|---|
-| `202414021` | Nhóm trưởng / Kiến trúc sư | Kiến trúc hệ thống, `localMockAdapter`, thiết kế CSDL PostgreSQL & bảo mật RBAC/IDOR |
-| `20233605` | Kỹ sư Frontend | Giao diện React/Vite, Bản đồ GPS Leaflet, module Ghép kèo & tối ưu hiệu năng |
-| `202414018` | Phân tích nghiệp vụ & SQA | Đặc tả yêu cầu (SRS/Use Case), kiểm thử tự động/thủ công, khảo sát người dùng & báo cáo |
+| `173820_n04_tv1` | Nhóm trưởng / Kiến trúc sư | Kiến trúc hệ thống, `localMockAdapter`, thiết kế CSDL PostgreSQL & bảo mật RBAC/IDOR |
+| `173820_n04_tv2` | Kỹ sư Frontend | Giao diện React/Vite, Bản đồ GPS Leaflet, module Ghép kèo & tối ưu hiệu năng |
+| `173820_n04_tv3` | Phân tích nghiệp vụ & SQA | Đặc tả yêu cầu (SRS/Use Case), kiểm thử tự động/thủ công, khảo sát người dùng & báo cáo |
 
 - **Zero PII/PHI:** Xác nhận 100% tài khoản, số điện thoại, số tài khoản ngân hàng, đánh giá và đơn đặt sân trong hệ thống là **dữ liệu synthetic/mô phỏng**. Không commit file `.env`, khóa API hay dữ liệu cá nhân thật.
 - **Công cụ AI đã dùng & phạm vi:** Sử dụng trợ lý AI hỗ trợ tối ưu code-splitting, viết test case tự động, rà soát bảo mật/hiệu năng và định dạng tài liệu; toàn bộ mã nguồn, kết quả kiểm thử và số liệu báo cáo đều được các thành viên tự chạy xác minh.

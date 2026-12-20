@@ -2,7 +2,7 @@
 
 > **Mốc nộp:** Tuần 14 (`07/12/2026 23:59`) — Chương 9, 10, 11  
 > **Ngày cập nhật mới nhất:** `2026-12-16` *(Bổ sung rà soát bản cuối Tuần 15–16: vá OWASP A05 `400 INVALID_ID`, khóa khung giờ đã qua theo giờ VN `UTC+7`, ẩn SĐT bài ghép kèo với khách chưa đăng nhập, tối ưu `/availability` `2396ms → 636ms` trên `sin1`, tổng bộ kiểm thử bản cuối **`212` FE + `9` BE = `221/221` PASS 100%**)*  
-> **Thành viên thực hiện (MSSV):** `202414021`, `20233605`, `202414018` (tuân thủ Zero PII/PHI)
+> **Thành viên thực hiện (Mã thành viên):** `173820_n04_tv1`, `173820_n04_tv2`, `173820_n04_tv3` (tuân thủ Zero PII/PHI)
 
 ---
 
@@ -33,7 +33,7 @@ Hệ thống tách rõ 2 vai trò `CLIENT` (Khách đặt sân) và `PITCH_OWNER
   - **`0` khóa API thật, JWT secret, token (`sk-`, `ghp_`, `AIza`, `AKIA`) hay chuỗi DB thật** trong mã nguồn và tài liệu.
 - **Zero PII/PHI & Ẩn danh trên repo công khai:**
   - Toàn bộ tài khoản mẫu (`owner`, `owner2`, `client`, `client2`), SĐT (`0900000101`–`0900000106`, `0912345678`, `0987654321–2`), 10 cụm sân và bài ghép kèo đều là **100% synthetic**.
-  - Đã ẩn danh toàn bộ họ tên thành viên trong `submissions/dat_san_bong_da_173820_n04/` sang MSSV (`202414021`, `20233605`, `202414018`).
+  - Đã ẩn danh toàn bộ họ tên thành viên trong `submissions/dat_san_bong_da_173820_n04/` sang MSSV (`173820_n04_tv1`, `173820_n04_tv2`, `173820_n04_tv3`).
 
 ---
 

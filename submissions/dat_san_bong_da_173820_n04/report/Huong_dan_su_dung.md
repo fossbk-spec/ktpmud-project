@@ -1,7 +1,7 @@
 # Hướng Dẫn Sử Dụng Hệ Thống Soccer Booker (`Huong_dan_su_dung.md`)
 
 > **Sản phẩm:** Soccer Booker — Hệ thống đặt sân bóng đá trực tuyến & ghép kèo giao hữu khu vực Hà Nội  
-> **Case Study:** `CS-18` (`dat_san_bong_da`) — Học phần `ET3260 (KTPMUD)` — Nhóm `173820_n04` (`202414021`, `20233605`, `202414018`)  
+> **Case Study:** `CS-18` (`dat_san_bong_da`) — Học phần `ET3260 (KTPMUD)` — Nhóm `173820_n04` (`173820_n04_tv1`, `173820_n04_tv2`, `173820_n04_tv3`)  
 > **Phiên bản tài liệu:** `v1.0` (áp dụng cho cả bản **Live Full-Stack Vercel + Neon PostgreSQL** và bản **Static SPA GitHub Pages**)
 
 ---
