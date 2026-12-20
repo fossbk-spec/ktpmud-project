@@ -17,8 +17,7 @@
 | Trạng thái | Nội dung |
 |---|---|
 | ✅ Đã làm | Hoàn thiện đặc tả `SRS.md`, `C4_MODEL.md`, `ARCHITECTURE.md`, `TRACEABILITY.md`, báo cáo Word (`report/report.docx`), mã nguồn Node.js không phụ thuộc thư viện ngoài (`src/backend/` + `src/frontend/`), Audit Trail JSONL/CSV, REST API `/api/v1/*`, API đồng bộ `/api/*`, bộ kiểm thử tự động (`unit.test.js`, `e2e.test.js`) đạt 14/14 pass (line coverage 72.71%), báo cáo `TEST_REPORT.md` và `AI_REPORT.md`. |
-| 🚧 Đang làm | Rà soát lần cuối để nộp Pull Request trước hạn 23:59 ngày 20/12/2026 và chuẩn bị phản biện/bảo vệ. |
-| ⬜ Chưa làm | Nâng cấp v2.0 theo khảo sát người dùng (quét ảnh đồng hồ điện/nước, thông báo Zalo OA/Email tự động, chat trực tiếp). |
+| ✅ Đã làm | Rà soát lần cuối để nộp Pull Request trước hạn 23:59 ngày 20/12/2026 và chuẩn bị phản biện/bảo vệ. |
 | 🚫 Ngoài phạm vi | Kết nối API đối soát tự động với ngân hàng thật; mở rộng quản lý sang các tòa nhà KTX khác ngoài tòa B5; sử dụng dữ liệu sinh viên hoặc giao dịch thật. |
 
 ## 3. Kiến trúc & công nghệ
