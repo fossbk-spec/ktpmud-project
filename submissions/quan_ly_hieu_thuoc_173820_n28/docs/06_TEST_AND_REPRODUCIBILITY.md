@@ -4,26 +4,26 @@
 Windows 11; JDK 26; SQL Server 2025 Express; Microsoft JDBC Driver 12.6.1 (jre11); FlatLaf 3.7.1; Apache NetBeans/Maven. Mỗi người chạy CSDL cục bộ riêng trên cùng bản mã.
 
 ## 2. Kết quả
-Theo Test Report: kiểm thử hộp đen thủ công 37 test case, 37 Pass, 0 Fail, 0 chưa chạy. Danh sách đầy đủ ở `report/Test_Report_v1.md`.
+Biên bản cũ ghi 37/37 Pass. Sau rà soát tĩnh mã nguồn, 4 ca TC-08, TC-09, TC-18, TC-27 được chuyển sang *Chưa xác minh / cần chạy lại*; 33 ca còn lại vẫn là kết quả ghi nhận cũ, chưa có log/ảnh độc lập để tái xác minh. Danh sách đầy đủ ở `report/Test_Report_v1.md`.
 
-| Nhóm | TC | Số TC | Pass |
+| Nhóm | TC | Số TC | Pass theo biên bản cũ | Cần xác minh lại |
 |---|---|---:|---:|
-| Đăng nhập & tài khoản | 01–06 | 6 | 6 |
-| Thuốc & cảnh báo hạn | 07–16 | 10 | 10 |
-| Khách hàng | 17–20 | 4 | 4 |
-| Bán hàng & hóa đơn | 21–27 | 7 | 7 |
-| NCC & nhập hàng | 28–31 | 4 | 4 |
-| Báo cáo | 32–34 | 3 | 3 |
-| Độ bền & dữ liệu | 35–37 | 3 | 3 |
-| **Tổng** | | **37** | **37** |
+| Đăng nhập & tài khoản | 01–06 | 6 | 6 | 0 |
+| Thuốc & cảnh báo hạn | 07–16 | 10 | 8 | 2 (08, 09) |
+| Khách hàng | 17–20 | 4 | 3 | 1 (18) |
+| Bán hàng & hóa đơn | 21–27 | 7 | 6 | 1 (27) |
+| NCC & nhập hàng | 28–31 | 4 | 4 | 0 |
+| Báo cáo | 32–34 | 3 | 3 | 0 |
+| Độ bền & dữ liệu | 35–37 | 3 | 3 | 0 |
+| **Tổng** | | **37** | **33** | **4** |
 
-Sau đối chiếu tài liệu/mã nguồn, TC-08 (tên thuốc trống), TC-09, TC-18 và TC-27 chưa được mã nguồn chứng thực; cần chạy lại. Chưa có thư mục report/evidence hoặc log độc lập để tái xác minh toàn bộ kết quả.
+Rà soát tĩnh mã nguồn: TC-08, TC-09, TC-18 và TC-27 chưa được mã nguồn chứng thực; chi tiết và rủi ro được ghi ở từng ca trong `report/Test_Report_v1.md`. Đây chưa phải kết quả chạy lại; cần kiểm thử trực tiếp, lưu ảnh/log vào `report/evidence/` trước khi xác nhận Pass/Fail. Chưa có thư mục evidence hoặc log độc lập để tái xác minh toàn bộ kết quả.
 
 ## 3. Quy trình cài đặt và chạy
 ```bash
 git clone https://github.com/tranvan130106-hub/ktpmud-project.git
 cd ktpmud-project
-git checkout feat/submit-quan-ly-hieu-thuoc-n28
+git checkout submit/quan_ly_hieu_thuoc-173820_n28
 cd submissions/quan_ly_hieu_thuoc_173820_n28
 ```
 1. Trong SSMS chạy `database_pharmarcy.sql`, sau đó `danh sách tài khoản.sql`.
