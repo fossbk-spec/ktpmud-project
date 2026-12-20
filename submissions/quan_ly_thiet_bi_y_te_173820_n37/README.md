@@ -12,7 +12,7 @@ MedEquip giúp khoa sử dụng, phòng vật tư, kỹ thuật viên và ban gi
 
 [Video demo MedEquip (6 phút 27 giây)](https://drive.google.com/file/d/1JbXmGoMz2vB9oYkse6Qqk_GbLmPTAHYy/view) · [Phiếu khảo sát người dùng](https://docs.google.com/forms/d/e/1FAIpQLSfdOIfZs1ppRitymiofGnGRNzDI_7PlWgoZIGyTmcFnECsQOQ/viewform) · [Kết quả khảo sát ẩn danh](report/Khao-sat.md)
 
-[Bản trình diễn qua Gateway](https://ktpmud-demo-gateway.onrender.com/) · [Báo cáo](report/Bao-cao-cuoi-ky.pdf) · [Hướng dẫn thao tác](report/Huong-dan-su-dung.pdf) · [Danh mục minh chứng](report/Minh-chung.md)
+[Mở MedEquip trên Render](https://ktpmud-demo.onrender.com/) · [Báo cáo](report/Bao-cao-cuoi-ky.pdf) · [Hướng dẫn thao tác](report/Huong-dan-su-dung.pdf) · [Danh mục minh chứng](report/Minh-chung.md)
 
 ## 2. Phạm vi MVP
 
