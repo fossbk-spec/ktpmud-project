@@ -11,7 +11,7 @@
   4. Nhắn tin trao đổi trực tiếp giữa người mua và người bán; gửi báo cáo khiếu nại.
   5. Trang quản trị kiểm duyệt, khóa tài khoản, thống kê và xuất báo cáo Excel (.CSV).
 - **Demo trực tuyến:** https://vocal-babka-db2d30.netlify.app/
-- **Video demo (3–5 phút):** 
+- **Video demo (3–5 phút):** https://drive.google.com/file/d/1v4SBmBzNm0kURcsZeoJeQSbznqWP2kIu/view?usp=sharing
 - **Ảnh chụp:** `docs/home.png`
 
 ## 2. Phạm vi MVP
