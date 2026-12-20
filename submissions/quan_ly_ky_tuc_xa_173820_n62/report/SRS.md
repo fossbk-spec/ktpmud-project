@@ -77,7 +77,7 @@ Các yêu cầu dưới đây được chuẩn hóa theo 12 User Stories và ma 
 - **Tác nhân:** Cán bộ quản lý.
 - **Mô tả:** Cho phép tải lên file danh sách sinh viên từ Excel; hệ thống xử lý dữ liệu để quản lý sinh viên, bố trí phòng và cấp tài khoản.
 - **Định dạng được yêu cầu:** `.xlsx`, `.xls`, `.csv`.
-- **Mục tiêu hiệu năng được nêu:** Nạp 100+ sinh viên trong khoảng 1–3 giây; yêu cầu phi chức năng quy định không quá 3 giây với file 100 dòng.
+- **Mục tiêu hiệu năng được nêu:** Nạp 100+ không quá 3 giây với file 100 dòng.
 - **Kết quả mong đợi:** Danh sách sinh viên được nhập và lưu vào hệ thống.
 
 ### FR-02 — Gửi yêu cầu sửa chữa kèm hình ảnh
@@ -231,6 +231,16 @@ Một yêu cầu chỉ nên được xác nhận hoàn thành khi có đủ:
 
 Tham khảo danh sách kiểm thử trong [`TEST_REPORT.md`](./TEST_REPORT.md) và ma trận truy vết trong [`TRACEABILITY.md`](./TRACEABILITY.md).
 
-## 9. Vấn đề cần thống nhất trong tài liệu
+## 9. Ánh xạ mã Use Case
 
-Bảng RTM trong báo cáo ánh xạ 12 yêu cầu tới UC-01 đến UC-12. Trong khi đó, bảng đặc tả use case chi tiết hiện trình bày UC01 đến UC11 và có một số nhóm nghiệp vụ được gộp khác với RTM. Trước khi nghiệm thu, nhóm nên thống nhất lại mã Use Case giữa bảng đặc tả và RTM để tránh sai lệch khi đối chiếu.
+Mã Use Case thống nhất theo định dạng UC-xx (UC-01..UC-12), tương ứng 1-1 với FR-01..FR-12.
+Bảng đặc tả Use Case chi tiết đã được đánh lại mã theo danh sách này.
+
+| FR | UC | Ghi chú |
+|---|---|---|
+| FR-05 | UC-05 | Bao gồm luồng đăng nhập/đăng xuất |
+| FR-06 | UC-06 | Đổi mật khẩu; hướng dẫn liên hệ BQL khi quên |
+| FR-03 | UC-03 | Sinh viên thanh toán VietQR |
+| FR-04 | UC-04 | Quản lý xác nhận thu tiền, đối soát |
+| FR-11 | UC-11 | Dashboard và xuất báo cáo |
+| FR-12 | UC-12 | Bảng tin (tách khỏi UC-11) |
