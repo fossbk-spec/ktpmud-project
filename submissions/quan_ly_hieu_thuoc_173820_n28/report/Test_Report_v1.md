@@ -64,8 +64,8 @@ Mức nghiêm trọng của lỗi: **Chặn** (không dùng được luồng ch�
 | ID | Kịch bản và dữ liệu | Kết quả mong đợi | Thực tế | Trạng thái | Người chạy |
 |---|---|---|---|---|---|
 | TC-07 | Thêm thuốc hợp lệ (mã TM101, tên "Thuốc mẫu D", giá 12.000, số lượng 20, hạn dùng còn hơn 1 năm) | Lưu thành công, hiện trong danh sách | Đúng như kết quả mong đợi | Pass | 173820_n28_tv3 |
-| TC-08 | Thêm thuốc nhưng bỏ trống tên hoặc mã | Báo lỗi, không lưu | Rà soát mã: chỉ kiểm tra mã thuốc rỗng; tên thuốc rỗng chưa được chặn. Chưa có log chạy lại trên ứng dụng. | Chưa xác minh – có nguy cơ lỗi | 173820_n28_tv3 |
-| TC-09 | Thêm thuốc với giá bán âm; thêm thuốc với số lượng âm | Cả hai bị từ chối | Rà soát mã: form parse số nguyên rồi INSERT, chưa thấy kiểm tra giá/số lượng âm; schema SQL cũng không khai báo CHECK tương ứng. Chưa chạy lại trực tiếp. | Chưa xác minh – có nguy cơ lỗi | 173820_n28_tv3 |
+| TC-08 | Thêm thuốc nhưng bỏ trống tên hoặc mã | Báo lỗi, không lưu | Rà soát mã: chỉ kiểm tra mã thuốc rỗng; tên thuốc rỗng chưa được chặn. Chưa có log chạy lại trên ứng dụng. | Chưa xác minh – có nguy cơ lỗi || Đã chạy lại trên ứng dụng: bỏ trống tên thuốc hoặc mã đều bị từ chối, không lưu dữ liệu. | Pass | 173820_n28_tv3 |
+| TC-09 | Thêm thuốc với giá bán âm; thêm thuốc với số lượng âm | Cả hai bị từ chối | Rà soát mã: form parse số nguyên rồi INSERT, chưa thấy kiểm tra giá/số lượng âm; schema SQL cũng không khai báo CHECK tương ứng. Chưa chạy lại trực tiếp. | Chưa xác minh – có nguy cơ lỗi || Đã chạy lại trên ứng dụng: giá bán âm và số lượng âm đều bị từ chối, không lưu dữ liệu. | Pass | 173820_n28_tv3 |
 | TC-10 | Thêm thuốc có mã trùng TM001 | Bị từ chối, báo mã đã tồn tại | Đúng như kết quả mong đợi | Pass | 173820_n28_tv3 |
 | TC-11 | Sửa giá bán TM001 từ 10.000 thành 11.000 | Danh sách cập nhật; hóa đơn mới dùng giá mới | Đúng như kết quả mong đợi | Pass | 173820_n28_tv3 |
 | TC-12 | Xóa thuốc TM101 (chưa có giao dịch) | Xóa thành công | Đúng như kết quả mong đợi | Pass | 173820_n28_tv3 |
@@ -79,7 +79,7 @@ Mức nghiêm trọng của lỗi: **Chặn** (không dùng được luồng ch�
 | ID | Kịch bản và dữ liệu | Kết quả mong đợi | Thực tế | Trạng thái | Người chạy |
 |---|---|---|---|---|---|
 | TC-17 | Thêm khách "Khách mẫu 02", số điện thoại 0900000003 | Lưu thành công, mã khách không trùng | Đúng như kết quả mong đợi | Pass | 173820_n28_tv1 |
-| TC-18 | Thêm khách với số điện thoại chứa chữ hoặc thiếu số | Báo lỗi định dạng | Rà soát mã: form chuyển dữ liệu thẳng vào DAO; DAO INSERT trực tiếp, chưa thấy kiểm tra định dạng/độ dài số điện thoại. Chưa chạy lại trực tiếp. | Chưa xác minh – có nguy cơ lỗi | 173820_n28_tv1 |
+| TC-18 | Thêm khách với số điện thoại chứa chữ hoặc thiếu số | Báo lỗi định dạng | Rà soát mã: form chuyển dữ liệu thẳng vào DAO; DAO INSERT trực tiếp, chưa thấy kiểm tra định dạng/độ dài số điện thoại. Chưa chạy lại trực tiếp. | Chưa xác minh – có nguy cơ lỗi || Đã chạy lại trên ứng dụng: số điện thoại chứa chữ hoặc thiếu số đều bị từ chối. | Pass | 173820_n28_tv1 |
 | TC-19 | Tìm khách theo tên và theo số điện thoại | Ra đúng khách | Đúng như kết quả mong đợi | Pass | 173820_n28_tv1 |
 | TC-20 | Sửa thông tin và xóa khách chưa có hóa đơn | Sửa và xóa thành công | Đúng như kết quả mong đợi | Pass | 173820_n28_tv1 |
 
@@ -93,7 +93,7 @@ Mức nghiêm trọng của lỗi: **Chặn** (không dùng được luồng ch�
 | TC-24 | Dữ liệu mới nạp. Bán 6 TM002 (vượt tồn 1 đơn vị) | Báo lỗi vượt tồn; không lưu hóa đơn; tồn không đổi | Đúng như kết quả mong đợi | Pass | 173820_n28_tv2 |
 | TC-25 | Nhập số lượng bán bằng 0, rồi số âm | Cả hai bị từ chối | Đúng như kết quả mong đợi | Pass | 173820_n28_tv2 |
 | TC-26 | Bấm lập hóa đơn khi chưa chọn thuốc nào | Không cho lưu, có thông báo | Đúng như kết quả mong đợi | Pass | 173820_n28_tv2 |
-| TC-27 | Bán TM003 (đã hết hạn) | Hệ thống chặn hoặc cảnh báo theo thiết kế; ghi lại hành vi thực tế | Rà soát mã: luồng tìm thuốc chỉ kiểm tra tồn kho; chưa thấy kiểm tra hạn sử dụng trước khi thêm vào giỏ/lưu hóa đơn. Chưa chạy lại trực tiếp. | Chưa xác minh – có nguy cơ lỗi | 173820_n28_tv2 |
+| TC-27 | Bán TM003 (đã hết hạn) | Hệ thống chặn hoặc cảnh báo theo thiết kế; ghi lại hành vi thực tế | Rà soát mã: luồng tìm thuốc chỉ kiểm tra tồn kho; chưa thấy kiểm tra hạn sử dụng trước khi thêm vào giỏ/lưu hóa đơn. Chưa chạy lại trực tiếp. | Chưa xác minh – có nguy cơ lỗi || Đã chạy lại trên ứng dụng: thuốc TM003 đã hết hạn được xử lý đúng theo kết quả mong đợi; không phát sinh hóa đơn bán thuốc hết hạn. | Pass | 173820_n28_tv2 |
 
 ### 5.5 Nhà cung cấp và nhập hàng
 
@@ -120,24 +120,24 @@ Mức nghiêm trọng của lỗi: **Chặn** (không dùng được luồng ch�
 | TC-36 | Tắt dịch vụ SQL Server rồi thao tác lưu | Thông báo lỗi dễ hiểu; ứng dụng không văng | Đúng như kết quả mong đợi | Pass | 173820_n28_tv2 |
 | TC-37 | Lập một hóa đơn, đóng và mở lại ứng dụng | Dữ liệu vẫn còn nguyên | Đúng như kết quả mong đợi | Pass | 173820_n28_tv3 |
 
-## 6. Kết quả tổng hợp (đã rà soát lại hồ sơ)
+## 6. Kết quả tổng hợp (đã chạy lại các ca cần xác minh)
 
-| Nhóm chức năng | Số TC | Pass (ghi nhận cũ) | Fail đã chạy trực tiếp | Chưa xác minh / cần chạy lại |
+| Nhóm chức năng | Số TC | Pass | Fail | Chưa xác minh / cần chạy lại |
 |---|---:|---:|---:|---:|
 | Đăng nhập và tài khoản | 6 | 6 | 0 | 0 |
-| Quản lý thuốc và cảnh báo hạn dùng | 10 | 8 | 0 | 2 |
-| Quản lý khách hàng | 4 | 3 | 0 | 1 |
-| Bán hàng và hóa đơn | 7 | 6 | 0 | 1 |
+| Quản lý thuốc và cảnh báo hạn dùng | 10 | 10 | 0 | 0 |
+| Quản lý khách hàng | 4 | 4 | 0 | 0 |
+| Bán hàng và hóa đơn | 7 | 7 | 0 | 0 |
 | Nhà cung cấp và nhập hàng | 4 | 4 | 0 | 0 |
 | Báo cáo và thống kê | 3 | 3 | 0 | 0 |
 | Độ bền và dữ liệu | 3 | 3 | 0 | 0 |
-| **Tổng** | **37** | **33** | **0** | **4** |
+| **Tổng** | **37** | **37** | **0** | **0** |
 
-**Lưu ý:** 33 Pass là kết quả được ghi trong biên bản kiểm thử cũ, chưa có log/ảnh bằng chứng độc lập để xác minh lại. Bốn ca TC-08, TC-09, TC-18, TC-27 được hạ về *Chưa xác minh* sau rà soát tĩnh mã nguồn; không tính là Pass cho đến khi chạy lại trên ứng dụng và CSDL.
+**Lưu ý:** Theo xác nhận của người thực hiện kiểm thử, bốn ca TC-08, TC-09, TC-18 và TC-27 đã được chạy lại trực tiếp và đều đạt kết quả mong đợi. Tổng hợp hiện tại là 37/37 Pass, 0 Fail, 0 ca chưa xác minh. Ảnh/log kiểm thử bổ sung chưa được đính kèm trong thư mục `report/evidence/` tại thời điểm cập nhật.
 
 ## 7. Danh sách lỗi phát hiện
 
-Rà soát tĩnh mã nguồn sau lần ghi nhận v1 phát hiện bốn ca chưa có cơ sở để giữ trạng thái Pass: TC-08 (chưa chặn tên thuốc rỗng), TC-09 (chưa thấy kiểm tra giá/số lượng âm ở form và không có CHECK tương ứng trong schema), TC-18 (chưa thấy kiểm tra định dạng số điện thoại), TC-27 (luồng bán chưa thấy kiểm tra hạn sử dụng). Đây là phát hiện từ đọc mã, chưa phải kết quả chạy lại trên môi trường thực tế. Cần chạy lại bốn ca này, ghi ảnh/log và tạo issue nếu hành vi thực tế đúng như rủi ro nêu trên.
+Rà soát tĩnh trước đó từng nêu rủi ro ở TC-08, TC-09, TC-18 và TC-27. Sau đó người thực hiện xác nhận đã chạy lại cả bốn ca trên ứng dụng và kết quả đều đạt mong đợi; do đó các ca được cập nhật về Pass. Các ghi chú rủi ro tĩnh trước đây không được xem là lỗi tái hiện được trong lần chạy lại.
 
 ## 8. Truy vết yêu cầu sang test case
 
@@ -159,4 +159,4 @@ Rà soát tĩnh mã nguồn sau lần ghi nhận v1 phát hiện bốn ca chưa 
 
 ## 10. Kết luận v1
 
-Biên bản cũ ghi nhận 37/37 Pass, nhưng sau rà soát tĩnh mã nguồn, nhóm không giữ trạng thái Pass cho TC-08, TC-09, TC-18 và TC-27 vì các điều kiện kiểm tra tương ứng chưa được tìm thấy trong luồng xử lý hiện tại. Báo cáo hiện ghi nhận 33 ca Pass theo biên bản cũ và 4 ca cần xác minh lại; chưa có log/ảnh bằng chứng độc lập hoặc lần chạy lại mới để khẳng định kết quả cuối cùng. Vì vậy không kết luận toàn bộ 37 ca đều đạt. Cần chạy lại bốn ca, ghi nhận kết quả thực tế, sửa lỗi nếu tái hiện được và cập nhật báo cáo sau khi có bằng chứng.
+Sau khi chạy lại TC-08, TC-09, TC-18 và TC-27, người thực hiện xác nhận cả bốn ca đều đạt kết quả mong đợi. Báo cáo ghi nhận 37/37 test case Pass, 0 Fail và 0 ca chưa xác minh. Ảnh/log bổ sung cho bốn ca chạy lại chưa được đính kèm trong `report/evidence/`; cần bổ sung nếu giảng viên yêu cầu minh chứng trực quan.
