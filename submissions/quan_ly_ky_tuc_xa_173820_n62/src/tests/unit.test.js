@@ -76,6 +76,7 @@ describe('Unit Tests - He thong Quan ly KTX B5 HUST', () => {
     assert.equal(qr.totalAmount, 1150000);
     assert.ok(qr.url.includes('amount=1150000'));
     assert.ok(qr.transferInfo.includes('B5-101'));
+    assert.ok(qr.transferInfo.includes('T112026'));
     assert.throws(() => buildVietQRUrl({ id: 'HD0', room: 'B5-101', month: '11/2026', roomFee: 0, utilFee: 0 }));
   });
 
@@ -84,9 +85,10 @@ describe('Unit Tests - He thong Quan ly KTX B5 HUST', () => {
     assert.equal(h1, hashPassword('test_pw_123'));
     assert.equal(h1.length, 64);
 
-    const safe = sanitizeStudent({ student_id: 'SV_DEMO_01', password: 'secret', password_hash: h1 });
+    const safe = sanitizeStudent({ student_id: 'SV_DEMO_01', password: 'secret', password_hash: h1, password_salt: 'salt' });
     assert.equal('password' in safe, false);
     assert.equal('password_hash' in safe, false);
+    assert.equal('password_salt' in safe, false);
 
     assert.equal(monthToPeriod('11/2026'), '2026-11');
     assert.equal(periodToMonth('2026-11'), '11/2026');
@@ -114,6 +116,8 @@ describe('Unit Tests - He thong Quan ly KTX B5 HUST', () => {
     assert.equal(isValidImageDataUrl('data:image/png;base64,iVBORw0KGgo=').ok, true);
     assert.equal(isValidImageDataUrl('data:application/pdf;base64,JVBERi0x').status, 415);
     assert.equal(isValidImageDataUrl('data:application/x-msdownload;base64,TVqQ').status, 415);
+    const oversized = 'data:image/png;base64,' + 'A'.repeat(2 * 1024 * 1024);
+    assert.equal(isValidImageDataUrl(oversized).status, 413);
   });
 
   it('UT-06: AuditLogger ghi JSONL, loc dung va xuat CSV UTF-8 BOM', () => {
@@ -152,6 +156,7 @@ describe('Unit Tests - He thong Quan ly KTX B5 HUST', () => {
 
       const svLogin = store.login('SV_DEMO_001', 'pw_sv_unit');
       assert.ok(svLogin && svLogin.token);
+      assert.equal(svLogin.token.length, 48);
       assert.equal(svLogin.db.students.length, 1);
       assert.equal(svLogin.db.managerAccount.password, '');
 
