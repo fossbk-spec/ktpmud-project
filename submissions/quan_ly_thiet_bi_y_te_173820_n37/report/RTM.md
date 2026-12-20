@@ -1,6 +1,6 @@
 # Ma trận truy vết V12
 
-Mã US và TC theo [phụ lục A](Bao-cao-cuoi-ky.pdf#page=36) và [đặc tả](SRS.md). Các mã BE liên kết tới phương thức chạy trong lần kiểm thử này. Một bài thử có thể kiểm tra nhiều quy tắc. Ca liên quan không chứng minh mọi nhánh của từng TC đã được chạy. Các số trang trỏ đến [hướng dẫn sử dụng](Huong-dan-su-dung.pdf).
+Mã US và TC theo [phụ lục A](Bao-cao-cuoi-ky.pdf#page=39) và [đặc tả](SRS.md). Các mã BE liên kết tới phương thức chạy trong lần kiểm thử này. Một bài thử có thể kiểm tra nhiều quy tắc. Ca liên quan không chứng minh mọi nhánh của từng TC đã được chạy. Các số trang trỏ đến [hướng dẫn sử dụng](Huong-dan-su-dung.pdf).
 
 | Yêu cầu | Nhu cầu | TC thiết kế | Xử lý | Bảng chính | Bằng chứng liên quan | Trang |
 |---|---|---|---|---|---|---|
@@ -33,6 +33,7 @@ Mã US và TC theo [phụ lục A](Bao-cao-cuoi-ky.pdf#page=36) và [đặc tả
 | FR-30 | US-31 | 61–62 | [EquipmentService.java](../src/backend/src/main/java/vn/edu/qltbyt/equipment/EquipmentService.java) | [equipment_commissioning](CSDL.md#equipment_commissioning) | [BE-16](evidence/backend.md#be-16) · [Edge](evidence/edge.md) | 13 |
 | FR-31 | US-32 | 63–64 | [equipmentWorkbook.ts](../src/frontend/src/features/equipment/equipmentWorkbook.ts) | [equipments](CSDL.md#equipments) | [BE-49](evidence/backend.md#be-49) · [Edge](evidence/edge.md) | 14 |
 | FR-32 | US-33 | 65–66 | [EntitySelect.tsx](../src/frontend/src/features/workspace/EntitySelect.tsx) | [users](CSDL.md#users) | [BE-35](evidence/backend.md#be-35) · [Edge](evidence/edge.md) | 2, 11 |
+| FR-33 | US-34 | 67–68 | [EquipmentLifecycle.java](../src/backend/src/main/java/vn/edu/qltbyt/equipment/EquipmentLifecycle.java) | [equipment_usage](CSDL.md#equipment_usage) | [BE-20](evidence/backend.md#be-20) · [Giới hạn giờ sử dụng](evidence/Gio-su-dung.md) | 8 |
 
 ## Hai luồng đối chiếu từ giao diện đến dữ liệu
 
@@ -48,6 +49,29 @@ Mã US và TC theo [phụ lục A](Bao-cao-cuoi-ky.pdf#page=36) và [đặc tả
 | NFR-01 | Kiểm tra quyền và phạm vi tại API | [BE-49](evidence/backend.md#be-49) và [BE-21](evidence/backend.md#be-21) |
 | NFR-02 | Không trả mật khẩu, có thể thu hồi phiên | [BE-13](evidence/backend.md#be-13) và [BE-17](evidence/backend.md#be-17) |
 | NFR-03 | Ghi dữ liệu nguyên tử, xử lý cạnh tranh | [BE-22](evidence/backend.md#be-22) và [BE-40](evidence/backend.md#be-40) |
-| NFR-04 | Đánh giá thời gian phản hồi dưới tải | Chưa chốt ngưỡng p95 và chưa đo tải. |
-| NFR-05 | Thao tác đúng vai trò và hiển thị lỗi | [Edge](evidence/edge.md) kiểm tra giao diện. Chưa đo trải nghiệm người dùng. |
+| NFR-04 | Đánh giá thời gian phản hồi dưới tải | [Khảo sát](Khao-sat.md) ghi nhận 5/6 phiếu đánh giá thao tác mượt và 1/6 thấy lần tải đầu hơi chậm. Chưa chốt ngưỡng p95 và chưa đo thời gian phản hồi dưới tải. |
+| NFR-05 | Thao tác đúng vai trò và hiển thị lỗi | [Kiểm thử Edge](evidence/edge.md) kiểm tra giao diện theo vai trò và xử lý lỗi. Trong [6 phiếu khảo sát](Khao-sat.md), thông báo khi tải dữ liệu, tìm kiếm hoặc nhập liệu được đánh giá trung bình 4,33/5. Một ý kiến phản ánh thông báo bị che khuất, cần xác minh lại. |
 | NFR-06 | Có thể dựng lại phần mềm từ tài liệu | [Quy trình chạy](../README.md). Đã dựng tại máy có công cụ, chưa thử máy sạch. |
+
+## Đối chiếu yêu cầu với khảo sát người dùng
+
+[Bảng kết quả ẩn danh](Khao-sat.md) ngày 20/12/2026 gồm 6 phiếu trên máy tính. Điểm trung bình được tính theo số lượt trả lời từng câu. Các đánh giá này bổ sung cho [đặc tả](SRS.md) và không dùng để kết luận một ca kiểm thử đã đạt.
+
+| Yêu cầu liên quan | Nội dung đánh giá | Lượt trả lời | Trung bình trên 5 |
+|---|---|---:|---:|
+| NFR-05 | Bố cục, màu sắc và điều hướng | 6 | 4,83 |
+| FR-06 / US-07 | Tìm kiếm, lọc và phân trang thiết bị | 6 | 5,00 |
+| FR-06, FR-08 đến FR-11 | Tên trạng thái thiết bị và phiếu sửa chữa | 6 | 4,50 |
+| NFR-05 | Hiển thị khi thu nhỏ cửa sổ | 6 | 4,67 |
+| FR-08 đến FR-11 / US-09 đến US-12 | Báo hỏng, tiếp nhận, ghi kết quả và xem lịch sử | 6 | 4,50 |
+| FR-22, FR-23 / US-23, US-24 | Nhập, cấp phát và kiểm soát tồn kho | 4 | 4,50 |
+| FR-13 / US-14 | Lập kế hoạch và theo dõi hạn bảo trì | 4 | 4,50 |
+| NFR-05 | Phản hồi khi tải, tìm kiếm và nhập liệu | 6 | 4,33 |
+
+| Yêu cầu liên quan | Phản hồi và cách đối chiếu |
+|---|---|
+| FR-03, FR-06, NFR-01, NFR-05 | 4/6 phiếu thấy giới hạn theo khoa hợp lý, 1 phiếu ghi nhận bối rối ban đầu và 1 phiếu muốn có lời giải thích. Chỉ 4 phiếu chọn vai trò nhân viên khoa. Quyền truy cập thực tế được kiểm tra riêng qua [BE-49](evidence/backend.md#be-49). |
+| FR-01, NFR-02 | 5/6 phiếu chấp nhận đăng nhập lại sau khi tải lại trang, 1 phiếu thấy hơi bất tiện. Kết quả này chỉ phản ánh trải nghiệm phiên đăng nhập. |
+| FR-08, FR-13 | 4/6 phiếu chọn nhận thông báo khi báo hỏng hoặc đến hạn bảo trì. Đây là nhu cầu đề xuất cho giai đoạn sau. |
+
+Các câu hỏi gộp nghiệp vụ tài sản của phiên bản cũ được trình bày riêng trong khảo sát. Nhóm chưa có dữ liệu trải nghiệm trên điện thoại hoặc đánh giá riêng của giám đốc. Xem [ba đề xuất cải tiến và tiêu chí kiểm tra](Khao-sat.md#3-đề-xuất-cải-tiến-sau-khảo-sát).

@@ -1,6 +1,6 @@
 # Khảo sát trải nghiệm MedEquip
 
-[Phiếu khảo sát dành cho người dùng thử](https://docs.google.com/forms/d/e/1FAIpQLSfdOIfZs1ppRitymiofGnGRNzDI_7PlWgoZIGyTmcFnECsQOQ/viewform) · [Video trình diễn](https://drive.google.com/file/d/1JbXmGoMz2vB9oYkse6Qqk_GbLmPTAHYy/view) · [Báo cáo, mục V.4](Bao-cao-cuoi-ky.pdf#page=33)
+[Phiếu khảo sát dành cho người dùng thử](https://docs.google.com/forms/d/e/1FAIpQLSfdOIfZs1ppRitymiofGnGRNzDI_7PlWgoZIGyTmcFnECsQOQ/viewform) · [Video trình diễn](https://drive.google.com/file/d/1JbXmGoMz2vB9oYkse6Qqk_GbLmPTAHYy/view) · [Báo cáo, mục V.6 và V.7](Bao-cao-cuoi-ky.pdf#page=35)
 
 ## 1. Mẫu và cách tổng hợp
 

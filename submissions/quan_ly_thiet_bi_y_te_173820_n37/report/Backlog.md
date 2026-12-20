@@ -14,7 +14,7 @@ Quyền truy cập trong từng dòng được hiểu theo cấu hình năm vai 
 | US-08 | Phòng vật tư · Theo dõi người vận hành | TC-15 · gán người phụ trách đủ điều kiện → hồ sơ lưu phân công | TC-16 · người không có quyền ghi |
 | US-09 | Nhân viên khoa · Báo hỏng đúng máy | TC-17 · báo sự cố cho máy hợp lệ tại khoa → phiếu lưu người báo và máy báo hỏng | TC-18 · thiết bị ngoài khoa |
 | US-10 | Kỹ thuật viên · Nhận phiếu để xử lý | TC-19 · hai thao tác nhận cùng một phiếu chờ → chỉ một lần nhận thành công | TC-20 · phiếu đã được nhận |
-| US-11 | Kỹ thuật viên · Ghi kết quả và chi phí từng lần sửa | TC-21 · máy phục hồi và được nghiệm thu độc lập → khoa xác nhận trước khi sử dụng lại | TC-22 · nghiệm thu không đạt phải quay lại sửa |
+| US-11 | Kỹ thuật viên · Ghi kết quả và chi phí từng lần sửa | TC-21 · máy phục hồi và được nghiệm thu độc lập → khoa xác nhận trước khi sử dụng lại, chi phí được tổng hợp theo máy | TC-22 · chi phí âm, ngày hẹn đã qua hoặc tự nghiệm thu |
 | US-12 | Người tra cứu · Xem lại các lần xử lý | TC-23 · mở hồ sơ được phép → truy xuất được các lần ghi nhận trên cùng phiếu | TC-24 · người ngoài phạm vi khoa |
 | US-13 | Bộ phận kỹ thuật · Theo dõi hạn bảo hành | TC-25 · ghi thời hạn hợp lệ → xem được hồ sơ và thời hạn | TC-26 · thiếu quyền hoặc dữ liệu thời hạn sai |
 | US-14 | Bộ phận kỹ thuật · Lập lịch bảo trì | TC-27 · tạo kế hoạch một lần hoặc định kỳ → có thể ghi thực hiện theo kế hoạch | TC-28 · chu kỳ ngoài phạm vi cho phép |
@@ -22,8 +22,8 @@ Quyền truy cập trong từng dòng được hiểu theo cấu hình năm vai 
 | US-16 | Bộ phận kỹ thuật · Chỉ bàn giao khi đủ điều kiện kiểm định | TC-31 · kiểm định không đạt → tạm dừng máy và chờ xác minh lại | TC-32 · dùng kết quả cũ hoặc của máy khác để đóng việc |
 | US-18 | Phòng vật tư · Tra cứu nguồn hồ sơ | TC-35 · gắn dự án đã có → đọc lại được liên kết | TC-36 · mã không tồn tại |
 | US-22 | Phòng vật tư · Dùng đúng đơn vị cấp phát | TC-43 · chọn vật tư và đơn vị hợp lệ → vật tư dùng được trên phiếu | TC-44 · thiếu trường bắt buộc |
-| US-23 | Phòng vật tư · Theo dõi số lượng khả dụng | TC-45 · nhập hàng kèm số lô và hạn dùng → tồn và chứng từ khớp nhau | TC-46 · luân chuyển tiếp lô bị khóa |
-| US-24 | Phòng vật tư · Cấp theo khoa và truy xuất lô | TC-47 · yêu cầu trong số khả dụng → ưu tiên lô đủ điều kiện hết hạn trước | TC-48 · cấp vượt tồn hoặc thiếu khoa nhận |
+| US-23 | Phòng vật tư · Theo dõi tồn khả dụng và khóa lô thu hồi | TC-45 · nhập hàng kèm số lô và hạn dùng → tồn và chứng từ khớp nhau | TC-46 · thử cấp từ lô đã khóa |
+| US-24 | Phòng vật tư · Cấp theo khoa và truy xuất lô | TC-47 · yêu cầu trong số khả dụng → ưu tiên lô đủ điều kiện hết hạn trước và lưu các lô đã cấp cho khoa | TC-48 · cấp vượt tồn hoặc thiếu khoa nhận |
 | US-25 | Phòng vật tư · Đối chiếu đơn vị cung cấp | TC-49 · lưu nhà cung cấp theo nhóm thiết bị → tham chiếu được giữ khi đọc hồ sơ | TC-50 · tham chiếu lỗi |
 | US-26 | Phòng vật tư · Chuẩn hóa tên thiết bị | TC-51 · sửa danh mục ở phiên bản hiện tại → thay đổi được lưu | TC-52 · ghi đè từ phiên bản cũ |
 | US-27 | Người dùng · Quản lý các phiên của mình | TC-53 · thu hồi một phiên → phiên được chọn mất hiệu lực | TC-54 · thao tác trên phiên người khác |
@@ -33,6 +33,7 @@ Quyền truy cập trong từng dòng được hiểu theo cấu hình năm vai 
 | US-31 | Phòng vật tư · Thêm nhiều máy từ Excel | TC-61 · xác nhận một lô hợp lệ → tạo máy chờ nghiệm thu | TC-62 · một dòng trùng mã làm cả lô chưa được ghi |
 | US-32 | Người tra cứu · Xuất danh sách theo phạm vi | TC-63 · xuất sau khi lọc → tệp giữ số 0 đầu và đúng phạm vi xem | TC-64 · xuất máy đã xóa khi thiếu quyền |
 | US-33 | Người dùng · Chọn đúng hồ sơ trong một ô | TC-65 · tìm và chọn rồi bỏ chọn → lựa chọn cũ được xóa | TC-66 · gửi mã cũ sau khi đổi từ khóa |
+| US-34 | Nhân viên khoa · Ghi giờ sử dụng theo ngày | TC-67 · lưu 24 giờ dự kiến và 24 giờ thực tế, hoặc 8 giờ dự kiến và 0 giờ thực tế ở ngày khác | TC-68 · trùng ngày, giờ dự kiến bằng 0 hoặc vượt 24, giờ thực tế vượt 24 |
 
 ## Nội dung TC sử dụng trong báo cáo
 
@@ -48,7 +49,7 @@ TC-17. Báo hỏng hợp lệ. Nhân viên chọn máy thuộc khoa đã bàn gi
 
 TC-18. Chặn báo hỏng trùng hoặc ngoài khoa. Thử gửi yêu cầu khi thiết bị đang có phiếu sửa chưa đóng hoặc chọn thiết bị ngoài phạm vi khoa. Hệ thống từ chối và giữ nguyên trạng thái cũ.
 
-TC-21. Hoàn tất sửa chữa. Ghi kết quả phục hồi, nghiệm thu độc lập và xác nhận nhận lại tại đúng khoa. Máy chỉ được sử dụng lại khi đủ điều kiện bàn giao.
+TC-21. Hoàn tất sửa chữa. Ghi kết quả và chi phí, nghiệm thu độc lập rồi bàn giao đúng khoa. Kiểm tra chi phí từng lần sửa và tổng chi phí của máy trong kỳ.
 
 TC-22. Kết quả không hợp lệ. Thử ghi chi phí âm, hẹn ngày đã qua hoặc tự nghiệm thu. Hệ thống từ chối và giữ trạng thái trước thao tác.
 
@@ -56,17 +57,17 @@ TC-23. Tra cứu nhiều lần sửa. Mở lịch sử sau một lần chờ lin
 
 TC-24. Giới hạn lịch sử. Người ngoài phạm vi khoa thử mở lịch sử. Hệ thống không trả nội dung các lần sửa.
 
-TC-45. Nhập và truy xuất lô. Nhập phiếu đủ số lô và hạn dùng. Lô, số dư và chứng từ phải khớp. Gửi lại cùng giao dịch không làm tăng tồn lần hai.
-
-TC-46. Khóa lô thu hồi. Thử cấp sau khi khóa lô và đối chiếu vượt lượng đã cấp. Hệ thống chặn cả hai thao tác, giữ lịch sử từng nơi nhận.
-
-TC-47. Cấp phát hợp lệ. Chọn khoa nhận và số lượng trong giới hạn tồn. Hệ thống phân bổ từ lô hợp lệ gần hết hạn nhất và ghi số lượng từng lô.
-
-TC-48. Phiếu cấp không hợp lệ. Thử cấp vượt tồn, bỏ trống khoa hoặc chọn máy làm nơi nhận. Hệ thống từ chối phiếu, giữ nguyên số dư và lịch sử kho.
-
 TC-31. Xác minh khắc phục. Ghi kết quả đạt mới cho đúng máy và đóng việc bằng tài khoản phụ trách. Hệ thống lưu lần kiểm định dùng để xác minh.
 
 TC-32. Không đủ căn cứ đóng việc. Dùng kết quả đạt cũ hoặc của thiết bị khác. Việc khắc phục phải còn mở.
+
+TC-45. Nhập và truy xuất lô. Nhập phiếu đủ số lô và hạn dùng. Lô, số dư và chứng từ phải khớp. Gửi lại cùng giao dịch không làm tăng tồn lần hai.
+
+TC-46. Khóa lô thu hồi. Thử cấp từ lô bị khóa. Lô này phải bị loại khỏi tồn khả dụng. Hệ thống giữ lịch sử cấp và chặn đối chiếu vượt lượng đã cấp.
+
+TC-47. Cấp phát hợp lệ. Chọn khoa và cấp trong giới hạn tồn. Hệ thống lấy lô hợp lệ gần hết hạn trước, lưu số lượng từng lô và cho phép truy lại khoa nhận.
+
+TC-48. Phiếu cấp không hợp lệ. Thử cấp vượt tồn, bỏ trống khoa hoặc chọn máy làm nơi nhận. Hệ thống từ chối phiếu, giữ nguyên số dư và lịch sử kho.
 
 TC-55. Gán quyền hợp lệ. Quản trị viên gán vai trò phù hợp. Tài khoản đích được phép truy cập các chức năng tương ứng.
 
@@ -87,3 +88,7 @@ TC-64. Giới hạn dữ liệu xuất. Nhân viên khoa không được xuất 
 TC-65. Tìm và chọn. Gõ tên hoặc mã, chọn bằng chuột hoặc bàn phím. Hệ thống dùng đúng định danh của đối tượng được chọn.
 
 TC-66. Bỏ lựa chọn. Xóa giá trị hoặc nhập từ khóa không khớp. Mã cũ không còn được sử dụng và biểu mẫu thiếu trường bắt buộc chưa thể gửi.
+
+TC-67. Giá trị hợp lệ. Nhân viên đúng khoa ghi 24 giờ dự kiến và 24 giờ thực tế. Ngày khác, ghi 8 giờ dự kiến và 0 giờ thực tế. Cả hai lần trả HTTP 204.
+
+TC-68. Giá trị không hợp lệ. Ghi trùng ngày trả HTTP 409. Hệ thống trả HTTP 400 khi ghi 0 hoặc 24,01 giờ dự kiến, cũng như khi ghi 24,01 giờ thực tế. Chỉ hai bản ghi hợp lệ được lưu.

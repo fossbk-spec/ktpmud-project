@@ -65,7 +65,36 @@ def uc(name,roles,items,gap=92):
    for j in links:line((x+(-35 if side else 35),y),(717.5 if side else 282.5,ys[j-1]))
  for y,s in zip(ys,items):box(500,y,435,76,s,False,23,True)
  finish()
-uc('tong-quat',([(A,[1]),(M,[2,3,4,5,6,7]),(S,[3,5,7,8])],[(D,[2,3]),(T,[3,4,6,7])]),['Quản trị tài khoản và quyền','Xem tình trạng và chi phí','Tra cứu hồ sơ máy','Tra cứu tồn kho','Bàn giao và ghi giờ máy','Bảo trì, kiểm định','Xử lý sự cố và trả máy','Báo hỏng tại khoa'],96)
+begin('tong-quat',798)
+c.setLineWidth(1.75)
+c.setStrokeColor('#879AA3')
+c.roundRect(204,H-788,592,776,7,fill=0)
+c.setStrokeColor(ink)
+text(500,34,'MedEquip',23,True,380)
+cases=[
+ 'Quản lý tài khoản và phân quyền',
+ 'Xem tình trạng và chi phí theo khoa',
+ 'Tra cứu và xuất danh sách Excel',
+ 'Nhập hồ sơ máy từ Excel',
+ 'Xóa mềm và khôi phục hồ sơ máy',
+ 'Nhập kho và cấp phát cho khoa',
+ 'Thu hồi và đối chiếu vật tư theo lô',
+ 'Tra cứu tồn kho và lịch sử lô',
+ 'Theo dõi bảo trì và kiểm định',
+ 'Nghiệm thu máy mới và sau sửa',
+ 'Tiếp nhận và ghi kết quả sửa chữa',
+ 'Báo hỏng và nhận lại máy sau sửa',
+ 'Nhận máy mới và ghi giờ sử dụng']
+def ypos(i):return 78+56*i
+for x,y,s,uses in [(89,70,'Quản trị|hệ thống',[0]),(89,365,'Quản lý|phòng vật tư',range(1,10)),(908,166,'Ban giám đốc',[1,2]),(908,561,'Kỹ thuật viên',[7,8,10]),(908,689,'Nhân viên khoa',[11,12])]:
+ actor(x,y,s)
+ for i in uses:
+  sign=1 if x<500 else -1
+  line((x+sign*19,y-7),(500-sign*258,ypos(i)))
+for i,s in enumerate(cases):
+ box(500,ypos(i),516,49,s,False,22,True)
+finish()
+
 uc('uc2',([(M,[1,2,3,4]),(S,[2,3,4])],[(D,[1,2,3,4]),(T,[2,3,4])]),['So sánh tình trạng các khoa','Tìm máy theo mã hoặc tên','Xem hồ sơ và lịch sử','Xuất danh sách theo quyền'])
 uc('uc3',([(M,[1,2,3,4,6])],[(S,[5,6])]),['Khai báo danh mục','Lập hồ sơ thiết bị','Nghiệm thu độc lập','Phân công vận hành','Xác nhận nhận máy','Ghi nhật ký sử dụng'],82)
 uc('uc4',([(S,[1,2,3,4])],[]),['Chọn máy thuộc khoa','Mô tả sự cố','Chọn mức độ ưu tiên','Gửi yêu cầu sửa chữa'])
@@ -124,8 +153,7 @@ er('erd-kho',[
  'departments;PK id;– code;– name',
  'users;PK id;– username;– display_name',
  'stock_recall_responses;PK/FK movement_lot_id;– returned;– not_returned;FK recorded_by;– recorded_at'],
- [(1,0,'1 : 0..1'),(3,4,'1 : 0..1'),(6,3,'1 : N'),(1,2,'1 : N'),(1,4,'1 : N'),(2,5,'1 : N'),(4,5,'1 : N'),(5,8,'1 : 0..1'),(7,8,'1 : N')])
-
+ [(1,0,'1 : 0..1'),(3,4,'0..1 : 0..1'),(6,3,'1 : N'),(1,2,'1 : N'),(1,4,'1 : N'),(2,5,'1 : N'),(4,5,'1 : N'),(5,8,'1 : 0..1'),(7,8,'1 : N')])
 begin('sua',391)
 for i,(a,b,f) in enumerate([('Khoa báo hỏng','Kỹ thuật viên|tiếp nhận','Ghi kết quả và chi phí'),('Chưa phục hồi','Chờ linh kiện hoặc|đơn vị bên ngoài','Hẹn xử lý tiếp|trên cùng phiếu'),('Không thể sửa','Kết thúc phiếu,|giữ máy ở trạng thái hỏng','Lưu lịch sử sửa chữa'),('Đã phục hồi','Nghiệm thu độc lập','Khoa nhận lại máy|sau khi nghiệm thu đạt')]):
  y=49+i*97
