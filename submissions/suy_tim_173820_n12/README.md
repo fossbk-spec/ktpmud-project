@@ -7,7 +7,7 @@
 | Bản demo | https://cre-hint.onrender.com (Render gói miễn phí: lần mở đầu có thể mất khoảng 1 phút) |
 | Mã nguồn gốc | https://github.com/truonghoanglong364/CRE-HINT · bản chụp trong [`src/`](src/) |
 | Commit mã nguồn dùng để chấm | [`534ff10`](https://github.com/truonghoanglong364/CRE-HINT/commit/534ff10) (nhánh `main`, đã gộp [PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2)) |
-| Video demo | [Video demo (Google Drive)](https://drive.google.com/file/d/12l2FLTwja_LVEJzjqDhibc7sgyDbjvDN/view?usp=sharing) |
+| Video demo | [**Video demo 5 phút 13 giây** (Google Drive)](https://drive.google.com/file/d/116mHASgzGCK9C4WLY94iUZByHhyd2gyL/view?usp=sharing) · bản đầy đủ 11 phút: [Google Drive](https://drive.google.com/file/d/12l2FLTwja_LVEJzjqDhibc7sgyDbjvDN/view?usp=sharing) |
 | Phiếu trả lời 10 câu | [`DANH_GIA_CUOI_KY.md`](DANH_GIA_CUOI_KY.md) (bản PDF kèm bảng thông tin nộp trên MS Teams) |
 | Form khảo sát | https://docs.google.com/forms/d/1s9JXo7042qOLiGgBT28jEIW7aiACJ5QBTvFMHfblQeA/viewform |
 
@@ -19,7 +19,7 @@
   3. AI-CDSS **mô phỏng** 4 khối (chẩn đoán, xét nghiệm, điều trị, an toàn thuốc); bác sĩ chấp nhận, sửa hoặc từ chối có lý do từng khối.
   4. Kết luận có phiên bản (lưu nháp, khôi phục) và Privacy Gate: bệnh nhân chỉ thấy kết quả và đơn thuốc sau khi bác sĩ công bố.
   5. Đơn thuốc điện tử và nhật ký dùng thuốc; bác sĩ thấy tỉ lệ tuân thủ và cảnh báo tác dụng phụ.
-- **Demo:** [video trên Google Drive](https://drive.google.com/file/d/12l2FLTwja_LVEJzjqDhibc7sgyDbjvDN/view?usp=sharing) · **Ảnh chụp:** [`report/screenshots/`](report/screenshots/) (chụp trên bản demo ngày 19/12/2026)
+- **Demo:** [video 5 phút 13 giây](https://drive.google.com/file/d/116mHASgzGCK9C4WLY94iUZByHhyd2gyL/view?usp=sharing) (bản đầy đủ 11 phút: [link](https://drive.google.com/file/d/12l2FLTwja_LVEJzjqDhibc7sgyDbjvDN/view?usp=sharing)) · **Ảnh chụp:** [`report/screenshots/`](report/screenshots/) (chụp trên bản demo ngày 19/12/2026)
 
 ## 2. Phạm vi MVP
 
