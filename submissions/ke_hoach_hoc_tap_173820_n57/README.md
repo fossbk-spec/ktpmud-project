@@ -53,7 +53,7 @@ npm run preview
 | Website, bản đồ, tìm kiếm, CMS, 134 hồ sơ, ảnh Xưa và Nay | Bộ lọc thời gian toàn bản đồ, đồ thị lịch sử |
 | Khảo sát 7 người, video demo, 24 bước test (21 Pass, 1 Fail, 2 N/A) | Kiểm thử lại bước lỗi, khảo sát mở rộng, diễn tập phục hồi D1 và đo RPO/RTO |
 
-Kiểm thử bảo mật bổ sung ngày 21/12 gồm 19 hạng mục (17 đạt, 2 cần hoàn thiện); phục hồi SQLite local đã đạt. Bài kiểm tra 3 dành cho nộp riêng trên Teams. Nguồn sản phẩm: https://github.com/ndm2006/su-quan (commit 1589f0d).
+Kiểm thử bảo mật bổ sung ngày 21/12 gồm 19 hạng mục (17 đạt, 2 cần hoàn thiện); phục hồi SQLite local đã đạt. Bài kiểm tra 3 dành cho nộp riêng trên Teams. Nguồn sản phẩm: [mốc hoàn thiện nội dung 1589f0d](https://github.com/ndm2006/su-quan/commit/1589f0d1edce7f4d922d394d737f93a372e78fb9). [Các commit của PR #103](https://github.com/fossbk-spec/ktpmud-project/pull/103/commits).
 
 ## Hướng phát triển Tuần 11–15
 
