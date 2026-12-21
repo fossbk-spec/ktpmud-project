@@ -17,4 +17,4 @@ Các liên kết tương đối trỏ tới nội dung đi cùng phiên bản m�
 
 **Review chéo theo phân công.** N37 đánh giá [An Tâm của nhóm N01](ReviewCheo_N01.md) tại PR #92. Bài review ghi rõ các đoạn mã đã đối chiếu, bốn tình huống thử đồng bộ và tiêu chí kiểm tra lại.
 
-[Video demo MedEquip](https://drive.google.com/file/d/1JbXmGoMz2vB9oYkse6Qqk_GbLmPTAHYy/view). Nhóm còn bổ sung slide bảo vệ.
+[Video demo MedEquip](https://drive.google.com/file/d/1JbXmGoMz2vB9oYkse6Qqk_GbLmPTAHYy/view). [Slide bảo vệ (PDF, 48 trang)](../slides/N37-MedEquip-Slide-bao-ve.pdf).

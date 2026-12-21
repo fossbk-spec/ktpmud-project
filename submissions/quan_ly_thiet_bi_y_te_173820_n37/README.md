@@ -12,7 +12,7 @@ MedEquip giúp khoa sử dụng, phòng vật tư, kỹ thuật viên và ban gi
 
 [Video demo MedEquip (6 phút 27 giây)](https://drive.google.com/file/d/1JbXmGoMz2vB9oYkse6Qqk_GbLmPTAHYy/view) · [Phiếu khảo sát người dùng](https://docs.google.com/forms/d/e/1FAIpQLSfdOIfZs1ppRitymiofGnGRNzDI_7PlWgoZIGyTmcFnECsQOQ/viewform) · [Kết quả khảo sát ẩn danh](report/Khao-sat.md)
 
-[Mở MedEquip trên Render](https://ktpmud-demo.onrender.com/) · [Báo cáo](report/Bao-cao-cuoi-ky.pdf) · [Hướng dẫn thao tác](report/Huong-dan-su-dung.pdf) · [Danh mục minh chứng](report/Minh-chung.md)
+[Mở MedEquip trên Render](https://ktpmud-demo.onrender.com/) · [Báo cáo](report/Bao-cao-cuoi-ky.pdf) · [Slide bảo vệ (PDF, 48 trang)](slides/N37-MedEquip-Slide-bao-ve.pdf) · [Hướng dẫn thao tác](report/Huong-dan-su-dung.pdf) · [Danh mục minh chứng](report/Minh-chung.md)
 
 ## 2. Phạm vi MVP
 
@@ -115,4 +115,4 @@ Bản công khai dùng mã thành viên nội bộ. Dữ liệu nghiệp vụ mi
 
 **Review chéo.** [Nhận xét sản phẩm An Tâm của N01](report/ReviewCheo_N01.md) theo phân công N37 → N01.
 
-**Còn bổ sung slide bảo vệ và rút gọn video theo yêu cầu 3–5 phút.** Phiên bản ứng dụng đối chiếu là `23b5c66`. Tag phát hành chỉ được tạo sau khi nhóm chốt hồ sơ.
+Nhóm chốt hồ sơ tại [tag v1.0](https://github.com/quangtfpearl/ktpmud-project/tree/v1.0/submissions/quan_ly_thiet_bi_y_te_173820_n37). Phiên bản ứng dụng dùng để kiểm thử là `23b5c66`. Video hiện dài 6 phút 27 giây, vượt thời lượng yêu cầu 3–5 phút.
