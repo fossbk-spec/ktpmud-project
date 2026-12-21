@@ -1,11 +1,13 @@
 # [CS-8] Nhóm 57 – Sử Quán
 
-Lớp 173820, nhóm N57, học kỳ 2026.1. Nhóm cập nhật đề tài cuối kỳ từ Góc Học Tập sang Sử Quán (khám phá lịch sử Việt Nam). Mã case CS-8 và slug giữ theo PR #103 trước đó.
+Lớp 173820, nhóm N57, học kỳ 2026.1. Nhóm phát triển sản phẩm cuối kỳ Sử Quán (khám phá lịch sử Việt Nam). Giữ mã case CS-8 và slug ke_hoach_hoc_tap theo đăng ký đã được giảng viên duyệt.
 
 - Website đọc công khai: https://su-quan.ndmuoi06.workers.dev/
 - Quản trị: https://su-quan.ndmuoi06.workers.dev/admin/ (yêu cầu tài khoản riêng).
 - Video demo: https://youtu.be/bSF1dqLusP0
-- [Báo cáo cuối kỳ Word](report/BaoCaoCuoiKy_N57.docx), [slide bảo vệ](slides/SlideBaoVe_N57.pdf), [báo cáo sử dụng AI](AI_USAGE.md), [review chéo N26](report/ReviewCheo_N26.md), [kiểm thử thủ công](report/Test_Report.md), [khảo sát](report/User_Survey.md), [bảo mật](report/Security_Report.md), [hồ sơ kỹ thuật](report/HoSo_KyThuat.md), [ảnh minh chứng](docs/minh-chung-cuoi-ky/README.md).
+- [Biểu mẫu khảo sát Google Forms](https://docs.google.com/forms/d/e/1FAIpQLSeFyP2d41o4008sqjKQjYWe2ja8LZUp8TNXS-0wiea3uPciHQ/viewform?usp=header).
+- [Checklist hồ sơ hoàn thiện](report/Submission_Checklist.md).
+- [Báo cáo cuối kỳ Word](report/BaoCaoCuoiKy_N57.docx), [slide bảo vệ](slides/SlideBaoVe_N57.pptx), [báo cáo sử dụng AI](AI_USAGE.md), [review chéo N26](report/ReviewCheo_N26.md), [kiểm thử thủ công](report/Test_Report.md), [khảo sát](report/User_Survey.md), [bảo mật](report/Security_Report.md), [hồ sơ kỹ thuật](report/HoSo_KyThuat.md), [ảnh minh chứng](docs/minh-chung-cuoi-ky/README.md).
 
 ## Giới thiệu sản phẩm
 
@@ -49,9 +51,9 @@ npm run preview
 | Đã làm | Chưa làm / còn hạn chế |
 |---|---|
 | Website, bản đồ, tìm kiếm, CMS, 134 hồ sơ, ảnh Xưa và Nay | Bộ lọc thời gian toàn bản đồ, đồ thị lịch sử |
-| Khảo sát 7 người, video demo, 24 bước test (21 Pass, 1 Fail, 2 N/A) | Kiểm thử lại bước lỗi, khảo sát mở rộng và đo phục hồi |
+| Khảo sát 7 người, video demo, 24 bước test (21 Pass, 1 Fail, 2 N/A) | Kiểm thử lại bước lỗi, khảo sát mở rộng, diễn tập phục hồi D1 và đo RPO/RTO |
 
-Bài kiểm tra 3 được nộp riêng trên Teams. Nguồn sản phẩm: https://github.com/ndm2006/su-quan (commit 6c7a056).
+Kiểm thử bảo mật bổ sung ngày 21/12 gồm 19 hạng mục (17 đạt, 2 cần hoàn thiện); phục hồi SQLite local đã đạt. Bài kiểm tra 3 dành cho nộp riêng trên Teams. Nguồn sản phẩm: https://github.com/ndm2006/su-quan (commit 1589f0d).
 
 ## Hướng phát triển Tuần 11–15
 
