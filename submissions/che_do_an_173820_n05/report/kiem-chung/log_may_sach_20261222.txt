@@ -1,0 +1,49 @@
+Nhật ký kiểm chứng trên máy sạch - nhóm 05 (22/12/2026)
+Môi trường: container Ubuntu 24.04 mới, Node v22.23.5, npm 10.9.9, PostgreSQL 16.15 khởi tạo mới (initdb), cache npm rỗng.
+Mã nguồn: git clone nhánh submit/che_do_an-173820_n05, commit 1c6021832e23637b27a23071a473dd29cbddb674.
+Ghi chú: máy kiểm chứng không tải được image postgres:16 từ Docker Hub nên thay docker compose bằng một cụm PostgreSQL 16 mới, cùng mật khẩu change_me như file .env.example.
+
+== 2026-12-22 15:35:41 clone
+HEAD 1c6021832e23637b27a23071a473dd29cbddb674
+v22.23.5
+10.9.9
+CREATE DATABASE
+ PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+== 15:36:00 buoc 1: cp .env.example .env
+== 15:36:00 buoc 2: npm install (cache rong)
+npm install: exit 0 (3s), cài 336 gói
+== 15:36:03 buoc 3: npm run db:setup
+[DB] Đã thêm 26 thành phần / món ghép
+[DB] Đã tạo khẩu phần cho 151 món
+[DB] Đã gắn thành phần cho 9 món
+[DB] Khởi tạo CSDL xong
+so bang: 16 (15 bang nghiep vu + app_meta), foods: 176, food_portions: 497, food_components: 36
+
+== 15:36:18 buoc 4: npm start + /health
+{"status":"ok","timestamp":"2026-12-22T08:36:23.047Z","service":"diet-control-api-gateway"}
+{"query":"pho bo","total":1,"results":[{"foodId":"9867ff9d-8d4c-459e-bf21-2b36e20914a3","name":"Phở bò",...
+== 15:36:23 buoc 5: frontend npm install + build + dev
+npm install exit 0 (7s)
+npm run build exit 0: ✓ built in 4.76s
+dev: 200 ; proxy /api qua vite: 200
+== 15:36:55 buoc 6: dang ky + dang nhap qua giao dien
+sau dang nhap: http://127.0.0.1:5173/start
+== 15:37:03 buoc 7: npm test
+exit 0
+All files            |   80.96 |     74.4 |   88.07 |   81.64 |                                                                                                 
+Test Suites: 6 passed, 6 total
+Tests:       96 passed, 96 total
+== 15:37:26 thu loi: quen sua DB_PASSWORD trong api-gateway/.env
+Lỗi gặp được khi cố ý để sai mật khẩu: [DB] Lỗi khởi tạo: password authentication failed for user "postgres"
+Sau npm install, file frontend/package-lock.json bị npm 10 xóa 39 dòng 'libc' (lockfile tạo bằng npm 11). Dùng npm ci thì không đổi file nào.
+== 15:38:00 kiem tra: thu muc submissions/che_do_an_173820_n05 tren nhanh main cua repo lop (PR chua duoc merge)
+so thu muc tim thay: 0
+== 15:38:46 buoc bo sung: npm ci trong frontend
+npm ci exit 0 (8s), git status khong co file nao thay doi
+== git status --ignored sau khi chay (file sinh ra khong bi dua vao git)
+!! src/.env
+!! src/api-gateway/.env
+!! src/api-gateway/node_modules/   (6.613 file, 68 MB)
+!! src/frontend/node_modules/      (30.926 file, 509 MB)
+!! src/frontend/dist/              (45 file, 2,7 MB)
+?? src/api-gateway/coverage/       (31 file; chua co trong .gitignore, da them src/.gitignore o lan cap nhat nay)

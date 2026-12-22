@@ -1,0 +1,149 @@
+[
+ {
+  "file": "real_01_th_truemilk.png",
+  "product": "Sữa tươi TH true MILK (trên 100 ml)",
+  "seconds": 0.59,
+  "scored": 4,
+  "correct": 0,
+  "fields": {
+   "calories": {
+    "truth": 73.2,
+    "ok": false
+   },
+   "protein": {
+    "truth": 2.9,
+    "pred": 29.4,
+    "ok": false
+   },
+   "fat": {
+    "truth": 3.2,
+    "pred": 32,
+    "ok": false
+   },
+   "carbs": {
+    "truth": 8.2,
+    "ok": false
+   }
+  },
+  "warnings": [
+   "Đã tự sửa số liệu nghi bị đọc sai (mất dấu phẩy) – vui lòng kiểm tra lại",
+   "Ảnh chưa rõ, vui lòng kiểm tra lại số liệu"
+  ],
+  "text": "ø\nThánh Pháo Trang tian Trọng 100 nr\neine Te ee\n(Chết bho / Fat 32 4\n(Chứ dom / Protein 294\nHydrat cacten / Catotydate 92 $\nWanna 113 U\n'farin D 15 u\nWarin B1 26 gọ\nVarin B2 139 g0\nCond / tàn 100 mo\n"
+ },
+ {
+  "file": "real_02_haohao.png",
+  "product": "Mì Hảo Hảo (1 gói 75 g)",
+  "seconds": 0.09,
+  "scored": 4,
+  "correct": 0,
+  "fields": {
+   "calories": {
+    "truth": 350,
+    "ok": false
+   },
+   "protein": {
+    "truth": 6.9,
+    "ok": false
+   },
+   "fat": {
+    "truth": 13,
+    "ok": false
+   },
+   "carbs": {
+    "truth": 51.4,
+    "ok": false
+   }
+  },
+  "warnings": [],
+  "text": "=\nở\n€\n` =\nMi AN LIEN Œ\n"
+ },
+ {
+  "file": "real_03_cosy.png",
+  "product": "Bánh quy sữa Cosy",
+  "seconds": 0.87,
+  "scored": 2,
+  "correct": 0,
+  "fields": {
+   "protein": {
+    "truth": 5.63,
+    "ok": false
+   },
+   "sodium": {
+    "truth": 422,
+    "ok": false
+   }
+  },
+  "warnings": [],
+  "text": "ee xx — _Ò_ HQ ỦW% Protetay Cast Bec 589\n\n«| Cnahesteret _ 8 (Wave - 6m Ve\nlếm XU — (mo SW% Dwm#ereo/0ML— Ting -\n_*iecxtÔel/ Wales ore Yased on 0 2970 cxlete Get/ Phát bầu gid tị đkt đăớg lân ngày GA. tt) ám ly =\n"
+ },
+ {
+  "file": "real_04_c2.png",
+  "product": "Trà C2 hương chanh (trên 100 ml)",
+  "seconds": 0.57,
+  "scored": 5,
+  "correct": 0,
+  "fields": {
+   "calories": {
+    "truth": 37,
+    "ok": false
+   },
+   "protein": {
+    "truth": 0,
+    "ok": false
+   },
+   "fat": {
+    "truth": 0,
+    "pred": 9,
+    "ok": false
+   },
+   "carbs": {
+    "truth": 9.3,
+    "ok": false
+   },
+   "sugar": {
+    "truth": 9.1,
+    "ok": false
+   }
+  },
+  "warnings": [
+   "Ảnh chưa rõ, vui lòng kiểm tra lại số liệu"
+  ],
+  "text": "j [ks bop (i500 loa vụ OL\n\nTHÀNH PHAN DINH DƯỠNG\n\nNUTRITION FACTS L\n\nNang luong/tresgy ia\n\nCacbohydrat/Carbohydrate an\n\npes er cự A)\n\nChit béo/rat 09\nDanvProtein 99] pe\n\noe a —\n"
+ },
+ {
+  "file": "real_05_nescafe.png",
+  "product": "Nescafé Café Việt (1 gói 16 g)",
+  "seconds": 0.53,
+  "scored": 5,
+  "correct": 4,
+  "fields": {
+   "calories": {
+    "truth": 56,
+    "ok": false
+   },
+   "protein": {
+    "truth": 2.2,
+    "pred": 2.2,
+    "ok": true
+   },
+   "carbs": {
+    "truth": 12,
+    "pred": 12,
+    "ok": true
+   },
+   "sugar": {
+    "truth": 11,
+    "pred": 11,
+    "ok": true
+   },
+   "sodium": {
+    "truth": 64,
+    "pred": 64,
+    "ok": true
+   }
+  },
+  "warnings": [],
+  "text": "ii ờÀnCẽ. ¬5 aan\nGiá trị dinh dưỡng trung binh trong motkhau Nẹ\nphân 16g: Năng 90 kcal; Carbohydrat:\n\n12 g; Đường tổng số: 11 g; Chất đạm: 2,2 g;\nNatri: 64 ma\n"
+ }
+]
