@@ -63,4 +63,4 @@ Nhận xét kỹ thuật quan trọng thứ hai là [KT−2](report/ReviewCheo_N
 | Kiểm thử | Script `test.js` in kết quả bằng `console.log`, không có CI | 15 test `node:test` (12 API tích hợp + 3 đơn vị), CI GitHub Actions ([TEST_REPORT.md](report/TEST_REPORT.md)) |
 | Mật khẩu demo | Mật khẩu demo viết cứng trong `seed.js` | Lấy từ biến môi trường `SEED_PASSWORD`, `VITE_DEMO_PASSWORD`; không có trong repo |
 
-PR #57 đã đóng nhưng nội dung commit vẫn xem được, trong đó có MSSV và mật khẩu demo. Nhóm đã báo giảng viên nếu cần gỡ hẳn nội dung đó khỏi lịch sử repo môn học (nhóm không có quyền xoá lịch sử của `fossbk-spec/ktpmud-project`).
+PR #57 đã đóng nhưng nội dung commit vẫn xem được, trong đó có MSSV và mật khẩu demo. Nhóm đề nghị giảng viên gỡ hẳn nội dung đó khỏi repo môn học nếu cần, vì nhóm không có quyền xoá lịch sử của `fossbk-spec/ktpmud-project`.
