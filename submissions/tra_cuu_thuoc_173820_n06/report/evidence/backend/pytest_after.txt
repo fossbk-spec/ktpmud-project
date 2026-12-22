@@ -1,0 +1,176 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/0b7a4b0a2861/work/backend
+plugins: cov-7.1.0, anyio-4.14.2
+collecting ... collected 99 items
+
+tests/test_catalog.py::test_BE01_health PASSED                           [  1%]
+tests/test_catalog.py::test_BE02_openapi PASSED                          [  2%]
+tests/test_catalog.py::test_BE03_invalid_session[] PASSED                [  3%]
+tests/test_catalog.py::test_BE03_invalid_session[bad] PASSED             [  4%]
+tests/test_catalog.py::test_BE03_invalid_session[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA] PASSED [  5%]
+tests/test_catalog.py::test_BE03_invalid_session[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [  6%]
+tests/test_catalog.py::test_BE04_pagination PASSED                       [  7%]
+tests/test_catalog.py::test_BE05_search[ALPHAMED-expected0] PASSED       [  8%]
+tests/test_catalog.py::test_BE05_search[alphatestin-expected1] PASSED    [  9%]
+tests/test_catalog.py::test_BE05_search[damtest-expected2] PASSED        [ 10%]
+tests/test_catalog.py::test_BE05_search[nonesuchxyz-expected3] PASSED    [ 11%]
+tests/test_catalog.py::test_BE05_search[Deltatestin-expected4] PASSED    [ 12%]
+tests/test_catalog.py::test_BE06_invalid_pagination[params0] PASSED      [ 13%]
+tests/test_catalog.py::test_BE06_invalid_pagination[params1] PASSED      [ 14%]
+tests/test_catalog.py::test_BE06_invalid_pagination[params2] PASSED      [ 15%]
+tests/test_catalog.py::test_BE07_medicine_detail PASSED                  [ 16%]
+tests/test_catalog.py::test_BE08_alternatives_exact_set PASSED           [ 17%]
+tests/test_catalog.py::test_BE09_suggest PASSED                          [ 18%]
+tests/test_catalog.py::test_BE10_search_history_isolation PASSED         [ 19%]
+tests/test_catalog.py::test_BE11_sql_input_is_literal PASSED             [ 20%]
+tests/test_history_profiles.py::test_BE20_profile_crud PASSED            [ 21%]
+tests/test_history_profiles.py::test_BE21_profile_invalid_name[] PASSED  [ 22%]
+tests/test_history_profiles.py::test_BE21_profile_invalid_name[   ] PASSED [ 23%]
+tests/test_history_profiles.py::test_BE21_profile_invalid_name[name2] PASSED [ 24%]
+tests/test_history_profiles.py::test_BE22_manual_history PASSED          [ 25%]
+tests/test_history_profiles.py::test_BE23_manual_invalid[body0-422] PASSED [ 26%]
+tests/test_history_profiles.py::test_BE23_manual_invalid[body1-422] PASSED [ 27%]
+tests/test_history_profiles.py::test_BE23_manual_invalid[body2-422] PASSED [ 28%]
+tests/test_history_profiles.py::test_BE23_manual_invalid[body3-422] PASSED [ 29%]
+tests/test_history_profiles.py::test_BE23_manual_invalid[body4-404] PASSED [ 30%]
+tests/test_history_profiles.py::test_BE24_edit_append_reanalyze PASSED   [ 31%]
+tests/test_history_profiles.py::test_BE25_assign_detach_profile PASSED   [ 32%]
+tests/test_history_profiles.py::test_BE26_profile_delete_histories PASSED [ 33%]
+tests/test_history_profiles.py::test_BE27_cross_prescription PASSED      [ 34%]
+tests/test_history_profiles.py::test_BE28_profile_cross_check PASSED     [ 35%]
+tests/test_history_profiles.py::test_BE29_cross_owner_mutation PASSED    [ 36%]
+tests/test_interactions.py::test_BE12_found_pair PASSED                  [ 37%]
+tests/test_interactions.py::test_BE13_no_record_not_safe PASSED          [ 38%]
+tests/test_interactions.py::test_BE14_duplicate_ingredient PASSED        [ 39%]
+tests/test_interactions.py::test_BE15_pending_not_verified PASSED        [ 40%]
+tests/test_interactions.py::test_BE16_invalid_interaction_ids[ids0-422] PASSED [ 41%]
+tests/test_interactions.py::test_BE16_invalid_interaction_ids[ids1-422] PASSED [ 42%]
+tests/test_interactions.py::test_BE16_invalid_interaction_ids[ids2-422] PASSED [ 43%]
+tests/test_interactions.py::test_BE16_invalid_interaction_ids[ids3-404] PASSED [ 44%]
+tests/test_interactions.py::test_BE16_invalid_interaction_ids[ids4-422] PASSED [ 45%]
+tests/test_interactions.py::test_BE17_quick_analysis_no_history PASSED   [ 46%]
+tests/test_interactions.py::test_BE18_unmatched_manual PASSED            [ 47%]
+tests/test_interactions.py::test_BE19_quick_analysis_validation[meds0] PASSED [ 48%]
+tests/test_interactions.py::test_BE19_quick_analysis_validation[meds1] PASSED [ 49%]
+tests/test_interactions.py::test_BE19_quick_analysis_validation[meds2] PASSED [ 50%]
+tests/test_ocr_ai.py::test_BE30_ocr_workflow PASSED                      [ 51%]
+tests/test_ocr_ai.py::test_BE31_ocr_cache PASSED                         [ 52%]
+tests/test_ocr_ai.py::test_BE32_package_and_history_filters PASSED       [ 53%]
+tests/test_ocr_ai.py::test_BE33_bad_upload[test-text/plain-400-/api/v1/ocr/scan] PASSED [ 54%]
+tests/test_ocr_ai.py::test_BE33_bad_upload[test-text/plain-400-/api/v1/medicines/identify-by-image] PASSED [ 55%]
+tests/test_ocr_ai.py::test_BE33_bad_upload[-image/png-400-/api/v1/ocr/scan] PASSED [ 56%]
+tests/test_ocr_ai.py::test_BE33_bad_upload[-image/png-400-/api/v1/medicines/identify-by-image] PASSED [ 57%]
+tests/test_ocr_ai.py::test_BE34_upload_size_limit[/api/v1/ocr/scan] PASSED [ 58%]
+tests/test_ocr_ai.py::test_BE34_upload_size_limit[/api/v1/medicines/identify-by-image] PASSED [ 59%]
+tests/test_ocr_ai.py::test_BE35_provider_failure[429-stop-] PASSED       [ 60%]
+tests/test_ocr_ai.py::test_BE35_provider_failure[200-length-content1] PASSED [ 61%]
+tests/test_ocr_ai.py::test_BE35_provider_failure[200-stop-] PASSED       [ 62%]
+tests/test_ocr_ai.py::test_BE36_timeout PASSED                           [ 63%]
+tests/test_ocr_ai.py::test_BE37_no_key PASSED                            [ 64%]
+tests/test_ocr_ai.py::test_BE38_disease_hint_evidence PASSED             [ 65%]
+tests/test_ocr_ai.py::test_BE39_disease_hint_no_evidence PASSED          [ 66%]
+tests/test_ocr_ai.py::test_BE40_disease_hint_failure PASSED              [ 67%]
+tests/test_services.py::test_UT01_vn_fold[\u0110\u1eacM test-dam test] PASSED [ 68%]
+tests/test_services.py::test_UT01_vn_fold[Thu\u1ed1c-thuoc] PASSED       [ 69%]
+tests/test_services.py::test_UT01_vn_fold[None-] PASSED                  [ 70%]
+tests/test_services.py::test_UT02_strength[5,00 mg-5mg] PASSED           [ 71%]
+tests/test_services.py::test_UT02_strength[250 \xb5g-250mcg] PASSED      [ 72%]
+tests/test_services.py::test_UT02_strength[4200 UI-4200iu] PASSED        [ 73%]
+tests/test_services.py::test_UT02_strength[kh\xf4ng r\xf5-None] PASSED   [ 74%]
+tests/test_services.py::test_UT03_strength_missing_units[10 mg-10mg] PASSED [ 75%]
+tests/test_services.py::test_UT03_strength_missing_units[325 + 37.5-None] PASSED [ 76%]
+tests/test_services.py::test_UT03_strength_missing_units[10-None] PASSED [ 77%]
+tests/test_services.py::test_UT03_strength_missing_units[2mg + 5mg-2mg+5mg] PASSED [ 78%]
+tests/test_services.py::test_UT04_date[Ng\xe0y 17 th\xe1ng 12 n\u0103m 2026-2026-12-17] PASSED [ 79%]
+tests/test_services.py::test_UT04_date[29/02/2024-2024-02-29] PASSED     [ 80%]
+tests/test_services.py::test_UT04_date[01-12-2026-2026-12-01] PASSED     [ 81%]
+tests/test_services.py::test_UT04_date[30/02/2026-None] PASSED           [ 82%]
+tests/test_services.py::test_UT04_date[Kh\xf4ng r\xf5-None] PASSED       [ 83%]
+tests/test_services.py::test_UT05_schedule PASSED                        [ 84%]
+tests/test_services.py::test_UT06_package_strength_signatures PASSED     [ 85%]
+tests/test_services.py::test_UT07_processing_mode PASSED                 [ 86%]
+tests/test_services.py::test_UT08_profile_window_and_duplicate PASSED    [ 87%]
+tests/test_services.py::test_UT09_cross_pairs_only PASSED                [ 88%]
+tests/test_services.py::test_UT10_risk_summary[data0-contraindicated] PASSED [ 89%]
+tests/test_services.py::test_UT10_risk_summary[data1-caution] PASSED     [ 90%]
+tests/test_services.py::test_UT10_risk_summary[data2-incomplete] PASSED  [ 91%]
+tests/test_services.py::test_UT10_risk_summary[data3-none_found] PASSED  [ 92%]
+tests/test_services.py::test_UT10_risk_summary[data4-unavailable] PASSED [ 93%]
+tests/test_services.py::test_UT11_migration_preserves_old_data PASSED    [ 94%]
+tests/test_services.py::test_UT12_missing_db_migration PASSED            [ 95%]
+tests/test_services.py::test_UT13_cache_recovery PASSED                  [ 96%]
+tests/test_services.py::test_UT14_leaflet_mention PASSED                 [ 97%]
+tests/test_services.py::test_UT15_groq_mime PASSED                       [ 98%]
+tests/test_services.py::test_UT16_unknown_package_fields PASSED          [100%]
+
+=============================== warnings summary ===============================
+../../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/test_catalog.py::test_BE01_health
+  /workspace/scratch/0b7a4b0a2861/work/backend/database/database.py:40: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+tests/test_catalog.py::test_BE01_health
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/scratch/0b7a4b0a2861/deliver/evidence/junit_after.xml -
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
+
+Name                                    Stmts   Miss  Cover   Missing
+---------------------------------------------------------------------
+api/drug.py                                98     21  78.6%   59, 132-135, 157-160, 245-249, 283-285, 415-418, 456-459
+api/entry.py                               60      2  96.7%   126-127
+api/interactions.py                        32      2  93.8%   43-44
+api/ocr.py                                306     45  85.3%   48, 96-98, 173, 262-267, 294-295, 380-397, 524-525, 584, 590, 596, 680, 688, 697-698, 719, 725, 744, 784-791, 809, 818, 823, 879, 882, 896-897, 946-947, 951, 955
+api/profiles.py                           208     19  90.9%   88-89, 108, 124, 171-174, 189, 229, 243-249, 285, 307, 309
+database/database.py                       49      0 100.0%
+database/migrations.py                     56      1  98.2%   55
+database/models.py                         71      0 100.0%
+main.py                                    91     28  69.2%   22, 36, 94-127, 177-179, 204-205, 219, 222, 227, 240, 250-256
+schemas/drug.py                            56     56   0.0%   2-233
+schemas/ocr.py                             11     11   0.0%   1-13
+services/ai_service.py                     43     15  65.1%   46-51, 53-59, 69, 77, 120
+services/analysis_pipeline.py              30      9  70.0%   39-48
+services/cross_prescription_pairs.py       14      1  92.9%   7
+services/disease_hint_service.py           16      1  93.8%   25
+services/drug_interaction_service.py      287     46  84.0%   7-9, 20, 95, 102, 107, 114-125, 223-224, 227, 230, 253, 331-332, 335, 354-359, 371, 430, 506, 522-524, 590, 645, 704-706, 720, 742-744, 762-789, 859-860, 863, 893-894, 909-911
+services/drug_service.py                    6      1  83.3%   22
+services/groq_structured_parser.py         46     46   0.0%   2-49
+services/groq_vision_service.py            84     17  79.8%   27, 43, 46, 57, 61-62, 68-69, 72, 126, 182, 187, 196-197, 225, 230, 234
+services/image_cache_service.py            75     12  84.0%   32-33, 51, 65-66, 108-109, 113, 137-140
+services/ingredient_names.py               40      2  95.0%   39, 49
+services/interaction_rules.py              21      5  76.2%   12, 16, 18, 20, 26
+services/interaction_summary.py            48      7  85.4%   24, 34, 67-68, 74-75, 78
+services/layout_service.py                130    130   0.0%   10-199
+services/leaflet_service.py                76     19  75.0%   16-17, 56, 67, 74, 100-126
+services/line_parser.py                   248    163  34.3%   35-37, 76, 80, 89-95, 99, 107, 112-149, 154-158, 163-178, 183-252, 287, 301-312, 325-339, 366-370, 386-390, 395-402
+services/local_ocr_service.py             221    200   9.5%   28-44, 50-96, 112-216, 221-268, 282-298, 303-345, 350-351, 359-377, 389-415
+services/medicine_matching_service.py     612    158  74.2%   14-17, 52-58, 70, 79, 109, 130-145, 194, 219-230, 259-260, 266-267, 275, 283-286, 291-292, 306-318, 332-352, 513, 522-524, 528, 534, 586-587, 634-635, 656-657, 671, 753-757, 804, 813, 852-879, 945-952, 954-966, 980-983, 988, 995, 1010, 1017-1019, 1033-1046, 1059-1073, 1076, 1093, 1102-1113, 1139, 1160, 1164, 1180, 1182, 1185, 1187, 1190, 1197, 1199, 1201, 1203, 1205, 1207, 1248-1250
+services/medicine_postprocess.py          680    318  53.2%   54-56, 61-69, 85, 93, 104, 107, 185-192, 196-211, 215-226, 277-295, 330, 346, 353, 356-373, 377-385, 404-405, 408-409, 414-417, 447, 454, 457-459, 465-466, 479-480, 486-487, 493-494, 500-501, 507, 515, 519-520, 523-553, 570-575, 591-592, 616, 644, 650-654, 661-666, 670-676, 687, 695, 702, 704-705, 723-731, 737, 754, 756, 763-787, 818-819, 824-825, 840, 849-886, 892-895, 905-915, 927, 936, 943-959, 967-972, 991-1005, 1015-1070
+services/ocr_service.py                   102     25  75.5%   34, 42-43, 79-102, 116-117, 148, 157
+services/package_matching.py               63     37  41.3%   8-10, 38-41, 45, 49-77, 81-82
+services/package_recognition.py           101     41  59.4%   52, 58-60, 85-106, 114-134
+services/prescription_parser.py           590    394  33.2%   25-35, 50-128, 136-168, 177-184, 198, 207, 216, 229, 244, 293, 304, 353-356, 363-393, 397, 402-409, 413-414, 434-439, 449-471, 476-504, 515-580, 593, 816-890, 898-932, 941-1034, 1064-1065, 1069, 1075, 1078-1079, 1081-1082, 1093, 1096-1097, 1107, 1113-1114, 1119-1120, 1124, 1131, 1145, 1164-1171, 1196-1200, 1202, 1215-1218, 1230, 1235, 1243-1265, 1268, 1273-1281, 1289, 1302, 1304-1307, 1324-1325, 1334-1335, 1342-1344, 1347-1352, 1357-1382, 1387-1398, 1416-1417, 1426, 1429-1434, 1452-1459, 1462-1471, 1480-1484, 1489, 1495, 1501, 1510, 1561-1648
+services/processing_mode.py                14      1  92.9%   34
+services/profile_service.py                67     12  82.1%   15-16, 25-26, 31-38
+services/search_service.py                  7      7   0.0%   1-14
+services/suggest_service.py                96     13  86.5%   14-16, 25, 37, 75, 100, 114, 131-135
+services/table_parser.py                  274     97  64.6%   23-24, 81, 83-85, 91-92, 110-122, 141-143, 153, 158-160, 168-190, 218-219, 222, 225, 234-237, 245, 277, 288, 292, 310, 313-316, 332-335, 337-338, 357, 372, 374-377, 395-397, 409-415, 418-421, 428-436, 447
+utils/env.py                                9      9   0.0%   1-14
+utils/image.py                              4      4   0.0%   1-9
+utils/model.py                              2      2   0.0%   2-3
+---------------------------------------------------------------------
+TOTAL                                    5044   1977  60.8%
+Coverage HTML written to dir ../../deliver/evidence/htmlcov
+Coverage XML written to file ../../deliver/evidence/coverage_after.xml
+======================== 99 passed, 3 warnings in 4.72s ========================

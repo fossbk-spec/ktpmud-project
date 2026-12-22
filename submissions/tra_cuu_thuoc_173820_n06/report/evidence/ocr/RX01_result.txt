@@ -1,0 +1,13 @@
+RX01 — Trích kết quả giao diện do người dùng cung cấp (không phải log API gốc).
+
+Danh sách thuốc (2)
+#1 Docifix — 100mg
+Đã xác minh hoạt chất: Cefixime
+#2 Chymodok x — 4.2mg
+Có ứng viên; Hoạt chất chưa xác minh
+
+Kết quả rà soát tương tác
+1/2 thuốc xác định hoạt chất
+0 cặp đã tra cứu
+0 mục cần lưu ý
+Chưa đủ thông tin để rà soát

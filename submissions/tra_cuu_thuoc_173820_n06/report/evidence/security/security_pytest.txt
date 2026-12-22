@@ -1,0 +1,126 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/0b7a4b0a2861/verify/backend
+plugins: cov-7.1.0, anyio-4.14.2
+collecting ... collected 4 items
+
+tests/test_security_smoke.py::test_SEC01_cors_preflight[http://localhost:5173-200] PASSED [ 25%]
+tests/test_security_smoke.py::test_SEC01_cors_preflight[https://untrusted.example.invalid-400] PASSED [ 50%]
+tests/test_security_smoke.py::test_SEC02_disguised_nonimage[/api/v1/ocr/scan] FAILED [ 75%]
+tests/test_security_smoke.py::test_SEC02_disguised_nonimage[/api/v1/medicines/identify-by-image] FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_SEC02_disguised_nonimage[/api/v1/ocr/scan] ________________
+tests/test_security_smoke.py:28: in test_SEC02_disguised_nonimage
+    assert result.status_code in (400,415) and history["total"]==0, (
+E   AssertionError: expected 400/415 and no history; got HTTP 500, history total=1
+E   assert (500 in (400, 415))
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/api/ocr.py", line 196, in scan_prescription
+    raw_result = await process_prescription_image(image_path, llm)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/ocr_service.py", line 150, in process_prescription_image
+    result = await run_in_threadpool(_process_prescription_bytes, image_bytes, llm_mode)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 2641, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 1033, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/ocr_service.py", line 105, in _process_prescription_bytes
+    result, cache_hit = get_or_create_cached_result(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/image_cache_service.py", line 111, in get_or_create_cached_result
+    result = builder()
+             ^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/ocr_service.py", line 75, in build
+    parsed = _parse_with_groq(image_bytes)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/ocr_service.py", line 53, in _parse_with_groq
+    vision_text, vision_metadata = transcribe_prescription_image(image_bytes)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/groq_vision_service.py", line 76, in transcribe_prescription_image
+    mime = _image_mime(image_bytes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/groq_vision_service.py", line 30, in _image_mime
+    raise GroqVisionError(
+services.groq_vision_service.GroqVisionError: Định dạng ảnh không được hỗ trợ (chỉ JPEG, PNG, WEBP hoặc GIF).
+______ test_SEC02_disguised_nonimage[/api/v1/medicines/identify-by-image] ______
+tests/test_security_smoke.py:28: in test_SEC02_disguised_nonimage
+    assert result.status_code in (400,415) and history["total"]==0, (
+E   AssertionError: expected 400/415 and no history; got HTTP 500, history total=1
+E   assert (500 in (400, 415))
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/api/ocr.py", line 329, in identify_medicine_by_image
+    detected = await identify_medicine_image_logic(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/ocr_service.py", line 158, in identify_medicine_image_logic
+    return await run_in_threadpool(_identify_medicine_bytes, image_bytes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 2641, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 1033, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/ocr_service.py", line 133, in _identify_medicine_bytes
+    result, cache_hit = get_or_create_cached_result(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/image_cache_service.py", line 111, in get_or_create_cached_result
+    result = builder()
+             ^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/ocr_service.py", line 131, in build
+    return _strip_private_text(recognize_package(image_bytes, mode))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/package_recognition.py", line 112, in recognize_package
+    return vision(image)
+           ^^^^^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/package_recognition.py", line 78, in vision
+    text, metadata = transcribe_prescription_image(image, document_type='medicine_package')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/groq_vision_service.py", line 76, in transcribe_prescription_image
+    mime = _image_mime(image_bytes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0b7a4b0a2861/verify/backend/services/groq_vision_service.py", line 30, in _image_mime
+    raise GroqVisionError(
+services.groq_vision_service.GroqVisionError: Định dạng ảnh không được hỗ trợ (chỉ JPEG, PNG, WEBP hoặc GIF).
+=============================== warnings summary ===============================
+../../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/test_security_smoke.py::test_SEC01_cors_preflight[http://localhost:5173-200]
+  /workspace/scratch/0b7a4b0a2861/verify/backend/database/database.py:40: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+tests/test_security_smoke.py::test_SEC01_cors_preflight[http://localhost:5173-200]
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/scratch/0b7a4b0a2861/security_package/report/evidence/security/security_junit.xml -
+=========================== short test summary info ============================
+FAILED tests/test_security_smoke.py::test_SEC02_disguised_nonimage[/api/v1/ocr/scan]
+FAILED tests/test_security_smoke.py::test_SEC02_disguised_nonimage[/api/v1/medicines/identify-by-image]
+=================== 2 failed, 2 passed, 3 warnings in 0.78s ====================

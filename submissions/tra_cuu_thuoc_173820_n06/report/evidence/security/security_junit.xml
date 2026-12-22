@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="0.781" timestamp="2026-12-16T06:29:39.175113+00:00" hostname="c8a5576b5c1d"><testcase classname="tests.test_security_smoke" name="test_SEC01_cors_preflight[http://localhost:5173-200]" time="0.656" /><testcase classname="tests.test_security_smoke" name="test_SEC01_cors_preflight[https://untrusted.example.invalid-400]" time="0.006" /><testcase classname="tests.test_security_smoke" name="test_SEC02_disguised_nonimage[/api/v1/ocr/scan]" time="0.044"><failure message="AssertionError: expected 400/415 and no history; got HTTP 500, history total=1&#10;assert (500 in (400, 415))&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">tests/test_security_smoke.py:28: in test_SEC02_disguised_nonimage
+    assert result.status_code in (400,415) and history["total"]==0, (
+E   AssertionError: expected 400/415 and no history; got HTTP 500, history total=1
+E   assert (500 in (400, 415))
+E    +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code</failure></testcase><testcase classname="tests.test_security_smoke" name="test_SEC02_disguised_nonimage[/api/v1/medicines/identify-by-image]" time="0.016"><failure message="AssertionError: expected 400/415 and no history; got HTTP 500, history total=1&#10;assert (500 in (400, 415))&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">tests/test_security_smoke.py:28: in test_SEC02_disguised_nonimage
+    assert result.status_code in (400,415) and history["total"]==0, (
+E   AssertionError: expected 400/415 and no history; got HTTP 500, history total=1
+E   assert (500 in (400, 415))
+E    +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code</failure></testcase></testsuite></testsuites>

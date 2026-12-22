@@ -1,0 +1,20 @@
+RX03 — Trích kết quả giao diện do người dùng cung cấp (không phải log API gốc).
+
+Danh sách thuốc (5)
+#1 Tenofovir — 300mg
+Đã xác minh hoạt chất: Tenofovir
+#2 Lamivudine — 300mg
+Đã xác minh hoạt chất: Lamivudine
+#3 Dolutegravir — 50mg
+Chưa tìm thấy sản phẩm; Hoạt chất chưa xác minh
+#4 Cotrimoxazol — 960mg
+Đã xác minh hoạt chất: Sulfamethoxazole, Trimethoprim
+#5 Cotrimoxazol — Chưa rõ hàm lượng
+Đã xác minh hoạt chất: Sulfamethoxazole, Trimethoprim
+
+Kết quả rà soát tương tác
+4/5 thuốc xác định hoạt chất
+6 cặp đã tra cứu
+3 mục cần lưu ý
+
+Lưu ý đánh giá: mục #5 lặp tên #4. Đây là kết quả được chép từ giao diện, không xác nhận cảnh báo tương tác nào đúng về chuyên môn.

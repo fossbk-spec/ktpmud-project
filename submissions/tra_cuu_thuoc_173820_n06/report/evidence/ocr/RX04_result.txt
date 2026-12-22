@@ -1,0 +1,11 @@
+RX04 — Trích kết quả giao diện do người dùng cung cấp (không phải log API gốc).
+
+Danh sách thuốc (1)
+#1 Cefprozil — 30ML
+Đã xác minh hoạt chất: Cefprozil
+
+Kết quả rà soát tương tác
+1/1 thuốc xác định hoạt chất
+0 cặp đã tra cứu
+0 mục cần lưu ý
+Chưa đủ thông tin để rà soát
