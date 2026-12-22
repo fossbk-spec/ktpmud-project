@@ -15,6 +15,7 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 | E | ChatGPT (OpenAI) | TV1 | 10–12/2026 | Gợi ý, rà soát câu hỏi khảo sát và câu chữ trong báo cáo; TV1 tự chỉnh lại nội dung theo quy trình nghiệp vụ nhóm đã thống nhất | TV1 |
 | F | Claude (Anthropic) trong Claude Projects, Claude Opus 5.5 | TV2 | 19/12/2026 | Đọc PR #98 của nhóm 07, soạn bản nháp review chéo ([`report/PEER_REVIEW_N07.md`](report/PEER_REVIEW_N07.md)) | TV2 |
 | H | Claude Code (Anthropic), Claude Opus 5.5 | TV2 | 21/12/2026 | Đọc tĩnh PR #90 của nhóm 27 (README, báo cáo, mã FastAPI), soạn bản nháp review chéo theo phân công ([`report/ReviewCheo_N27.md`](report/ReviewCheo_N27.md)) | TV2 |
+| I | Claude Code (Anthropic), Claude Opus 5.5 | TV2 | 22/12/2026 | Soạn bản nháp `PHAN_BIEN.md`: lập bảng mốc commit, so PR #57 với PR #109, kiểm tra lại 23 link trong bài review N27 | TV2 |
 | G | Gemini (Google) | TV3 | 11/2026 | Gợi ý bố cục, bảng màu cho đợt thiết kế lại giao diện ([PR #1](https://github.com/truonghoanglong364/CRE-HINT/pull/1)); TV3 tự viết mã và kiểm tra trên trình duyệt | TV3 |
 
 ## 2. Chi tiết
@@ -64,6 +65,12 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 - **Prompt:** "review chéo PR #90 của nhóm 27 theo đúng định dạng ReviewCheo; mọi nhận xét phải có link tới file/dòng ở commit cụ thể".
 - **Đầu ra dùng:** [`report/ReviewCheo_N27.md`](report/ReviewCheo_N27.md); một mục học được đưa vào backlog N12 ([CRE-HINT #20](https://github.com/truonghoanglong364/CRE-HINT/issues/20)).
 - **Kiểm chứng:** mỗi link dòng mã được mở lại để đối chiếu nội dung; AI không chạy mã của nhóm 27 và bài ghi rõ giới hạn này. Bài không chép lại mật khẩu demo tìm thấy trong báo cáo của nhóm 27.
+- **Người chịu trách nhiệm:** TV2.
+
+### I. Trả lời phản biện (22/12)
+
+- **Prompt:** "trả lời 3 câu phản biện của giảng viên trong PHAN_BIEN.md, mốc thời gian lấy từ lịch sử commit thật, mỗi khẳng định có link minh chứng".
+- **Kiểm chứng:** mốc giờ lấy từ `git log` của nhánh nộp; khác biệt PR #57/#109 lấy từ `git diff` của hai nhánh; link review N27 kiểm bằng script đối chiếu tệp và số dòng tại commit `531cd38`. AI không ghi lại MSSV hay mật khẩu tìm thấy trong PR #57.
 - **Người chịu trách nhiệm:** TV2.
 
 ## 3. Dữ liệu đã đưa vào AI
