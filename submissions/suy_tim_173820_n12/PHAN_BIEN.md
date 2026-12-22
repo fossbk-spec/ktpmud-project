@@ -52,7 +52,7 @@ Nhận xét kỹ thuật quan trọng thứ hai là [KT−2](report/ReviewCheo_N
 
 ## Câu 3. PR #57 và PR #109
 
-**Nhóm xác nhận [PR #109](https://github.com/fossbk-spec/ktpmud-project/pull/109) là bản nộp chính thức cuối kỳ.** [PR #57](https://github.com/fossbk-spec/ktpmud-project/pull/57) là bản nộp giữa kỳ (Tuần 11) ngày 25/11/2026, gồm 2 commit của tài khoản `NguyenTung` (`173820_n12_tv3`): [`b7c0469`](https://github.com/fossbk-spec/ktpmud-project/pull/57/commits/b7c0469) và [`8f8c552`](https://github.com/fossbk-spec/ktpmud-project/pull/57/commits/8f8c552). Nhóm sẽ đóng PR #57 để tránh nhầm lẫn khi chấm.
+**Nhóm xác nhận [PR #109](https://github.com/fossbk-spec/ktpmud-project/pull/109) là bản nộp chính thức cuối kỳ.** [PR #57](https://github.com/fossbk-spec/ktpmud-project/pull/57) là bản nộp giữa kỳ (Tuần 11) ngày 25/11/2026, gồm 2 commit của tài khoản `NguyenTung` (`173820_n12_tv3`): [`b7c0469`](https://github.com/fossbk-spec/ktpmud-project/pull/57/commits/b7c0469) và [`8f8c552`](https://github.com/fossbk-spec/ktpmud-project/pull/57/commits/8f8c552). Nhóm đã đóng PR #57 ngày 22/12/2026 (do `173820_n12_tv2` thực hiện) để tránh nhầm lẫn khi chấm.
 
 | Tiêu chí | PR #57 (25/11) | PR #109 (bản chính thức) |
 |---|---|---|
@@ -63,4 +63,4 @@ Nhận xét kỹ thuật quan trọng thứ hai là [KT−2](report/ReviewCheo_N
 | Kiểm thử | Script `test.js` in kết quả bằng `console.log`, không có CI | 15 test `node:test` (12 API tích hợp + 3 đơn vị), CI GitHub Actions ([TEST_REPORT.md](report/TEST_REPORT.md)) |
 | Mật khẩu demo | Mật khẩu demo viết cứng trong `seed.js` | Lấy từ biến môi trường `SEED_PASSWORD`, `VITE_DEMO_PASSWORD`; không có trong repo |
 
-Vì PR #57 còn chứa MSSV và mật khẩu demo trên repo công khai, ngoài việc đóng PR nhóm sẽ báo giảng viên nếu cần gỡ hẳn nội dung đó khỏi lịch sử repo môn học (nhóm không có quyền xoá lịch sử của `fossbk-spec/ktpmud-project`).
+PR #57 đã đóng nhưng nội dung commit vẫn xem được, trong đó có MSSV và mật khẩu demo. Nhóm đã báo giảng viên nếu cần gỡ hẳn nội dung đó khỏi lịch sử repo môn học (nhóm không có quyền xoá lịch sử của `fossbk-spec/ktpmud-project`).
