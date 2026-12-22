@@ -2,7 +2,7 @@
   "case_study_slug": "dat_phong_tt",
   "case_study_id": "CS-19",
   "group_code": "173820_n24",
-  "members": ["tv1", "tv2", "tv3"],
+  "members": ["173820_n24_tv1", "173820_n24_tv2", "173820_n24_tv3"],
   "scenario": "khong_ap_dung",
   "submitted_at": "2026-11-26"
 }
