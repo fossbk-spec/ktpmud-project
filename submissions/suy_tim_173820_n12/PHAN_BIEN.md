@@ -1,10 +1,12 @@
 # Trả lời phản biện — nhóm N12 (CRE-HINT, CS-2)
 
-Trả lời 3 câu hỏi phản biện của giảng viên cho [PR #109](https://github.com/fossbk-spec/ktpmud-project/pull/109). Thời gian ghi theo giờ Việt Nam (UTC+7). Người chịu trách nhiệm trả lời: `173820_n12_tv2` (người đẩy các commit trên nhánh `submit/suy_tim-173820_n12`), có AI hỗ trợ soạn thảo và đối chiếu (khai báo mục I trong [AI_USAGE.md](AI_USAGE.md)).
+Trả lời 3 câu hỏi phản biện của giảng viên cho [PR #109](https://github.com/fossbk-spec/ktpmud-project/pull/109). Thời gian ghi theo giờ Việt Nam (UTC+7). Theo mục IX của đề, mỗi thành viên tự viết phần trả lời của mình: Câu 1 do `173820_n12_tv2` trả lời, Câu 2 do `173820_n12_tv1`, Câu 3 do `173820_n12_tv3`. Đoạn trả lời của từng thành viên giữ nguyên lời của người viết; nhóm chỉ gắn thêm link minh chứng ngay bên dưới. Các phụ lục minh chứng (bảng, chi tiết kiểm chứng) do AI hỗ trợ soạn ngày 22/12 và `173820_n12_tv2` rà lại, khai báo ở mục I trong [AI_USAGE.md](AI_USAGE.md).
 
 Cách tự kiểm chứng các mốc dưới đây: `git log --format="%h %cd %s" --date=iso main..submit/suy_tim-173820_n12`, hoặc tab [Commits của PR #109](https://github.com/fossbk-spec/ktpmud-project/pull/109/commits).
 
 ## Câu 1. Phần nào hoàn thành trước hạn 23:59 20/12, phần nào bổ sung sau hạn
+
+*Người trả lời: `173820_n12_tv2`.*
 
 Nhóm xác nhận bài nộp có **hai commit sau hạn**. Commit cuối trước hạn là [`79d1eea`](https://github.com/fossbk-spec/ktpmud-project/pull/109/commits/79d1eea) (19/12 22:40). Sau đó không có commit nào cho tới khi nhóm đọc email nhắc của giảng viên.
 
@@ -30,7 +32,19 @@ Nhóm hiểu hai commit này làm cả bài bị tính nộp muộn dưới 24 g
 
 ## Câu 2. Nhận xét quan trọng nhất cho N27 và cách nhóm kiểm chứng
 
-**Nhận xét quan trọng nhất — [KT−1](report/ReviewCheo_N27.md#4-kỹ-thuật-điểm-cần-cải-thiện): báo cáo Word công khai của N27 (`report/Báo cáo sản phẩm.docx`, mục 4.5.1, Bảng 4.3) vẫn liệt kê tên đăng nhập và mật khẩu của ba vai trò cho bản demo Railway.** N27 đã tự ghi lỗi này là [SEC-01](https://github.com/fossbk-spec/ktpmud-project/blob/531cd38e5ddc5af2c5cb2bbf960e68e8f8b43ee0/submissions/suy_tim_173820_n27/report/Bao-cao-bao-mat.md#L102) nhưng bản nộp chưa xử lý. Nhóm chọn đây là nhận xét quan trọng nhất vì repo công khai: ai đọc PR cũng có thể đăng nhập bản demo với quyền quản trị, và đề cấm đưa mật khẩu lên GitHub. Đề xuất: xoá cột mật khẩu ở bản công khai và đổi mật khẩu trên Railway, vì lịch sử git vẫn giữ bản cũ.
+*Người trả lời: `173820_n12_tv1`.*
+
+Nhóm thực hiện review chéo sản phẩm HFCARE của N27 bằng phương pháp rà soát mã nguồn và tài liệu tại commit 531cd38. Nhận xét quan trọng nhất của nhóm là báo cáo Word công khai của N27 vẫn chứa thông tin đăng nhập và mật khẩu demo của ba vai trò tại mục 4.5.1, Bảng 4.3, mặc dù N27 đã ghi nhận vấn đề này tại mục SEC-01 trong báo cáo bảo mật. Nhóm đánh giá đây là vấn đề cần ưu tiên vì repository được công khai, tiềm ẩn nguy cơ truy cập trái phép và chưa đáp ứng yêu cầu bảo mật của đề bài. Để kiểm chứng, nhóm sử dụng python-docx trích xuất nội dung báo cáo Word và đối chiếu với báo cáo bảo mật của N27, từ đó đề xuất loại bỏ thông tin xác thực khỏi tài liệu công khai và thay đổi mật khẩu demo. Ngoài ra, nhóm đối chiếu mã nguồn app.py và workflow.py, qua đó xác định nguyên nhân của lỗi CORS INT01 là thiếu Idempotency-Key trong danh sách header được phép. Phát hiện này phù hợp với kết quả được ghi nhận trong báo cáo kiểm thử của N27. Nhóm không trực tiếp chạy ứng dụng, chạy bộ kiểm thử hoặc đăng nhập bản demo của N27, do đó các nhận xét được giới hạn trong phạm vi rà soát tĩnh mã nguồn và tài liệu.
+
+**Minh chứng:**
+- Bài review: [`report/ReviewCheo_N27.md`](report/ReviewCheo_N27.md) (mục 1 phạm vi và phương pháp; KT−1, KT−2 ở mục 4), thêm ở commit [`2d0e6ca`](https://github.com/fossbk-spec/ktpmud-project/pull/109/commits/2d0e6ca).
+- Commit N27 được rà: [`531cd38`](https://github.com/fossbk-spec/ktpmud-project/pull/90/commits/531cd38e5ddc5af2c5cb2bbf960e68e8f8b43ee0) (đầu nhánh [PR #90](https://github.com/fossbk-spec/ktpmud-project/pull/90)).
+- SEC-01 trong báo cáo bảo mật N27: [`Bao-cao-bao-mat.md` L102](https://github.com/fossbk-spec/ktpmud-project/blob/531cd38e5ddc5af2c5cb2bbf960e68e8f8b43ee0/submissions/suy_tim_173820_n27/report/Bao-cao-bao-mat.md#L102).
+- CORS: [`app.py` L111](https://github.com/fossbk-spec/ktpmud-project/blob/531cd38e5ddc5af2c5cb2bbf960e68e8f8b43ee0/submissions/suy_tim_173820_n27/src/src/mvp/app.py#L111) (danh sách `allow_headers`) và [`workflow.py` L821–L823](https://github.com/fossbk-spec/ktpmud-project/blob/531cd38e5ddc5af2c5cb2bbf960e68e8f8b43ee0/submissions/suy_tim_173820_n27/src/src/mvp/workflow.py#L821-L823) (đọc header `Idempotency-Key`); kết quả INT01/BUG-01 trong [Test Report N27 L109](https://github.com/fossbk-spec/ktpmud-project/blob/531cd38e5ddc5af2c5cb2bbf960e68e8f8b43ee0/submissions/suy_tim_173820_n27/report/Test-Report-v1.md#L109).
+
+#### Phụ lục minh chứng câu 2 (AI hỗ trợ soạn, `173820_n12_tv2` rà lại)
+
+**Nhận xét KT−1 — [KT−1](report/ReviewCheo_N27.md#4-kỹ-thuật-điểm-cần-cải-thiện): báo cáo Word công khai của N27 (`report/Báo cáo sản phẩm.docx`, mục 4.5.1, Bảng 4.3) vẫn liệt kê tên đăng nhập và mật khẩu của ba vai trò cho bản demo Railway.** N27 đã tự ghi lỗi này là [SEC-01](https://github.com/fossbk-spec/ktpmud-project/blob/531cd38e5ddc5af2c5cb2bbf960e68e8f8b43ee0/submissions/suy_tim_173820_n27/report/Bao-cao-bao-mat.md#L102) nhưng bản nộp chưa xử lý. Nhóm chọn đây là nhận xét quan trọng nhất vì repo công khai: nếu mật khẩu còn hiệu lực thì ai đọc PR cũng có thể đăng nhập bản demo với quyền quản trị (nhóm không thử đăng nhập nên không khẳng định mật khẩu còn dùng được), và đề cấm đưa mật khẩu lên GitHub. Đề xuất: xoá cột mật khẩu ở bản công khai và đổi mật khẩu trên Railway, vì lịch sử git vẫn giữ bản cũ.
 
 Nhận xét kỹ thuật quan trọng thứ hai là [KT−2](report/ReviewCheo_N27.md#4-kỹ-thuật-điểm-cần-cải-thiện): lỗi CORS INT01 mà N27 đã tái hiện nhưng chưa sửa có nguyên nhân cụ thể là [`app.py` L111](https://github.com/fossbk-spec/ktpmud-project/blob/531cd38e5ddc5af2c5cb2bbf960e68e8f8b43ee0/submissions/suy_tim_173820_n27/src/src/mvp/app.py#L111) thiếu `Idempotency-Key` trong `allow_headers`, trong khi [`workflow.py` L823](https://github.com/fossbk-spec/ktpmud-project/blob/531cd38e5ddc5af2c5cb2bbf960e68e8f8b43ee0/submissions/suy_tim_173820_n27/src/src/mvp/workflow.py#L821-L823) đọc header đó; sửa bằng một dòng.
 
@@ -51,6 +65,18 @@ Nhận xét kỹ thuật quan trọng thứ hai là [KT−2](report/ReviewCheo_N
 Điều nhóm học được từ N27 (khoá lạc quan `row_version` + `If-Match`) đã đưa vào backlog CRE-HINT: [#20](https://github.com/truonghoanglong364/CRE-HINT/issues/20).
 
 ## Câu 3. PR #57 và PR #109
+
+*Người trả lời: `173820_n12_tv3`.*
+
+Nhóm em xác nhận PR #109 là bản nộp chính thức cuối kỳ. PR #57 do em tạo ngày 25/11/2026 nhằm nộp sản phẩm MVP và báo cáo tiến độ Tuần 11. So với phiên bản trước, PR #109 đã bổ sung đầy đủ các tài liệu về đặc tả yêu cầu, thiết kế hệ thống, kiểm thử, đánh giá và phản biện chéo. Về mã nguồn, nhóm đã khắc phục lỗi xác thực khi cập nhật hồ sơ bệnh nhân, lỗi API /api/me và tình trạng cấp trùng số thứ tự khi tiếp nhận đồng thời. Nhóm cũng bổ sung 15 ca kiểm thử tự động, tích hợp GitHub Actions và thay MSSV bằng mã thành viên theo quy định. Vì vậy, nhóm em đề nghị thầy sử dụng PR #109 làm căn cứ đánh giá cuối kỳ.
+
+**Minh chứng:**
+- Tài liệu bổ sung: bảng tài liệu trong [README §3](README.md#3-kiến-trúc--công-nghệ) (SRS/RTM, ADR, ERD, OpenAPI, báo cáo kiểm thử, đánh giá, review chéo).
+- Sửa lỗi mã nguồn: [CRE-HINT PR #2](https://github.com/truonghoanglong364/CRE-HINT/pull/2), gộp vào `main` tại [`534ff10`](https://github.com/truonghoanglong364/CRE-HINT/commit/534ff10). Test hồi quy: `TC-API-03` (`/api/me`), `TC-API-04` (hồ sơ cần đăng nhập, đúng chủ), `TC-API-07` (hai quầy tiếp nhận cùng lúc không trùng số) trong [TEST_REPORT.md](report/TEST_REPORT.md). Ghi chú trung thực: `TC-API-07` cũng qua trên mã cũ, nên lỗi trùng số được sửa theo thiết kế (cấp số trong một câu `UPDATE` có điều kiện) nhưng chưa tái hiện được bằng test ([TEST_REPORT.md, ghi chú TC-API-07](report/TEST_REPORT.md)).
+- 15 test và CI: [TEST_REPORT.md](report/TEST_REPORT.md), workflow [`ci.yml`](src/.github/workflows/ci.yml).
+- Mã thành viên: [`submission.json`](submission.json), đổi ở commit [`2d0e6ca`](https://github.com/fossbk-spec/ktpmud-project/pull/109/commits/2d0e6ca).
+
+#### Phụ lục minh chứng câu 3 (AI hỗ trợ soạn, `173820_n12_tv2` rà lại)
 
 **Nhóm xác nhận [PR #109](https://github.com/fossbk-spec/ktpmud-project/pull/109) là bản nộp chính thức cuối kỳ.** [PR #57](https://github.com/fossbk-spec/ktpmud-project/pull/57) là bản nộp giữa kỳ (Tuần 11) ngày 25/11/2026, gồm 2 commit của tài khoản `NguyenTung` (`173820_n12_tv3`): [`b7c0469`](https://github.com/fossbk-spec/ktpmud-project/pull/57/commits/b7c0469) và [`8f8c552`](https://github.com/fossbk-spec/ktpmud-project/pull/57/commits/8f8c552). Nhóm đã đóng PR #57 ngày 22/12/2026 (do `173820_n12_tv2` thực hiện) để tránh nhầm lẫn khi chấm.
 
