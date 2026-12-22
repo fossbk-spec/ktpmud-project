@@ -1,6 +1,6 @@
 # ThamThuoc v1.1 — Hệ thống hỗ trợ tra cứu thuốc và phân tích đơn thuốc
 
-> **CS-10 · Nhóm N06 · Lớp 173820 · Cập nhật 16/12/2026.** ThamThuoc là ứng dụng web hỗ trợ tra cứu thuốc, đọc đơn thuốc và rà soát tương tác dựa trên cơ sở dữ liệu tham chiếu. Sản phẩm phục vụ học tập và tham khảo, không thay thế tư vấn của bác sĩ hoặc dược sĩ.
+> **CS-10 · Nhóm N06 · Lớp 173820 · Cập nhật 22/12/2026.** ThamThuoc là ứng dụng web hỗ trợ tra cứu thuốc, đọc đơn thuốc và rà soát tương tác dựa trên cơ sở dữ liệu tham chiếu. Sản phẩm phục vụ học tập và tham khảo, không thay thế tư vấn của bác sĩ hoặc dược sĩ.
 
 ## 1. Giới thiệu sản phẩm
 
@@ -29,6 +29,7 @@ Phiên bản v1.1 cải tiến giao diện sáng/tối, bố cục hiển thị 
 | Hướng dẫn sử dụng | [HDSD](https://www.canva.com/design/DAHdKpqm4bY/AXYogWp8ATDlWhix_N_VyA/edit) |
 | Khảo sát người dùng | [Google Forms](https://forms.gle/hTaw1T8yVAW5DXkh7) · [Báo cáo](report/Survey_Report.md) |
 | Pull Request bài nộp | [PR #60](https://github.com/fossbk-spec/ktpmud-project/pull/60) |
+| Phản biện cuối kỳ | [PHAN_BIEN.md](PHAN_BIEN.md) · [Review chéo N28](report/ReviewCheo_N28.md) |
 | Mã nguồn triển khai riêng | [thamthuoc-deploy](https://github.com/kanzz236/thamthuoc-deploy) (có thể cần quyền truy cập) |
 
 **Tài khoản demo:** Không yêu cầu đăng nhập. Truy cập trực tiếp website. Hồ sơ trong ứng dụng dùng để tổ chức các đơn thuốc mẫu, không phải tài khoản xác thực.
@@ -41,8 +42,8 @@ Phiên bản v1.1 cải tiến giao diện sáng/tối, bố cục hiển thị 
 |---|---|
 | ✅ Đã làm | Tra cứu thuốc; gợi ý; chi tiết và cùng hoạt chất; nhận diện ảnh bao bì/đơn thuốc; nhập đơn thủ công; chọn sản phẩm; chỉnh sửa và phân tích lại; rà soát tương tác/trùng hoạt chất; quản lý hồ sơ, lịch sử và liên đơn. |
 | ✅ Đã làm | Tích hợp React–FastAPI–SQLite, dịch vụ OCR Groq Vision, giao diện sáng/tối, thông báo tiến trình và lỗi; triển khai web trên Vercel và Render. |
-| ✅ Đã làm | Bộ kiểm thử backend, đánh giá OCR bước đầu, kiểm thử frontend thủ công, khảo sát 24 phản hồi, báo cáo cuối kỳ, SRS/RTM, OpenAPI, khai báo AI và bảng phân công. |
-| 🚧 Đang hoàn thiện | Khắc phục lỗi FE12 (kết quả kiểm tra nhanh cũ khi xóa thuốc), cải thiện OCR/tốc độ và khả năng đọc chế độ tối, review chéo, rà slide/video và đồng bộ commit chấm. |
+| ✅ Đã làm | Bộ kiểm thử backend, đánh giá OCR bước đầu, kiểm thử frontend thủ công, khảo sát 24 phản hồi, báo cáo cuối kỳ, SRS/RTM, OpenAPI, khai báo AI và bảng phân công. Đã hoàn thành review chéo N28 (xem demo và đọc mã nguồn) và bổ sung phản biện cuối kỳ ngày 22/12. |
+| 🚧 Đang hoàn thiện | Khắc phục lỗi FE12 (kết quả kiểm tra nhanh cũ khi xóa thuốc), cải thiện OCR/tốc độ và khả năng đọc chế độ tối; rà slide/video và đối chiếu phiên bản chấm. |
 | ⬜ Chưa làm | Đăng nhập tài khoản và phân quyền hoàn chỉnh; lưu trữ bền vững trên cloud; kiểm thử tải, kiểm thử responsive đầy đủ, đánh giá bảo mật chuyên sâu và đánh giá lâm sàng. |
 | 🚫 Ngoài phạm vi | Tra cứu thuốc theo triệu chứng, chẩn đoán bệnh, kê đơn tự động, lựa chọn phác đồ điều trị, tự động thay thế thuốc hoặc thay thế tư vấn của bác sĩ/dược sĩ. |
 
@@ -349,21 +350,23 @@ Nếu triển khai ngay từ repo môn học, điều chỉnh root directory t�
 
 ## 5. Hướng phát triển Tuần 11–15
 
-| Tuần | Mục tiêu | Đầu việc chính | Phụ trách | Tiêu chí hoàn thành | Trạng thái tính đến 16/12 |
+| Tuần | Mục tiêu | Đầu việc chính | Phụ trách | Tiêu chí hoàn thành | Trạng thái tính đến 22/12 |
 |---|---|---|---|---|---|
 | 11 | Chốt MVP và CI | Xác định yêu cầu, cấu trúc bài nộp, README, submission.json | Cả nhóm | Phạm vi và tài liệu cơ sở rõ ràng | ✅ Đã thực hiện |
 | 12 | Tích hợp và kiểm thử | Kết nối UI/API/CSDL/Groq, triển khai demo, kiểm tra nghiệp vụ | TV02 backend, TV01 frontend; cả nhóm | Các luồng chính hoạt động trên demo | ✅ Đã thực hiện |
 | 13 | Bảo mật, hiệu năng và AI | Rà OCR, dữ liệu, cảnh báo, kiểm thử, xác định hạn chế | TV02 backend/dữ liệu; cả nhóm kiểm thử | Có đánh giá OCR, coverage và giới hạn | ✅ Đã có kết quả; còn hạn chế |
-| 14 | Review chéo và code freeze | Cập nhật giao diện, báo cáo 08–09/12, xử lý lỗi, góp ý, review chéo | Cả nhóm | Có bản review và phiên bản ổn định | 🚧 Review chéo/FE12 chưa xác nhận |
-| 15 | Nghiệm thu và bảo vệ | Chạy test 16/12, khảo sát, RTM, AI_USAGE, OpenAPI, báo cáo, slide, video | TV01 frontend/slide, TV02 backend/dữ liệu, cả nhóm test/báo cáo | Bản nộp cuối có minh chứng, SHA thống nhất | 🚧 Đang hoàn thiện |
+| 14 | Review chéo và code freeze | Cập nhật giao diện, báo cáo 08–09/12, xử lý lỗi, góp ý, review chéo | Cả nhóm | Có bản review và phiên bản ổn định | ✅ Review chéo N28 đã hoàn thành (22/12); FE12 chưa xác nhận retest |
+| 15 | Nghiệm thu và bảo vệ | Chạy test 16/12, khảo sát, RTM, AI_USAGE, OpenAPI, báo cáo, slide, video | TV01 frontend/slide, TV02 backend/dữ liệu, cả nhóm test/báo cáo | Bản nộp cuối có minh chứng, SHA thống nhất | ✅ Đã có tài liệu và minh chứng; chờ bảo vệ, còn hạn chế đã công bố |
 
-**Timeline đến hạn cuối:**
+**Timeline nộp bài và phản biện:**
 
 - 15/11: lần pytest đầu gặp lỗi thu thập, chưa đạt.
 - 08–09/12: cập nhật báo cáo, slide, trang tổng hợp sản phẩm; tiếp nhận góp ý.
 - 16/12: chạy lại backend 99/99 lượt đạt sau sửa, frontend 14/15 ca, đánh giá OCR và tổng hợp 24 phản hồi; bổ sung tài liệu.
 - 17–20/12: dự kiến khắc phục/retest FE12, hoàn thành review chéo, rà ảnh/video/demo, đồng bộ PR/Drive/PDF chấm.
-- **20/12/2026, 23:59:** hạn nộp bản cuối theo thông báo của giảng viên; chưa xác nhận nộp cuối tại thời điểm README này.
+- **20/12/2026, 23:59:** hạn nộp bản cuối theo thông báo của giảng viên.
+- **22/12/2026:** bổ sung [review chéo N28](report/ReviewCheo_N28.md), [nhật ký kiểm tra mã nguồn](report/evidence/review_n28/SOURCE_REVIEW.md) và [trả lời 3 câu phản biện](PHAN_BIEN.md) trên PR #60. Review dựa trên demo và kiểm tra tĩnh, chưa chạy độc lập phần mềm N28.
+- **25/12/2026, 23:59:** hạn cập nhật phản biện vào cùng PR theo yêu cầu của giảng viên.
 
 ## 6. Nhóm & tuân thủ
 
@@ -383,6 +386,7 @@ submissions/tra_cuu_thuoc_173820_n06/
 ├── README.md
 ├── AI_USAGE.md
 ├── CONTRIBUTIONS.md
+├── PHAN_BIEN.md
 ├── report/
 │   ├── ThamThuoc_Bao_cao_Final_GitHub.docx
 │   ├── Test_Report_Final.md
@@ -390,7 +394,7 @@ submissions/tra_cuu_thuoc_173820_n06/
 │   ├── Survey_Report.md
 │   ├── Security_AI_Evaluation.md
 │   ├── Project_Charter_Backlog.md
-│   ├── Reviewcheo_N28.md
+│   ├── ReviewCheo_N28.md
 │   ├── architecture/
 │   │   ├── images/
 │   │   ├── SRS v1.0.md
@@ -412,7 +416,8 @@ submissions/tra_cuu_thuoc_173820_n06/
 │       ├── security/               # kiểm thử bổ sung, trước/sau bản vá
 │       ├── ocr/                    # ảnh đã cắt định danh, CSV, kết quả
 │       ├── survey/                 # biểu đồ, số liệu, góp ý ẩn danh
-│       └── database/               # script và query plan
+│       ├── database/               # script và query plan
+│       └── review_n28/             # ảnh demo và nhật ký đối chiếu mã nguồn
 ├── slides/
 └── src/
     ├── backend/
@@ -429,7 +434,8 @@ Cấu trúc trên là cấu trúc bản nộp cuối sau khi chép đủ các g�
 | SRS và BDD | [SRS](report/architecture/SRS%20v1.0.md), [BDD](report/architecture/BDD_Scenarios.md) |
 | Kiến trúc, Use Case, Class, ERD, Sequence | [Architecture](report/architecture/), [ERD v1.1](report/architecture/Database_v1_1.md), [ADR](report/architecture/ADR.md) |
 | Charter, Backlog, truy vấn CSDL | [Charter & Backlog](report/Project_Charter_Backlog.md), [Query plan](report/evidence/database/query_plan.txt) |
-| Review chéo | [Review N62](report/REVIEW_N62.md) |
+| Review chéo N28 | [ReviewCheo_N28.md](report/ReviewCheo_N28.md) · [Minh chứng mã nguồn](report/evidence/review_n28/SOURCE_REVIEW.md) · [Ảnh demo](report/evidence/review_n28/) |
+| Phản biện cuối kỳ | [PHAN_BIEN.md](PHAN_BIEN.md) — trả lời 3 câu hỏi và minh chứng trong PR |
 | OpenAPI / Swagger | [JSON](report/architecture/openapi.json), [Guide](report/architecture/OpenAPI_Guide.md) |
 | Ma trận truy vết | [RTM](report/RTM.md) |
 | Báo cáo kiểm thử | [Test Report Final](report/Test_Report_Final.md) |

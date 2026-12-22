@@ -7,7 +7,7 @@
 
 ## Câu 1. Review chéo nhóm N28: nhận xét có giá trị nhất và minh chứng
 
-Nhóm bổ sung nội dung vào [report/REVIEW_N28.md](report/REVIEW_N28.md) sau khi xem video demo và đối chiếu trực tiếp mã nguồn Tuệ Tâm Pharmacy tại [repository N28](https://github.com/tranvan130106-hub/ktpmud-project/tree/ddd5c3512ebedf86fc64ff5cac9b6ce9ee62eab0/submissions/quan_ly_hieu_thuoc_173820_n28), commit `ddd5c35`.
+Nhóm bổ sung nội dung vào [report/ReviewCheo_N28.md](report/ReviewCheo_N28.md) sau khi xem video demo và đối chiếu trực tiếp mã nguồn Tuệ Tâm Pharmacy tại [repository N28](https://github.com/tranvan130106-hub/ktpmud-project/tree/ddd5c3512ebedf86fc64ff5cac9b6ce9ee62eab0/submissions/quan_ly_hieu_thuoc_173820_n28), commit `ddd5c35`.
 
 **Góp ý có giá trị nhất:** tăng tính toàn vẹn tồn kho tại bước lưu hóa đơn. N28 đã xử lý số lượng không hợp lệ và giới hạn số lượng bán theo tồn kho trên giao diện ([panelBanHang.java, dòng 47–99](https://github.com/tranvan130106-hub/ktpmud-project/blob/ddd5c3512ebedf86fc64ff5cac9b6ce9ee62eab0/submissions/quan_ly_hieu_thuoc_173820_n28/src/main/java/com/pharmarcy/ui/panelBanHang.java#L47-L99)); cũng đã có transaction để lưu hóa đơn và cập nhật tồn kho, commit khi thành công, rollback khi lỗi ([HoaDonDAO.java, dòng 17–72](https://github.com/tranvan130106-hub/ktpmud-project/blob/ddd5c3512ebedf86fc64ff5cac9b6ce9ee62eab0/submissions/quan_ly_hieu_thuoc_173820_n28/src/main/java/com/pharmarcy/dao/HoaDonDAO.java#L17-L72)). Đây là điểm tốt của sản phẩm.
 
@@ -20,7 +20,7 @@ Nhóm đề xuất cập nhật tồn kho bằng câu lệnh SQL có điều ki�
 - [Nhật ký đọc mã nguồn N28](report/evidence/review_n28/SOURCE_REVIEW.md): commit đã đối chiếu, liên kết tới dòng mã cụ thể, phân tích giao dịch và ca kiểm thử đề xuất.
 - [README N28](https://github.com/tranvan130106-hub/ktpmud-project/blob/ddd5c3512ebedf86fc64ff5cac9b6ce9ee62eab0/submissions/quan_ly_hieu_thuoc_173820_n28/README.md) và [Test Report N28](https://github.com/tranvan130106-hub/ktpmud-project/blob/ddd5c3512ebedf86fc64ff5cac9b6ce9ee62eab0/submissions/quan_ly_hieu_thuoc_173820_n28/report/Test_Report_v1.md): nhóm N28 báo cáo 37/37 ca kiểm thử thủ công đạt, gồm bốn ca retest. N06 ghi nhận kết quả do N28 công bố, đồng thời đề xuất bổ sung log/ảnh minh chứng trực tiếp cho ca TC27 về thuốc hết hạn, gắn đúng phiên bản chạy thử.
 - [Video demo N28](https://drive.google.com/drive/folders/1qAURnztQ2D8s_WRqDNM11exBHIWJh6fI): [ảnh quản lý thuốc 00:20](report/evidence/review_n28/N28_00m20s_quan_ly_thuoc.jpg), [ảnh bán hàng 01:02](report/evidence/review_n28/N28_01m02s_ban_hang.jpg), [ảnh nhập hàng 02:25](report/evidence/review_n28/N28_02m25s_nhap_hang.jpg).
-- [REVIEW_N28.md, mục 2–5](report/REVIEW_N28.md): nhận xét, bằng chứng đọc mã và kiểm thử đề xuất.
+- [ReviewCheo_N28.md, mục 2–5](report/ReviewCheo_N28.md): nhận xét, bằng chứng đọc mã và kiểm thử đề xuất.
 
 Phạm vi review là xem demo và kiểm tra tĩnh mã nguồn/tài liệu N28; nhóm chưa cài đặt và thực thi độc lập phần mềm N28, không tự công nhận các ca đề xuất là đã chạy hoặc đạt.
 
