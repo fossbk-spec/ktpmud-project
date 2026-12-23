@@ -58,7 +58,7 @@ Tài liệu trong `report/`:
 
 | Tài liệu | Tệp |
 |---|---|
-| Báo cáo cuối kỳ (bản công khai, đã ẩn MSSV và mật khẩu) | [`BaoCao_CuoiKy_N12.pdf`](report/BaoCao_CuoiKy_N12.pdf), [`.docx`](report/BaoCao_CuoiKy_N12.docx) |
+| Báo cáo cuối kỳ (bản công khai, đã ẩn họ tên, MSSV và mật khẩu) | [`BaoCao_CuoiKy_N12.pdf`](report/BaoCao_CuoiKy_N12.pdf), [`.docx`](report/BaoCao_CuoiKy_N12.docx) |
 | Quy trình SDLC, timeline, artifact theo giai đoạn | [`SDLC.md`](report/SDLC.md) |
 | SRS rút gọn, backlog, acceptance criteria, RTM | [`SRS_RTM.md`](report/SRS_RTM.md) |
 | ADR và quản lý thay đổi | [`adr/`](report/adr/) |
@@ -74,7 +74,11 @@ Tài liệu trong `report/`:
 | Trả lời phản biện của giảng viên (22/12) | [`PHAN_BIEN.md`](PHAN_BIEN.md) |
 | Phân công, đóng góp | [`../CONTRIBUTIONS.md`](CONTRIBUTIONS.md) |
 | Khai báo dùng AI | [`AI_USAGE.md`](AI_USAGE.md) |
-| Slide bảo vệ | [`slides/Slide_BaoVe_N12.pdf`](slides/Slide_BaoVe_N12.pdf) |
+| Slide bảo vệ | [`Slide_BaoVe_N12.pdf`](slides/Slide_BaoVe_N12.pdf), [`.pptx`](slides/Slide_BaoVe_N12.pptx) |
+| Hướng dẫn sử dụng | [`HuongDanSuDung_N12.pdf`](report/HuongDanSuDung_N12.pdf), [`.docx`](report/HuongDanSuDung_N12.docx) |
+| Poster A4 | [`Poster_N12.pdf`](report/Poster_N12.pdf) |
+
+> **Bổ sung ngày 23/12/2026** theo yêu cầu của giảng viên: cập nhật báo cáo và slide, thêm hướng dẫn sử dụng và poster. Mã nguồn trong `src/` và phiếu trả lời 10 câu không đổi so với commit `6e0dd6c`. Các bản mềm trong repo dùng mã `TV1`–`TV3` thay họ tên, không có MSSV, email thành viên và mật khẩu demo; bản đầy đủ nằm trên MS Teams và Google Drive của lớp.
 
 ## 4. Cài đặt & cách sử dụng
 **Yêu cầu môi trường:** Node.js 20 trở lên, npm, git. Không cần `.env` khi chạy cục bộ (thiếu `TURSO_DATABASE_URL` thì dùng file SQLite `backend/cre_hint.db`). Biến môi trường: xem [`src/.env.example`](src/.env.example); production bắt buộc `JWT_SECRET`.
@@ -123,10 +127,10 @@ Cột "Phụ trách" dùng mã thành viên thay cho MSSV vì repo công khai (�
   - Chi tiết đóng góp: [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md). Lưu ý: 7 commit ngày 09/11/2026 trong CRE-HINT mang tên tác giả `nguyentien111203`, không phải thành viên nhóm; giải thích tại [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md#commit-khong-thuoc-thanh-vien).
 - Zero PII/PHI: toàn bộ dữ liệu trong repo và bản demo là synthetic do `seed.js` và quá trình kiểm thử tạo ra. Repo không chứa `.env`, khoá API, mật khẩu thật, MSSV, email cá nhân hay điểm số. AI-CDSS là mô phỏng, không dùng cho người bệnh thật (báo cáo mục 7).
 - Công cụ AI đã dùng & phạm vi: [`AI_USAGE.md`](AI_USAGE.md).
-- Dữ liệu lớn (>10MB): slide gốc `.pptx` (14,3 MB) chỉ nộp bản PDF trong repo; bản `.pptx` và báo cáo đầy đủ nằm trên Drive của lớp.
+- Dữ liệu lớn (>10MB): slide `.pptx` và báo cáo `.docx` bản đầy đủ vượt 10 MB nên bản trong repo đã nén ảnh; bản gốc nằm trên Drive của lớp.
 
 ## Cấu trúc thư mục bài nộp
-- `report/` — báo cáo cuối kỳ, SDLC, SRS/RTM, ADR, ERD, schema, OpenAPI, test report, đánh giá, khảo sát, backlog, review chéo
+- `report/` — báo cáo cuối kỳ, hướng dẫn sử dụng, poster, SDLC, SRS/RTM, ADR, ERD, schema, OpenAPI, test report, đánh giá, khảo sát, backlog, review chéo
 - `src/` — bản chụp mã nguồn CRE-HINT tại commit ghi ở đầu README
-- `slides/` — slide bảo vệ (PDF)
+- `slides/` — slide bảo vệ (PDF, PPTX)
 - `DANH_GIA_CUOI_KY.md` — phiếu trả lời 10 câu · `AI_USAGE.md` · `CONTRIBUTIONS.md`
