@@ -1,0 +1,525 @@
+erDiagram
+    auth_refresh_tokens {
+        integer id PK
+        integer user_id FK
+        integer user_device_id FK
+        character_varying token_hash
+        character_varying token_family
+        timestamp_with_time_zone expires_at
+        timestamp_with_time_zone issued_at
+        timestamp_with_time_zone last_used_at
+        timestamp_with_time_zone revoked_at
+        character_varying revoked_reason
+        integer replaced_by_token_id FK
+    }
+    corrective_actions {
+        integer id PK
+        integer equipment_id FK
+        integer maintenance_log_id FK
+        integer inspection_id FK
+        date opened_on
+        character_varying reason
+        integer assignee_id FK
+        date due_date
+        integer resolved_by FK
+        timestamp_with_time_zone resolved_at
+        character_varying resolution_note
+        integer verified_log_id FK
+        integer verified_inspection_id FK
+        bigint version
+    }
+    department_users {
+        integer department_id FK
+        integer user_id FK
+        character_varying role_name
+        date started_on
+        date ended_on
+        integer id PK
+    }
+    departments {
+        integer id PK
+        character_varying name
+        character_varying code
+        character_varying slug
+        character_varying phone
+        character_varying contact
+        character_varying email
+        character_varying address
+        integer parent_department_id FK
+        integer manager_user_id FK
+        bigint version
+    }
+    devices {
+        integer id PK
+        integer category_id FK
+        character_varying code
+        character_varying name
+        character_varying description
+        bigint version
+    }
+    equipment_categories {
+        integer id PK
+        character_varying code
+        character_varying name
+        character_varying description
+        bigint version
+    }
+    equipment_commissioning {
+        integer equipment_id PK, FK
+        integer registered_by FK
+        timestamp_with_time_zone registered_at
+        character_varying stage
+        boolean inspection_required
+        integer inspection_id FK
+        character_varying reference
+        character_varying review_note
+        integer reviewed_by FK
+        timestamp_with_time_zone reviewed_at
+        integer received_by FK
+        timestamp_with_time_zone received_at
+        character_varying receipt_note
+    }
+    equipment_inspections {
+        integer id PK
+        integer equipment_id FK
+        date inspection_date
+        date next_inspection_date
+        character_varying inspection_body
+        character_varying certificate_number
+        character_varying result
+        bigint version
+    }
+    equipment_transfers {
+        integer id PK
+        integer equipment_id FK
+        integer from_department_id FK
+        integer to_department_id FK
+        timestamp_with_time_zone transfer_date
+        character_varying reason
+        character_varying status
+        bigint version
+        integer requested_by_user_id FK
+        integer decided_by_user_id FK
+        timestamp_with_time_zone decided_at
+        character_varying decision_note
+        integer receipt_actor_id FK
+        timestamp_with_time_zone receipt_at
+        character_varying receipt_note
+    }
+    equipment_usage {
+        integer equipment_id PK, FK
+        integer department_id FK
+        date used_on PK
+        numeric planned_hours
+        numeric used_hours
+        integer recorded_by FK
+        timestamp_with_time_zone recorded_at
+    }
+    equipment_users {
+        integer equipment_id PK, FK
+        integer user_id PK, FK
+        character_varying relation_type
+        timestamp_with_time_zone ended_at
+    }
+    equipments {
+        integer id PK
+        character_varying code
+        character_varying qr_code
+        character_varying title
+        character_varying model
+        character_varying serial
+        character_varying asset_type
+        character_varying manufacturer
+        character_varying origin
+        numeric import_price
+        numeric first_value
+        numeric present_value
+        character_varying status
+        character_varying risk_level
+        integer department_id FK
+        integer device_id FK
+        integer unit_id FK
+        integer provider_id FK
+        integer project_id FK
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+        bigint version
+        timestamp_with_time_zone archived_at
+        integer archived_by FK
+        character_varying archive_reason
+    }
+    inventories {
+        integer id PK
+        character_varying title
+        date start_date
+        date end_date
+        character_varying status
+        bigint version
+        integer department_id FK
+        integer created_by_user_id FK
+        integer closed_by_user_id FK
+    }
+    inventory_items {
+        integer id PK
+        integer inventory_id FK
+        integer equipment_id FK
+        integer expected_department_id FK
+        character_varying expected_status
+        boolean present
+        integer actual_department_id FK
+        character_varying actual_status
+        character_varying notes
+        integer checked_by_user_id FK
+        timestamp_with_time_zone checked_at
+        bigint version
+    }
+    inventory_resolutions {
+        integer item_id PK, FK
+        character_varying outcome
+        character_varying reference
+        character_varying note
+        integer resolved_by FK
+        timestamp_with_time_zone resolved_at
+    }
+    liquidations {
+        integer id PK
+        integer equipment_id FK
+        date liquidation_date
+        character_varying reason
+        numeric recovered_amount
+        character_varying status
+        bigint version
+        integer requested_by_user_id FK
+        integer decided_by_user_id FK
+        timestamp_with_time_zone decided_at
+        character_varying decision_note
+        integer appraised_by_user_id FK
+        timestamp_with_time_zone appraised_at
+        character_varying appraisal_note
+    }
+    maintenance_logs {
+        integer id PK
+        integer maintenance_id FK
+        integer performed_by_user_id FK
+        timestamp_with_time_zone performed_date
+        character_varying result_status
+        character_varying notes
+    }
+    maintenances {
+        integer id PK
+        integer equipment_id FK
+        integer provider_id FK
+        character_varying title
+        date start_date
+        integer frequency_months
+        bigint version
+    }
+    operation_events {
+        integer id PK
+        character_varying entity_type
+        integer entity_id
+        character_varying action
+        integer actor_id FK
+        character_varying detail
+        timestamp_with_time_zone occurred_at
+    }
+    permissions {
+        integer id PK
+        character_varying name
+        character_varying description
+    }
+    procurement_requests {
+        integer id PK
+        integer department_id FK
+        integer requested_by_user_id FK
+        character_varying title
+        numeric estimated_cost
+        date request_date
+        character_varying status
+        bigint version
+        integer decided_by_user_id FK
+        timestamp_with_time_zone decided_at
+        character_varying decision_note
+        bigint device_id FK
+        integer requested_quantity
+        integer appraised_by_user_id FK
+        timestamp_with_time_zone appraised_at
+        character_varying appraisal_note
+    }
+    projects {
+        integer id PK
+        character_varying code
+        character_varying name
+        character_varying decision_number
+        character_varying procurement_method
+        date start_date
+        date end_date
+        character_varying status
+        bigint version
+    }
+    provider_categories {
+        integer provider_id PK, FK
+        integer category_id PK, FK
+    }
+    providers {
+        integer id PK
+        character_varying code
+        character_varying name
+        character_varying tax_code
+        character_varying address
+        character_varying contact_name
+        character_varying phone
+        character_varying email
+        boolean is_active
+        bigint version
+    }
+    repair_requests {
+        integer id PK
+        integer equipment_id FK
+        integer requested_by_user_id FK
+        timestamp_with_time_zone request_date
+        character_varying issue_description
+        character_varying priority
+        character_varying status
+        bigint version
+    }
+    repairs {
+        integer id PK
+        integer repair_request_id FK
+        integer equipment_id FK
+        integer provider_id FK
+        numeric repair_cost
+        timestamp_with_time_zone start_date
+        timestamp_with_time_zone completed_date
+        character_varying repair_details
+        integer performed_by_user_id FK
+        character_varying result_status
+        integer completed_by_user_id FK
+        character_varying review_result
+        character_varying review_note
+        integer reviewed_by_user_id FK
+        timestamp_with_time_zone reviewed_at
+        integer received_by_user_id FK
+        timestamp_with_time_zone received_at
+        character_varying next_step
+        date follow_up_date
+        integer cost_department_id FK
+    }
+    role_permissions {
+        integer role_id PK, FK
+        integer permission_id PK, FK
+    }
+    roles {
+        integer id PK
+        character_varying name
+        character_varying description
+        bigint version
+    }
+    stock_lots {
+        integer id PK
+        integer supply_category_id FK
+        character_varying lot_number
+        date expiry_date
+        integer remaining
+        integer recalled_by FK
+        timestamp_with_time_zone recalled_at
+        character_varying recall_reason
+        character_varying recall_reference
+    }
+    stock_movement_lots {
+        integer id PK
+        integer movement_id FK
+        integer lot_id FK
+        integer quantity
+    }
+    stock_movements {
+        integer id PK
+        integer supply_category_id FK
+        character_varying kind
+        integer quantity
+        integer balance_after
+        integer provider_id FK
+        integer allocation_id FK
+        character_varying reference
+        character_varying request_key
+        integer performed_by_user_id FK
+        timestamp_with_time_zone occurred_at
+    }
+    stock_recall_responses {
+        integer movement_lot_id PK, FK
+        integer returned
+        integer not_returned
+        character_varying note
+        integer recorded_by FK
+        timestamp_with_time_zone recorded_at
+    }
+    supplies_inventory {
+        integer id PK
+        integer supply_category_id FK
+        integer quantity_in_stock
+        integer min_required_quantity
+        bigint version
+    }
+    supply_allocations {
+        integer id PK
+        integer supply_category_id FK
+        integer department_id FK
+        integer equipment_id FK
+        integer allocated_quantity
+        timestamp_with_time_zone allocated_date
+        integer allocated_by_user_id FK
+    }
+    supply_categories {
+        integer id PK
+        character_varying code
+        character_varying name
+        integer unit_id FK
+        bigint version
+    }
+    units {
+        integer id PK
+        character_varying name
+        character_varying description
+        bigint version
+    }
+    user_devices {
+        integer id PK
+        integer user_id FK
+        character_varying device_id
+        character_varying device_name
+        character_varying device_type
+        character_varying platform
+        character_varying user_agent
+        character_varying last_ip_address
+        timestamp_with_time_zone registered_at
+        timestamp_with_time_zone last_seen_at
+        boolean is_active
+        timestamp_with_time_zone revoked_at
+    }
+    user_roles {
+        integer user_id PK, FK
+        integer role_id PK, FK
+    }
+    users {
+        integer id PK
+        character_varying display_name
+        character_varying username
+        character_varying email
+        timestamp_with_time_zone email_verified_at
+        character_varying password
+        character_varying image
+        character_varying address
+        character_varying phone
+        character_varying gender
+        date birthdate
+        boolean is_active
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+    }
+    warranties {
+        integer id PK
+        integer equipment_id FK
+        integer provider_id FK
+        date start_date
+        date end_date
+        character_varying warranty_terms
+        bigint version
+    }
+    auth_refresh_tokens |o--o{ auth_refresh_tokens : "replaced_by_token_id"
+    user_devices ||--o{ auth_refresh_tokens : "user_device_id"
+    users ||--o{ auth_refresh_tokens : "user_id"
+    users |o--o{ corrective_actions : "assignee_id"
+    equipments ||--o{ corrective_actions : "equipment_id"
+    equipment_inspections |o--o| corrective_actions : "inspection_id"
+    maintenance_logs |o--o| corrective_actions : "maintenance_log_id"
+    users |o--o{ corrective_actions : "resolved_by"
+    equipment_inspections |o--o{ corrective_actions : "verified_inspection_id"
+    maintenance_logs |o--o{ corrective_actions : "verified_log_id"
+    departments ||--o{ department_users : "department_id"
+    users ||--o{ department_users : "user_id"
+    users |o--o{ departments : "manager_user_id"
+    departments |o--o{ departments : "parent_department_id"
+    equipment_categories ||--o{ devices : "category_id"
+    equipments ||--o| equipment_commissioning : "equipment_id"
+    equipment_inspections |o--o{ equipment_commissioning : "inspection_id"
+    users |o--o{ equipment_commissioning : "received_by"
+    users ||--o{ equipment_commissioning : "registered_by"
+    users |o--o{ equipment_commissioning : "reviewed_by"
+    equipments ||--o{ equipment_inspections : "equipment_id"
+    users |o--o{ equipment_transfers : "decided_by_user_id"
+    equipments ||--o{ equipment_transfers : "equipment_id"
+    departments ||--o{ equipment_transfers : "from_department_id"
+    users |o--o{ equipment_transfers : "receipt_actor_id"
+    users |o--o{ equipment_transfers : "requested_by_user_id"
+    departments ||--o{ equipment_transfers : "to_department_id"
+    departments ||--o{ equipment_usage : "department_id"
+    equipments ||--o{ equipment_usage : "equipment_id"
+    users ||--o{ equipment_usage : "recorded_by"
+    equipments ||--o{ equipment_users : "equipment_id"
+    users ||--o{ equipment_users : "user_id"
+    users |o--o{ equipments : "archived_by"
+    departments ||--o{ equipments : "department_id"
+    devices ||--o{ equipments : "device_id"
+    projects |o--o{ equipments : "project_id"
+    providers |o--o{ equipments : "provider_id"
+    units |o--o{ equipments : "unit_id"
+    users |o--o{ inventories : "closed_by_user_id"
+    users |o--o{ inventories : "created_by_user_id"
+    departments |o--o{ inventories : "department_id"
+    departments |o--o{ inventory_items : "actual_department_id"
+    users |o--o{ inventory_items : "checked_by_user_id"
+    equipments ||--o{ inventory_items : "equipment_id"
+    departments ||--o{ inventory_items : "expected_department_id"
+    inventories ||--o{ inventory_items : "inventory_id"
+    inventory_items ||--o| inventory_resolutions : "item_id"
+    users ||--o{ inventory_resolutions : "resolved_by"
+    users |o--o{ liquidations : "appraised_by_user_id"
+    users |o--o{ liquidations : "decided_by_user_id"
+    equipments ||--o{ liquidations : "equipment_id"
+    users |o--o{ liquidations : "requested_by_user_id"
+    maintenances ||--o{ maintenance_logs : "maintenance_id"
+    users |o--o{ maintenance_logs : "performed_by_user_id"
+    equipments ||--o{ maintenances : "equipment_id"
+    providers |o--o{ maintenances : "provider_id"
+    users ||--o{ operation_events : "actor_id"
+    users |o--o{ procurement_requests : "appraised_by_user_id"
+    users |o--o{ procurement_requests : "decided_by_user_id"
+    departments ||--o{ procurement_requests : "department_id"
+    devices |o--o{ procurement_requests : "device_id"
+    users ||--o{ procurement_requests : "requested_by_user_id"
+    equipment_categories ||--o{ provider_categories : "category_id"
+    providers ||--o{ provider_categories : "provider_id"
+    equipments ||--o{ repair_requests : "equipment_id"
+    users ||--o{ repair_requests : "requested_by_user_id"
+    users |o--o{ repairs : "completed_by_user_id"
+    departments |o--o{ repairs : "cost_department_id"
+    equipments ||--o{ repairs : "equipment_id"
+    users |o--o{ repairs : "performed_by_user_id"
+    providers |o--o{ repairs : "provider_id"
+    users |o--o{ repairs : "received_by_user_id"
+    repair_requests |o--o{ repairs : "repair_request_id"
+    repair_requests |o--o{ repairs : "repair_request_id, equipment_id"
+    users |o--o{ repairs : "reviewed_by_user_id"
+    permissions ||--o{ role_permissions : "permission_id"
+    roles ||--o{ role_permissions : "role_id"
+    users |o--o{ stock_lots : "recalled_by"
+    supply_categories ||--o{ stock_lots : "supply_category_id"
+    stock_lots ||--o{ stock_movement_lots : "lot_id"
+    stock_movements ||--o{ stock_movement_lots : "movement_id"
+    supply_allocations |o--o| stock_movements : "allocation_id"
+    users |o--o{ stock_movements : "performed_by_user_id"
+    providers |o--o{ stock_movements : "provider_id"
+    supply_categories ||--o{ stock_movements : "supply_category_id"
+    stock_movement_lots ||--o| stock_recall_responses : "movement_lot_id"
+    users ||--o{ stock_recall_responses : "recorded_by"
+    supply_categories ||--o| supplies_inventory : "supply_category_id"
+    users |o--o{ supply_allocations : "allocated_by_user_id"
+    departments |o--o{ supply_allocations : "department_id"
+    equipments |o--o{ supply_allocations : "equipment_id"
+    supply_categories ||--o{ supply_allocations : "supply_category_id"
+    units |o--o{ supply_categories : "unit_id"
+    users ||--o{ user_devices : "user_id"
+    roles ||--o{ user_roles : "role_id"
+    users ||--o{ user_roles : "user_id"
+    equipments ||--o{ warranties : "equipment_id"
+    providers |o--o{ warranties : "provider_id"

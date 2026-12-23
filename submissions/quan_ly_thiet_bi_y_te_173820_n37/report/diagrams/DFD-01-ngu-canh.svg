@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 1004" width="1320" height="1004" font-family="Segoe UI, Arial, sans-serif">
+<title>Sơ đồ ngữ cảnh</title>
+<rect x="0" y="0" width="1320" height="1004" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="26" y="22" width="134" height="52" rx="9" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="93" y="55.70" font-weight="700" fill="#FFFFFF" font-size="23.00" text-anchor="middle">MỨC 0</text>
+<text x="184" y="57.73" font-weight="700" fill="#132F44" font-size="35.00" text-anchor="start">Sơ đồ ngữ cảnh</text>
+<text x="1292" y="56.70" font-weight="600" fill="#446072" font-size="23.00" text-anchor="end">MedEquip   /   DFD</text>
+<path d="M26 96 L1294 96" stroke="#CBDBE2" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="505" y="185" width="310" height="432" rx="19" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="660" y="252.40" font-weight="700" fill="#D6F3EB" font-size="37.00" text-anchor="middle">0</text>
+<path d="M534 292 L786 292" stroke="#7CB3A9" stroke-width="2" stroke-linecap="round" fill="none"/>
+<text x="660" y="378.41" font-weight="700" fill="#FFFFFF" font-size="46.00" text-anchor="middle">MedEquip</text>
+<text x="660" y="449.75" font-weight="600" fill="#FFFFFF" font-size="30.00" text-anchor="middle">Quản lý thiết bị</text>
+<text x="660" y="486.35" font-weight="600" fill="#FFFFFF" font-size="30.00" text-anchor="middle">và vật tư y tế</text>
+<rect x="26" y="160" width="212" height="160" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="132.0" y="195.03" font-weight="700" fill="#244C70" font-size="21.00" text-anchor="middle">A1</text>
+<text x="132.0" y="247.93" font-weight="600" fill="#132F44" font-size="27.00" text-anchor="middle">Quản trị</text>
+<text x="132.0" y="278.17" font-weight="600" fill="#132F44" font-size="27.00" text-anchor="middle">hệ thống</text>
+<path d="M238 205 L497.8 205.0" stroke="#00746D" stroke-width="3" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="505,205 490.0,198.1 490.0,211.9"/>
+<path d="M505 275 L245.2 275.0" stroke="#244C70" stroke-width="3" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="238,275 253.0,281.9 253.0,268.1"/>
+<text x="371.5" y="162.40" font-weight="600" fill="#00746D" font-size="24.00" text-anchor="middle">Dữ liệu tài khoản,</text>
+<text x="371.5" y="191.68" font-weight="600" fill="#00746D" font-size="24.00" text-anchor="middle">vai trò và quyền</text>
+<text x="371.5" y="304.40" font-weight="600" fill="#244C70" font-size="24.00" text-anchor="middle">Danh sách tài khoản,</text>
+<text x="371.5" y="333.68" font-weight="600" fill="#244C70" font-size="24.00" text-anchor="middle">nhật ký hoạt động</text>
+<rect x="1082" y="160" width="212" height="160" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="1188.0" y="195.03" font-weight="700" fill="#244C70" font-size="21.00" text-anchor="middle">A5</text>
+<text x="1188.0" y="263.05" font-weight="600" fill="#132F44" font-size="27.00" text-anchor="middle">Ban giám đốc</text>
+<path d="M1082 205 L822.2 205.0" stroke="#00746D" stroke-width="3" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="815,205 830.0,211.9 830.0,198.1"/>
+<path d="M815 275 L1074.8 275.0" stroke="#244C70" stroke-width="3" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1082,275 1067.0,268.1 1067.0,281.9"/>
+<text x="948.5" y="162.40" font-weight="600" fill="#00746D" font-size="24.00" text-anchor="middle">Khoa, loại thiết bị,</text>
+<text x="948.5" y="191.68" font-weight="600" fill="#00746D" font-size="24.00" text-anchor="middle">kỳ báo cáo</text>
+<text x="948.5" y="304.40" font-weight="600" fill="#244C70" font-size="24.00" text-anchor="middle">Hồ sơ, hiện trạng máy</text>
+<text x="948.5" y="333.68" font-weight="600" fill="#244C70" font-size="24.00" text-anchor="middle">và chi phí sửa chữa</text>
+<rect x="26" y="480" width="212" height="160" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="132.0" y="515.03" font-weight="700" fill="#244C70" font-size="21.00" text-anchor="middle">A3</text>
+<text x="132.0" y="567.92" font-weight="600" fill="#132F44" font-size="27.00" text-anchor="middle">Nhân viên</text>
+<text x="132.0" y="598.16" font-weight="600" fill="#132F44" font-size="27.00" text-anchor="middle">khoa</text>
+<path d="M238 525 L497.8 525.0" stroke="#00746D" stroke-width="3" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="505,525 490.0,518.1 490.0,531.9"/>
+<path d="M505 595 L245.2 595.0" stroke="#244C70" stroke-width="3" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="238,595 253.0,601.9 253.0,588.1"/>
+<text x="371.5" y="482.40" font-weight="600" fill="#00746D" font-size="24.00" text-anchor="middle">Báo hỏng, giờ máy,</text>
+<text x="371.5" y="511.68" font-weight="600" fill="#00746D" font-size="24.00" text-anchor="middle">xác nhận bàn giao</text>
+<text x="371.5" y="624.40" font-weight="600" fill="#244C70" font-size="24.00" text-anchor="middle">Hồ sơ máy tại khoa,</text>
+<text x="371.5" y="653.68" font-weight="600" fill="#244C70" font-size="24.00" text-anchor="middle">tiến độ sửa chữa</text>
+<rect x="1082" y="480" width="212" height="160" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="1188.0" y="515.03" font-weight="700" fill="#244C70" font-size="21.00" text-anchor="middle">A4</text>
+<text x="1188.0" y="583.04" font-weight="600" fill="#132F44" font-size="27.00" text-anchor="middle">Kỹ thuật viên</text>
+<path d="M1082 525 L822.2 525.0" stroke="#00746D" stroke-width="3" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="815,525 830.0,531.9 830.0,518.1"/>
+<path d="M815 595 L1074.8 595.0" stroke="#244C70" stroke-width="3" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1082,595 1067.0,588.1 1067.0,601.9"/>
+<text x="948.5" y="482.40" font-weight="600" fill="#00746D" font-size="24.00" text-anchor="middle">Yêu cầu tra cứu,</text>
+<text x="948.5" y="511.68" font-weight="600" fill="#00746D" font-size="24.00" text-anchor="middle">kết quả và chi phí</text>
+<text x="948.5" y="624.40" font-weight="600" fill="#244C70" font-size="24.00" text-anchor="middle">Hồ sơ máy, phiếu sửa,</text>
+<text x="948.5" y="653.68" font-weight="600" fill="#244C70" font-size="24.00" text-anchor="middle">lịch kỹ thuật, tồn kho</text>
+<rect x="470" y="856" width="380" height="112" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="660" y="893.03" font-weight="700" fill="#244C70" font-size="21.00" text-anchor="middle">A2</text>
+<text x="660" y="936.38" font-weight="600" fill="#132F44" font-size="28.00" text-anchor="middle">Quản lý phòng vật tư</text>
+<path d="M574 856 L574.0 624.2" stroke="#00746D" stroke-width="3" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="574,617 567.1,632.0 580.9,632.0"/>
+<path d="M746 617 L746.0 848.8" stroke="#244C70" stroke-width="3" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="746,856 752.9,841.0 739.1,841.0"/>
+<text x="549" y="734.64" font-weight="600" fill="#00746D" font-size="23.00" text-anchor="end">Khoa, nhân sự, danh mục, hồ sơ máy,</text>
+<text x="549" y="762.71" font-weight="600" fill="#00746D" font-size="23.00" text-anchor="end">kế hoạch kỹ thuật, biên bản nghiệm thu,</text>
+<text x="549" y="790.76" font-weight="600" fill="#00746D" font-size="23.00" text-anchor="end">chứng từ kho và tiêu chí thống kê</text>
+<text x="771" y="734.64" font-weight="600" fill="#244C70" font-size="23.00" text-anchor="start">Hồ sơ máy, lịch kỹ thuật, báo cáo theo khoa,</text>
+<text x="771" y="762.71" font-weight="600" fill="#244C70" font-size="23.00" text-anchor="start">số dư và lịch sử cấp phát vật tư,</text>
+<text x="771" y="790.76" font-weight="600" fill="#244C70" font-size="23.00" text-anchor="start">kết quả cập nhật danh mục và phân công</text>
+</svg>

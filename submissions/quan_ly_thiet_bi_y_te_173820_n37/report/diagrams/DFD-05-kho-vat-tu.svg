@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 1181" width="1320" height="1181" font-family="Segoe UI, Arial, sans-serif">
+<title>6. Quản lý kho và thu hồi vật tư</title>
+<rect x="0" y="0" width="1320" height="1181" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="26" y="22" width="134" height="52" rx="9" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="93" y="55.70" font-weight="700" fill="#FFFFFF" font-size="23.00" text-anchor="middle">MỨC 2</text>
+<text x="184" y="57.73" font-weight="700" fill="#132F44" font-size="35.00" text-anchor="start">6. Quản lý kho và thu hồi vật tư</text>
+<text x="1292" y="56.70" font-weight="600" fill="#446072" font-size="23.00" text-anchor="end">MedEquip   /   DFD</text>
+<path d="M26 96 L1294 96" stroke="#CBDBE2" stroke-width="2" stroke-linecap="round" fill="none"/>
+<text x="129" y="138.37" font-weight="700" fill="#446072" font-size="19.00" text-anchor="middle">TÁC NHÂN</text>
+<text x="660" y="138.37" font-weight="700" fill="#446072" font-size="19.00" text-anchor="middle">TIẾN TRÌNH</text>
+<text x="1191" y="138.37" font-weight="700" fill="#446072" font-size="19.00" text-anchor="middle">KHO DỮ LIỆU</text>
+<text x="387" y="138.03" font-weight="600" fill="#446072" font-size="18.00" text-anchor="middle">LUỒNG DỮ LIỆU</text>
+<text x="933" y="138.03" font-weight="600" fill="#446072" font-size="18.00" text-anchor="middle">LUỒNG DỮ LIỆU</text>
+<path d="M26 162 L1294 162" stroke="#CBDBE2" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<rect x="538" y="178.5" width="244" height="193.0" rx="19" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="660.0" y="207.21" font-weight="700" fill="#D6F3EB" font-size="23.00" text-anchor="middle">6.1</text>
+<path d="M553 219.5 L767 219.5" stroke="#6EA6A1" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<text x="660.0" y="289.44" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">Ghi nhận</text>
+<text x="660.0" y="314.97" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">nhập kho</text>
+<rect x="26" y="232.0" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="255.03" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A2</text>
+<text x="130.0" y="282.05" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Quản lý</text>
+<text x="130.0" y="306.69" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">phòng vật tư</text>
+<path d="M234 265.0 L531.76 265.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,265.0 525.0,259.02 525.0,270.98"/>
+<text x="386.0" y="252.37" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Chứng từ, số lô, hạn dùng</text>
+<path d="M538 285.0 L240.24 285.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,285.0 247.0,290.98 247.0,279.02"/>
+<text x="386.0" y="311.37" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Phiếu nhập và số dư</text>
+<rect x="1086" y="184.5" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 184.5 L1294 184.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 262.5 L1294 262.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 184.5 L1086 262.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 184.5 L1135 262.5" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="230.53" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D3</text>
+<text x="1214.5" y="230.87" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Danh mục</text>
+<path d="M1086 235.5 L788.24 235.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,235.5 795.0,241.48 795.0,229.52"/>
+<text x="934.0" y="219.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Vật tư, đơn vị tính</text>
+<rect x="1086" y="287.5" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 287.5 L1294 287.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 365.5 L1294 365.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 287.5 L1086 365.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 287.5 L1135 365.5" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="333.54" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D6</text>
+<text x="1214.5" y="333.87" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Kho vật tư</text>
+<path d="M1086 316.5 L788.24 316.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,316.5 795.0,322.48 795.0,310.52"/>
+<text x="934.0" y="303.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Số dư, thông tin lô</text>
+<path d="M782 336.5 L1079.76 336.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,336.5 1073.0,330.52 1073.0,342.48"/>
+<text x="934.0" y="362.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Giao dịch nhập, lô mới</text>
+<path d="M26 388 L1294 388" stroke="#CBDBE2" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<rect x="538" y="404.5" width="244" height="193.0" rx="19" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="660.0" y="433.20" font-weight="700" fill="#D6F3EB" font-size="23.00" text-anchor="middle">6.2</text>
+<path d="M553 445.5 L767 445.5" stroke="#6EA6A1" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<text x="660.0" y="515.44" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">Tra cứu tồn kho</text>
+<text x="660.0" y="540.97" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">và lịch sử lô</text>
+<rect x="26" y="406.5" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="429.53" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A2</text>
+<text x="130.0" y="456.55" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Quản lý</text>
+<text x="130.0" y="481.19" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">phòng vật tư</text>
+<path d="M234 439.5 L531.76 439.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,439.5 525.0,433.52 525.0,445.48"/>
+<text x="386.0" y="426.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Mã vật tư, ngưỡng tồn</text>
+<path d="M538 459.5 L240.24 459.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,459.5 247.0,465.48 247.0,453.52"/>
+<text x="386.0" y="485.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Tồn khả dụng, lịch sử lô</text>
+<rect x="26" y="509.5" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="532.53" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A4</text>
+<text x="130.0" y="571.87" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Kỹ thuật viên</text>
+<path d="M234 542.5 L531.76 542.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,542.5 525.0,536.52 525.0,548.48"/>
+<text x="386.0" y="529.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Mã vật tư hoặc số lô</text>
+<path d="M538 562.5 L240.24 562.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,562.5 247.0,568.48 247.0,556.52"/>
+<text x="386.0" y="588.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Tồn khả dụng, lịch sử lô</text>
+<rect x="1086" y="462.0" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 462.0 L1294 462.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 540.0 L1294 540.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 462.0 L1086 540.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 462.0 L1135 540.0" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="508.04" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D6</text>
+<text x="1214.5" y="508.37" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Kho vật tư</text>
+<path d="M1086 491.0 L788.24 491.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,491.0 795.0,496.98 795.0,485.02"/>
+<text x="934.0" y="478.37" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Số dư, hạn dùng, giao dịch</text>
+<path d="M782 511.0 L1079.76 511.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,511.0 1073.0,505.02 1073.0,516.98"/>
+<text x="934.0" y="537.37" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Ngưỡng tồn tối thiểu</text>
+<path d="M26 614 L1294 614" stroke="#CBDBE2" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<rect x="538" y="630.5" width="244" height="193.0" rx="19" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="660.0" y="659.21" font-weight="700" fill="#D6F3EB" font-size="23.00" text-anchor="middle">6.3</text>
+<path d="M553 671.5 L767 671.5" stroke="#6EA6A1" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<text x="660.0" y="741.44" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">Cấp phát vật tư</text>
+<text x="660.0" y="766.97" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">cho khoa</text>
+<rect x="26" y="684.0" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="707.03" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A2</text>
+<text x="130.0" y="734.05" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Quản lý</text>
+<text x="130.0" y="758.69" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">phòng vật tư</text>
+<path d="M234 717.0 L531.76 717.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,717.0 525.0,711.02 525.0,722.98"/>
+<text x="386.0" y="704.37" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Vật tư, số lượng, khoa nhận</text>
+<path d="M538 737.0 L240.24 737.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,737.0 247.0,742.98 247.0,731.02"/>
+<text x="386.0" y="763.37" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Chứng từ cấp, số dư mới</text>
+<rect x="1086" y="636.5" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 636.5 L1294 636.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 714.5 L1294 714.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 636.5 L1086 714.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 636.5 L1135 714.5" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="682.53" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D2</text>
+<text x="1214.5" y="670.33" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Khoa và</text>
+<text x="1214.5" y="695.41" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">nhân sự</text>
+<path d="M1086 687.5 L788.24 687.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,687.5 795.0,693.48 795.0,681.52"/>
+<text x="934.0" y="671.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Danh sách khoa</text>
+<rect x="1086" y="739.5" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 739.5 L1294 739.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 817.5 L1294 817.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 739.5 L1086 817.5" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 739.5 L1135 817.5" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="785.53" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D6</text>
+<text x="1214.5" y="785.87" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Kho vật tư</text>
+<path d="M1086 768.5 L788.24 768.5" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,768.5 795.0,774.48 795.0,762.52"/>
+<text x="934.0" y="755.87" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Lô còn hạn, tồn khả dụng</text>
+<path d="M782 788.5 L1079.76 788.5" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,788.5 1073.0,782.52 1073.0,794.48"/>
+<text x="934.0" y="814.87" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Phiếu cấp, phân bổ theo lô</text>
+<path d="M26 840 L1294 840" stroke="#CBDBE2" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<rect x="538" y="850.0" width="244" height="114" rx="19" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="660.0" y="878.71" font-weight="700" fill="#D6F3EB" font-size="23.00" text-anchor="middle">6.4</text>
+<path d="M553 891.0 L767 891.0" stroke="#6EA6A1" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<text x="660.0" y="921.44" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">Khóa lô</text>
+<text x="660.0" y="946.97" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">cần thu hồi</text>
+<rect x="26" y="864.0" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="887.03" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A2</text>
+<text x="130.0" y="914.05" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Quản lý</text>
+<text x="130.0" y="938.69" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">phòng vật tư</text>
+<path d="M234 897.0 L531.76 897.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,897.0 525.0,891.02 525.0,902.98"/>
+<text x="386.0" y="884.37" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Số lô, thông báo thu hồi</text>
+<path d="M538 917.0 L240.24 917.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,917.0 247.0,922.98 247.0,911.02"/>
+<text x="386.0" y="943.37" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Tình trạng lô, nơi nhận</text>
+<rect x="1086" y="868.0" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 868.0 L1294 868.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 946.0 L1294 946.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 868.0 L1086 946.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 868.0 L1135 946.0" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="914.03" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D6</text>
+<text x="1214.5" y="914.37" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Kho vật tư</text>
+<path d="M1086 897.0 L788.24 897.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,897.0 795.0,902.98 795.0,891.02"/>
+<text x="934.0" y="884.37" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Lịch sử cấp, số dư lô</text>
+<path d="M782 917.0 L1079.76 917.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,917.0 1073.0,911.02 1073.0,922.98"/>
+<text x="934.0" y="943.37" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Trạng thái khóa lô</text>
+<path d="M26 974 L1294 974" stroke="#CBDBE2" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<rect x="538" y="984.0" width="244" height="114" rx="19" fill="#055653" stroke="none" stroke-width="2"/>
+<text x="660.0" y="1012.71" font-weight="700" fill="#D6F3EB" font-size="23.00" text-anchor="middle">6.5</text>
+<path d="M553 1025.0 L767 1025.0" stroke="#6EA6A1" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<text x="660.0" y="1055.44" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">Đối chiếu vật tư</text>
+<text x="660.0" y="1080.97" font-weight="600" fill="#FFFFFF" font-size="23.00" text-anchor="middle">thu hồi</text>
+<rect x="26" y="998.0" width="208" height="86" rx="3" fill="#F1F6FA" stroke="#4E718B" stroke-width="2.2"/>
+<text x="130.0" y="1021.03" font-weight="700" fill="#244C70" font-size="18.00" text-anchor="middle">A2</text>
+<text x="130.0" y="1048.05" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Quản lý</text>
+<text x="130.0" y="1072.69" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">phòng vật tư</text>
+<path d="M234 1031.0 L531.76 1031.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="538,1031.0 525.0,1025.02 525.0,1036.98"/>
+<text x="386.0" y="1018.37" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Số thu về, lý do thiếu</text>
+<path d="M538 1051.0 L240.24 1051.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="234,1051.0 247.0,1056.98 247.0,1045.02"/>
+<text x="386.0" y="1077.37" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Kết quả theo khoa</text>
+<rect x="1086" y="1002.0" width="208" height="78" rx="0" fill="#FFF9EB" stroke="none" stroke-width="2"/>
+<path d="M1086 1002.0 L1294 1002.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 1080.0 L1294 1080.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1086 1002.0 L1086 1080.0" stroke="#895118" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+<path d="M1135 1002.0 L1135 1080.0" stroke="#895118" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="1110.5" y="1048.04" font-weight="700" fill="#895118" font-size="21.00" text-anchor="middle">D6</text>
+<text x="1214.5" y="1048.37" font-weight="600" fill="#132F44" font-size="22.00" text-anchor="middle">Kho vật tư</text>
+<path d="M1086 1031.0 L788.24 1031.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="782,1031.0 795.0,1036.98 795.0,1025.02"/>
+<text x="934.0" y="1018.37" font-weight="600" fill="#00746D" font-size="22.00" text-anchor="middle">Số đã cấp cho từng khoa</text>
+<path d="M782 1051.0 L1079.76 1051.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="1086,1051.0 1073.0,1045.02 1073.0,1056.98"/>
+<text x="934.0" y="1077.37" font-weight="600" fill="#244C70" font-size="22.00" text-anchor="middle">Lượng cách ly, số còn thiếu</text>
+<path d="M26 1108 L1294 1108" stroke="#CBDBE2" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+<path d="M30 1142 L70.76 1142.0" stroke="#00746D" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#00746D" points="77,1142 64.0,1136.02 64.0,1147.98"/>
+<text x="88" y="1147.37" font-weight="600" fill="#00746D" font-size="19.00" text-anchor="start">Dữ liệu vào tiến trình</text>
+<path d="M325 1142 L365.76 1142.0" stroke="#244C70" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<polygon fill="#244C70" points="372,1142 359.0,1136.02 359.0,1147.98"/>
+<text x="383" y="1147.37" font-weight="600" fill="#244C70" font-size="19.00" text-anchor="start">Dữ liệu ra khỏi tiến trình</text>
+<text x="1294" y="1147.37" font-weight="400" fill="#446072" font-size="19.00" text-anchor="end">Các ô cùng mã biểu thị cùng một tác nhân hoặc kho dữ liệu.</text>
+</svg>

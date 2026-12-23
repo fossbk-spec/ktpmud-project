@@ -1,0 +1,310 @@
+import {test,expect} from '@playwright/test';
+import ExcelJS from 'exceljs';
+import {readFileSync} from 'node:fs';
+const password=readFileSync(new URL('../../../.env.local',import.meta.url),'utf8').split(/\r?\n/).find(l=>l.startsWith('APP_DEMO_PASSWORD='))?.split('=').slice(1).join('=');
+const stamp=()=>`UI-E2E-${Date.now()}-${Math.floor(Math.random()*10000)}`;
+const day=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+test.use({actionTimeout:15000});
+test.beforeEach(async({baseURL})=>{expect(['127.0.0.1','localhost']).toContain(new URL(baseURL).hostname);});
+async function login(page,name='manager2'){
+ await page.goto('/');await page.getByLabel('Tên đăng nhập',{exact:true}).fill(name);await page.getByLabel('Mật khẩu',{exact:true}).fill(password);await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();await expect(page.getByRole('heading',{name:'Tổng quan vận hành'})).toBeVisible();
+}
+async function save(page){const d=page.getByRole('dialog').last();await d.getByRole('button',{name:'Xác nhận',exact:true}).click();}
+for (const account of ['admin','director','manager','technician','staff']) {
+  test('role overview for '+account, async ({page}) => {
+    const calls = [];
+    page.on('request',req=>calls.push(new URL(req.url()).pathname));
+    await login(page,account);
+    const management = account==='director' || account==='manager';
+    const main = page.getByRole('main');
+    const expected = account==='admin'?'Nhật ký hoạt động gần đây':management ? 'Tình trạng thiết bị theo khoa' :
+      account==='technician' ? 'Yêu cầu sửa chữa gần đây' : 'Thiết bị tại khoa công tác';
+    await expect(main.getByRole('heading',{name:expected})).toBeVisible();
+    await expect(main.getByText('Đang tải dữ liệu…')).toHaveCount(0);
+    await expect(main.getByRole('region',{name:'So sánh các khoa'})).toHaveCount(management ? 1 : 0);
+    await expect(main.getByRole('heading',{name:'Nhu cầu mua bổ sung'})).toHaveCount(0);
+    await expect(main.getByRole('heading',{name:'Yêu cầu sửa chữa gần đây'})).toHaveCount(account==='technician' ? 1 : 0);
+    expect(calls.includes('/api/v1/repair-requests')).toBe(account==='technician');
+    expect(calls.includes('/api/v1/equipments/status-by-department')).toBe(!['admin','technician'].includes(account));
+    expect(calls.some(path=>path.startsWith('/api/v1/assets/'))).toBe(false);
+    await expect(page.getByRole('link',{name:'Nghiệp vụ tài sản'})).toHaveCount(0);
+    if (account==='staff') {
+      await expect(main.getByRole('heading',{name:/^Khoa /})).toBeVisible();
+      await expect(main.getByText('Tất cả loại thiết bị',{exact:true})).toHaveCount(0);
+    }
+    await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();
+  });
+}
+async function setup(request){
+ const r=await request.post('/api/v1/auth/login',{data:{username:'manager2',password,deviceName:'Workspace E2E setup'}});expect(r.status()).toBe(200);const auth=await r.json();const headers={Authorization:`Bearer ${auth.accessToken}`};
+ const deps=await(await request.get('/api/v1/departments',{headers})).json();const catalogs=await(await request.get('/api/v1/catalogs',{headers})).json();
+ const depCode=stamp();const dep=await(await request.post('/api/v1/departments',{headers,data:{code:depCode,name:`Khoa ${depCode}`}})).json();expect(dep.id).toBeTruthy();
+ const code=stamp();const eq=await(await request.post('/api/v1/equipments',{headers,data:{code,title:`Thiết bị ${code}`,departmentId:dep.id,deviceId:catalogs.deviceTypes[0].id}})).json();expect(eq.id).toBeTruthy();
+ const review=await(await request.post('/api/v1/auth/login',{data:{username:'manager',password}})).json();
+ const reviewHeaders={Authorization:'Bearer '+review.accessToken};
+ const wardUser=await(await request.post('/api/v1/auth/login',{data:{username:'staff',password}})).json();
+ const wardHeaders={Authorization:'Bearer '+wardUser.accessToken};
+ const route='/api/v1/equipments/'+eq.id+'/commissioning/';
+ expect((await request.post(route+'accept',{headers:reviewHeaders,data:{version:eq.version,documentsChecked:true,trialPassed:true,inspectionRequired:false,reference:stamp(),note:'Đã chạy thử'}})).status()).toBe(204);
+ expect((await request.post('/api/v1/departments/'+dep.id+'/members',{headers,data:{userId:wardUser.user.id,startedOn:day()}})).status()).toBe(204);
+ expect((await request.post(route+'receive',{headers:wardHeaders,data:{version:eq.version+1,note:'Nhận máy tại khoa thử'}})).status()).toBe(204);
+ await request.post('/api/v1/auth/logout',{headers:wardHeaders});
+ await request.post('/api/v1/auth/logout',{headers:reviewHeaders});
+ await request.post('/api/v1/auth/logout',{headers});return {dep,eq,deps};
+}
+test('manager drills into equipment status by department and device type', async ({page,request}) => {
+  const {dep,eq} = await setup(request);
+  await login(page,'manager');
+  const overall=page.locator('.equipment-totals .stat-card').first();
+  await expect(overall).toContainText('Tổng máy đang theo dõi');
+  const counts=await page.locator('.eq-ward-list .eq-row-title b').allTextContents();
+  const total=counts.reduce((sum,text)=>sum+Number.parseInt(text,10),0);
+  await expect(overall.locator('strong')).toHaveText(total.toLocaleString('vi-VN'));
+  const comparison = page.getByRole('region',{name:'So sánh các khoa'});
+  const choose = comparison.getByRole('button').filter({hasText:dep.name});
+  await choose.click();
+  await expect(choose).toHaveAttribute('aria-pressed','true');
+  const detail = page.getByRole('region',{name:dep.name,exact:true});
+  await expect(detail.getByRole('article')).toHaveCount(1);
+  await expect(detail.getByRole('article')).toContainText(eq.deviceName);
+  await expect(detail.getByRole('article')).toContainText('Đang sử dụng 1 (100%)');
+  await comparison.getByLabel('Loại thiết bị').selectOption(String(eq.deviceId));
+  await expect(choose).toContainText('1 máy');
+  await comparison.getByRole('button').filter({hasNotText:dep.name}).first().click();
+  await expect(choose).toHaveAttribute('aria-pressed','false');
+  await expect(detail).toHaveCount(0);
+});
+test('catalog, department-only stock allocation and technical records execute through the UI',async({page,request})=>{
+ test.setTimeout(180000);const {dep,eq}=await setup(request),errors=[];page.on('pageerror',e=>errors.push(e.message));await login(page);
+ await expect(page.getByText('Môi trường đồ án',{exact:true})).toHaveCount(0);
+ const catalogRoute='**/api/v1/catalogs';
+ const emptySupplyCatalog=async route=>{
+  const response=await route.fetch();
+  const data=await response.json();
+  await route.fulfill({response,json:{...data,supplyCategories:[]}});
+ };
+ await page.route(catalogRoute,emptySupplyCatalog);
+ await page.getByRole('link',{name:'Kho vật tư',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Thêm vật tư',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Cấp phát vật tư',exact:true}).click();
+ await expect(page.getByRole('dialog').getByRole('heading',{name:'Chưa có vật tư trong danh mục'})).toBeVisible();
+ await page.getByRole('dialog').getByRole('button',{name:'Hủy',exact:true}).click();
+ await page.getByRole('button',{name:'Nhập kho',exact:true}).click();
+ await expect(page.getByRole('dialog').getByRole('heading',{name:'Chưa có vật tư trong danh mục'})).toBeVisible();
+ await page.unroute(catalogRoute,emptySupplyCatalog);
+ await page.getByRole('dialog').getByRole('button',{name:'Thêm vật tư',exact:true}).click();
+ let dialog=page.getByRole('dialog');const material=stamp();await dialog.getByLabel('Mã',{exact:false}).fill(material);await dialog.getByLabel('Tên',{exact:false}).fill(material);await save(page);await expect(dialog).toHaveCount(0);
+ await page.getByRole('button',{name:'Nhập kho',exact:true}).click();dialog=page.getByRole('dialog');await dialog.getByRole('combobox',{name:'Vật tư',exact:false}).selectOption({label:`${material} · ${material}`});await dialog.getByLabel('Số lượng').fill('10');
+ const lot='LO-'+material;
+ await expect(dialog.getByLabel('Hạn dùng của lô')).toHaveValue('');
+ await dialog.getByLabel('Số lô').fill(lot);
+ await dialog.getByLabel('Hạn dùng của lô').fill('2099-12-31');
+ await dialog.getByLabel('Chứng từ / lý do nhập').fill('Nhập vật tư kiểm thử');await save(page);await expect(dialog).toHaveCount(0);
+ await page.getByRole('button',{name:'Cấp phát vật tư',exact:true}).click();dialog=page.getByRole('dialog');await dialog.getByRole('combobox',{name:'Vật tư',exact:false}).selectOption({label:`${material} · ${material}`});await dialog.getByLabel('Số lượng').fill('3');
+ await expect(dialog.getByText(/Thiết bị nhận/)).toHaveCount(0);
+ const recipient=dialog.getByRole('combobox',{name:/Khoa nhận/});
+ await expect(recipient).toHaveAttribute('required','');
+ await recipient.selectOption(String(dep.id));
+ await dialog.getByLabel('Chứng từ / lý do cấp phát').fill('Cấp cho khoa kiểm thử');await save(page);await expect(dialog).toHaveCount(0);
+ await expect(page.getByRole('row').filter({hasText:material})).toContainText('7');await page.screenshot({path:'../.runtime/workspace-e2e-stock.png',fullPage:true});
+ await page.getByRole('button',{name:'Tồn theo lô',exact:true}).click();
+ await page.getByLabel('Tìm trong danh sách').fill(lot);
+ await page.getByRole('button',{name:'Tìm',exact:true}).click();
+ await expect(page.getByRole('row').filter({hasText:lot})).toContainText('31/12/2099');
+ await page.getByRole('row').filter({hasText:lot}).getByRole('button',{name:'Thu hồi lô'}).click();
+ await dialog.getByLabel('Số thông báo').fill('TH-01');
+ await dialog.getByLabel('Lý do thu hồi').fill('Cách ly mẫu');await save(page);
+ await expect(page.getByRole('row').filter({hasText:lot})).toContainText('Chờ đối chiếu');
+ await page.getByRole('button',{name:'Truy xuất lô',exact:true}).click();
+ await page.getByLabel('Tìm trong danh sách').fill(lot);
+ await page.getByRole('button',{name:'Tìm',exact:true}).click();
+ const issuedRow=page.getByRole('row').filter({hasText:lot}).filter({hasText:'Cấp cho khoa kiểm thử'});
+ await expect(issuedRow).toContainText(dep.name);
+ await issuedRow.getByRole('button',{name:'Đối chiếu thu hồi'}).click();
+ await dialog.getByLabel('Số đã thu về').fill('2');await dialog.getByLabel('Xác nhận cuối cùng').fill('Đã dùng 1');
+ await save(page);await expect(dialog).toHaveCount(0);
+ await expect(issuedRow.getByRole('button',{name:'Đối chiếu thu hồi'})).toHaveCount(0);
+ await page.getByRole('link',{name:'Bảo hành / bảo trì',exact:true}).click();await page.getByRole('button',{name:'Kế hoạch bảo trì',exact:true}).click();await page.getByRole('button',{name:'Thêm mới',exact:true}).click();dialog=page.getByRole('dialog');await dialog.getByRole('combobox',{name:'Thiết bị',exact:true}).fill(eq.code);
+ await dialog.getByRole('option').filter({hasText:eq.code}).click();await dialog.getByLabel('Công việc bảo trì').fill(`Bảo trì ${eq.code}`);await dialog.getByLabel('Chu kỳ').fill('6');await save(page);await expect(dialog).toHaveCount(0);
+ let row=page.getByRole('row').filter({hasText:`Bảo trì ${eq.code}`});await row.getByRole('button',{name:'Ghi bảo trì'}).click();dialog=page.getByRole('dialog');await dialog.getByRole('combobox',{name:'Kết quả'}).selectOption('DAT');await dialog.getByLabel('Công việc và kết quả').fill('Kiểm tra nguồn và hoạt động');await save(page);await expect(dialog).toHaveCount(0);
+ await page.getByRole('button',{name:'Kiểm định',exact:true}).click();await page.getByRole('button',{name:'Thêm mới',exact:true}).click();dialog=page.getByRole('dialog');await dialog.getByRole('combobox',{name:'Thiết bị',exact:true}).fill(eq.code);
+ await dialog.getByRole('option').filter({hasText:eq.code}).click();await dialog.getByLabel('Đơn vị kiểm định').fill('Đơn vị demo');await dialog.getByLabel('Số chứng nhận').fill(stamp());await dialog.getByRole('combobox',{name:'Kết quả'}).selectOption('DAT');await save(page);await expect(dialog).toHaveCount(0);
+ expect(errors).toEqual([]);
+});
+test('administration forms create a role and account; a read-only role opens the correct menus',async({page,request})=>{
+ test.setTimeout(90000);await login(page,'admin');const role=`UI_READ_${Date.now()}`,username=`ui-read-${Date.now()}`;
+ await page.getByRole('link',{name:'Vai trò / quyền',exact:true}).click();await page.getByRole('button',{name:'Thêm mới',exact:true}).click();let dialog=page.getByRole('dialog');await dialog.getByLabel('Mã vai trò').fill(role);await dialog.getByRole('listbox',{name:/Quyền thao tác/}).selectOption({label:'Đọc hồ sơ thiết bị'});await save(page);await expect(dialog).toHaveCount(0);
+ await page.getByRole('link',{name:'Tài khoản',exact:true}).click();await page.getByRole('button',{name:'Thêm mới',exact:true}).click();dialog=page.getByRole('dialog');await dialog.getByLabel('Tên đăng nhập').fill(username);await dialog.getByLabel('Họ tên').fill(username);await dialog.getByLabel('Email').fill(`${username}@example.test`);await dialog.getByLabel('Mật khẩu khởi tạo').fill(password);await dialog.getByRole('listbox',{name:/Vai trò/}).selectOption({label:role});await save(page);await expect(dialog).toHaveCount(0);
+ await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();await login(page,username);await expect(page.getByRole('alert')).toHaveCount(0);await expect(page.getByRole('link',{name:'Thiết bị y tế',exact:true})).toBeVisible();await expect(page.getByRole('link',{name:'Yêu cầu sửa chữa',exact:true})).toHaveCount(0);await page.getByRole('link',{name:'Tài khoản của tôi',exact:true}).click();await page.getByRole('button',{name:'Hồ sơ cá nhân',exact:true}).click();dialog=page.getByRole('dialog');await dialog.getByLabel('Họ tên').fill(`Người dùng ${username}`);await save(page);await expect(dialog).toHaveCount(0);await expect(page.getByRole('alert')).toHaveCount(0);
+});
+test('next shift can find, claim and verify a failed one-off maintenance',async({page,request})=>{
+ const {eq}=await setup(request);
+ const loginResponse=await request.post('/api/v1/auth/login',{data:{username:'technician',password}});
+ const headers={Authorization:`Bearer ${(await loginResponse.json()).accessToken}`};
+ const plan=await request.post('/api/v1/care/maintenances',{headers,data:{equipmentId:eq.id,title:'Kiểm tra nguồn',startDate:day()}});
+ expect(plan.status()).toBe(201);
+ const logs=`/api/v1/care/maintenances/${(await plan.json()).id}/logs`;
+ const failure=await request.post(logs,{headers,data:{version:0,performedDate:day(),resultStatus:'KHONG_DAT',notes:'Nguồn không ổn định'}});
+ expect(failure.status()).toBe(201);
+ await login(page,'technician');
+ await page.getByRole('link',{name:'Bảo hành / bảo trì',exact:true}).click();
+ await page.getByRole('button',{name:'Thiết bị cần khắc phục',exact:true}).click();
+ const filter=page.getByRole('combobox',{name:'Lọc theo thiết bị',exact:true});
+ await expect(page.locator('.workspace-equipment-filter select')).toHaveCount(0);
+ await filter.fill(eq.code);
+ await expect(page.getByRole('option').filter({hasText:eq.code})).toBeVisible();
+ await filter.press('ArrowDown');
+ await filter.press('Enter');
+ await expect(filter).toHaveValue(new RegExp(eq.code));
+ await expect(page.getByRole('listbox')).toHaveCount(0);
+ const row=page.getByRole('row').filter({hasText:eq.code});
+ await expect(row).toContainText('Nguồn không ổn định');
+ await row.getByRole('button',{name:'Nhận phụ trách'}).click();
+ await save(page);
+ const dialog=page.getByRole('dialog');
+ await expect(dialog).toHaveCount(0);
+ await row.getByRole('button',{name:'Đóng việc'}).click();
+ await dialog.getByLabel('Nội dung khắc phục').fill('Thay dây, kiểm tra lại nguồn');
+ await save(page);
+ await expect(dialog.getByRole('alert')).toContainText('kiểm tra lại đạt');
+ const verified=await request.post(logs,{headers,data:{version:1,performedDate:day(),resultStatus:'DAT',notes:'Nguồn ổn định'}});
+ expect(verified.status()).toBe(201);
+ await save(page);
+ await expect(dialog).toHaveCount(0);
+ await expect(row).toContainText('Hoàn thành');
+ await request.post('/api/v1/auth/logout',{headers});
+});
+test('editing equipment preserves an existing inactive provider reference',async({page,request})=>{
+ const {eq}=await setup(request);const auth=await(await request.post('/api/v1/auth/login',{data:{username:'manager2',password}})).json(),headers={Authorization:`Bearer ${auth.accessToken}`};
+ const provider=await(await request.post('/api/v1/administration/catalogs/providers',{headers,data:{code:stamp(),name:'NCC đã ngừng hoạt động',isActive:false}})).json();expect(provider.id).toBeTruthy();
+ const current=await(await request.get(`/api/v1/equipments/${eq.id}`,{headers})).json();const update=await request.put(`/api/v1/equipments/${eq.id}`,{headers,data:{...current,providerId:provider.id}});expect(update.status()).toBe(200);
+ await login(page);await page.getByRole('link',{name:'Thiết bị y tế',exact:true}).click();await page.getByRole('textbox',{name:'Tìm thiết bị',exact:true}).fill(eq.code);await page.getByRole('button',{name:'Tìm',exact:true}).click();const row=page.getByRole('row').filter({hasText:eq.code});await row.getByRole('button',{name:'Sửa hồ sơ',exact:true}).click();const dialog=page.getByRole('dialog');await expect(dialog.getByRole('combobox',{name:'Nhà cung cấp',exact:true})).toHaveValue(String(provider.id));await dialog.getByLabel('Model',{exact:true}).fill('Giữ nguồn tài sản');await dialog.getByRole('button',{name:'Lưu hồ sơ'}).click();await expect(dialog).toHaveCount(0);
+ const actual=await(await request.get(`/api/v1/equipments/${eq.id}`,{headers})).json();expect(actual.providerId).toBe(provider.id);await request.post('/api/v1/auth/logout',{headers});
+});
+test('person combobox searches and clears, sessions and scoped staff access remain usable',async({page})=>{
+ await login(page);
+ await page.getByRole('link',{name:'Khoa phòng / nhân sự'}).click();
+ await page.getByRole('button',{name:'Thêm mới',exact:true}).click();
+ const dialog=page.getByRole('dialog');
+ const person=dialog.getByRole('combobox',{name:'Trưởng khoa'});
+ await person.fill('manager2');
+ await dialog.getByRole('option').filter({hasText:'manager2'}).click();
+ await expect(person).toHaveValue(/manager2/);
+ await dialog.getByRole('button',{name:/Xóa lựa chọn/}).click();
+ await expect(person).toHaveValue('');
+ await person.fill('khong-ton-tai-'+stamp());
+ await expect(dialog.getByText('Không tìm thấy kết quả.')).toBeVisible();
+ await person.press('Escape');
+ await expect(person).toHaveValue('');
+ await dialog.getByRole('button',{name:'Hủy',exact:true}).click();
+ // Simulate a department head beyond the first page without creating dozens of accounts.
+ const departments='**/api/v1/departments*';
+ await page.route(departments, async route=>{
+   const response=await route.fetch();
+   const list=await response.json();
+   list[0].managerUserId=99999;
+   await route.fulfill({response,json:list});
+ });
+ await page.route('**/api/v1/administration/people?*', async route=>{
+   const second=new URL(route.request().url()).searchParams.get('page')==='1';
+   const items=second?[{id:99999,username:'head-test',displayName:'Trưởng khoa thử nghiệm'}]:[{id:1,username:'other'}];
+   await route.fulfill({json:{items,totalPages:2}});
+ });
+ await page.getByRole('link',{name:'Tài khoản của tôi',exact:true}).click();
+ await page.getByRole('link',{name:'Khoa phòng / nhân sự'}).click();
+ await page.getByRole('button',{name:'Chỉnh sửa',exact:true}).first().click();
+ await expect(person).toHaveValue('head-test · Trưởng khoa thử nghiệm');
+ await dialog.getByRole('button',{name:'Hủy',exact:true}).click();
+ await page.unroute(departments);
+ await page.unroute('**/api/v1/administration/people?*');
+ await page.getByRole('link',{name:'Tài khoản của tôi',exact:true}).click();await expect(page.getByRole('heading',{name:'Phiên truy cập',exact:true})).toBeVisible();await expect(page.getByRole('row').filter({hasText:'MedEquip Web'}).first()).toContainText('Có');
+ await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();await login(page,'staff');await expect(page.getByRole('link',{name:'Kho vật tư',exact:true})).toHaveCount(0);await expect(page.getByRole('link',{name:'Tài khoản',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('link',{name:'Nghiệp vụ tài sản'})).toHaveCount(0);
+});
+
+test('inspection hold appears on the schedule, equipment list and chart', async ({page,request}) => {
+  const {dep,eq}=await setup(request);
+  await login(page,'manager');
+  await page.getByRole('link',{name:'Bảo hành / bảo trì',exact:true}).click();
+  await page.getByRole('button',{name:'Kiểm định',exact:true}).click();
+  await page.getByRole('button',{name:'Thêm mới'}).click();
+  const dialog=page.getByRole('dialog');
+  await dialog.getByRole('combobox',{name:'Thiết bị',exact:true}).fill(eq.code);
+ await dialog.getByRole('option').filter({hasText:eq.code}).click();
+  await dialog.getByLabel('Đơn vị kiểm định').fill('Đơn vị thử');
+  await dialog.getByLabel('Số chứng nhận').fill(stamp());
+  await dialog.getByRole('combobox',{name:'Kết quả'}).selectOption('KHONG_DAT');
+  await save(page);
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole('button',{name:'Lịch cần theo dõi'}).click();
+  await page.getByRole('combobox',{name:'Nghiệp vụ'}).selectOption('KIEM_DINH');
+  await page.getByRole('combobox',{name:'Thời hạn'}).selectOption('today');
+  await expect(page.getByRole('row').filter({hasText:eq.code})).toContainText('Hôm nay');
+  await page.getByRole('link',{name:'Thiết bị y tế',exact:true}).click();
+  await page.locator('select').filter({has:page.locator('option[value="TAM_NGUNG"]')}).selectOption('TAM_NGUNG');
+  await expect(page.getByRole('row').filter({hasText:eq.code})).toContainText('Tạm ngừng sử dụng');
+  await page.goto('/#/overview');
+  const ward=page.getByRole('region',{name:'So sánh các khoa'}).getByRole('button').filter({hasText:dep.name});
+  await expect(ward).toContainText('Tạm ngừng sử dụng 1');
+  await expect(ward).not.toContainText('Đang sử dụng');
+});
+
+test('Excel template, validation, import, filtered export, archive and restore',async({page})=>{
+  test.setTimeout(90000);
+  await login(page);
+  await page.getByRole('link',{name:'Thiết bị y tế',exact:true}).click();
+  const button=(name)=>page.getByRole('button',{name,exact:true});
+  const download=async name=>{
+    const [result]=await Promise.all([page.waitForEvent('download',{timeout:18000}),button(name).click()]);
+    const book=new ExcelJS.Workbook();
+    await book.xlsx.readFile(await result.path());
+    return book;
+  };
+  await button('Nhập Excel').click();
+  const book=await download('Tải tệp mẫu');
+  const data=book.getWorksheet('Thiết bị');
+  const refs=book.getWorksheet('Danh mục');
+  const code=stamp();
+  const upload=async()=>page.getByLabel('Chọn tệp Excel').setInputFiles({
+    name:'may.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer:await book.xlsx.writeBuffer()
+  });
+  data.getRow(2).values=[code,'Máy siêu âm',refs.getCell('A2').text,'Loại không hợp lệ','Model X','000422'];
+  await upload();
+  await expect(page.getByRole('alert')).toContainText('Dòng 2');
+  await expect(button('Xác nhận nhập')).toBeDisabled();
+  data.getCell('D2').value=refs.getCell('B2').text;
+  data.getCell('O2').value=2500000;
+  await upload();
+  await expect(page.getByText('Xem trước 1 máy')).toBeVisible();
+  await button('Xác nhận nhập').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const search=async()=>{
+    await page.getByRole('textbox',{name:'Tìm thiết bị'}).fill(code);
+    await button('Tìm').click();
+    await expect(page.getByRole('row').filter({hasText:code})).toHaveCount(1);
+  };
+  await search();
+  const sheet=(await download('Xuất Excel')).getWorksheet('Thiết bị');
+  expect(sheet.rowCount).toBe(2);
+  expect(sheet.getCell('A2').text).toBe(code);
+  expect(sheet.getCell('F2').text).toBe('000422');
+  expect(sheet.getCell('O2').value).toBe(2500000);
+  await button('Xóa').click();
+  await expect(button('Xác nhận xóa')).toBeDisabled();
+  await page.getByLabel('Lý do xóa').fill('Ngừng sử dụng máy kiểm thử');
+  await button('Xác nhận xóa').click();
+  await expect(page.getByRole('row').filter({hasText:code})).toHaveCount(0);
+  await button('Đã xóa').click();
+  await search();
+  await button('Chi tiết').click();
+  await expect(page.getByRole('dialog')).toContainText('Ngừng sử dụng máy kiểm thử');
+  await expect(button('Lưu nghiệm thu')).toHaveCount(0);
+  await page.getByRole('dialog').getByRole('button',{name:'Đóng'}).click();
+  await button('Khôi phục').click();
+  await button('Xác nhận khôi phục').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await button('Đang theo dõi').click();
+  await search();
+  await expect(button('Sửa hồ sơ')).toBeVisible();
+});
