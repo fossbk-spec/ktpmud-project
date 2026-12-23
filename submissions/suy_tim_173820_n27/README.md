@@ -37,7 +37,7 @@ Tải hoặc giải nén mã nguồn của PR #90. Cài Python 3 và Docker Desk
 python scripts/run_demo_docker.py
 ```
 
-Windows có thể dùng `py -3 scripts/run_demo_docker.py`. Lần đầu Docker tải image và cài thư viện; chờ ứng dụng khởi động, sau đó mở `http://127.0.0.1:8000`. Script sinh thông tin cấu hình riêng cho demo và lưu tại thư mục `~/.hfcare-n27/` ngoài repo; mật khẩu hai tài khoản khởi tạo hiển thị trong terminal riêng và được giữ nguyên ở lần chạy sau. Không công khai hoặc commit tệp cấu hình. Đây là môi trường local với dữ liệu mô phỏng, không dùng dữ liệu bệnh nhân thật.
+Windows có thể dùng `py -3 scripts/run_demo_docker.py`. Cần cổng 8000 chưa được sử dụng và có kết nối Internet trong lần đầu Docker tải image và cài thư viện. Chờ ứng dụng khởi động và sẵn sàng, sau đó mở `http://127.0.0.1:8000`. Script sinh thông tin cấu hình riêng cho demo và lưu tại thư mục `~/.hfcare-n27/` ngoài repo; mật khẩu hai tài khoản khởi tạo hiển thị trong terminal riêng và được giữ nguyên ở lần chạy sau. Không công khai hoặc commit tệp cấu hình. Đây là môi trường local với dữ liệu mô phỏng, không dùng dữ liệu bệnh nhân thật.
 
 | Vai trò | Tài khoản local | Cách lấy mật khẩu |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Windows có thể dùng `py -3 scripts/run_demo_docker.py`. Lần đầu Docker 
 
 Dừng demo, giữ nguyên dữ liệu local: `python scripts/run_demo_docker.py --stop`. Tài khoản Railway dùng thông tin truy cập ở hồ sơ nộp riêng; thông tin đó không cần để chạy bản local. Không xóa tệp cấu hình riêng nếu muốn mở lại CSDL đã tạo.
 
-> Phạm vi xác minh bổ sung 23/12: đã kiểm tra cấu hình Compose, mã nguồn khởi tạo và kiểm thử cú pháp/lệnh gọi start-stop của script với Docker giả lập; môi trường kiểm tra không có Docker daemon nên chưa xác nhận chạy end-to-end bằng container. Kết quả kiểm thử ở mục 5 giữ nguyên mốc đã nộp.
+> Phạm vi xác minh bổ sung 23/12: đã kiểm tra cấu hình Compose, mã nguồn khởi tạo và kiểm thử cú pháp/lệnh gọi start-stop của script với Docker giả lập; môi trường kiểm tra không có Docker daemon nên chưa xác nhận chạy end-to-end bằng container. Các kết quả kiểm thử trước đây không phải bằng chứng chạy Docker.
 
 ### 4.2. Cài trực tiếp (phương án thủ công)
 
