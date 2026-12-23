@@ -13,8 +13,6 @@ Tệp [`slides/Slide`](../slides/Slide) hiện chứa liên kết tới bộ sli
 
 **Dữ liệu ứng dụng và mật khẩu:** `seedData.js` tạo mã `SV_DEMO_001`–`SV_DEMO_100`, tên “Sinh viên Mẫu”, email miền `example.com` và số điện thoại dạng `DEMO_PHONE_...` ([`seedData.js`](../src/backend/seedData.js#L52)). Dữ liệu runtime nằm trong `data/db.json`; `.gitignore` loại `.env`, `data/db.json` và `data/audit.jsonl` khỏi Git ([`.gitignore`](../src/.gitignore)). `.env.example` để trống các trường mật khẩu ([`.env.example`](../src/.env.example)); khi không cấu hình, seed sinh mật khẩu ngẫu nhiên, không đặt mật khẩu mặc định cố định. Backend dùng scrypt với salt riêng và loại mật khẩu/hash/salt khỏi phản hồi API thông thường ([`store.js`](../src/backend/store.js#L73), [`AI_REPORT.md`](./AI_REPORT.md), mục 1). File backup của quản lý có chứa hash/salt để phục hồi nên cần được bảo vệ như dữ liệu nhạy cảm.
 
-Bản [`report.docx`](./report.docx) hiện dùng nhãn “Thành viên 1/2” và để trống MSSV trong phần văn bản Chương 1. Nhóm đã rà soát ảnh trong báo cáo và xác nhận ảnh không còn thông tin cá nhân; minh chứng nằm ở các hình giao diện Chương 4 và phần biện pháp làm sạch dữ liệu tại Chương 5.3.
-
 ## Câu 3. Vị trí báo cáo AI/bảo mật và rủi ro lớn nhất
 
 Nhóm hiểu góp ý là cần phân biệt rõ **báo cáo đánh giá bảo mật/AI** với **bản khai báo việc sử dụng AI**. Nhóm thống nhất vị trí và vai trò như sau:
