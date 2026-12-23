@@ -70,7 +70,7 @@ Nhóm **không bỏ qua** các nội dung này mà đã gộp và trình bày đ
 ## Câu 3: Xác nhận bản slide trong `report/` và cấu trúc trình bày
 
 ### 3.1. Xác nhận bản slide chính thức
-- Tệp **`report/173820_N56_slide.pdf`** là **bản slide trình bày chính thức** của Nhóm 56.
+- Tệp **`report/173820_N56_slideg.pdf`** là **bản slide trình bày chính thức** của Nhóm 56.
 - Nhóm xuất từ Canva sang định dạng PDF trên GitHub để đảm bảo bố cục, hình ảnh chụp màn hình thật và font chữ hiển thị đồng nhất trên mọi thiết bị khi chấm (bản báo cáo/slide đầy đủ thông tin hành chính phục vụ lưu trữ học phần đã được nộp trên MS Teams / Google Drive theo đúng quy định lớp).
 
 ### 3.2. Cấu trúc trình bày bảo vệ dự kiến (7–10 phút)
@@ -94,7 +94,7 @@ Nhằm đảm bảo sự đồng bộ giữa mã nguồn thực tế, báo cáo 
    - Gắn minh chứng cụ thể (link Netlify, `src/index.html`, PR #68, video demo, khảo sát `n=21`) vào bảng chỉ số kỹ thuật NFR (Mục 9.4) và thêm **Mục 10.5** (Tóm tắt thông tin nộp bài & cập nhật cuối kỳ) ngay trước `XI. TÀI LIỆU THAM KHẢO`.
    - Đã làm mới Mục lục tự động và rà soát ẩn danh hoàn toàn (không chứa tên thật, MSSV, email cá nhân).
 
-2. **Slide bảo vệ (`report/173820_N56_slide.pdf`):**
+2. **Slide bảo vệ (`report/173820_N56_slideg.pdf`):**
    - Cập nhật đồng bộ số liệu, kiến trúc công nghệ (`Firebase Realtime Database (REST API)` + `src/index.html`) và kết quả kiểm thử (`14/15 TC`, ghi nhận rõ `TC04` chưa đạt) cho khớp hoàn toàn với báo cáo mới nhất.
    - Xuất bản PDF chính thức từ Canva để đảm bảo không vỡ font khi chấm và trình chiếu.
 
