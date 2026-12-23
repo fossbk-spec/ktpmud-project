@@ -1,0 +1,726 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "N11 • Hợp đồng đặt lịch qua PostgREST",
+    "version": "9.0.0",
+    "description": "Các thao tác POST chính. Ngày và mã bên dưới là ví dụ. Mã HTTP là kỳ vọng cần kiểm chứng trên máy chủ thử. Không dán bí mật vào file này."
+  },
+  "servers": [
+    {
+      "url": "/rest/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "projectKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "apikey"
+      },
+      "session": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/rpc/appointment_slot_blocks": {
+      "post": {
+        "summary": "Tra mốc bị chặn",
+        "description": "Khách vãng lai đọc giờ đầy. Truyền phiên để phân biệt trùng tài khoản. Truy vấn có thể lặp.",
+        "operationId": "appointment_slot_blocks",
+        "security": [
+          {
+            "projectKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_date": {
+                    "type": "string",
+                    "example": "2035-11-05",
+                    "format": "date"
+                  },
+                  "p_edit_id": {
+                    "type": "string",
+                    "example": null,
+                    "nullable": true,
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "p_date"
+                ]
+              },
+              "example": {
+                "p_date": "2035-11-05",
+                "p_edit_id": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Chỉ những mốc bị chặn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "slot": {
+                        "type": "string"
+                      },
+                      "account_taken": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "slot": "09:00",
+                    "account_taken": false
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ hoặc ngoại lệ từ hàm SQL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "invalid input syntax for type date",
+                  "code": "22007"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc hết hạn phiên khi yêu cầu xác thực."
+          },
+          "403": {
+            "description": "Không được cấp quyền truy cập tài nguyên."
+          }
+        }
+      }
+    },
+    "/appointments": {
+      "post": {
+        "summary": "Gửi yêu cầu",
+        "description": "Khách có thể gửi với user_id trống. Thành viên dùng phiên và id của mình. Không có khóa idempotency cho khách vãng lai. Lỗi khác gồm SLOT_PAST, INVALID_SLOT và ACCOUNT_SLOT_TAKEN.",
+        "operationId": "appointments",
+        "security": [
+          {
+            "projectKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user_id": {
+                    "type": "string",
+                    "example": null,
+                    "nullable": true,
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Khách mẫu"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "0900000000"
+                  },
+                  "service": {
+                    "type": "string",
+                    "example": "Khám & tư vấn tổng quát"
+                  },
+                  "appt_date": {
+                    "type": "string",
+                    "example": "2035-11-05",
+                    "format": "date"
+                  },
+                  "appt_time": {
+                    "type": "string",
+                    "example": "09:00"
+                  },
+                  "note": {
+                    "type": "string",
+                    "example": null,
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "name",
+                  "phone",
+                  "service",
+                  "appt_date",
+                  "appt_time"
+                ]
+              },
+              "example": {
+                "user_id": null,
+                "name": "Khách mẫu",
+                "phone": "0900000000",
+                "service": "Khám & tư vấn tổng quát",
+                "appt_date": "2035-11-05",
+                "appt_time": "09:00",
+                "note": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Thành công, không trả thân phản hồi theo tùy chọn tối thiểu."
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ hoặc ngoại lệ từ hàm SQL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "SLOT_FULL",
+                  "code": "P0001"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc hết hạn phiên khi yêu cầu xác thực."
+          },
+          "403": {
+            "description": "Không được cấp quyền truy cập tài nguyên."
+          }
+        }
+      }
+    },
+    "/rpc/confirm_appointment": {
+      "post": {
+        "summary": "Duyệt lịch",
+        "description": "Admin hoặc subadmin. Chỉ nhận pending, lặp lại sau duyệt bị từ chối.",
+        "operationId": "confirm_appointment",
+        "security": [
+          {
+            "projectKey": [],
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "aid": {
+                    "type": "string",
+                    "example": "00000000-0000-4000-8000-000000000001",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "aid"
+                ]
+              },
+              "example": {
+                "aid": "00000000-0000-4000-8000-000000000001"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Thành công, không trả thân phản hồi theo tùy chọn tối thiểu."
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ hoặc ngoại lệ từ hàm SQL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Lịch không còn chờ xác nhận",
+                  "code": "P0001"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc hết hạn phiên khi yêu cầu xác thực."
+          },
+          "403": {
+            "description": "Không được cấp quyền truy cập tài nguyên."
+          }
+        }
+      }
+    },
+    "/rpc/edit_appointment": {
+      "post": {
+        "summary": "Thành viên sửa lịch",
+        "description": "Chính chủ, lịch còn mở và chưa tới giờ. Trở lại trạng thái pending.",
+        "operationId": "edit_appointment",
+        "security": [
+          {
+            "projectKey": [],
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "aid": {
+                    "type": "string",
+                    "example": "00000000-0000-4000-8000-000000000001",
+                    "format": "uuid"
+                  },
+                  "p_service": {
+                    "type": "string",
+                    "example": "Khám & tư vấn tổng quát"
+                  },
+                  "p_date": {
+                    "type": "string",
+                    "example": "2035-11-05",
+                    "format": "date"
+                  },
+                  "p_time": {
+                    "type": "string",
+                    "example": "09:30"
+                  },
+                  "p_note": {
+                    "type": "string",
+                    "example": null,
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "aid",
+                  "p_service",
+                  "p_date",
+                  "p_time",
+                  "p_note"
+                ]
+              },
+              "example": {
+                "aid": "00000000-0000-4000-8000-000000000001",
+                "p_service": "Khám & tư vấn tổng quát",
+                "p_date": "2035-11-05",
+                "p_time": "09:30",
+                "p_note": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Thành công, không trả thân phản hồi theo tùy chọn tối thiểu."
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ hoặc ngoại lệ từ hàm SQL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "SLOT_FULL",
+                  "code": "P0001"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc hết hạn phiên khi yêu cầu xác thực."
+          },
+          "403": {
+            "description": "Không được cấp quyền truy cập tài nguyên."
+          }
+        }
+      }
+    },
+    "/rpc/cancel_appointment": {
+      "post": {
+        "summary": "Khách hủy lịch",
+        "description": "Chính chủ, pending hoặc confirmed. Thao tác thứ hai bị từ chối.",
+        "operationId": "cancel_appointment",
+        "security": [
+          {
+            "projectKey": [],
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "aid": {
+                    "type": "string",
+                    "example": "00000000-0000-4000-8000-000000000001",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "aid"
+                ]
+              },
+              "example": {
+                "aid": "00000000-0000-4000-8000-000000000001"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Thành công, không trả thân phản hồi theo tùy chọn tối thiểu."
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ hoặc ngoại lệ từ hàm SQL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Lịch không còn hủy được",
+                  "code": "P0001"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc hết hạn phiên khi yêu cầu xác thực."
+          },
+          "403": {
+            "description": "Không được cấp quyền truy cập tài nguyên."
+          }
+        }
+      }
+    },
+    "/rpc/staff_cancel_appointment": {
+      "post": {
+        "summary": "Nhân sự hủy lịch",
+        "description": "Yêu cầu lý do sau khi bỏ khoảng trắng từ 1 đến 500 ký tự.",
+        "operationId": "staff_cancel_appointment",
+        "security": [
+          {
+            "projectKey": [],
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "aid": {
+                    "type": "string",
+                    "example": "00000000-0000-4000-8000-000000000001",
+                    "format": "uuid"
+                  },
+                  "p_reason": {
+                    "type": "string",
+                    "example": "Phòng khám đổi ca",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "aid",
+                  "p_reason"
+                ]
+              },
+              "example": {
+                "aid": "00000000-0000-4000-8000-000000000001",
+                "p_reason": "Phòng khám đổi ca"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Thành công, không trả thân phản hồi theo tùy chọn tối thiểu."
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ hoặc ngoại lệ từ hàm SQL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Vui lòng nhập lý do hủy từ 1 đến 500 ký tự",
+                  "code": "P0001"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc hết hạn phiên khi yêu cầu xác thực."
+          },
+          "403": {
+            "description": "Không được cấp quyền truy cập tài nguyên."
+          }
+        }
+      }
+    },
+    "/rpc/admin_reschedule_appointment": {
+      "post": {
+        "summary": "Đổi hộ",
+        "description": "Admin. Không đổi nếu ngày, giờ hoặc trạng thái cũ không khớp.",
+        "operationId": "admin_reschedule_appointment",
+        "security": [
+          {
+            "projectKey": [],
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "aid": {
+                    "type": "string",
+                    "example": "00000000-0000-4000-8000-000000000001",
+                    "format": "uuid"
+                  },
+                  "p_date": {
+                    "type": "string",
+                    "example": "2035-11-05",
+                    "format": "date"
+                  },
+                  "p_time": {
+                    "type": "string",
+                    "example": "10:00"
+                  },
+                  "expected_date": {
+                    "type": "string",
+                    "example": "2035-11-05",
+                    "format": "date"
+                  },
+                  "expected_time": {
+                    "type": "string",
+                    "example": "09:00"
+                  },
+                  "expected_status": {
+                    "type": "string",
+                    "example": "confirmed"
+                  }
+                },
+                "required": [
+                  "aid",
+                  "p_date",
+                  "p_time",
+                  "expected_date",
+                  "expected_time",
+                  "expected_status"
+                ]
+              },
+              "example": {
+                "aid": "00000000-0000-4000-8000-000000000001",
+                "p_date": "2035-11-05",
+                "p_time": "10:00",
+                "expected_date": "2035-11-05",
+                "expected_time": "09:00",
+                "expected_status": "confirmed"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Thành công, không trả thân phản hồi theo tùy chọn tối thiểu."
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ hoặc ngoại lệ từ hàm SQL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Lịch đã thay đổi. Vui lòng tải lại danh sách.",
+                  "code": "P0001"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc hết hạn phiên khi yêu cầu xác thực."
+          },
+          "403": {
+            "description": "Không được cấp quyền truy cập tài nguyên."
+          }
+        }
+      }
+    },
+    "/rpc/mark_appointment_no_show": {
+      "post": {
+        "summary": "Ghi nhận vắng",
+        "description": "Nhân sự. Lịch đã duyệt, quá giờ tối thiểu 25 phút và chưa xử lý.",
+        "operationId": "mark_appointment_no_show",
+        "security": [
+          {
+            "projectKey": [],
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "aid": {
+                    "type": "string",
+                    "example": "00000000-0000-4000-8000-000000000001",
+                    "format": "uuid"
+                  },
+                  "expected_date": {
+                    "type": "string",
+                    "example": "2035-11-05",
+                    "format": "date"
+                  },
+                  "expected_time": {
+                    "type": "string",
+                    "example": "09:00"
+                  }
+                },
+                "required": [
+                  "aid",
+                  "expected_date",
+                  "expected_time"
+                ]
+              },
+              "example": {
+                "aid": "00000000-0000-4000-8000-000000000001",
+                "expected_date": "2035-11-05",
+                "expected_time": "09:00"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Thành công, không trả thân phản hồi theo tùy chọn tối thiểu."
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ hoặc ngoại lệ từ hàm SQL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Chưa đủ 25 phút sau giờ hẹn hoặc lịch đã thay đổi. Vui lòng tải lại.",
+                  "code": "P0001"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Thiếu hoặc hết hạn phiên khi yêu cầu xác thực."
+          },
+          "403": {
+            "description": "Không được cấp quyền truy cập tài nguyên."
+          }
+        }
+      }
+    }
+  }
+}

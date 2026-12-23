@@ -1,0 +1,7 @@
+Edge 159.0.4402.55 mock API only
+PASS 390 guest modal, blocked 09:00, SLOT_FULL clears time and retains name, retry 10:30 -> success (mock API)
+PASS 390 price selection, optional service list, Escape
+PASS subadmin 390 no-show hidden at 24:59.999, visible at 25:00, manually calls RPC once
+PASS 1366 guest modal, blocked 09:00, SLOT_FULL clears time and retains name, retry 10:30 -> success (mock API)
+PASS 1366 price selection, optional service list, Escape
+PASS admin 1366 no-show hidden at 24:59.999, visible at 25:00, manually calls RPC once

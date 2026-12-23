@@ -1,0 +1,5 @@
+| File                       | Branch % | Function % | Line % |
+| -------------------------- | -------- | ---------- | ------ |
+| delete-account/index.ts    |     78.6 |      100.0 |   91.3 |
+| send-notification/index.ts |     76.7 |      100.0 |   96.9 |
+| All files                  |     77.5 |      100.0 |   94.6 |

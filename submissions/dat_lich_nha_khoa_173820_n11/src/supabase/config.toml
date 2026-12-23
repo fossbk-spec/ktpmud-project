@@ -1,0 +1,6 @@
+[functions.send-notification]
+# POST requests are verified with a separate webhook secret inside the function.
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = true

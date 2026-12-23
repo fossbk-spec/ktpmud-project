@@ -1,0 +1,14 @@
+﻿Mã câu,Câu hỏi,Phản hồi của phía phòng khám
+Q1,"Trung bình mỗi ngày làm việc trong 4 tuần qua, phòng khám nhận bao nhiêu yêu cầu đặt lịch?",Dưới 5 yêu cầu
+Q2,Khách liên hệ đặt lịch qua những kênh nào?,"Điện thoại, Zalo, Facebook hoặc Messenger, Trực tiếp tại phòng khám"
+Q3,Phòng khám đang lưu và tra cứu lịch hẹn ở đâu?,app NhakhoasoPlus
+Q4,"Từ khi khách liên hệ đến khi chốt giờ khám, ai thực hiện từng bước và kiểm tra lịch trống bằng cách nào?",bác sĩ phụ trách chuyên môn
+Q5,"Nếu có một hệ thống đặt lịch khám trực tuyến,  phòng khám lo lắng sẽ gặp những tình huống nào khi quản lý lịch?","Bỏ sót yêu cầu hoặc phản hồi muộn, Khách đổi hoặc hủy nhưng lịch chưa được cập nhật, Khách không đến và không báo trước"
+Q6,"Nếu có, Anh/Chị có thể gợi ý hướng giải quyết cho từng vấn đề trên.",thêm 1 app cho điện thoại có notification thông báo
+Q7,"Khi xếp lịch, phòng khám phải tính đến những yếu tố nào?","Thời lượng của từng dịch vụ, Số ghế nha hoặc thiết bị còn trống, Khách đến trực tiếp hoặc ca cần ưu tiên, Lịch tái khám theo đợt điều trị"
+Q8,"Nếu có kênh đặt lịch trực tuyến, phòng khám muốn xác nhận lịch theo cách nào?","Nhân viên kiểm tra và xác nhận từng yêu cầu, Tùy dịch vụ, có lịch tự động và có lịch cần duyệt"
+Q9,"Khách cần cung cấp tối thiểu thông tin gì để phòng khám tiếp nhận một yêu cầu? Chỉ ghi tên các trường thông tin, không ghi dữ liệu khách thật.","họ tên, số điện thoại là required, nhu cầu khám: optional"
+Q10,"Ai được xem, xác nhận, đổi hoặc hủy lịch? Khách có thể tự đổi hay hủy trước giờ khám bao lâu?","bác sĩ phụ trách được quyền xem, xác nhận, đổi lịch, khách có thể tự đổi hay huỷ bất cứ lúc nào"
+Q11,"Nếu cần nhắc lịch, phòng khám muốn dùng kênh nào và nhắc trước bao lâu?","qua điện thoại, nhắc lịch hẹn hôm nay lúc 7h30 sáng"
+Q12,"Nếu được cải thiện, Anh/Chị sẽ chọn việc nào?","Tập trung lịch từ các kênh vào cùng một nơi, Hiển thị giờ trống theo bác sĩ, dịch vụ và ghế nha, Để khách tự tra cứu, đổi hoặc hủy lịch"
+Q13,Đóng góp thêm của Anh/Chị về yêu cầu của sản phẩm,không có
