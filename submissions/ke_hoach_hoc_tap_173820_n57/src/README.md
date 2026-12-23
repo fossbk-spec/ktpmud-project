@@ -194,4 +194,4 @@ Bản phát hành đầu tiên có dữ liệu biên tập mẫu gồm 31 địa
 | Khảo sát 7 phản hồi, video demo, kiểm thử thủ công 24 bước | Kiểm thử lại TC-01.5 (Fail); khảo sát mở rộng, kiểm thử tải và phục hồi theo mục tiêu |
 | Kiểm thử tự động được ghi nhận tại docs và tài liệu liên quan | Xác nhận PR môn học, CI và commit nộp chính thức |
 
-Tài liệu bảo vệ và bài kiểm tra: [Báo cáo Word](../report/BaoCaoCuoiKy_N57.docx), [Slide bảo vệ PowerPoint](../slides/SlideBaoVe_N57.pptx), [báo cáo bảo mật](../report/Security_Report.md), [checklist nộp bài](../report/Submission_Checklist.md).
+Tài liệu bảo vệ và bài kiểm tra: [Báo cáo Word](../report/173820_N57_baocaock.docx), [Slide bảo vệ PowerPoint](../slides/173820_N57_slide.pptx), [HDSD](../report/173820_N57_HDSD.pdf), [báo cáo đánh giá](../report/173820_N57_BAO_CAO_DANH_GIA_CUOI_KY.pdf), [phản biện](../PHAN_BIEN.md), [báo cáo bảo mật](../report/Security_Report.md), [checklist nộp bài](../report/Submission_Checklist.md).

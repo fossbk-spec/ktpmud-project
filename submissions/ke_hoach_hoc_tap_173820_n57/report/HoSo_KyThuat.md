@@ -70,9 +70,10 @@ Nhóm đã kiểm chứng xác thực, phân quyền, kiểm tra đầu vào, b�
 
 ## Đối chiếu hồ sơ nộp
 
-- Báo cáo chính: [BaoCaoCuoiKy_N57.docx](BaoCaoCuoiKy_N57.docx); slide: [SlideBaoVe_N57.pptx](../slides/SlideBaoVe_N57.pptx).
+- Báo cáo chính: [Word](173820_N57_baocaock.docx), [PDF](173820_N57_baocaock.pdf); slide: [PowerPoint](../slides/173820_N57_slide.pptx), [PDF](../slides/173820_N57_slide.pdf).
+- [Hướng dẫn sử dụng trên máy tính](173820_N57_HDSD.pdf), [báo cáo đánh giá tổng hợp 3 bài kiểm tra (Word)](173820_N57_BAO_CAO_DANH_GIA_CUOI_KY.docx), [PDF](173820_N57_BAO_CAO_DANH_GIA_CUOI_KY.pdf), [phản biện cuối kỳ](../PHAN_BIEN.md).
 - [Kiểm thử](Test_Report.md), [khảo sát](User_Survey.md), [review N26](ReviewCheo_N26.md), [AI](../AI_USAGE.md), [video](https://youtu.be/bSF1dqLusP0), [ảnh](../docs/minh-chung-cuoi-ky/README.md).
-- Cài đặt/chạy/test: [README](../README.md). PDF Bài kiểm tra 3 phục vụ nộp riêng trên Teams.
+- Cài đặt/chạy/test: [README](../README.md). Bài kiểm tra 3 phục vụ nộp riêng trên Teams; [bản PDF công khai dùng mã thành viên](173820_N57_BaiKiemTra3.pdf) được đính kèm để đối chiếu.
 - Case study chính thức giữ nguyên **CS-8 (`ke_hoach_hoc_tap`)** như hồ sơ nộp đã được giảng viên duyệt trước đây. [PR #103](https://github.com/fossbk-spec/ktpmud-project/pull/103) và commit `979595fa9449881d8b3d6e42f63811897d09bbad` là mốc hoàn thiện nội dung đã qua kiểm tra cấu trúc. Kho dự án nhóm: [ndm2006/su-quan](https://github.com/ndm2006/su-quan), [mốc hoàn thiện nội dung 1589f0d](https://github.com/ndm2006/su-quan/commit/1589f0d1edce7f4d922d394d737f93a372e78fb9).
 
 ## Thiết kế API (đối chiếu báo cáo chương 5 và 7)

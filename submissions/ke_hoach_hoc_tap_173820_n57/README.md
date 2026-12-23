@@ -7,7 +7,12 @@ Lớp 173820, nhóm N57, học kỳ 2026.1. Nhóm phát triển sản phẩm cu�
 - Video demo: https://youtu.be/bSF1dqLusP0
 - [Biểu mẫu khảo sát Google Forms](https://docs.google.com/forms/d/e/1FAIpQLSeFyP2d41o4008sqjKQjYWe2ja8LZUp8TNXS-0wiea3uPciHQ/viewform?usp=header).
 - [Checklist hồ sơ hoàn thiện](report/Submission_Checklist.md).
-- [Báo cáo cuối kỳ Word](report/BaoCaoCuoiKy_N57.docx), [slide bảo vệ](slides/SlideBaoVe_N57.pptx), [báo cáo sử dụng AI](AI_USAGE.md), [review chéo N26](report/ReviewCheo_N26.md), [kiểm thử thủ công](report/Test_Report.md), [khảo sát](report/User_Survey.md), [bảo mật](report/Security_Report.md), [hồ sơ kỹ thuật](report/HoSo_KyThuat.md), [ảnh minh chứng](docs/minh-chung-cuoi-ky/README.md).
+- **Báo cáo cuối kỳ:** [Word](report/173820_N57_baocaock.docx) · [PDF](report/173820_N57_baocaock.pdf).
+- **Slide bảo vệ:** [PowerPoint](slides/173820_N57_slide.pptx) · [PDF](slides/173820_N57_slide.pdf).
+- [Hướng dẫn sử dụng trên máy tính](report/173820_N57_HDSD.pdf).
+- **Báo cáo đánh giá cuối kỳ (tổng hợp 3 bài kiểm tra):** [Word](report/173820_N57_BAO_CAO_DANH_GIA_CUOI_KY.docx) · [PDF](report/173820_N57_BAO_CAO_DANH_GIA_CUOI_KY.pdf).
+- [Bài kiểm tra 3 (bản công khai dùng mã thành viên)](report/173820_N57_BaiKiemTra3.pdf) · [Trả lời phản biện](PHAN_BIEN.md).
+- [báo cáo sử dụng AI](AI_USAGE.md), [review chéo N26](report/ReviewCheo_N26.md), [kiểm thử thủ công](report/Test_Report.md), [khảo sát](report/User_Survey.md), [bảo mật](report/Security_Report.md), [hồ sơ kỹ thuật](report/HoSo_KyThuat.md), [ảnh minh chứng](docs/minh-chung-cuoi-ky/README.md).
 
 ## Giới thiệu sản phẩm
 
@@ -53,7 +58,7 @@ npm run preview
 | Website, bản đồ, tìm kiếm, CMS, 134 hồ sơ, ảnh Xưa và Nay | Bộ lọc thời gian toàn bản đồ, đồ thị lịch sử |
 | Khảo sát 7 người, video demo, 24 bước test (21 Pass, 1 Fail, 2 N/A) | Kiểm thử lại bước lỗi, khảo sát mở rộng, diễn tập phục hồi D1 và đo RPO/RTO |
 
-Kiểm thử bảo mật bổ sung ngày 21/12 gồm 19 hạng mục (17 đạt, 2 cần hoàn thiện); phục hồi SQLite local đã đạt. Bài kiểm tra 3 dành cho nộp riêng trên Teams. Nguồn sản phẩm: [mốc hoàn thiện nội dung 1589f0d](https://github.com/ndm2006/su-quan/commit/1589f0d1edce7f4d922d394d737f93a372e78fb9). [Các commit của PR #103](https://github.com/fossbk-spec/ktpmud-project/pull/103/commits).
+Kiểm thử bảo mật bổ sung ngày 21/12 gồm 19 hạng mục (17 đạt, 2 cần hoàn thiện); phục hồi SQLite local đã đạt. Bài kiểm tra 3 được nộp riêng trên Teams; bản kèm trong hồ sơ GitHub chỉ phục vụ đối chiếu tài liệu và sử dụng mã thành viên. Các bản Word, PDF và PowerPoint công khai trong PR dùng mã thành viên; bản gốc của nhóm được giữ riêng. Nguồn sản phẩm: [mốc hoàn thiện nội dung 1589f0d](https://github.com/ndm2006/su-quan/commit/1589f0d1edce7f4d922d394d737f93a372e78fb9). [Các commit của PR #103](https://github.com/fossbk-spec/ktpmud-project/pull/103/commits).
 
 ## Hướng phát triển Tuần 11–15
 

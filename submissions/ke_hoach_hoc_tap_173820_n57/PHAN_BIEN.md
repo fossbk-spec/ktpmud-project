@@ -29,7 +29,7 @@ Phương án đơn giản hơn là dùng một phiên bản hồ sơ duy nhất,
 
 Minh chứng thiết kế và kiểm tra trong PR:
 
-- [Hồ sơ kỹ thuật](report/HoSo_KyThuat.md#truy-vết-rtm-kiến-trúc-và-quyết-định-kỹ-thuật), ADR-03 và mục Thiết kế API mô tả bản nháp, revision, thao tác xem trước/lưu/xuất bản. [Báo cáo cuối kỳ](report/BaoCaoCuoiKy_N57.docx), chương 5 và chương 7, đặc biệt Hình 10 Sequence Diagram, mô tả luồng xử lý khi lưu và kiểm tra dữ liệu.
+- [Hồ sơ kỹ thuật](report/HoSo_KyThuat.md#truy-vết-rtm-kiến-trúc-và-quyết-định-kỹ-thuật), ADR-03 và mục Thiết kế API mô tả bản nháp, revision, thao tác xem trước/lưu/xuất bản. [Báo cáo cuối kỳ](report/173820_N57_baocaock.docx), chương 5 và chương 7, đặc biệt Hình 10 Sequence Diagram, mô tả luồng xử lý khi lưu và kiểm tra dữ liệu.
 - [Báo cáo bảo mật – SEC-17, SEC-18](report/Security_Report.md#3-kiểm-thử-xác-thực-phân-quyền-và-đầu-vào-cục-bộ). Khi tạo hồ sơ nháp, API trả HTTP 201 nhưng API công khai theo slug trả 404. Khi thử xuất bản hồ sơ thiếu tiêu đề, dẫn nhập, nội dung và nguồn, hệ thống trả 400, giữ bản nháp và API công khai vẫn trả 404. [Ảnh trạng thái nháp](docs/minh-chung-cuoi-ky/BM-06-ban-nhap-chua-xuat-ban.jpg), [ảnh chặn xuất bản](docs/minh-chung-cuoi-ky/BM-07-chan-xuat-ban-thieu-du-lieu.jpg).
 - [Kết quả kiểm thử tự động ngày 21/12](report/Security_Report.md#4-toàn-vẹn-dữ-liệu-sao-lưu-và-khôi-phục): lệnh `node scripts/cms-browser-test.mjs` kết thúc với mã 0, các nhóm CORE EVENTS, MIGRATION và CMS đều PASS. Minh chứng này được bổ sung trong commit [`979595f`](https://github.com/ndm2006/ktpmud-project/commit/979595fa9449881d8b3d6e42f63811897d09bbad). Kiểm thử đồng thời nhiều phiên biên tập và diễn tập phục hồi D1 vẫn là các công việc cần thực hiện tiếp theo theo mục 5 của báo cáo bảo mật.
 
