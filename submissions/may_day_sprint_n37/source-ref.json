@@ -2,7 +2,7 @@
   "starter_repo": "https://github.com/fossbk-spec/ktpmud-bkt-ruleengine-starter",
   "starter_commit": "1c0a5b11fe8ea2b8a3126665cfe13ff551ad3469",
   "fork_url": "https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter",
-  "final_commit": "3d4963ec557d04bb0ae5cedd84ab88d1157e9416",
+  "final_commit": "3f7ddda978577962a1140f54247ea277c12a322e",
   "release_tag": "bkt-2026-N37-rc1",
-  "ci_run_url": "https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/actions/runs/51237584357"
+  "ci_run_url": "https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/actions/runs/51239252109"
 }
