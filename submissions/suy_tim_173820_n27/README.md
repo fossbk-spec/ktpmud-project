@@ -2,6 +2,8 @@
 
 ## 1. Giới thiệu sản phẩm
 
+- [Phản biện Bài kiểm tra 3](PHAN_BIEN.md)
+
 HFCARE hỗ trợ nhân viên y tế tiếp nhận và bác sĩ xử lý lượt khám cho người cao tuổi mắc suy tim. Hệ thống lưu hồ sơ, sinh hiệu và dữ liệu khám theo từng lượt. Quản trị viên quản lý tài khoản, quyền, phiên bản biểu mẫu và nhật ký. [Báo cáo nhóm](<report/B%C3%A1o%20c%C3%A1o%20s%E1%BA%A3n%20ph%E1%BA%A9m.docx>) · [Slide](<slide/Slide%20b%C3%A1o%20c%C3%A1o%20s%E1%BA%A3n%20ph%E1%BA%A9m.pptx>)
 
 - [Demo chính](https://hfcare.up.railway.app/) chạy từ nhánh `demo/web`.
@@ -89,7 +91,7 @@ Xem [sửa lượt đã xác nhận · FR50](https://github.com/tnhh175/ktpmud-p
 | --- | --- | --- | --- |
 | Video demo | Bắt buộc | Đã hoàn thành | [Video demo HFCARE (4 phút 38 giây)](https://drive.google.com/file/d/12AMBJHjAzTB9wdyfbw5OHJ4qphkv9RTK/view) |
 | Báo cáo phản hồi người dùng (Câu 6) | Bắt buộc | Đã có minh chứng | [Báo cáo sản phẩm, Phụ lục A](<report/B%C3%A1o%20c%C3%A1o%20s%E1%BA%A3n%20ph%E1%BA%A9m.docx>): bảng góp ý ẩn danh sau demo, theo hình thức giảng viên đã chấp nhận. |
-| Khai báo sử dụng AI | Bắt buộc | Đã hoàn thành | [AI_USAGE.md](report/AI_USAGE.md) có khai báo của cả ba thành viên. |
+| Khai báo sử dụng AI | Bắt buộc | Đã hoàn thành | [AI_USAGE.md](AI_USAGE.md) có khai báo của cả ba thành viên. |
 | Hồ sơ công khai | Bắt buộc | Cần xác nhận | Kiểm tra quyền mở tài liệu, ẩn danh khảo sát, rà [SEC-01](https://github.com/tnhh175/ktpmud-project/blob/e5317721d05ea4218af24b551974e8434bafdc06/submissions/suy_tim_173820_n27/report/Bao-cao-bao-mat.md#5-phát-hiện-và-rủi-ro). Hồ sơ không còn dữ liệu cá nhân hay thông tin đăng nhập. |
 | Đối chiếu PDF và commit chấm | Bắt buộc | Cần xác nhận | Đầu phiếu PDF trên Teams có link [PR #90](https://github.com/fossbk-spec/ktpmud-project/pull/90) và đúng mã commit dùng để chấm. Nội dung khớp bản đó, CI kiểm tra cấu trúc đạt. |
 
@@ -127,4 +129,4 @@ Hai chức năng [y lệnh cận lâm sàng độc lập](https://github.com/tnh
 
 - Lớp 173820, nhóm N27. Các vai trò gồm Product Owner/phân tích yêu cầu, Scrum Master/backend và Frontend/QA. Xem [đóng góp và minh chứng](report/CONTRIBUTIONS.md).
 - Tệp khởi tạo chỉ có cấu hình biểu mẫu, phân quyền và tài khoản mẫu. Hồ sơ dùng khi chạy demo phải là dữ liệu mô phỏng.
-- Xem [khai báo sử dụng AI](report/AI_USAGE.md) để biết công cụ, đầu ra, cách kiểm chứng và trách nhiệm của từng vai trò.
+- Xem [khai báo sử dụng AI](AI_USAGE.md) để biết công cụ, đầu ra, cách kiểm chứng và trách nhiệm của từng vai trò.
