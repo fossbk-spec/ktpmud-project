@@ -1,31 +1,40 @@
-# Nhật ký sử dụng AI · N37
+# Nhật ký sử dụng AI · N37 · Track A
 
-Nhóm dùng OpenAI Codex để hỗ trợ phân tích bài toán và viết mã. **TV3 chịu trách nhiệm thiết kế.** Nhóm xác định cách tổ chức luồng xử lý và chính sách dữ liệu. Codex hỗ trợ diễn đạt quyết định trong ADR. Bảng V1 và [giải đáp #15](https://github.com/fossbk-spec/ktpmud-project/issues/15) là căn cứ đối chiếu. Phiên bản mô hình của các phiên trước chưa được ghi nhận.
+Nhóm dùng OpenAI Codex để hỗ trợ phân tích bài toán, viết mã, tạo ca kiểm thử và biên tập tài liệu. Nhóm không lưu phiên bản mô hình của các phiên trước. **TV3 thiết kế giải pháp**, gồm cách tách bước kiểm tra đầu vào khỏi bước áp dụng bảng quyết định. Codex hỗ trợ diễn đạt [ADR-001](DECISIONS.md) và triển khai thiết kế đó.
 
-| Công việc có AI hỗ trợ | Phạm vi | Cách kiểm chứng và giới hạn | Người phụ trách theo phân công |
-|---|---|---|---|
-| Phân tích yêu cầu, tổng hợp ca biên và diễn đạt tài liệu | REQUIREMENTS.md, TEST_PLAN.md, DECISIONS.md tại [7b647ce][cp] | Đối chiếu từng quy tắc với [bảng V1][v1], đặc biệt khi thiếu tuổi hoặc hai quy tắc cùng khớp | TV1 phân tích, TV3 đối chiếu thiết kế |
-| Hỗ trợ viết mã Python và audit | rule_engine/classifier.py tại [7934bc1][impl] | Kiểm tra nhãn, mã quy tắc, lý do và cấu trúc audit bằng pytest. Chưa có kết quả test ẩn | TV3 |
-| Viết test, hỗ trợ đo hiệu năng | tests/test_classifier.py, benchmark.py tại [7934bc1][impl] và [fc11102][tests] | [CI][run] chạy pytest. [Báo cáo](TEST_REPORT.md) nêu cấu hình, sai số và giới hạn phép đo | TV3 |
-| Hỗ trợ soạn và cập nhật hồ sơ | progress/PROGRESS.md, TEST_REPORT.md, AI_USE.md, CONTRIBUTIONS.md và [PR #48][pr] | Đối chiếu lịch sử Git, phân công nhóm và các lần chạy Actions. Tách kết quả ngày 18/11 và phần bổ sung ngày 23/12 | TV2 phụ trách báo cáo, TV3 quản lý GitHub |
+## Phạm vi và bằng chứng kiểm chứng
 
-## Kiểm tra đầu ra trước khi duyệt
+Bản đối chiếu là [3f7ddda][source], tương ứng với [tag bkt-2026-N37-rc1][tag]. Các mã TV1–TV3 được giải thích trong [bảng đóng góp](CONTRIBUTIONS.md).
 
-Bản đối chiếu là [3f7ddda](https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/tree/3f7ddda978577962a1140f54247ea277c12a322e). Codex hỗ trợ đồng bộ SHA, dẫn chứng CI và hướng dẫn chạy trên Windows trong hồ sơ #48. [CI trên PR](https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/actions/runs/51239252109) kiểm tra mã và test. Các điểm cần thành viên đánh giá gồm
-
-| Phạm vi | Nội dung cần đối chiếu | Bằng chứng để review |
+| Đầu ra có Codex hỗ trợ | Tệp và phiên bản | Căn cứ kiểm tra |
 |---|---|---|
-| TV1 · Phân tích | Kết quả khi thiếu tuổi, thứ tự ưu tiên khi khớp R02 và R03, ngưỡng giảm đúng 30% | [Yêu cầu](REQUIREMENTS.md), [kế hoạch](TEST_PLAN.md), [bảng V1][v1] |
-| TV2 · Báo cáo | Khớp SHA với CI, phân biệt lần đo cục bộ với lượt chạy trên GitHub, kiểm tra đơn vị ms | [Báo cáo](TEST_REPORT.md), [tham chiếu](../source-ref.json) |
-| TV3 · Thiết kế và mã | Đối chiếu ADR với xử lý dữ liệu thiếu, bốn khóa audit và kiểm thử biên | [ADR](DECISIONS.md), [mã](https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/blob/3f7ddda978577962a1140f54247ea277c12a322e/rule_engine/classifier.py), [test](https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/blob/3f7ddda978577962a1140f54247ea277c12a322e/tests/test_classifier.py) |
+| Phân tích điều kiện và lập danh sách ca biên | [Yêu cầu](REQUIREMENTS.md), [kế hoạch kiểm thử](TEST_PLAN.md) tại [7b647ce][cp] | [Bảng V1][v1] và [giải đáp #15](https://github.com/fossbk-spec/ktpmud-project/issues/15). Ca B07 kiểm tra mức giảm đúng 30%, C01 kiểm tra khi R02 và R03 cùng khớp. |
+| Viết mã phân loại và ghi audit | [classifier.py][classifier] tại [7934bc1][impl] | Đối chiếu với ADR-001. Test kiểm tra nhãn, mã quy tắc, lý do khi thiếu dữ liệu và bốn trường của bản ghi audit. |
+| Bổ sung kiểm thử và đo hiệu năng | [test_classifier.py][tests], [benchmark.py][bench], [thay đổi fc11102][test] | [CI trên PR nội bộ][ci] chạy pytest. [Báo cáo](TEST_REPORT.md) tách phép đo cục bộ 3.000 lượt sau 100 lượt khởi động khỏi kết quả CI. |
+| Soạn và cập nhật hồ sơ | [Tiến độ][log], [báo cáo](TEST_REPORT.md), [tham chiếu nguồn](../source-ref.json), README, AI_USE.md và CONTRIBUTIONS.md trong [PR #48][main] | [Bản cập nhật bc3c7f6][sync] đồng bộ SHA và CI. Tag và lượt chạy CI cùng trỏ tới 3f7ddda. |
 
-## Tình trạng duyệt của nhóm
+## Quyết định của nhóm và tình trạng duyệt
 
-Ngày 23/12/2026, nhóm cho biết chưa review đầu ra Codex. Các thay đổi có trong nhánh để kiểm tra. Chưa có thành viên xác nhận chấp thuận, sửa hay loại từng đầu ra. Kết quả CI chỉ phản ánh các ca đã chạy. Khi review, người phụ trách cần ghi mã thành viên, quyết định, lý do và liên kết tới bản đã xem.
+Nhóm xác định TV3 phụ trách thiết kế. Nhóm dùng Codex để hỗ trợ phân tích và hiện thực giải pháp theo đặc tả đã khóa. Bản nộp đã ghi nhận các thay đổi sau.
 
-[cp]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/commit/7b647ce
-[v1]: https://github.com/fossbk-spec/ktpmud-bkt-ruleengine-starter/blob/bkt-2026-v1/docs/decision-table.md
-[impl]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/commit/7934bc1
-[tests]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/commit/fc11102
-[run]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/actions/runs/51239252109
-[pr]: https://github.com/fossbk-spec/ktpmud-project/pull/48
+| Phạm vi | Thay đổi đã có trong hồ sơ | Lý do và bằng chứng |
+|---|---|---|
+| Kiểm thử | Bổ sung ca cho giá trị sát ngưỡng, thiếu huyết áp nền và định dạng audit | [fc11102][test] kiểm tra các trường hợp trong kế hoạch mà bộ test ban đầu chưa bao phủ đầy đủ. |
+| Báo cáo | Tách bằng chứng chạy khi push và khi có pull_request | A-09 yêu cầu chạy trên PR. [Lượt chạy trên PR #1][ci] xác định sự kiện và SHA cụ thể. |
+| Hướng dẫn chạy | Bổ sung `-X utf8` vào lệnh demo trên Windows | Khi đầu ra dùng bảng mã cũ, Python gặp lỗi khi in “Thiếu tuổi”. Lệnh trong [README](../README.md) đã chạy lại thành công. |
+
+**Review của thành viên.** Theo thông tin nhóm cung cấp ngày 23/12/2026, nhóm chưa hoàn tất review đầu ra AI. Chưa có xác nhận cá nhân về quyết định giữ, sửa hoặc loại từng đầu ra. Các thay đổi trên là lịch sử phiên bản. [Phân công](CONTRIBUTIONS.md) ghi rõ phạm vi trách nhiệm của từng thành viên.
+
+[cp]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/commit/7b647ce4a8986d6e4f2f090a23f379cf4f517803
+[impl]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/commit/7934bc1c22a7882bdbe7257729a41433c3553e62
+[test]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/commit/fc1110273ab727c4dd7bc8fb6ef5609146a72b0f
+[source]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/tree/3f7ddda978577962a1140f54247ea277c12a322e
+[ci]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/actions/runs/51239252109
+[sync]: https://github.com/nhom-37/ktpmud-project/commit/bc3c7f64f6222c9d93386c1adeeb7aab6826dcc9
+[tag]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/releases/tag/bkt-2026-N37-rc1
+[v1]: https://github.com/fossbk-spec/ktpmud-bkt-ruleengine-starter/blob/1c0a5b11fe8ea2b8a3126665cfe13ff551ad3469/docs/decision-table.md
+[log]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/blob/3f7ddda978577962a1140f54247ea277c12a322e/progress/PROGRESS.md
+[main]: https://github.com/fossbk-spec/ktpmud-project/pull/48
+[classifier]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/blob/3f7ddda978577962a1140f54247ea277c12a322e/rule_engine/classifier.py
+[tests]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/blob/3f7ddda978577962a1140f54247ea277c12a322e/tests/test_classifier.py
+[bench]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/blob/3f7ddda978577962a1140f54247ea277c12a322e/benchmark.py
