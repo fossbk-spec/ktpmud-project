@@ -130,6 +130,7 @@ python scripts/validate_submission.py submissions/quan_ly_thiet_bi_y_te_173820_n
 - `DEMO_VIDEO.md` — Đường dẫn Demo Web / Video Demo (Google Drive), Hướng dẫn sử dụng Web (Google Docs) và checklist kiểm tra quyền truy cập
 - `AI_USAGE.md` — Báo cáo minh bạch việc sử dụng công cụ AI
 - `report/BaoCao_QuanLyThietBiYTe_N49.docx` — Báo cáo đầy đủ của nhóm (đã ẩn danh MSSV/họ tên/điểm)
+- `report/BaoCao_DanhGiaCuoiKy_CS9_N49.docx` — Báo cáo Đánh giá Cuối kỳ Câu 1–10 (bản đã ẩn danh 100% họ tên & MSSV theo quy định repo công khai)
 - `report/SRS_v1.0.md` — Tài liệu đặc tả yêu cầu phần mềm (SRS) dạng Markdown
 - `report/TEST_REPORT.md` — Kế hoạch, kết quả kiểm thử và Ma trận truy vết yêu cầu (RTM)
 - `report/SECURITY_AND_AI_EVALUATION.md` — Báo cáo bảo mật & đánh giá sử dụng AI
