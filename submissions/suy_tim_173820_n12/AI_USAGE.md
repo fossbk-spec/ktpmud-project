@@ -16,6 +16,7 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 | F | Claude (Anthropic) trong Claude Projects, Claude Opus 5.5 | TV2 | 19/12/2026 | Đọc PR #98 của nhóm 07, soạn bản nháp review chéo ([`report/PEER_REVIEW_N07.md`](report/PEER_REVIEW_N07.md)) | TV2 |
 | H | Claude Code (Anthropic), Claude Opus 5.5 | TV2 | 21/12/2026 | Đọc tĩnh PR #90 của nhóm 27 (README, báo cáo, mã FastAPI), soạn bản nháp review chéo theo phân công ([`report/ReviewCheo_N27.md`](report/ReviewCheo_N27.md)) | TV2 |
 | I | Claude Code (Anthropic), Claude Opus 5.5 | TV2 | 22/12/2026 | Soạn bản đầu `PHAN_BIEN.md` (bảng mốc commit, so PR #57 với PR #109, kiểm tra 23 link review N27); sau đó đưa phần trả lời câu 2 của TV1 và câu 3 của TV3 vào, chỉ gắn link minh chứng, giữ nguyên lời; bản đầu chuyển thành phụ lục minh chứng | TV2 (phụ lục), TV1 (câu 2), TV3 (câu 3) |
+| J | Claude (Anthropic) trong Claude Projects, Claude Opus 5.6 | TV2 | 23/12/2026 | Cập nhật báo cáo và slide theo bản v1.0, soạn poster A4, bổ sung hướng dẫn sử dụng do nhóm viết, ghép hồ sơ đánh giá cuối kỳ, soạn bản nháp phần đính chính ở mục 3 | TV2 |
 | G | Gemini (Google) | TV3 | 11/2026 | Gợi ý bố cục, bảng màu cho đợt thiết kế lại giao diện ([PR #1](https://github.com/truonghoanglong364/CRE-HINT/pull/1)); TV3 tự viết mã và kiểm tra trên trình duyệt | TV3 |
 
 ## 2. Chi tiết
@@ -74,8 +75,17 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 - **Cập nhật cùng ngày:** TV1 và TV3 gửi phần trả lời của mình (câu 2, câu 3). AI chỉ gắn link minh chứng dưới mỗi đoạn, không đổi ý; phần AI soạn trước đó chuyển thành phụ lục và ghi rõ do AI hỗ trợ. Việc TV1, TV3 có dùng AI khi viết đoạn của mình hay không do từng bạn khai báo.
 - **Người chịu trách nhiệm:** TV2 (câu 1, phụ lục), TV1 (câu 2), TV3 (câu 3).
 
+### J. Hồ sơ bổ sung (23/12)
+
+- **Prompt:** "xem hồ sơ còn thiếu gì so với yêu cầu của thầy", "check giúp slide và báo cáo cuối kỳ", "thiết kế poster theo yêu cầu", "gom bài kiểm tra số 1, số 2 và số 3 thành một file có bìa, mục lục".
+- **Đầu ra dùng:** [báo cáo](report/BaoCao_CuoiKy_N12.pdf), [slide](slides/Slide_BaoVe_N12.pdf), [hướng dẫn sử dụng](report/HuongDanSuDung_N12.pdf), [poster](report/Poster_N12.pdf); hồ sơ đánh giá cuối kỳ (chỉ nộp trên MS Teams và Drive).
+- **Kiểm chứng:** chạy lại 15/15 test tự động của CRE-HINT; đối chiếu số liệu với mã nguồn và PR; TV2 xác nhận các tài khoản demo đăng nhập được.
+- **Người chịu trách nhiệm:** TV2.
+
 ## 3. Dữ liệu đã đưa vào AI
 
 - Mã nguồn CRE-HINT (công khai), đề đánh giá, nhận xét của giảng viên, báo cáo và slide của nhóm.
-- Báo cáo/slide gốc có họ tên và MSSV thành viên; mật khẩu tài khoản demo (dữ liệu giả) được nhắc trong hội thoại. **Không** có dữ liệu bệnh nhân thật, khoá API, token Turso hay `JWT_SECRET` nào được đưa vào AI.
-- Bài học: lần sau nên xoá MSSV khỏi tài liệu trước khi tải lên công cụ AI.
+- Báo cáo/slide gốc có họ tên và MSSV thành viên; mật khẩu tài khoản demo (dữ liệu giả) được nhắc trong hội thoại. **Không** có dữ liệu bệnh nhân thật nào được đưa vào AI.
+- **Đính chính ngày 23/12/2026:** bản trước của tệp này ghi rằng không có token Turso hay `JWT_SECRET` nào được đưa vào AI. Câu đó sai. Ngày 19/12/2026, một ảnh chụp trang cấu hình Render gửi cho Claude có hiện giá trị `JWT_SECRET` và token Turso của bản demo. Hai giá trị này không nằm trong repo hay tài liệu nộp.
+- **Xử lý:** TV2 đã đổi `JWT_SECRET` và thu hồi token Turso cũ, thay bằng token mới, lúc 12:01 ngày 23/12/2026. Kiểm tra log: gói Turso nhóm đang dùng không có audit log. Log ứng dụng trên Render mà nhóm xem được (từ chiều 22/12 đến trưa 23/12) chỉ ghi các lần khởi động và triển khai, không có dòng lỗi, và không ghi từng lượt truy cập. Vì vậy nhóm chưa đủ dữ liệu để kết luận có hay không có truy cập bất thường từ 19/12 đến lúc đổi khoá.
+- **Bài học:** xoá MSSV khỏi tài liệu và che giá trị biến môi trường trong ảnh chụp trước khi gửi cho công cụ AI; nếu lỡ gửi khoá thì đổi khoá ngay trong ngày.
