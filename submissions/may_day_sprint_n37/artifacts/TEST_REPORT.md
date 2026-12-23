@@ -10,7 +10,7 @@ Phiên bản [fc11102][rev] bổ sung test, giữ nguyên classifier và benchma
 | A-04–A-05 | [Test][tests] kiểm tra kiểu sai, số âm, NaN, trường lạ, khóa vắng mặt và null. Kiểm tra lý do khi thiếu tuổi, HATT, dữ liệu nền và mã quy tắc. |
 | A-06 | Mỗi lần gọi tạo một dòng JSON với bốn khóa. Kiểm tra UUID v4 ổn định trong tiến trình, giờ UTC, hành động, trạng thái và giá trị đánh dấu ngoài từ điển. |
 | A-07 | [Kế hoạch](TEST_PLAN.md) gồm N01–N08, B01–B07, V01–V04, C01–C06. Các hàm test nhóm nhiều ca, gồm hai phía ngưỡng và mức giảm đúng 30%. |
-| A-08–A-09 | [Workflow][wf] cài phụ thuộc và chạy pytest trên push và pull_request. Hai lượt CI được dẫn trong báo cáo này đều là push. Bằng chứng pull_request được theo dõi riêng ở [fork nhóm][prs]. |
+| A-08–A-09 | [Workflow][wf] cài phụ thuộc và chạy pytest trên push và pull_request. Hai lượt CI ban đầu được dẫn trong báo cáo là push. [Lượt chạy trên PR nội bộ #1](https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/actions/runs/51238327802) đạt 6 test và 26 subtest. |
 | A-10 | Phương pháp và số đo bên dưới. |
 | A-11 | [README][readme] ghi phạm vi dữ liệu giả lập và mục đích giáo dục. |
 
