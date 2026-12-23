@@ -12,6 +12,7 @@
   5. Trang quản trị kiểm duyệt, khóa tài khoản, thống kê và xuất báo cáo Excel (.CSV).
 - **Demo trực tuyến:** https://vocal-babka-db2d30.netlify.app/
 - **Video demo (3–5 phút):** https://drive.google.com/file/d/1v4SBmBzNm0kURcsZeoJeQSbznqWP2kIu/view?usp=sharing
+- **Hướng dẫn sử dụng:** https://drive.google.com/file/d/1G00rHtTvklrB77yP83d48cQ9rf4Z42NH/view?usp=drive_link
 - **Ảnh chụp:** `docs/home.png`
 
 ## 2. Phạm vi MVP
