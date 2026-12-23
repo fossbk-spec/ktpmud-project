@@ -1,9 +1,18 @@
-# Đóng góp · N37
+# Đóng góp của nhóm N37
 
-| Vai trò | Phạm vi | Bằng chứng hiện có |
+TV1–TV3 theo thứ tự trong danh sách thành viên của hồ sơ nộp. Nhóm cung cấp phân công dưới đây ngày 23/12/2026. Các liên kết dẫn tới sản phẩm chung để đối chiếu khi vấn đáp.
+
+| Thành viên | Công việc | Sản phẩm và lịch sử liên quan |
 |---|---|---|
-| Logic | Đặc tả đầu vào, quy tắc và audit | ADR, classifier |
-| Kiểm thử/CI | Kế hoạch kiểm thử, test, benchmark, CI | TEST_PLAN, TEST_REPORT, workflow |
-| Tài liệu/Nộp bài | Hồ sơ Checkpoint 1, báo cáo tiến độ, chuẩn bị bài nộp | Commit `7b647ce` và `7b2deb6` |
+| TV1 | BA, phân tích bài toán và yêu cầu | [Yêu cầu và tiêu chí nghiệm thu](REQUIREMENTS.md), [hồ sơ Checkpoint 1][cp] |
+| TV2 | Phụ trách báo cáo | [Báo cáo kiểm thử](TEST_REPORT.md), [hồ sơ nộp ban đầu][sub] |
+| TV3 | Thiết kế giải pháp, thực hiện phần lớn code và quản lý GitHub | [ADR](DECISIONS.md), [triển khai và test][impl], [kích hoạt CI][ci], [PR #48][pr] |
 
-Các vai trò trên là phân công dự kiến đã ghi ở PC-1. Nhóm cần đối chiếu người thực hiện và commit trước khi chốt đóng góp cá nhân.
+Nhóm dùng chung hồ sơ trên GitHub. Các commit ở bảng trên xác định phiên bản sản phẩm. Chưa có commit hoặc review riêng để xác minh độc lập đóng góp của TV1 và TV2. Phần bổ sung [test ngày 23/12][test] và cập nhật báo cáo có hỗ trợ của Codex. Tình trạng review được ghi trong [nhật ký AI](AI_USE.md).
+
+[cp]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/commit/7b647ce
+[sub]: https://github.com/nhom-37/ktpmud-project/commit/95a76f300721340d1bfcc9f7afaa9b9636fded8e
+[impl]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/commit/7934bc1
+[ci]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/commit/1d9f6ff
+[pr]: https://github.com/fossbk-spec/ktpmud-project/pull/48
+[test]: https://github.com/nhom-37/ktpmud-bkt-ruleengine-starter/commit/fc11102
