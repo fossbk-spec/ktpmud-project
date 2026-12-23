@@ -10,7 +10,7 @@
   3. **Báo hỏng CSVC kèm ảnh & theo dõi tiến độ:** Sinh viên gửi phiếu báo hỏng kèm ảnh (`jpg`/`png`/`webp`); Cán bộ Quản lý tiếp nhận và cập nhật trạng thái xử lý (`Đang chờ` → `Đang xử lý` → `Đã hoàn thành`).
   4. **Thanh toán VietQR, phản ánh, bảng tin & Audit Trail:** Tự động sinh mã VietQR động đúng số tiền và nội dung phòng (tài khoản demo giả lập, đối soát thủ công), quản lý phản ánh/bảng tin, sao lưu/khôi phục JSON, xuất báo cáo `.xlsx`/`.csv` và ghi nhật ký truy vết Audit Trail (`JSONL` + xuất `CSV`).
 - **Bản demo trên Vercel:** https://quanlyktxb5hust-6fb3.vercel.app/
-- **Slide thuyết trình:** Xem đường dẫn Google Drive trong [slides/Slide](slides/Slide)
+- **Slide thuyết trình (>10 MB):** [Mở bộ slide trên Google Drive](https://drive.google.com/file/d/1Ba9VrfCxR7EIVULwRImIyXP1kgw_dtSX/view?usp=sharing) (theo Mục 3, quy tắc bắt buộc số 4 của hướng dẫn nộp bài); liên kết cũng có trong [slides/Slide](slides/Slide).
 - **Link video demo:** https://drive.google.com/file/d/1wq1493xqtghUf0s9X1OSWTcQ2H7XgMq4/view?usp=sharing
 - **Form khảo sát người dùng:** https://docs.google.com/forms/d/e/1FAIpQLSd9jPEZs5dIdeEsZ8IcgbMmdxeUHGLkfn-0NeppT3URvw6KVQ/viewform
 
@@ -79,6 +79,6 @@ npm run test:coverage     # Chạy kiểm thử kèm báo cáo độ phủ mã n
 
 ## 6. Nhóm & tuân thủ
 - **Mã nhóm:** `173820_n62` · **Thành viên (ẩn danh):** `173820_tv1` (PM, BA, Frontend, Báo cáo/Slide), `173820_tv2` (BA, Backend, Kiểm thử tự động, Báo cáo/Slide).
-- ✅ **Zero PII/PHI:** Toàn bộ dữ liệu 18 phòng, 100 sinh viên (`SV_DEMO_001`–`SV_DEMO_100`), email (`@example.com` / `@example.test`) và số điện thoại/tài khoản ngân hàng demo trong mã nguồn đều là synthetic. *(Lưu ý: `report/report.docx` bản xuất PDF/Word nội bộ còn cần rà soát ẩn danh họ tên/ảnh thành viên nếu nộp công khai).*
+- ✅ **Zero PII/PHI:** Toàn bộ dữ liệu 18 phòng, 100 sinh viên (`SV_DEMO_001`–`SV_DEMO_100`), email (`@example.com` / `@example.test`) và số điện thoại/tài khoản ngân hàng demo trong mã nguồn đều là synthetic. Phần văn bản và ảnh trong `report/report.docx` đã được rà soát, dùng nhãn thành viên ẩn danh và không còn thông tin cá nhân.
 - **Công cụ AI đã dùng & phạm vi:** Xem chi tiết tại [report/AI_USAGE.md](report/AI_USAGE.md) và [report/AI_REPORT.md](report/AI_REPORT.md). Kết quả test ghi trong hồ sơ là kết quả cũ; các chỉnh sửa bảo mật gần nhất chưa được chạy test lại.
-- **Dữ liệu lớn (>10MB):** Không có (tệp lớn nhất là `report/report.docx`, ~8.5 MB).
+- **Tệp lớn (>10 MB):** Bộ slide vượt ngưỡng được lưu trên Google Drive theo hướng dẫn nộp bài; link trực tiếp ở mục 1 và trong [slides/Slide](slides/Slide).
