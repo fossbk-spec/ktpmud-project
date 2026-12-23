@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.log
+.data/
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+.wrangler/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+admin-password.txt
