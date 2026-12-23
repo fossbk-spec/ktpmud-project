@@ -6,7 +6,7 @@
 
 HFCARE hỗ trợ nhân viên y tế tiếp nhận và bác sĩ xử lý lượt khám cho người cao tuổi mắc suy tim. Hệ thống lưu hồ sơ, sinh hiệu và dữ liệu khám theo từng lượt. Quản trị viên quản lý tài khoản, quyền, phiên bản biểu mẫu và nhật ký. [Báo cáo nhóm](<report/B%C3%A1o%20c%C3%A1o%20s%E1%BA%A3n%20ph%E1%BA%A9m.docx>) · [Slide](<slide/Slide%20b%C3%A1o%20c%C3%A1o%20s%E1%BA%A3n%20ph%E1%BA%A9m.pptx>)
 
-- [Demo chính](https://hfcare.up.railway.app/) chạy từ nhánh `demo/web`.
+- [Demo chính (Railway)](https://hfcare.up.railway.app/) từng chạy từ nhánh `demo/web`; gói demo trực tuyến hết hạn ngày **23/12/2026**. Nhóm không yêu cầu gia hạn trả phí để chấm bài; nếu link không hoạt động, dùng video demo hoặc chạy cục bộ bằng Docker theo mục 4.
 - [Video demo HFCARE (4 phút 38 giây)](https://drive.google.com/file/d/12AMBJHjAzTB9wdyfbw5OHJ4qphkv9RTK/view)
 
 - [Xem backlog: việc còn mở](#backlog-vi%E1%BB%87c-c%C3%B2n-m%E1%BB%9F)
@@ -28,6 +28,28 @@ Bản nộp chỉ dùng dữ liệu mô phỏng.
 Frontend dùng HTML, CSS và JavaScript. Backend dùng Python 3.13, FastAPI và PostgreSQL 16 trở lên. Bản nộp đồng bộ mã web với `demo/web` tại commit `78fab9f` và khởi tạo biểu mẫu `v2.1` khi cài mới. [SRS](docs/SRS.md) · [C4, ERD và luồng xử lý](docs/architecture/architecture.md) · [OpenAPI](src/api/openapi.yaml)
 
 ## 4. Cài đặt & cách sử dụng
+
+### 4.1. Chạy demo cục bộ bằng một lệnh (Docker)
+
+Tải hoặc giải nén mã nguồn của PR #90. Cài Python 3 và Docker Desktop (Docker Compose v2; Docker daemon phải đang chạy), mở terminal trong thư mục `submissions/suy_tim_173820_n27/src` rồi chạy:
+
+```sh
+python scripts/run_demo_docker.py
+```
+
+Windows có thể dùng `py -3 scripts/run_demo_docker.py`. Lần đầu Docker tải image và cài thư viện; chờ ứng dụng khởi động, sau đó mở `http://127.0.0.1:8000`. Script sinh thông tin cấu hình riêng cho demo và lưu tại thư mục `~/.hfcare-n27/` ngoài repo; mật khẩu hai tài khoản khởi tạo hiển thị trong terminal riêng và được giữ nguyên ở lần chạy sau. Không công khai hoặc commit tệp cấu hình. Đây là môi trường local với dữ liệu mô phỏng, không dùng dữ liệu bệnh nhân thật.
+
+| Vai trò | Tài khoản local | Cách lấy mật khẩu |
+| --- | --- | --- |
+| Quản trị viên | `admin_demo` | Terminal riêng ở lần chạy script (mật khẩu sinh tự động). |
+| Bác sĩ | `doctor_demo` | Terminal riêng ở lần chạy script (mật khẩu sinh tự động). |
+| Nhân viên y tế | `nvyt_test` | Đăng nhập quản trị, tạo tài khoản tên này với vai trò nhân viên y tế (nurse), lấy mật khẩu tạm tại màn quản lý tài khoản. Không tạo sẵn trong CSDL. |
+
+Dừng demo, giữ nguyên dữ liệu local: `python scripts/run_demo_docker.py --stop`. Tài khoản Railway dùng thông tin truy cập ở hồ sơ nộp riêng; thông tin đó không cần để chạy bản local. Không xóa tệp cấu hình riêng nếu muốn mở lại CSDL đã tạo.
+
+> Phạm vi xác minh bổ sung 23/12: đã kiểm tra cấu hình Compose, mã nguồn khởi tạo và kiểm thử cú pháp/lệnh gọi start-stop của script với Docker giả lập; môi trường kiểm tra không có Docker daemon nên chưa xác nhận chạy end-to-end bằng container. Kết quả kiểm thử ở mục 5 giữ nguyên mốc đã nộp.
+
+### 4.2. Cài trực tiếp (phương án thủ công)
 
 Chạy trong PowerShell 7 từ thư mục `submissions/suy_tim_173820_n27/src`. Cần Python 3.13, PostgreSQL đang chạy, cùng `psql` và `createdb` trong PATH. Đổi tài khoản hoặc cổng nếu môi trường PostgreSQL cục bộ dùng cấu hình khác. Tệp `database/init.sql` dành cho CSDL mới và nạp sẵn biểu mẫu `v2.1`.
 
