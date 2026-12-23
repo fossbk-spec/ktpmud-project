@@ -80,6 +80,7 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 - **Prompt:** "xem hồ sơ còn thiếu gì so với yêu cầu của thầy", "check giúp slide và báo cáo cuối kỳ", "thiết kế poster theo yêu cầu", "gom bài kiểm tra số 1, số 2 và số 3 thành một file có bìa, mục lục".
 - **Đầu ra dùng:** [báo cáo](report/BaoCao_CuoiKy_N12.pdf), [slide](slides/Slide_BaoVe_N12.pdf), [hướng dẫn sử dụng](report/HuongDanSuDung_N12.pdf), [poster](report/Poster_N12.pdf); hồ sơ đánh giá cuối kỳ (chỉ nộp trên MS Teams và Drive).
 - **Kiểm chứng:** chạy lại 15/15 test tự động của CRE-HINT; đối chiếu số liệu với mã nguồn và PR; TV2 xác nhận các tài khoản demo đăng nhập được.
+- **Hạn chế/lỗi AI phát hiện:** bản đầu ngày 23/12 ghi BUG-06 (lịch làm việc) chỉ gặp khi chạy trên máy cá nhân. Log Render và lần gọi thử API trên bản demo cho thấy lỗi có cả trên bản triển khai; đã sửa trong báo cáo, slide và hướng dẫn sử dụng.
 - **Người chịu trách nhiệm:** TV2.
 
 ## 3. Dữ liệu đã đưa vào AI
@@ -87,5 +88,5 @@ Cách nhận biết mã do AI hỗ trợ trong git: commit có dòng `Co-Authore
 - Mã nguồn CRE-HINT (công khai), đề đánh giá, nhận xét của giảng viên, báo cáo và slide của nhóm.
 - Báo cáo/slide gốc có họ tên và MSSV thành viên; mật khẩu tài khoản demo (dữ liệu giả) được nhắc trong hội thoại. **Không** có dữ liệu bệnh nhân thật nào được đưa vào AI.
 - **Đính chính ngày 23/12/2026:** bản trước của tệp này ghi rằng không có token Turso hay `JWT_SECRET` nào được đưa vào AI. Câu đó sai. Ngày 19/12/2026, một ảnh chụp trang cấu hình Render gửi cho Claude có hiện giá trị `JWT_SECRET` và token Turso của bản demo. Hai giá trị này không nằm trong repo hay tài liệu nộp.
-- **Xử lý:** TV2 đã đổi `JWT_SECRET` và thu hồi token Turso cũ, thay bằng token mới, lúc 12:01 ngày 23/12/2026. Kiểm tra log: gói Turso nhóm đang dùng không có audit log. Log ứng dụng trên Render mà nhóm xem được (từ chiều 22/12 đến trưa 23/12) chỉ ghi các lần khởi động và triển khai, không có dòng lỗi, và không ghi từng lượt truy cập. Vì vậy nhóm chưa đủ dữ liệu để kết luận có hay không có truy cập bất thường từ 19/12 đến lúc đổi khoá.
+- **Xử lý:** TV2 đã đổi `JWT_SECRET` và thu hồi token Turso cũ, thay bằng token mới, lúc 12:01 ngày 23/12/2026. Kiểm tra log: gói Turso nhóm đang dùng không có audit log. Log ứng dụng trên Render từ 19:33 ngày 19/12 đến 12:01 ngày 23/12 ghi các lần khởi động, triển khai và một lỗi lúc 20:55 ngày 19/12. Đây là lỗi câu SQL ở API lịch làm việc (BUG-06 trong báo cáo, chưa sửa). Log không ghi từng lượt truy cập, nên nhóm chưa đủ dữ liệu để kết luận có hay không có truy cập bất thường từ 19/12 đến lúc đổi khoá.
 - **Bài học:** xoá MSSV khỏi tài liệu và che giá trị biến môi trường trong ảnh chụp trước khi gửi cho công cụ AI; nếu lỡ gửi khoá thì đổi khoá ngay trong ngày.
