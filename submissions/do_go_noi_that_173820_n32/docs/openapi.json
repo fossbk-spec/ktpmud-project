@@ -1,0 +1,5818 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hệ thống Quản lý & Bán hàng Nội thất Khanh Vân",
+    "version": "2.0.0"
+  },
+  "paths": {
+    "/api/auth/dang-nhap": {
+      "post": {
+        "tags": [
+          "Tài khoản"
+        ],
+        "summary": "Dang Nhap",
+        "operationId": "dang_nhap_api_auth_dang_nhap_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DangNhap"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/toi": {
+      "get": {
+        "tags": [
+          "Tài khoản"
+        ],
+        "summary": "Toi",
+        "operationId": "toi_api_auth_toi_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/auth/doi-mat-khau": {
+      "post": {
+        "tags": [
+          "Tài khoản"
+        ],
+        "summary": "Doi Mat Khau",
+        "operationId": "doi_mat_khau_api_auth_doi_mat_khau_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoiMatKhau"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/tai-khoan": {
+      "get": {
+        "tags": [
+          "Tài khoản"
+        ],
+        "summary": "Danh Sach Tai Khoan",
+        "operationId": "danh_sach_tai_khoan_api_tai_khoan_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Tài khoản"
+        ],
+        "summary": "Tao Tai Khoan",
+        "operationId": "tao_tai_khoan_api_tai_khoan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaoTaiKhoan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/tai-khoan/{tk_id}/kich-hoat": {
+      "post": {
+        "tags": [
+          "Tài khoản"
+        ],
+        "summary": "Kich Hoat",
+        "operationId": "kich_hoat_api_tai_khoan__tk_id__kich_hoat_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tk Id"
+            }
+          },
+          {
+            "name": "bat",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean",
+              "title": "Bat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tai-khoan/{tk_id}/dat-lai-mat-khau": {
+      "post": {
+        "tags": [
+          "Tài khoản"
+        ],
+        "summary": "Dat Lai Mat Khau",
+        "operationId": "dat_lai_mat_khau_api_tai_khoan__tk_id__dat_lai_mat_khau_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tk Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatLaiMatKhau"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hang-hoa/tim-kiem": {
+      "get": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Tim Kiem",
+        "operationId": "tim_kiem_api_hang_hoa_tim_kiem_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "gioi_han",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "title": "Gioi Han"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hang-hoa": {
+      "get": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Danh Sach",
+        "operationId": "danh_sach_api_hang_hoa_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "loai_hang_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Loai Hang Id"
+            }
+          },
+          {
+            "name": "ca_ngung_ban",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Ca Ngung Ban"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hang-hoa/loai-hang": {
+      "get": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Loai Hang",
+        "operationId": "loai_hang_api_hang_hoa_loai_hang_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/hang-hoa/mau-hang": {
+      "get": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Mau Hang",
+        "operationId": "mau_hang_api_hang_hoa_mau_hang_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/hang-hoa/he-so-go": {
+      "get": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "He So Go",
+        "operationId": "he_so_go_api_hang_hoa_he_so_go_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Dat He So Go",
+        "operationId": "dat_he_so_go_api_hang_hoa_he_so_go_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeSoGo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/hang-hoa/bien-the/{bien_the_id}": {
+      "get": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Bien The",
+        "operationId": "bien_the_api_hang_hoa_bien_the__bien_the_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bien_the_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bien The Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Sua Bien The",
+        "description": "Chỉ các trường có trong body được sửa; gửi null để xóa trắng một thuộc tính.",
+        "operationId": "sua_bien_the_api_hang_hoa_bien_the__bien_the_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bien_the_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bien The Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuaBienThe"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hang-hoa/bo/{bo_id}": {
+      "get": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Bo San Pham",
+        "operationId": "bo_san_pham_api_hang_hoa_bo__bo_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bo Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hang-hoa/bien-the": {
+      "post": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Tao Bien The",
+        "operationId": "tao_bien_the_api_hang_hoa_bien_the_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaoBienThe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/hang-hoa/bien-the/{bien_the_id}/xoa": {
+      "post": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Xoa Bien The",
+        "operationId": "xoa_bien_the_api_hang_hoa_bien_the__bien_the_id__xoa_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bien_the_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bien The Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/XoaBienThe"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hang-hoa/bien-the/{bien_the_id}/khoi-phuc": {
+      "post": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Khoi Phuc Bien The",
+        "operationId": "khoi_phuc_bien_the_api_hang_hoa_bien_the__bien_the_id__khoi_phuc_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bien_the_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bien The Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hang-hoa/bien-the/{bien_the_id}/anh": {
+      "put": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Dat Anh Bien The",
+        "operationId": "dat_anh_bien_the_api_hang_hoa_bien_the__bien_the_id__anh_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bien_the_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bien The Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatAnh"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hang-hoa/bo/{bo_id}/anh": {
+      "put": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Dat Anh Bo",
+        "operationId": "dat_anh_bo_api_hang_hoa_bo__bo_id__anh_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bo Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatAnh"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hang-hoa/bien-the/{bien_the_id}/gia": {
+      "post": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Dat Gia",
+        "operationId": "dat_gia_api_hang_hoa_bien_the__bien_the_id__gia_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bien_the_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bien The Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatGia"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hang-hoa/bien-the/{bien_the_id}/lich-su-gia": {
+      "get": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Lich Su Gia",
+        "operationId": "lich_su_gia_api_hang_hoa_bien_the__bien_the_id__lich_su_gia_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bien_the_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bien The Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hang-hoa/bien-the/{bien_the_id}/cong-thuc": {
+      "get": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Doc Cong Thuc",
+        "operationId": "doc_cong_thuc_api_hang_hoa_bien_the__bien_the_id__cong_thuc_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bien_the_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bien The Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Luu Cong Thuc",
+        "description": "Chủ tạo/sửa công thức giá đặt riêng; mặt hàng thường (hết tồn) được chuyển sang đặt theo kích thước.",
+        "operationId": "luu_cong_thuc_api_hang_hoa_bien_the__bien_the_id__cong_thuc_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bien_the_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bien The Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CongThuc"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hang-hoa/bien-the/{bien_the_id}/tinh-gia": {
+      "post": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Tinh Gia",
+        "operationId": "tinh_gia_api_hang_hoa_bien_the__bien_the_id__tinh_gia_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bien_the_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bien The Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TinhGia"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hang-hoa/kich-thuoc/doc": {
+      "post": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Doc",
+        "operationId": "doc_api_hang_hoa_kich_thuoc_doc_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocKichThuoc"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/hang-hoa/tu-dong-nghia": {
+      "get": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Ds Dong Nghia",
+        "operationId": "ds_dong_nghia_api_hang_hoa_tu_dong_nghia_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Hàng hóa & Giá"
+        ],
+        "summary": "Them Dong Nghia",
+        "operationId": "them_dong_nghia_api_hang_hoa_tu_dong_nghia_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DongNghia"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/kho/so-cai": {
+      "get": {
+        "tags": [
+          "Kho & Xưởng"
+        ],
+        "summary": "So Cai",
+        "operationId": "so_cai_api_kho_so_cai_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bien_the_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bien The Id"
+            }
+          },
+          {
+            "name": "gioi_han",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "title": "Gioi Han"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kho/ton-theo-xuong": {
+      "get": {
+        "tags": [
+          "Kho & Xưởng"
+        ],
+        "summary": "Ton Theo Xuong",
+        "operationId": "ton_theo_xuong_api_kho_ton_theo_xuong_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/kho/sap-het": {
+      "get": {
+        "tags": [
+          "Kho & Xưởng"
+        ],
+        "summary": "Sap Het",
+        "operationId": "sap_het_api_kho_sap_het_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/kho/giu-cho": {
+      "get": {
+        "tags": [
+          "Kho & Xưởng"
+        ],
+        "summary": "Dang Giu Cho",
+        "operationId": "dang_giu_cho_api_kho_giu_cho_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/kho/xuong": {
+      "get": {
+        "tags": [
+          "Kho & Xưởng"
+        ],
+        "summary": "Xuong",
+        "operationId": "xuong_api_kho_xuong_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Kho & Xưởng"
+        ],
+        "summary": "Tao Xuong",
+        "description": "Thợ lập phiếu nhập cũng thêm được xưởng mới ngay tại chỗ.",
+        "operationId": "tao_xuong_api_kho_xuong_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaoXuong"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/kho/phieu-nhap": {
+      "get": {
+        "tags": [
+          "Kho & Xưởng"
+        ],
+        "summary": "Ds Phieu Nhap",
+        "operationId": "ds_phieu_nhap_api_kho_phieu_nhap_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Kho & Xưởng"
+        ],
+        "summary": "Tao Phieu Nhap",
+        "operationId": "tao_phieu_nhap_api_kho_phieu_nhap_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhieuNhap"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/kho/dieu-chinh": {
+      "post": {
+        "tags": [
+          "Kho & Xưởng"
+        ],
+        "summary": "Dieu Chinh",
+        "operationId": "dieu_chinh_api_kho_dieu_chinh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DieuChinh"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/kho/kiem-ke": {
+      "post": {
+        "tags": [
+          "Kho & Xưởng"
+        ],
+        "summary": "Kiem Ke",
+        "operationId": "kiem_ke_api_kho_kiem_ke_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KiemKe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/kho/xuong/{ncc_id}/chi-tra": {
+      "post": {
+        "tags": [
+          "Kho & Xưởng"
+        ],
+        "summary": "Chi Tra Xuong",
+        "operationId": "chi_tra_xuong_api_kho_xuong__ncc_id__chi_tra_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ncc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ncc Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChiTraXuong"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/don-hang": {
+      "post": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Tao Don",
+        "operationId": "tao_don_api_don_hang_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaoDon"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Danh Sach",
+        "operationId": "danh_sach_api_don_hang_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trang_thai",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trang Thai"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "gioi_han",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Gioi Han"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/don-hang/ma/{ma}": {
+      "get": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Theo Ma",
+        "operationId": "theo_ma_api_don_hang_ma__ma__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ma",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ma"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/don-hang/{don_id}": {
+      "get": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Chi Tiet",
+        "operationId": "chi_tiet_api_don_hang__don_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "don_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Don Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/don-hang/{don_id}/huy": {
+      "post": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Huy",
+        "operationId": "huy_api_don_hang__don_id__huy_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "don_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Don Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LyDo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/don-hang/{don_id}/ban-chiu": {
+      "post": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Ban Chiu",
+        "operationId": "ban_chiu_api_don_hang__don_id__ban_chiu_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "don_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Don Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/don-hang/{don_id}/tra-hang": {
+      "post": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Tra Hang",
+        "operationId": "tra_hang_api_don_hang__don_id__tra_hang_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "don_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Don Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LyDo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/don-hang/{don_id}/xung-dot": {
+      "post": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Xung Dot",
+        "operationId": "xung_dot_api_don_hang__don_id__xung_dot_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "don_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Don Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/XungDot"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/don-hang/{don_id}/giao-hang": {
+      "post": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Giao Hang",
+        "operationId": "giao_hang_api_don_hang__don_id__giao_hang_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "don_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Don Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/yeu-cau-duyet": {
+      "get": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Yeu Cau Duyet",
+        "operationId": "yeu_cau_duyet_api_yeu_cau_duyet_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/yeu-cau-duyet/{yc_id}": {
+      "post": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Duyet",
+        "operationId": "duyet_api_yeu_cau_duyet__yc_id__post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "yc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Yc Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Duyet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bao-gia": {
+      "get": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Ds Bao Gia",
+        "operationId": "ds_bao_gia_api_bao_gia_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Tao Bao Gia",
+        "operationId": "tao_bao_gia_api_bao_gia_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BaoGiaVao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/bao-gia/{bg_id}": {
+      "get": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Chi Tiet Bao Gia",
+        "operationId": "chi_tiet_bao_gia_api_bao_gia__bg_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bg_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bg Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bao-gia/{bg_id}/tao-don": {
+      "post": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Tao Don Tu Bao Gia",
+        "operationId": "tao_don_tu_bao_gia_api_bao_gia__bg_id__tao_don_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bg_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bg Id"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/bao-gia/{ma_chia_se}": {
+      "get": {
+        "tags": [
+          "Bán hàng",
+          "Công khai"
+        ],
+        "summary": "Bao Gia Cong Khai",
+        "operationId": "bao_gia_cong_khai_api_public_bao_gia__ma_chia_se__get",
+        "parameters": [
+          {
+            "name": "ma_chia_se",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ma Chia Se"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/khach-hang": {
+      "get": {
+        "tags": [
+          "Bán hàng"
+        ],
+        "summary": "Khach Hang",
+        "operationId": "khach_hang_api_khach_hang_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/don-hang/{don_id}/thanh-toan": {
+      "post": {
+        "tags": [
+          "Thanh toán & Đối soát"
+        ],
+        "summary": "Thu Tien Mat",
+        "description": "Thu tiền mặt tại quầy. Chuyển khoản chỉ ghi nhận qua webhook / Máy nhận tiền / xác nhận tay của Chủ.",
+        "operationId": "thu_tien_mat_api_don_hang__don_id__thanh_toan_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "don_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Don Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThuTienMat"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/don-hang/{don_id}/xac-nhan-tay": {
+      "post": {
+        "tags": [
+          "Thanh toán & Đối soát"
+        ],
+        "summary": "Xac Nhan Tay",
+        "operationId": "xac_nhan_tay_api_don_hang__don_id__xac_nhan_tay_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "don_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Don Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/XacNhanTay"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/don-hang/{don_id}/chap-nhan-giam": {
+      "post": {
+        "tags": [
+          "Thanh toán & Đối soát"
+        ],
+        "summary": "Chap Nhan Giam",
+        "operationId": "chap_nhan_giam_api_don_hang__don_id__chap_nhan_giam_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "don_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Don Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GhiChu"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doi-soat": {
+      "get": {
+        "tags": [
+          "Thanh toán & Đối soát"
+        ],
+        "summary": "Doi Soat",
+        "operationId": "doi_soat_api_doi_soat_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/doi-soat/thanh-toan/{tt_id}/da-khop": {
+      "post": {
+        "tags": [
+          "Thanh toán & Đối soát"
+        ],
+        "summary": "Da Khop",
+        "operationId": "da_khop_api_doi_soat_thanh_toan__tt_id__da_khop_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tt Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GhiChu"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doi-soat/giao-dich/{gd_id}/ghep": {
+      "post": {
+        "tags": [
+          "Thanh toán & Đối soát"
+        ],
+        "summary": "Ghep",
+        "operationId": "ghep_api_doi_soat_giao_dich__gd_id__ghep_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "gd_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Gd Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GhepGiaoDich"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chot-ngay": {
+      "get": {
+        "tags": [
+          "Thanh toán & Đối soát"
+        ],
+        "summary": "Tong Ket Ngay",
+        "operationId": "tong_ket_ngay_api_chot_ngay_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ngay",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ngay"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Thanh toán & Đối soát"
+        ],
+        "summary": "Chot So",
+        "operationId": "chot_so_api_chot_ngay_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ngay",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ngay"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/webhook/payos": {
+      "post": {
+        "tags": [
+          "Thanh toán & Đối soát",
+          "Webhook"
+        ],
+        "summary": "Webhook Payos",
+        "operationId": "webhook_payos_api_webhook_payos_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/thiet-bi/giao-dich": {
+      "post": {
+        "tags": [
+          "Thanh toán & Đối soát",
+          "Máy nhận tiền"
+        ],
+        "summary": "Giao Dich Tu Thiet Bi",
+        "operationId": "giao_dich_tu_thiet_bi_api_thiet_bi_giao_dich_post",
+        "parameters": [
+          {
+            "name": "x-thiet-bi",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "X-Thiet-Bi"
+            }
+          },
+          {
+            "name": "x-thoi-gian",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X-Thoi-Gian"
+            }
+          },
+          {
+            "name": "x-chu-ky",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X-Chu-Ky"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/thiet-bi/bao-song": {
+      "post": {
+        "tags": [
+          "Thanh toán & Đối soát",
+          "Máy nhận tiền"
+        ],
+        "summary": "Bao Song",
+        "operationId": "bao_song_api_thiet_bi_bao_song_post",
+        "parameters": [
+          {
+            "name": "x-thiet-bi",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "X-Thiet-Bi"
+            }
+          },
+          {
+            "name": "x-thoi-gian",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X-Thoi-Gian"
+            }
+          },
+          {
+            "name": "x-chu-ky",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X-Chu-Ky"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dev/mo-phong-tien-ve": {
+      "post": {
+        "tags": [
+          "Thanh toán & Đối soát",
+          "Demo"
+        ],
+        "summary": "Mo Phong Tien Ve",
+        "description": "Chỉ bật ở DEV_MODE: giả lập Máy nhận tiền báo một giao dịch chuyển khoản cho đơn.",
+        "operationId": "mo_phong_tien_ve_api_dev_mo_phong_tien_ve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoPhongTienVe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/hoa-don": {
+      "get": {
+        "tags": [
+          "Hóa đơn điện tử"
+        ],
+        "summary": "Danh Sach",
+        "operationId": "danh_sach_api_hoa_don_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trang_thai",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trang Thai"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hoa-don/{hd_id}/nguoi-mua": {
+      "put": {
+        "tags": [
+          "Hóa đơn điện tử"
+        ],
+        "summary": "Cap Nhat Nguoi Mua",
+        "operationId": "cap_nhat_nguoi_mua_api_hoa_don__hd_id__nguoi_mua_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hd_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Hd Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NguoiMua"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hoa-don/{hd_id}/thu-lai": {
+      "post": {
+        "tags": [
+          "Hóa đơn điện tử"
+        ],
+        "summary": "Thu Lai",
+        "operationId": "thu_lai_api_hoa_don__hd_id__thu_lai_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hd_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Hd Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hoa-don/{hd_id}/ghi-so": {
+      "post": {
+        "tags": [
+          "Hóa đơn điện tử"
+        ],
+        "summary": "Ghi So",
+        "operationId": "ghi_so_api_hoa_don__hd_id__ghi_so_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hd_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Hd Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GhiSo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hoa-don/goi-du-lieu": {
+      "get": {
+        "tags": [
+          "Hóa đơn điện tử"
+        ],
+        "summary": "Goi Du Lieu",
+        "operationId": "goi_du_lieu_api_hoa_don_goi_du_lieu_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dinh_dang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "csv",
+              "title": "Dinh Dang"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tong-quan": {
+      "get": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Tong Quan",
+        "operationId": "tong_quan_api_tong_quan_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/he-thong/trang-thai": {
+      "get": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Trang Thai",
+        "operationId": "trang_thai_api_he_thong_trang_thai_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/cong-no": {
+      "get": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Cong No",
+        "operationId": "cong_no_api_cong_no_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/nhat-ky": {
+      "get": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Nhat Ky",
+        "operationId": "nhat_ky_api_nhat_ky_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "thuc_the",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Thuc The"
+            }
+          },
+          {
+            "name": "hanh_dong",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hanh Dong"
+            }
+          },
+          {
+            "name": "gioi_han",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "title": "Gioi Han"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nhat-ky/kiem-tra": {
+      "get": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Kiem Tra Nhat Ky",
+        "operationId": "kiem_tra_nhat_ky_api_nhat_ky_kiem_tra_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/thiet-bi": {
+      "get": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Ds Thiet Bi",
+        "operationId": "ds_thiet_bi_api_thiet_bi_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/thiet-bi/ma-ghep": {
+      "post": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Tao Ma Ghep",
+        "operationId": "tao_ma_ghep_api_thiet_bi_ma_ghep_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaGhep"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/thiet-bi/ghep-noi": {
+      "post": {
+        "tags": [
+          "Hệ thống",
+          "Máy nhận tiền"
+        ],
+        "summary": "Ghep Noi",
+        "operationId": "ghep_noi_api_thiet_bi_ghep_noi_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GhepNoi"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/thiet-bi/{tb_id}/thu-hoi": {
+      "post": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Thu Hoi",
+        "operationId": "thu_hoi_api_thiet_bi__tb_id__thu_hoi_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tb_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tb Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sync/danh-muc": {
+      "get": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Sync Danh Muc",
+        "operationId": "sync_danh_muc_api_sync_danh_muc_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/sync/don-hang": {
+      "post": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Sync Don Hang",
+        "operationId": "sync_don_hang_api_sync_don_hang_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DayDon"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/files/presign": {
+      "post": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Xin Url Tai Len",
+        "operationId": "xin_url_tai_len_api_files_presign_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/XinUrl"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/day/khoa": {
+      "get": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Khoa Day",
+        "description": "Khóa công khai VAPID (applicationServerKey) trình duyệt cần khi bật thông báo.",
+        "operationId": "khoa_day_api_day_khoa_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/day/dang-ky": {
+      "post": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Dang Ky Day",
+        "operationId": "dang_ky_day_api_day_dang_ky_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DangKyDay"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/day/huy": {
+      "post": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Huy Day",
+        "operationId": "huy_day_api_day_huy_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HuyDay"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/day/may": {
+      "get": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "May Nhan Day",
+        "operationId": "may_nhan_day_api_day_may_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/day/thu": {
+      "post": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Thu Day",
+        "operationId": "thu_day_api_day_thu_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/suc-khoe": {
+      "get": {
+        "tags": [
+          "Hệ thống"
+        ],
+        "summary": "Suc Khoe",
+        "operationId": "suc_khoe_api_suc_khoe_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BacGia": {
+        "properties": {
+          "toi_da_mm": {
+            "type": "integer",
+            "maximum": 20000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Toi Da Mm"
+          },
+          "gia": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Gia"
+          }
+        },
+        "type": "object",
+        "required": [
+          "toi_da_mm",
+          "gia"
+        ],
+        "title": "BacGia"
+      },
+      "BaoGiaVao": {
+        "properties": {
+          "dong": {
+            "items": {
+              "$ref": "#/components/schemas/DongDonVao"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Dong"
+          },
+          "khach_hang_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Khach Hang Id"
+          },
+          "khach_hang": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KhachHangVao"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ghi_chu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ghi Chu"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dong"
+        ],
+        "title": "BaoGiaVao"
+      },
+      "ChiTraXuong": {
+        "properties": {
+          "so_tien": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "So Tien"
+          },
+          "ghi_chu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ghi Chu"
+          }
+        },
+        "type": "object",
+        "required": [
+          "so_tien"
+        ],
+        "title": "ChiTraXuong"
+      },
+      "CongThuc": {
+        "properties": {
+          "kieu": {
+            "type": "string",
+            "pattern": "^(THEO_CHIEU_DAI|THEO_DIEN_TICH|THEO_BAC)$",
+            "title": "Kieu"
+          },
+          "don_gia": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Don Gia"
+          },
+          "phu_phi": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Phu Phi",
+            "default": 0
+          },
+          "bac_gia": {
+            "items": {
+              "$ref": "#/components/schemas/BacGia"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Bac Gia"
+          },
+          "kich_thuoc_min_mm": {
+            "type": "integer",
+            "maximum": 20000.0,
+            "minimum": 0.0,
+            "title": "Kich Thuoc Min Mm",
+            "default": 400
+          },
+          "kich_thuoc_max_mm": {
+            "type": "integer",
+            "maximum": 20000.0,
+            "minimum": 0.0,
+            "title": "Kich Thuoc Max Mm",
+            "default": 3000
+          },
+          "ty_le_gia_von_phan_nghin": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Ty Le Gia Von Phan Nghin",
+            "default": 650
+          },
+          "ty_le_gia_san_phan_nghin": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Ty Le Gia San Phan Nghin",
+            "default": 800
+          }
+        },
+        "type": "object",
+        "required": [
+          "kieu"
+        ],
+        "title": "CongThuc",
+        "description": "Công thức giá hàng đặt kích thước riêng. Tỷ lệ tính theo phần nghìn của giá bán (650 = 65%)."
+      },
+      "DangKyDay": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 20,
+            "title": "Endpoint"
+          },
+          "keys": {
+            "$ref": "#/components/schemas/KhoaMay"
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint",
+          "keys"
+        ],
+        "title": "DangKyDay"
+      },
+      "DangNhap": {
+        "properties": {
+          "ten_dang_nhap": {
+            "type": "string",
+            "title": "Ten Dang Nhap"
+          },
+          "mat_khau": {
+            "type": "string",
+            "title": "Mat Khau"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ten_dang_nhap",
+          "mat_khau"
+        ],
+        "title": "DangNhap"
+      },
+      "DatAnh": {
+        "properties": {
+          "anh_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "^(/files/|https?://)\\S+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anh Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "anh_url"
+        ],
+        "title": "DatAnh",
+        "description": "file_url nhận được từ /api/files/presign sau khi tải ảnh lên; null để gỡ ảnh."
+      },
+      "DatGia": {
+        "properties": {
+          "loai_gia": {
+            "type": "string",
+            "pattern": "^(GIA_VON|GIA_NIEM_YET|GIA_SAN|GIA_NHOM_KHACH)$",
+            "title": "Loai Gia"
+          },
+          "so_tien": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "So Tien"
+          },
+          "nhom_khach": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nhom Khach"
+          },
+          "ghi_chu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ghi Chu"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loai_gia",
+          "so_tien"
+        ],
+        "title": "DatGia"
+      },
+      "DatLaiMatKhau": {
+        "properties": {
+          "mat_khau_moi": {
+            "type": "string",
+            "minLength": 8,
+            "title": "Mat Khau Moi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mat_khau_moi"
+        ],
+        "title": "DatLaiMatKhau"
+      },
+      "DayDon": {
+        "properties": {
+          "don": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Don"
+          }
+        },
+        "type": "object",
+        "required": [
+          "don"
+        ],
+        "title": "DayDon"
+      },
+      "DieuChinh": {
+        "properties": {
+          "bien_the_id": {
+            "type": "integer",
+            "title": "Bien The Id"
+          },
+          "so_luong": {
+            "type": "integer",
+            "title": "So Luong"
+          },
+          "ly_do": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Ly Do"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bien_the_id",
+          "so_luong",
+          "ly_do"
+        ],
+        "title": "DieuChinh"
+      },
+      "DocKichThuoc": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "min_mm": {
+            "type": "integer",
+            "title": "Min Mm",
+            "default": 400
+          },
+          "max_mm": {
+            "type": "integer",
+            "title": "Max Mm",
+            "default": 3000
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "DocKichThuoc"
+      },
+      "DoiMatKhau": {
+        "properties": {
+          "mat_khau_cu": {
+            "type": "string",
+            "title": "Mat Khau Cu"
+          },
+          "mat_khau_moi": {
+            "type": "string",
+            "minLength": 8,
+            "title": "Mat Khau Moi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mat_khau_cu",
+          "mat_khau_moi"
+        ],
+        "title": "DoiMatKhau"
+      },
+      "DongDonVao": {
+        "properties": {
+          "ma": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ma"
+          },
+          "bien_the_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bien The Id"
+          },
+          "bo_san_pham_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bo San Pham Id"
+          },
+          "so_luong": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "So Luong",
+            "default": 1
+          },
+          "don_gia_ban": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Don Gia Ban"
+          },
+          "kich_thuoc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kich Thuoc"
+          }
+        },
+        "type": "object",
+        "title": "DongDonVao"
+      },
+      "DongKiemKe": {
+        "properties": {
+          "bien_the_id": {
+            "type": "integer",
+            "title": "Bien The Id"
+          },
+          "so_thuc_te": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "So Thuc Te"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bien_the_id",
+          "so_thuc_te"
+        ],
+        "title": "DongKiemKe"
+      },
+      "DongNghia": {
+        "properties": {
+          "tu_khoa": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Tu Khoa"
+          },
+          "tu_chuan": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Tu Chuan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tu_khoa",
+          "tu_chuan"
+        ],
+        "title": "DongNghia"
+      },
+      "DongNhap": {
+        "properties": {
+          "bien_the_id": {
+            "type": "integer",
+            "title": "Bien The Id"
+          },
+          "so_luong": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "So Luong"
+          },
+          "gia_von_don_vi": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Gia Von Don Vi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bien_the_id",
+          "so_luong",
+          "gia_von_don_vi"
+        ],
+        "title": "DongNhap"
+      },
+      "Duyet": {
+        "properties": {
+          "dong_y": {
+            "type": "boolean",
+            "title": "Dong Y"
+          },
+          "ly_do": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ly Do"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dong_y"
+        ],
+        "title": "Duyet"
+      },
+      "GhepGiaoDich": {
+        "properties": {
+          "don_id": {
+            "type": "integer",
+            "title": "Don Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "don_id"
+        ],
+        "title": "GhepGiaoDich"
+      },
+      "GhepNoi": {
+        "properties": {
+          "ma_ghep": {
+            "type": "string",
+            "pattern": "^\\d{3}\\s?\\d{3}$",
+            "title": "Ma Ghep"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ma_ghep"
+        ],
+        "title": "GhepNoi"
+      },
+      "GhiChu": {
+        "properties": {
+          "ghi_chu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ghi Chu"
+          }
+        },
+        "type": "object",
+        "title": "GhiChu"
+      },
+      "GhiSo": {
+        "properties": {
+          "ky_hieu": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ky Hieu"
+          },
+          "so_hoa_don": {
+            "type": "string",
+            "minLength": 1,
+            "title": "So Hoa Don"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ky_hieu",
+          "so_hoa_don"
+        ],
+        "title": "GhiSo"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HeSoGo": {
+        "properties": {
+          "loai_go": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Loai Go"
+          },
+          "he_so_phan_nghin": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "He So Phan Nghin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loai_go",
+          "he_so_phan_nghin"
+        ],
+        "title": "HeSoGo"
+      },
+      "HuyDay": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 20,
+            "title": "Endpoint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint"
+        ],
+        "title": "HuyDay"
+      },
+      "KhachHangVao": {
+        "properties": {
+          "ten": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ten"
+          },
+          "so_dien_thoai": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "So Dien Thoai"
+          },
+          "ma_so_thue": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{10}(-?[0-9]{3})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ma So Thue"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "dia_chi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dia Chi"
+          }
+        },
+        "type": "object",
+        "title": "KhachHangVao"
+      },
+      "KhoaMay": {
+        "properties": {
+          "p256dh": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "P256Dh"
+          },
+          "auth": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Auth"
+          }
+        },
+        "type": "object",
+        "required": [
+          "p256dh",
+          "auth"
+        ],
+        "title": "KhoaMay"
+      },
+      "KiemKe": {
+        "properties": {
+          "dong": {
+            "items": {
+              "$ref": "#/components/schemas/DongKiemKe"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Dong"
+          },
+          "ly_do": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Ly Do"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dong",
+          "ly_do"
+        ],
+        "title": "KiemKe"
+      },
+      "LyDo": {
+        "properties": {
+          "ly_do": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Ly Do"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ly_do"
+        ],
+        "title": "LyDo"
+      },
+      "MaGhep": {
+        "properties": {
+          "ten": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Ten"
+          },
+          "loai": {
+            "type": "string",
+            "pattern": "^(MAY_QUAY|DIEN_THOAI|MAY_NHAN_TIEN)$",
+            "title": "Loai"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ten",
+          "loai"
+        ],
+        "title": "MaGhep"
+      },
+      "MoPhongTienVe": {
+        "properties": {
+          "ma_don": {
+            "type": "string",
+            "title": "Ma Don"
+          },
+          "so_tien": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "So Tien"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ma_don"
+        ],
+        "title": "MoPhongTienVe"
+      },
+      "NguoiMua": {
+        "properties": {
+          "ten_nguoi_mua": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ten Nguoi Mua"
+          },
+          "ma_so_thue": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{10}(-?[0-9]{3})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ma So Thue"
+          },
+          "dia_chi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dia Chi"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "title": "NguoiMua"
+      },
+      "PhieuNhap": {
+        "properties": {
+          "nha_cung_cap_id": {
+            "type": "integer",
+            "title": "Nha Cung Cap Id"
+          },
+          "dong": {
+            "items": {
+              "$ref": "#/components/schemas/DongNhap"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Dong"
+          },
+          "ghi_chu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ghi Chu"
+          },
+          "anh_chung_tu_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anh Chung Tu Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nha_cung_cap_id",
+          "dong"
+        ],
+        "title": "PhieuNhap"
+      },
+      "SuaBienThe": {
+        "properties": {
+          "mau_hang_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mau Hang Id"
+          },
+          "ten_mau_moi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ten Mau Moi"
+          },
+          "loai_hang_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loai Hang Id"
+          },
+          "ma_noi_bo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z0-9][A-Za-z0-9-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ma Noi Bo"
+          },
+          "ten_hien_thi": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ten Hien Thi"
+          },
+          "loai_go": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loai Go"
+          },
+          "dai_mm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dai Mm"
+          },
+          "rong_mm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rong Mm"
+          },
+          "cao_mm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cao Mm"
+          },
+          "mau_sac": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mau Sac"
+          },
+          "hoan_thien": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hoan Thien"
+          },
+          "kieu_dang": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kieu Dang"
+          },
+          "vat_lieu_phu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vat Lieu Phu"
+          },
+          "xuat_xu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Xuat Xu"
+          },
+          "khoi_luong_kg": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Khoi Luong Kg"
+          },
+          "bao_hanh_thang": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 240.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bao Hanh Thang"
+          },
+          "don_vi_tinh": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Don Vi Tinh"
+          },
+          "mo_ta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mo Ta"
+          },
+          "anh_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anh Url"
+          },
+          "ton_toi_thieu": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ton Toi Thieu"
+          },
+          "thuoc_tinh": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thuoc Tinh"
+          },
+          "gia_von": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gia Von"
+          },
+          "gia_san": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gia San"
+          },
+          "gia_niem_yet": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gia Niem Yet"
+          }
+        },
+        "type": "object",
+        "title": "SuaBienThe"
+      },
+      "TaoBienThe": {
+        "properties": {
+          "mau_hang_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mau Hang Id"
+          },
+          "ten_mau_moi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ten Mau Moi"
+          },
+          "loai_hang_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loai Hang Id"
+          },
+          "ma_noi_bo": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Za-z0-9-]*$",
+            "title": "Ma Noi Bo"
+          },
+          "ten_hien_thi": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Ten Hien Thi"
+          },
+          "loai_go": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loai Go"
+          },
+          "dai_mm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dai Mm"
+          },
+          "rong_mm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rong Mm"
+          },
+          "cao_mm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cao Mm"
+          },
+          "mau_sac": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mau Sac"
+          },
+          "hoan_thien": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hoan Thien"
+          },
+          "kieu_dang": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kieu Dang"
+          },
+          "vat_lieu_phu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vat Lieu Phu"
+          },
+          "xuat_xu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Xuat Xu"
+          },
+          "khoi_luong_kg": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Khoi Luong Kg"
+          },
+          "bao_hanh_thang": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 240.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bao Hanh Thang"
+          },
+          "don_vi_tinh": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Don Vi Tinh"
+          },
+          "mo_ta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mo Ta"
+          },
+          "anh_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anh Url"
+          },
+          "ton_toi_thieu": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ton Toi Thieu"
+          },
+          "thuoc_tinh": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thuoc Tinh"
+          },
+          "gia_von": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gia Von"
+          },
+          "gia_san": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gia San"
+          },
+          "gia_niem_yet": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gia Niem Yet"
+          },
+          "dat_theo_kich_thuoc": {
+            "type": "boolean",
+            "title": "Dat Theo Kich Thuoc",
+            "default": false
+          },
+          "ton_ban_dau": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ton Ban Dau",
+            "default": 0
+          },
+          "ly_do": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ly Do"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ma_noi_bo",
+          "ten_hien_thi"
+        ],
+        "title": "TaoBienThe"
+      },
+      "TaoDon": {
+        "properties": {
+          "dong": {
+            "items": {
+              "$ref": "#/components/schemas/DongDonVao"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Dong"
+          },
+          "khach_hang_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Khach Hang Id"
+          },
+          "khach_hang": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KhachHangVao"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "can_hoa_don": {
+            "type": "boolean",
+            "title": "Can Hoa Don",
+            "default": false
+          },
+          "ghi_chu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ghi Chu"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dong"
+        ],
+        "title": "TaoDon"
+      },
+      "TaoTaiKhoan": {
+        "properties": {
+          "ten_dang_nhap": {
+            "type": "string",
+            "minLength": 3,
+            "pattern": "^[a-z0-9._-]+$",
+            "title": "Ten Dang Nhap"
+          },
+          "ho_ten": {
+            "type": "string",
+            "title": "Ho Ten"
+          },
+          "vai_tro": {
+            "type": "string",
+            "pattern": "^(THO|CHU|QUAN_TRI)$",
+            "title": "Vai Tro"
+          },
+          "mat_khau": {
+            "type": "string",
+            "minLength": 8,
+            "title": "Mat Khau"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ten_dang_nhap",
+          "ho_ten",
+          "vai_tro",
+          "mat_khau"
+        ],
+        "title": "TaoTaiKhoan"
+      },
+      "TaoXuong": {
+        "properties": {
+          "ten": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Ten"
+          },
+          "lien_he": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lien He"
+          },
+          "so_dien_thoai": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9 +().-]{6,20}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "So Dien Thoai"
+          },
+          "dia_chi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dia Chi"
+          },
+          "loai_hang": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loai Hang"
+          },
+          "ma_so_thue": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9-]{10,14}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ma So Thue"
+          },
+          "ghi_chu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ghi Chu"
+          },
+          "han_thanh_toan_ngay": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Han Thanh Toan Ngay"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ten"
+        ],
+        "title": "TaoXuong"
+      },
+      "ThuTienMat": {
+        "properties": {
+          "so_tien": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "So Tien"
+          },
+          "la_coc": {
+            "type": "boolean",
+            "title": "La Coc",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "so_tien"
+        ],
+        "title": "ThuTienMat"
+      },
+      "TinhGia": {
+        "properties": {
+          "kich_thuoc": {
+            "type": "string",
+            "title": "Kich Thuoc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kich_thuoc"
+        ],
+        "title": "TinhGia"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "XacNhanTay": {
+        "properties": {
+          "so_tien": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "So Tien"
+          },
+          "bon_so_cuoi": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bon So Cuoi"
+          },
+          "anh_bien_lai_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anh Bien Lai Url"
+          }
+        },
+        "type": "object",
+        "title": "XacNhanTay"
+      },
+      "XinUrl": {
+        "properties": {
+          "ten_file": {
+            "type": "string",
+            "title": "Ten File"
+          },
+          "muc_dich": {
+            "type": "string",
+            "pattern": "^(bien-lai|chung-tu-nhap|anh-mau)$",
+            "title": "Muc Dich"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ten_file",
+          "muc_dich"
+        ],
+        "title": "XinUrl"
+      },
+      "XoaBienThe": {
+        "properties": {
+          "ly_do": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Ly Do"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ly_do"
+        ],
+        "title": "XoaBienThe"
+      },
+      "XungDot": {
+        "properties": {
+          "cach": {
+            "type": "string",
+            "pattern": "^(CHO_XUONG_GIAO|HUY)$",
+            "title": "Cach"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cach"
+        ],
+        "title": "XungDot"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
