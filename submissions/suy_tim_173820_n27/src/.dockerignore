@@ -1,0 +1,17 @@
+**
+!requirements.txt
+!src/
+!src/__init__.py
+!src/mvp/
+!src/mvp/**
+!scripts/
+!scripts/run_mvp.py
+!api/
+!api/*.json
+!api/openapi.yaml
+!api/schemas/
+!api/schemas/*.json
+!web/
+!web/**
+**/__pycache__/
+**/*.pyc
