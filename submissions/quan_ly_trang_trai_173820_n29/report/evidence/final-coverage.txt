@@ -1,0 +1,61 @@
+✔ I01: local schema is repeatable; registration persists a blank farm, hashed password and session (45.614285ms)
+✔ I02: correct login works, wrong password is rejected, logout invalidates session (59.903416ms)
+✔ I03: two farm identities use separate stored documents (40.558799ms)
+✔ I04: stale revision is rejected without overwriting stored data (17.647279ms)
+✔ I05: audit entry is persisted with action, actor and timestamp (16.792526ms)
+✔ I06: worker view is restricted to assigned flocks and hides finance and audit (18.709155ms)
+✔ S01: editor denies absent/short secret and forged cookie (15.641557ms)
+✔ S02: configured strong editor secret accepts matching session only (1.757749ms)
+✔ S03: worker cannot save a barn or approve a request (24.369475ms)
+✔ S04: excessive feed cannot create negative stock after approval (4.87321ms)
+✔ new farms contain no operational demo data; each demo starts fresh (23.111994ms)
+✔ registration ignores a submitted request for full sample data (26.524104ms)
+✔ only integer bags and integer litres are accepted, including kilogram bypass (8.825107ms)
+✔ a feeding date range creates daily logs and multiplies stock and finance totals (4.915214ms)
+✔ approved usage prices remain stable after inventory price changes and log corrections (4.537752ms)
+✔ pending worker use is priced and subtracted only on approval (2.03657ms)
+✔ owner can treat a pending health report without approving mortality twice (2.928859ms)
+✔ flock purchase cost is automatic and editable while sale revenue stays manual (4.797126ms)
+✔ warehouse cash is counted once, while flock usage is accumulated once per item (6.172716ms)
+✔ approved attendance is split across assigned flocks by bird quantity using the saved daily wage (3.55083ms)
+✔ attendance date ranges use the employee monthly wage and skip dates already recorded (4.545905ms)
+✔ all-farm labor is grouped once per month with worker names and daily rates (19.692472ms)
+✔ monthly wage updates existing attendance and workers cannot edit the rate (1.937059ms)
+✔ calendar attendance toggles full days without changing half-day meaning (2.536506ms)
+✔ the first wage entered snapshots older attendance before later wage changes (0.933372ms)
+✔ multi-year reports keep monthly cash totals and separate sheets for every flock (4.968354ms)
+✔ sample breed catalogue toggles preserve edited or historically used breeds (1.310712ms)
+✔ map pins keep their compact horizontal or vertical orientation (0.928495ms)
+✔ legacy flocks receive stable male or female classifications without changing other fields (0.68758ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 400.949338
+ℹ start of coverage report
+ℹ --------------------------------------------------------------------
+ℹ file              | line % | branch % | funcs % | uncovered lines
+ℹ --------------------------------------------------------------------
+ℹ src               |        |          |         | 
+ℹ  farm             |        |          |         | 
+ℹ   catalog.mjs     | 100.00 |    60.00 |   50.00 | 
+ℹ   excel-style.mjs | 100.00 |   100.00 |  100.00 | 
+ℹ   export.mjs      | 100.00 |    91.26 |   96.97 | 
+ℹ   finance.mjs     | 100.00 |    74.42 |   96.36 | 
+ℹ   flocks.mjs      | 100.00 |    77.78 |  100.00 | 
+ℹ   model.mjs       | 100.00 |    78.54 |   73.26 | 
+ℹ   operations.mjs  |  79.63 |    48.33 |   26.92 | 31-34 38 47-52
+ℹ   reports.mjs     | 100.00 |    74.19 |   86.84 | 
+ℹ   service.mjs     |  75.86 |    57.14 |   66.67 | 7-10 20-22
+ℹ   supplies.mjs    | 100.00 |    75.00 |  100.00 | 
+ℹ  server           |        |          |         | 
+ℹ   farm-auth.mjs   |  82.93 |    40.00 |   75.00 | 7 11-13 37-39
+ℹ   sample-auth.mjs | 100.00 |    73.33 |  100.00 | 
+ℹ   worker-auth.mjs |  76.92 |    56.52 |   75.00 | 25 27 30-35 59-65
+ℹ --------------------------------------------------------------------
+ℹ all files         |  92.97 |    74.02 |   79.93 | 
+ℹ --------------------------------------------------------------------
+ℹ end of coverage report

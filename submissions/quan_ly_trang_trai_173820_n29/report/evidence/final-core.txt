@@ -1,0 +1,37 @@
+✔ I01: local schema is repeatable; registration persists a blank farm, hashed password and session (44.702588ms)
+✔ I02: correct login works, wrong password is rejected, logout invalidates session (63.128503ms)
+✔ I03: two farm identities use separate stored documents (43.769242ms)
+✔ I04: stale revision is rejected without overwriting stored data (17.314247ms)
+✔ I05: audit entry is persisted with action, actor and timestamp (17.545385ms)
+✔ I06: worker view is restricted to assigned flocks and hides finance and audit (18.078338ms)
+✔ S01: editor denies absent/short secret and forged cookie (15.912546ms)
+✔ S02: configured strong editor secret accepts matching session only (1.895114ms)
+✔ S03: worker cannot save a barn or approve a request (23.277448ms)
+✔ S04: excessive feed cannot create negative stock after approval (4.875143ms)
+✔ new farms contain no operational demo data; each demo starts fresh (31.162685ms)
+✔ registration ignores a submitted request for full sample data (32.014167ms)
+✔ only integer bags and integer litres are accepted, including kilogram bypass (11.76566ms)
+✔ a feeding date range creates daily logs and multiplies stock and finance totals (5.405602ms)
+✔ approved usage prices remain stable after inventory price changes and log corrections (2.771345ms)
+✔ pending worker use is priced and subtracted only on approval (3.669737ms)
+✔ owner can treat a pending health report without approving mortality twice (1.323423ms)
+✔ flock purchase cost is automatic and editable while sale revenue stays manual (2.406374ms)
+✔ warehouse cash is counted once, while flock usage is accumulated once per item (8.961027ms)
+✔ approved attendance is split across assigned flocks by bird quantity using the saved daily wage (3.190385ms)
+✔ attendance date ranges use the employee monthly wage and skip dates already recorded (2.955351ms)
+✔ all-farm labor is grouped once per month with worker names and daily rates (11.397436ms)
+✔ monthly wage updates existing attendance and workers cannot edit the rate (2.416189ms)
+✔ calendar attendance toggles full days without changing half-day meaning (2.083428ms)
+✔ the first wage entered snapshots older attendance before later wage changes (1.164584ms)
+✔ multi-year reports keep monthly cash totals and separate sheets for every flock (3.597183ms)
+✔ sample breed catalogue toggles preserve edited or historically used breeds (0.994738ms)
+✔ map pins keep their compact horizontal or vertical orientation (1.564522ms)
+✔ legacy flocks receive stable male or female classifications without changing other fields (0.94281ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 365.300701
