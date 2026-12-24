@@ -7,7 +7,7 @@
 HFCARE hỗ trợ nhân viên y tế tiếp nhận và bác sĩ xử lý lượt khám cho người cao tuổi mắc suy tim. Hệ thống lưu hồ sơ, sinh hiệu và dữ liệu khám theo từng lượt. Quản trị viên quản lý tài khoản, quyền, phiên bản biểu mẫu và nhật ký. [Báo cáo nhóm](<report/B%C3%A1o%20c%C3%A1o%20s%E1%BA%A3n%20ph%E1%BA%A9m.docx>) · [Slide](<slide/Slide%20b%C3%A1o%20c%C3%A1o%20s%E1%BA%A3n%20ph%E1%BA%A9m.pptx>)
 
 - [Demo chính (Railway)](https://hfcare.up.railway.app/) từng chạy từ nhánh `demo/web`; gói demo trực tuyến hết hạn ngày **23/12/2026**. Nhóm không yêu cầu gia hạn trả phí để chấm bài; nếu link không hoạt động, dùng video demo hoặc chạy cục bộ bằng Docker theo mục 4.
-- [Video demo HFCARE (4 phút 38 giây)](https://drive.google.com/file/d/12AMBJHjAzTB9wdyfbw5OHJ4qphkv9RTK/view)
+- [Video demo HFCARE (4 phút 38 giây)](https://drive.google.com/file/d/16HQd8mD0SNXiXRyfc7lxzgeGhZoSUj14/view)
 
 - [Xem backlog: việc còn mở](#backlog-vi%E1%BB%87c-c%C3%B2n-m%E1%BB%9F)
 
@@ -45,7 +45,7 @@ Windows có thể dùng `py -3 scripts/run_demo_docker.py`. Cần cổng 8000 ch
 | Bác sĩ | `doctor_demo` | Terminal riêng ở lần chạy script (mật khẩu sinh tự động). |
 | Nhân viên y tế | `nvyt_test` | Đăng nhập quản trị, tạo tài khoản tên này với vai trò nhân viên y tế (nurse), lấy mật khẩu tạm tại màn quản lý tài khoản. Không tạo sẵn trong CSDL. |
 
-Dừng demo, giữ nguyên dữ liệu local: `python scripts/run_demo_docker.py --stop`. Tài khoản Railway dùng thông tin truy cập ở hồ sơ nộp riêng; thông tin đó không cần để chạy bản local. Không xóa tệp cấu hình riêng nếu muốn mở lại CSDL đã tạo.
+Dừng demo từ cùng thư mục checkout đã chạy, giữ nguyên dữ liệu local: `python scripts/run_demo_docker.py --stop`. Tài khoản Railway dùng thông tin truy cập ở hồ sơ nộp riêng; thông tin đó không cần để chạy bản local. Không xóa tệp cấu hình riêng nếu muốn mở lại CSDL đã tạo.
 
 > **Xác minh bổ sung 24/12/2026 (Windows, Docker Desktop, Compose v5.5.1):** Nhóm checkout đúng mã [`5b04f1b`](https://github.com/tnhh175/ktpmud-project/commit/5b04f1b2c720c06d1599cd814fe501f90edd222f) và chạy `py -3 scripts/run_demo_docker.py` từ `src/`. Log thực tế: build `18/18 FINISHED`, image `Built`, volume và network `Created`, container PostgreSQL `Healthy`, container web `Started`. Kiểm tra `(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000).StatusCode` trả **200**. Nhóm xác nhận thử web thành công. Đây là kiểm tra cài đặt/khởi động và truy cập local; không thay thế bộ ca kiểm thử nghiệp vụ, không khẳng định mọi kịch bản Docker E2E đã đạt. Không công khai log thô vì chứa mật khẩu demo sinh tự động. Mốc chấm [`531cd38`](https://github.com/tnhh175/ktpmud-project/commit/531cd38e5ddc5af2c5cb2bbf960e68e8f8b43ee0) và mốc bổ sung phản biện [`90104ce`](https://github.com/tnhh175/ktpmud-project/commit/90104ceebb50b2864fc08939fe9a8fb2f0cf2352) giữ riêng, không thay bởi mốc chạy Docker.
 
@@ -111,7 +111,7 @@ Xem [sửa lượt đã xác nhận · FR50](https://github.com/tnhh175/ktpmud-p
 
 | Việc | Ưu tiên | Trạng thái | Bằng chứng/tiêu chí xong |
 | --- | --- | --- | --- |
-| Video demo | Bắt buộc | Đã hoàn thành | [Video demo HFCARE (4 phút 38 giây)](https://drive.google.com/file/d/12AMBJHjAzTB9wdyfbw5OHJ4qphkv9RTK/view) |
+| Video demo | Bắt buộc | Đã hoàn thành | [Video demo HFCARE (4 phút 38 giây)](https://drive.google.com/file/d/16HQd8mD0SNXiXRyfc7lxzgeGhZoSUj14/view) |
 | Báo cáo phản hồi người dùng (Câu 6) | Bắt buộc | Đã có minh chứng | [Báo cáo sản phẩm, Phụ lục A](<report/B%C3%A1o%20c%C3%A1o%20s%E1%BA%A3n%20ph%E1%BA%A9m.docx>): bảng góp ý ẩn danh sau demo, theo hình thức giảng viên đã chấp nhận. |
 | Khai báo sử dụng AI | Bắt buộc | Đã hoàn thành | [AI_USAGE.md](AI_USAGE.md) có khai báo của cả ba thành viên. |
 | Hồ sơ công khai | Bắt buộc | Cần xác nhận | Kiểm tra quyền mở tài liệu, ẩn danh khảo sát, rà [SEC-01](https://github.com/tnhh175/ktpmud-project/blob/e5317721d05ea4218af24b551974e8434bafdc06/submissions/suy_tim_173820_n27/report/Bao-cao-bao-mat.md#5-phát-hiện-và-rủi-ro). Hồ sơ không còn dữ liệu cá nhân hay thông tin đăng nhập. |
