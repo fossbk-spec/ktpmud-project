@@ -47,7 +47,7 @@ Windows có thể dùng `py -3 scripts/run_demo_docker.py`. Cần cổng 8000 ch
 
 Dừng demo, giữ nguyên dữ liệu local: `python scripts/run_demo_docker.py --stop`. Tài khoản Railway dùng thông tin truy cập ở hồ sơ nộp riêng; thông tin đó không cần để chạy bản local. Không xóa tệp cấu hình riêng nếu muốn mở lại CSDL đã tạo.
 
-> Phạm vi xác minh bổ sung 23/12: đã kiểm tra cấu hình Compose, mã nguồn khởi tạo và kiểm thử cú pháp/lệnh gọi start-stop của script với Docker giả lập; môi trường kiểm tra không có Docker daemon nên chưa xác nhận chạy end-to-end bằng container. Các kết quả kiểm thử trước đây không phải bằng chứng chạy Docker.
+> **Xác minh bổ sung 24/12/2026 (Windows, Docker Desktop, Compose v5.5.1):** Nhóm checkout đúng mã [`5b04f1b`](https://github.com/tnhh175/ktpmud-project/commit/5b04f1b2c720c06d1599cd814fe501f90edd222f) và chạy `py -3 scripts/run_demo_docker.py` từ `src/`. Log thực tế: build `18/18 FINISHED`, image `Built`, volume và network `Created`, container PostgreSQL `Healthy`, container web `Started`. Kiểm tra `(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000).StatusCode` trả **200**. Nhóm xác nhận thử web thành công. Đây là kiểm tra cài đặt/khởi động và truy cập local; không thay thế bộ ca kiểm thử nghiệp vụ, không khẳng định mọi kịch bản Docker E2E đã đạt. Không công khai log thô vì chứa mật khẩu demo sinh tự động. Mốc chấm [`531cd38`](https://github.com/tnhh175/ktpmud-project/commit/531cd38e5ddc5af2c5cb2bbf960e68e8f8b43ee0) và mốc bổ sung phản biện [`90104ce`](https://github.com/tnhh175/ktpmud-project/commit/90104ceebb50b2864fc08939fe9a8fb2f0cf2352) giữ riêng, không thay bởi mốc chạy Docker.
 
 ### 4.2. Cài trực tiếp (phương án thủ công)
 
