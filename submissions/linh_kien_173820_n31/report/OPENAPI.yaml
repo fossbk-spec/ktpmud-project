@@ -1,0 +1,2619 @@
+openapi: 3.0.3
+info:
+  title: Component Lab API
+  version: 1.0.0
+  description: CS-23 | Nhóm 173820_n31. Đặc tả đối chiếu mã nguồn src/server/app.js, service.js, security.js ngày
+    20/12/2026. Express có 5 tuyến cụ thể và một tuyến POST /api/action/:action dùng chung. Các URL action cụ thể
+    dưới đây mô tả đủ 22 lệnh đã triển khai. Schema phản hồi nghiệp vụ có thể thay đổi theo quyền. Không chứa mật
+    khẩu hay giá trị phiên thật.
+servers:
+- url: https://website-linh-kien.onrender.com
+  description: Demo trực tuyến
+- url: http://localhost:3001
+  description: Máy local (production)
+tags:
+- name: System
+  description: Trạng thái và dữ liệu ứng dụng
+- name: Authentication
+  description: Xác thực và hồ sơ
+- name: Shopping
+  description: Giỏ hàng và BOM
+- name: Orders
+  description: Đơn hàng COD
+- name: Catalog
+  description: Danh mục và linh kiện
+- name: Inventory
+  description: Quản lý kho
+- name: Administration
+  description: Quản trị và phân quyền
+- name: Reports
+  description: Thống kê và nhật ký
+paths:
+  /api/health:
+    get:
+      tags:
+      - System
+      summary: Kiểm tra dịch vụ
+      description: Trả về ok=true khi server phản hồi.
+      operationId: api_health_get
+      security: []
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/register:
+    post:
+      tags:
+      - Authentication
+      summary: Đăng ký khách hàng
+      description: Tài khoản công khai luôn có vai trò customer; giới hạn tần suất theo IP.
+      operationId: api_register_post
+      security: []
+      parameters:
+      - &id001
+        $ref: '#/components/parameters/AppRequest'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: &id002
+                  type: string
+                  maxLength: 150
+                  format: email
+                name:
+                  type: string
+                  maxLength: 100
+                  minLength: 1
+                password: &id004
+                  type: string
+                  maxLength: 128
+                  minLength: 10
+                  format: password
+                  writeOnly: true
+              required:
+              - email
+              - name
+              - password
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Quá nhiều lần thử đăng nhập/đăng ký
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/login:
+    post:
+      tags:
+      - Authentication
+      summary: Đăng nhập
+      description: Xác thực email và mật khẩu, tạo cookie session HttpOnly. Không công khai giá trị phiên.
+      operationId: api_login_post
+      security: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: *id002
+                password:
+                  type: string
+                  maxLength: 128
+                  format: password
+                  writeOnly: true
+              required:
+              - email
+              - password
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                required:
+                - user
+          headers:
+            Set-Cookie:
+              description: Cookie session; HttpOnly, SameSite=Strict; Secure tùy cấu hình triển khai.
+              schema:
+                type: string
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Quá nhiều lần thử đăng nhập/đăng ký
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/logout:
+    post:
+      tags:
+      - Authentication
+      summary: Đăng xuất
+      description: Xóa phiên tương ứng và xóa cookie. Có thể gọi khi không có phiên.
+      operationId: api_logout_post
+      security: &id003
+      - {}
+      - SessionCookie: []
+      parameters:
+      - *id001
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/state:
+    get:
+      tags:
+      - System
+      summary: Lấy trạng thái ứng dụng
+      description: Khách chưa đăng nhập nhận danh mục, sản phẩm và settings; khách đã đăng nhập nhận thêm giỏ, BOM,
+        đơn của mình. Nhân viên nhận dữ liệu theo quyền; chủ cửa hàng có thể nhận danh sách tài khoản.
+      operationId: api_state_get
+      security: *id003
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/State'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/profile:
+    post:
+      tags:
+      - Authentication
+      summary: Cập nhật hồ sơ
+      description: 'Quyền: Người dùng đã đăng nhập. Nếu đổi mật khẩu, phải nhập mật khẩu hiện tại; các phiên bị
+        thu hồi.'
+      operationId: profile
+      security: &id005
+      - SessionCookie: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                  minLength: 1
+                phone:
+                  type: string
+                  maxLength: 30
+                address:
+                  type: string
+                  maxLength: 500
+                new_password: *id004
+                old_password:
+                  type: string
+                  maxLength: 128
+                  format: password
+                  writeOnly: true
+              required:
+              - name
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/cart.add:
+    post:
+      tags:
+      - Shopping
+      summary: Thêm vào giỏ hàng
+      description: 'Quyền: Khách hàng. Cộng dồn số lượng nếu sản phẩm đã có; chưa giữ tồn kho.'
+      operationId: cart_add
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_id: &id006
+                  type: integer
+                  minimum: 1
+                  maximum: 1000000
+                quantity:
+                  type: integer
+                  minimum: 1
+                  maximum: 1000000
+              required:
+              - product_id
+              - quantity
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/cart.save:
+    post:
+      tags:
+      - Shopping
+      summary: Lưu giỏ hàng
+      description: 'Quyền: Khách hàng. Mảng rỗng hoặc thiếu lines sẽ xóa nội dung giỏ.'
+      operationId: cart_save
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lines:
+                  type: array
+                  items: &id007
+                    $ref: '#/components/schemas/Line'
+                  maxItems: 200
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/bom.save:
+    post:
+      tags:
+      - Shopping
+      summary: Tạo hoặc cập nhật BOM
+      description: 'Quyền: Khách hàng. Có id thì cập nhật BOM thuộc khách hiện tại; không có id thì tạo mới.'
+      operationId: bom_save
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+                name:
+                  type: string
+                  maxLength: 120
+                  minLength: 1
+                notes:
+                  type: string
+                lines:
+                  type: array
+                  items: *id007
+                  maxItems: 200
+              required:
+              - name
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdMessage'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/bom.delete:
+    post:
+      tags:
+      - Shopping
+      summary: Xóa BOM
+      description: 'Quyền: Khách hàng. Chỉ xóa BOM thuộc khách hiện tại.'
+      operationId: bom_delete
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+              required:
+              - id
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/bom.toCart:
+    post:
+      tags:
+      - Shopping
+      summary: Chuyển các dòng BOM vào giỏ
+      description: 'Quyền: Khách hàng. Chỉ chuyển các sản phẩm chọn; chưa giữ tồn kho.'
+      operationId: bom_toCart
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+                product_ids:
+                  type: array
+                  items: *id006
+                  minItems: 1
+              required:
+              - id
+              - product_ids
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/order.create:
+    post:
+      tags:
+      - Orders
+      summary: Đặt hàng COD
+      description: 'Quyền: Khách hàng. Tạo đơn từ giỏ và giữ tồn khả dụng; kiểm tra tổng tiền và khóa chống lặp
+        theo request_key.'
+      operationId: order_create
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                request_key:
+                  type: string
+                  maxLength: 100
+                  minLength: 1
+                recipient:
+                  type: string
+                  maxLength: 100
+                  minLength: 1
+                phone:
+                  type: string
+                  maxLength: 30
+                  minLength: 8
+                address:
+                  type: string
+                  maxLength: 500
+                  minLength: 1
+                expected_total: &id009
+                  type: number
+                  minimum: 0
+                notes:
+                  type: string
+              required:
+              - request_key
+              - recipient
+              - phone
+              - address
+              - expected_total
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdMessage'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/order.status:
+    post:
+      tags:
+      - Orders
+      summary: Cập nhật trạng thái đơn
+      description: 'Quyền: Khách hàng khi hủy đơn của mình; nếu thao tác khác: Chủ cửa hàng hoặc nhân viên có quyền
+        orders. pending → confirmed/cancelled/rejected; shipped → delivering; delivering → completed. Cần lý do
+        khi hủy/từ chối, paid=true khi hoàn thành. shipped do xác nhận phiếu sale.'
+      operationId: order_status
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+                status:
+                  type: string
+                  enum:
+                  - confirmed
+                  - cancelled
+                  - rejected
+                  - delivering
+                  - completed
+                note:
+                  type: string
+                  maxLength: 500
+                paid:
+                  type: boolean
+              required:
+              - id
+              - status
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdMessage'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/product.save:
+    post:
+      tags:
+      - Catalog
+      summary: Tạo hoặc cập nhật linh kiện
+      description: 'Quyền: Chủ cửa hàng hoặc nhân viên có quyền products. Quản lý giá riêng bằng price.save; không
+        gửi price trong yêu cầu này.'
+      operationId: product_save
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+                sku:
+                  type: string
+                  maxLength: 50
+                  minLength: 1
+                name:
+                  type: string
+                  maxLength: 150
+                  minLength: 1
+                category_id: *id006
+                unit:
+                  type: string
+                  maxLength: 20
+                description:
+                  type: string
+                  maxLength: 5000
+                image:
+                  type: string
+                  maxLength: 2000
+                datasheet:
+                  type: string
+                  maxLength: 2000
+                pinout:
+                  type: string
+                  maxLength: 2000
+                specs:
+                  type: object
+                  additionalProperties:
+                    type: string
+                  maxProperties: 50
+                active:
+                  type: boolean
+              required:
+              - sku
+              - name
+              - category_id
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdMessage'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/price.save:
+    post:
+      tags:
+      - Catalog
+      summary: Cập nhật giá bán
+      description: 'Quyền: Chủ cửa hàng. Đơn hàng cũ giữ giá đã chụp tại lúc đặt.'
+      operationId: price_save
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+                price: &id012
+                  type: integer
+                  minimum: 0
+                  maximum: 1000000000
+              required:
+              - id
+              - price
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/category.save:
+    post:
+      tags:
+      - Catalog
+      summary: Tạo hoặc cập nhật danh mục
+      description: 'Quyền: Chủ cửa hàng hoặc nhân viên có quyền categories. Tên thuộc tính không trùng.'
+      operationId: category_save
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+                name:
+                  type: string
+                  maxLength: 100
+                  minLength: 1
+                attributes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                        maxLength: 60
+                        minLength: 1
+                      unit:
+                        type: string
+                        maxLength: 20
+                    required:
+                    - name
+                  maxItems: 30
+                active:
+                  type: boolean
+              required:
+              - name
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/supplier.save:
+    post:
+      tags:
+      - Inventory
+      summary: Tạo hoặc cập nhật nhà cung cấp
+      description: 'Quyền: Chủ cửa hàng hoặc nhân viên có quyền suppliers. '
+      operationId: supplier_save
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+                name:
+                  type: string
+                  maxLength: 120
+                  minLength: 1
+                phone:
+                  type: string
+                  maxLength: 30
+                email:
+                  type: string
+                  maxLength: 150
+                address:
+                  type: string
+                  maxLength: 500
+                active:
+                  type: boolean
+              required:
+              - name
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/location.save:
+    post:
+      tags:
+      - Inventory
+      summary: Tạo hoặc cập nhật vị trí kho
+      description: 'Quyền: Chủ cửa hàng hoặc nhân viên có quyền inventory. Không ngừng vị trí còn hàng.'
+      operationId: location_save
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+                name:
+                  type: string
+                  maxLength: 120
+                  minLength: 1
+                active:
+                  type: boolean
+              required:
+              - name
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Location'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/voucher.save:
+    post:
+      tags:
+      - Inventory
+      summary: Lưu phiếu kho nháp
+      description: 'Quyền: in: receiving; sale/out: shipping; transfer: inventory; adjust: chủ cửa hàng (chủ có
+        toàn quyền). in cần supplier_id và quantity, cost tùy chọn; sale cần order_id của đơn confirmed; out/adjust/transfer
+        cần reason; adjust dùng count và expected; transfer dùng quantity và target_id khác location_id. Phiếu nháp
+        không ảnh hưởng tồn.'
+      operationId: voucher_save
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+                type:
+                  type: string
+                  enum:
+                  - in
+                  - out
+                  - sale
+                  - adjust
+                  - transfer
+                supplier_id: *id006
+                order_id: *id006
+                reference_id: *id006
+                reason:
+                  type: string
+                  maxLength: 500
+                lines:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/VoucherLine'
+                  minItems: 1
+                  maxItems: 200
+              required:
+              - type
+              - lines
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdMessage'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/voucher.confirm:
+    post:
+      tags:
+      - Inventory
+      summary: Xác nhận phiếu kho
+      description: 'Quyền: Theo quyền của loại phiếu như voucher.save. Cập nhật tồn đúng một lần, ghi biến động
+        và audit; xác nhận sale chuyển đơn sang shipped. Giao dịch lỗi được hoàn tác.'
+      operationId: voucher_confirm
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+              required:
+              - id
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdMessage'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/user.save:
+    post:
+      tags:
+      - Administration
+      summary: Tạo hoặc cập nhật nhân viên
+      description: 'Quyền: Chủ cửa hàng. Tạo mới cần password; cập nhật cần id và version đúng, chỉ chỉnh hồ sơ
+        nhân viên.'
+      operationId: user_save
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+                name:
+                  type: string
+                  maxLength: 100
+                  minLength: 1
+                email: *id002
+                phone:
+                  type: string
+                  maxLength: 30
+                password: *id004
+                version: *id006
+              required:
+              - name
+              - email
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/user.permissions:
+    post:
+      tags:
+      - Administration
+      summary: Cấp quyền nhân viên
+      description: 'Quyền: Chủ cửa hàng. Không thay đổi quyền tài khoản owner; quyền áp dụng ngay.'
+      operationId: user_permissions
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+                version: *id006
+                permissions:
+                  type: array
+                  items: &id008
+                    type: string
+                    enum:
+                    - products
+                    - categories
+                    - suppliers
+                    - inventory
+                    - receiving
+                    - shipping
+                    - orders
+                  uniqueItems: true
+              required:
+              - id
+              - version
+              - permissions
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/user.active:
+    post:
+      tags:
+      - Administration
+      summary: Khóa hoặc mở khóa tài khoản
+      description: 'Quyền: Chủ cửa hàng. Không khóa owner; khóa tài khoản sẽ thu hồi phiên.'
+      operationId: user_active
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: *id006
+                version: *id006
+                active:
+                  type: boolean
+                reason:
+                  type: string
+                  maxLength: 500
+                  minLength: 1
+              required:
+              - id
+              - version
+              - active
+              - reason
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/settings.save:
+    post:
+      tags:
+      - Administration
+      summary: Cập nhật cấu hình cửa hàng
+      description: 'Quyền: Chủ cửa hàng. '
+      operationId: settings_save
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                store_name:
+                  type: string
+                  maxLength: 120
+                  minLength: 1
+                phone:
+                  type: string
+                  maxLength: 30
+                address:
+                  type: string
+                  maxLength: 500
+                low_stock:
+                  type: integer
+                  minimum: 0
+                  maximum: 1000000
+              required:
+              - store_name
+              - low_stock
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/report:
+    post:
+      tags:
+      - Reports
+      summary: Báo cáo doanh thu và tồn kho
+      description: 'Quyền: Chủ cửa hàng. Chỉ tính đơn completed; lọc completed_at theo khoảng ngày (mặc định nếu
+        bỏ trống).'
+      operationId: report
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DateRange'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevenueReport'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/movements:
+    post:
+      tags:
+      - Reports
+      summary: Lịch sử biến động kho
+      description: 'Quyền: Chủ cửa hàng hoặc nhân viên có quyền inventory. Lọc created_at theo khoảng ngày.'
+      operationId: movements
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DateRange'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Movement'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/action/audit:
+    post:
+      tags:
+      - Reports
+      summary: Tra cứu nhật ký kiểm toán
+      description: 'Quyền: Chủ cửa hàng. Lọc created_at theo khoảng ngày.'
+      operationId: audit
+      security: *id005
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DateRange'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Audit'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Chưa đăng nhập hoặc thông tin đăng nhập sai
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Không được phép, Origin/header không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy tài nguyên hoặc chức năng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Xung đột dữ liệu, trạng thái hoặc tồn kho
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Dữ liệu quá lớn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Lỗi xử lý máy chủ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+      description: Cookie phiên do server cấp sau khi đăng nhập; không dán giá trị phiên thật vào tài liệu.
+  parameters:
+    AppRequest:
+      name: x-app-request
+      in: header
+      required: true
+      description: Header nhận diện request ứng dụng, áp dụng cho yêu cầu thay đổi dữ liệu theo app.js. Đây không
+        phải mật khẩu hoặc token phiên.
+      schema:
+        type: string
+        enum:
+        - nhom31
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+      - error
+    Message:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    IdMessage:
+      type: object
+      properties:
+        id: *id006
+        message:
+          type: string
+    Health:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+      - ok
+    User:
+      type: object
+      properties:
+        id: *id006
+        email: *id002
+        name: &id014
+          type: string
+          maxLength: 100
+        role: &id015
+          type: string
+          enum:
+          - customer
+          - employee
+          - owner
+        active: &id016
+          type: boolean
+        permissions: &id017
+          type: array
+          items: *id008
+        phone: &id018
+          type: string
+          maxLength: 30
+        address: &id019
+          type: string
+          maxLength: 500
+        version: *id006
+        created_at: &id010
+          type: string
+          format: date-time
+      required:
+      - id
+      - email
+      - name
+      - role
+      - active
+      - permissions
+    Line:
+      type: object
+      properties:
+        product_id: *id006
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        note:
+          type: string
+          maxLength: 300
+      required:
+      - product_id
+      - quantity
+    OrderLine:
+      type: object
+      properties:
+        product_id: *id006
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        note:
+          type: string
+          maxLength: 300
+        sku:
+          type: string
+          maxLength: 50
+        name:
+          type: string
+          maxLength: 150
+        unit:
+          type: string
+          maxLength: 20
+        price: *id009
+      required:
+      - product_id
+      - quantity
+      - sku
+      - name
+      - unit
+      - price
+    Category:
+      type: object
+      properties:
+        id: *id006
+        name:
+          type: string
+          maxLength: 100
+        attributes:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                maxLength: 60
+              unit:
+                type: string
+                maxLength: 20
+            required:
+            - name
+        active:
+          type: boolean
+      required:
+      - id
+      - name
+    Supplier:
+      type: object
+      properties:
+        id: *id006
+        name:
+          type: string
+          maxLength: 120
+        phone:
+          type: string
+          maxLength: 30
+        email:
+          type: string
+          maxLength: 150
+        address:
+          type: string
+          maxLength: 500
+        active:
+          type: boolean
+      required:
+      - id
+      - name
+    Location:
+      type: object
+      properties:
+        id: *id006
+        name:
+          type: string
+          maxLength: 120
+        active:
+          type: boolean
+      required:
+      - id
+      - name
+    Product:
+      type: object
+      properties:
+        id: *id006
+        sku:
+          type: string
+          maxLength: 50
+        name:
+          type: string
+          maxLength: 150
+        category_id: *id006
+        price: *id009
+        unit:
+          type: string
+          maxLength: 20
+        description:
+          type: string
+          maxLength: 5000
+        image:
+          type: string
+          maxLength: 2000
+        datasheet:
+          type: string
+          maxLength: 2000
+        pinout:
+          type: string
+          maxLength: 2000
+        specs:
+          type: object
+          additionalProperties:
+            type: string
+        active:
+          type: boolean
+        category:
+          type: string
+        attributes:
+          type: array
+          items:
+            type: object
+        actual:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+        reserved:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+        available:
+          type: integer
+      required:
+      - id
+      - sku
+      - name
+      - category_id
+      - price
+      - actual
+      - reserved
+      - available
+    Settings:
+      type: object
+      properties:
+        id:
+          type: integer
+          enum:
+          - 1
+        store_name:
+          type: string
+          maxLength: 120
+        phone:
+          type: string
+          maxLength: 30
+        address:
+          type: string
+          maxLength: 500
+        low_stock:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+      required:
+      - id
+      - store_name
+      - low_stock
+    BOM:
+      type: object
+      properties:
+        id: *id006
+        user_id: *id006
+        name:
+          type: string
+          maxLength: 120
+        notes:
+          type: string
+        lines:
+          type: array
+          items: *id007
+        updated_at: *id010
+      required:
+      - id
+      - name
+      - lines
+    Order:
+      type: object
+      properties:
+        id: *id006
+        user_id: *id006
+        request_key:
+          type: string
+          maxLength: 100
+        request_hash:
+          type: string
+        status: &id011
+          type: string
+          enum:
+          - pending
+          - confirmed
+          - shipped
+          - delivering
+          - completed
+          - cancelled
+          - rejected
+        recipient:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          maxLength: 30
+        address:
+          type: string
+          maxLength: 500
+        notes:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+        total:
+          oneOf:
+          - *id009
+          - type: string
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              status: *id011
+              at: *id010
+              actor: *id006
+              note:
+                type: string
+            required:
+            - status
+            - at
+        paid:
+          type: boolean
+        created_at: *id010
+        completed_at: &id013
+          type: string
+          format: date-time
+          nullable: true
+        customer_name:
+          type: string
+      required:
+      - id
+      - status
+      - lines
+      - total
+    Stock:
+      type: object
+      properties:
+        product_id: *id006
+        location_id: *id006
+        quantity:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+      required:
+      - product_id
+      - location_id
+      - quantity
+    VoucherLine:
+      type: object
+      properties:
+        product_id: *id006
+        location_id: *id006
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        count:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+        expected:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+        cost: *id012
+        target_id: *id006
+      required:
+      - product_id
+      - location_id
+    Voucher:
+      type: object
+      properties:
+        id: *id006
+        type:
+          type: string
+          enum:
+          - in
+          - out
+          - sale
+          - adjust
+          - transfer
+        status:
+          type: string
+          enum:
+          - draft
+          - confirmed
+        supplier_id:
+          type: integer
+          nullable: true
+        order_id:
+          type: integer
+          nullable: true
+        reference_id:
+          type: integer
+          nullable: true
+        reason:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/VoucherLine'
+        created_by: *id006
+        created_at: *id010
+        confirmed_at: *id013
+      required:
+      - id
+      - type
+      - status
+      - lines
+    Movement:
+      type: object
+      properties:
+        id: *id006
+        voucher_id: *id006
+        product_id: *id006
+        location_id: *id006
+        delta:
+          type: integer
+        balance:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+        actor: *id006
+        created_at: *id010
+        sku:
+          type: string
+        name:
+          type: string
+        location:
+          type: string
+        actor_name:
+          type: string
+        type:
+          type: string
+        order_id:
+          type: integer
+          nullable: true
+        reference_id:
+          type: integer
+          nullable: true
+        reason:
+          type: string
+      required:
+      - id
+      - voucher_id
+      - product_id
+      - location_id
+      - delta
+      - balance
+    Audit:
+      type: object
+      properties:
+        id: *id006
+        actor:
+          type: integer
+          nullable: true
+        action:
+          type: string
+        entity:
+          type: string
+        before_data:
+          type: object
+          nullable: true
+          additionalProperties: true
+        after_data:
+          type: object
+          nullable: true
+          additionalProperties: true
+        created_at: *id010
+        actor_name:
+          type: string
+          nullable: true
+      required:
+      - id
+      - action
+      - entity
+    State:
+      type: object
+      properties:
+        user:
+          type: object
+          nullable: true
+          description: null khi chưa đăng nhập; nếu có phiên trả về thông tin User không gồm mật khẩu.
+          properties:
+            id: *id006
+            email: *id002
+            name: *id014
+            role: *id015
+            active: *id016
+            permissions: *id017
+            phone: *id018
+            address: *id019
+            version: *id006
+            created_at: *id010
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+        settings:
+          $ref: '#/components/schemas/Settings'
+        cart:
+          type: array
+          items: *id007
+        boms:
+          type: array
+          items:
+            $ref: '#/components/schemas/BOM'
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Location'
+        stock:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stock'
+        vouchers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Voucher'
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Supplier'
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+      required:
+      - user
+      - products
+      - categories
+      - settings
+    RevenueReport:
+      type: object
+      properties:
+        revenue: *id009
+        count:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+        products:
+          type: array
+          items:
+            type: object
+            properties:
+              sku:
+                type: string
+              name:
+                type: string
+              quantity:
+                type: integer
+                minimum: 0
+                maximum: 1000000
+              revenue: *id009
+            required:
+            - sku
+            - name
+            - quantity
+            - revenue
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        stock:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        as_of: *id010
+      required:
+      - revenue
+      - count
+      - products
+      - orders
+      - stock
+      - as_of
+    DateRange:
+      type: object
+      properties:
+        from: &id020
+          type: string
+          format: date
+        to: *id020
