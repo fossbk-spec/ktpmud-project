@@ -108,6 +108,7 @@ Tại thời điểm cập nhật, hồ sơ trên nhánh `submit/quan_ly_hieu_th
 - [Báo cáo đồ án (Word)](report/BaoCao_DoAn_N28.docx)
 - [Slide thuyết trình (PowerPoint)](slides/BaoCao_DoAn_N28.pptx)
 - [Test Report](report/Test_Report_v1.md) · [Security Review](report/09_SECURITY_REVIEW.md) · [Review chéo N10](report/ReviewCheo_N10.md)
+- [Bản trả lời phản biện cuối kỳ N28](report/PhanBien_CuoiKy_N28.md)
 - [Khai báo sử dụng AI](AI_USAGE.md) · [CSV khảo sát ẩn danh](report/KhaoSat_TongHop_AnDanh.csv)
 - [Tài liệu ERD](docs/ERD.md) · [Sơ đồ ERD PNG](docs/ERD_v1.1.png) · [ERD DOT](docs/ERD_v1.1.dot) · [Tài liệu 01–08 và quyết định](docs/)
 - [Mã nguồn](src/) · [Cấu hình Maven](pom.xml) · [Script tạo CSDL](database_pharmarcy.sql) · [Script tài khoản mẫu](danh%20s%C3%A1ch%20t%C3%A0i%20kho%E1%BA%A3n.sql)
