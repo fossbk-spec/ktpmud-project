@@ -17,7 +17,7 @@ Nhóm đã bổ sung trực tiếp các tài liệu còn thiếu vào cùng nhá
 | Hạng mục còn thiếu | Tệp bổ sung trong PR #105 | Nội dung chính | 
 | ----- | ----- | ----- | 
 | Tuyên bố & quản trị AI | `report/AI_USAGE.md` | Công bố 4 công cụ/mô hình AI (Q4/2026), phạm vi sử dụng (AI-01 → AI-08), quy trình *Human-in-the-Loop*, checklist rà soát, phân loại bằng chứng `E0–E3`, rủi ro AI và phê duyệt ẩn danh | 
-| Giải trình phản biện | `PHAN_BIEN.md` | Giải trình nguyên nhân thiếu sót, tổng hợp ma trận kiểm thử và kịch bản kiểm thử **(`TC-01` → `TC-92`)** trích xuất từ Mục 2.7 báo cáo cuối kỳ (`173820_N10_Report.pdf`), kèm tóm tắt phạm vi hỗ trợ của AI và đối chiếu kiểm chứng | 
+| Giải trình phản biện | `PHAN_BIEN.md` | Giải trình nguyên nhân thiếu sót, tổng hợp ma trận kiểm thử và kịch bản kiểm thử **(`TC-01` → `TC-92`)** trích xuất từ Mục 2.7 báo cáo cuối kỳ (`173820_N10_Report.pdf`), kèm tóm tắt phạm vi hỗ trợ của AI và đối chiếu kiểm chứng | 
 | Test report & báo cáo bảo mật chi tiết | `report/` | Kết quả kiểm thử chức năng, kiểm thử phân quyền (RBAC), bảo mật CCCD/log và giới hạn đã biết | 
 
 ### 1.2. Giải thích vì sao các mục này chưa có trong bản nộp đúng hạn
@@ -38,7 +38,7 @@ Toàn bộ kết quả kiểm thử của nhóm được ghi nhận tại **Mụ
 
   * Video demo sản phẩm MVP: https://drive.google.com/file/d/1LJxjrhH9_49X0f5gYA3jOOMcQpI5h_eE/view?usp=drive_link
 
-  * Tài liệu / minh chứng kiểm thử xác thực & hệ thống: https://drive.google.com/file/d/1r1szAZxJlg4Zh-GCa0wOdXi2Gra6n9nD/view?usp=drive_link
+  * Tài liệu / minh chứng kiểm thử xác thực & hệ thống: https://drive.google.com/drive/folders/1PZhvmhFH1ZuGhyef1ZTDA2ERqxMTiR_4?usp=drive_link
 
   * Báo cáo cuối kỳ (Mục 2.7, trang 28–34): `173820_N10_Report.pdf`
 
@@ -177,7 +177,7 @@ Nhóm đã bổ sung đầy đủ tệp **`report/AI_USAGE.md` (phiên bản 2.0
 | **ChatGPT (`GPT-6.2 Astra`)** — OpenAI | Phân tích yêu cầu, sơ đồ C4/UML/ERD, bảng phân quyền 6 vai trò; đề xuất logic REST API backend Spring Boot, transaction xuất–nhập–tồn theo lô, khóa ca; soạn kịch bản test case, hướng dẫn triển khai macOS & Render, dữ liệu demo giả lập | Đối chiếu lại với yêu cầu gốc `CS-9`, đọc và chỉnh sửa trực tiếp mã nguồn controller/service/migration Flyway, chạy thử với PostgreSQL thật trên local và Render | `173820_n10_tv1`, `173820_n10_tv2` | 
 | **Gemini (`Gemini 4 Carbon / Neon`)** — Google | Rà soát tính nhất quán tài liệu báo cáo đồ án; xử lý & phân tích dữ liệu khảo sát (chuẩn hóa, rà soát trùng lặp, đề xuất biểu đồ Likert 100% stacked bar / donut, mã hóa câu mở `Q16–Q17`, xuất báo cáo Excel động); chuẩn hóa văn phong các tài liệu báo cáo | Đối chiếu ngược lại số liệu gốc trong file khảo sát ẩn danh, kiểm tra công thức Excel, rà soát và lược bỏ toàn bộ thông tin định danh cá nhân trước khi công bố | `173820_n10_tv1`, `173820_n10_tv2`, `173820_n10_tv3` | 
 | **Claude (`Claude Fable 5.2`)** — Anthropic | Thiết kế, rà soát và tinh chỉnh giao diện Frontend (React/Vite: bố cục responsive, bộ lọc, bảng danh sách, lịch phân ca, phản hồi nút, accessibility); review mã nguồn tìm lỗi logic biên và rủi ro phân quyền (RBAC/IDOR) | Kiểm tra git diff JSX/CSS, chạy thử thao tác thực tế trên trình duyệt ở nhiều kích thước màn hình và xác nhận không phá vỡ luồng gọi API backend | `173820_n10_tv3` | 
-| **DeepSeek (`DeepSeek-V4.1-Flash-1017` & `DeepSeek-V4.1-Flash-1214`)** — DeepSeek | Tra cứu nhanh và gỡ lỗi (debugging): giải thích stack trace Java/Spring Boot/PostgreSQL, gợi ý câu lệnh SQL kiểm tra dữ liệu, tối ưu hàm tiện ích nhỏ, viết unit test cơ bản và kiểm tra cú pháp script | Biên dịch lại dự án, chạy kiểm chứng thực tế trên local/Render và đối chiếu log lỗi | `173820_n10_tv1`, `173820_n10_tv2` | 
+| **DeepSeek (`DeepSeek-V4.1-Flash-1017` & `DeepSeek-V4.1-Flash-1214`)** — DeepSeek | Tra cứu nhanh và gỡ lỗi (debugging): giải thích stack trace Java/Spring Boot/PostgreSQL, gợi ý câu lệnh SQL kiểm tra dữ liệu, tối ưu hàm tiện ích nhỏ, viết unit test cơ bản và kiểm tra cú pháp script | Biên dịch lại dự án, chạy kiểm chứng thực tế trên local/Render và đối chiếu log lỗi | `173820_n10_tv1`, `173820_n10_tv2` | 
 
 ### 3.2. Nguyên tắc kiểm soát và ranh giới
 
