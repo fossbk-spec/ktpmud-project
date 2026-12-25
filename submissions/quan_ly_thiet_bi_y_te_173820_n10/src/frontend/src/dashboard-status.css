@@ -1,0 +1,55 @@
+/* Chỉ các thẻ số liệu trong trang Tổng quan, KHÔNG đổi nút hoặc trang khác. */
+.main-content .dashboard-overview .stat {
+  --th-metric-color: #303343;
+  --th-metric-edge: transparent;
+  box-shadow: inset 3px 0 0 var(--th-metric-edge);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+.main-content .dashboard-overview .stat[data-tone="danger"] {
+  --th-metric-color: #a32a38;
+  --th-metric-edge: #d95762;
+  border-color: #edd6da;
+}
+.main-content .dashboard-overview .stat[data-tone="warning"] {
+  --th-metric-color: #86500a;
+  --th-metric-edge: #d79a37;
+  border-color: #f0e0c5;
+}
+.main-content .dashboard-overview .stat[data-tone="accent"] {
+  --th-metric-color: #5846a3;
+  --th-metric-edge: #b5a7e1;
+}
+.main-content .dashboard-overview .stat[data-tone="success"] {
+  --th-metric-color: #20704b;
+  --th-metric-edge: #5ca782;
+}
+/* Ưu tiên độ dễ đọc của nhãn thay vì cỡ chữ cũ 12px. */
+.main-content .dashboard-overview .stat .stat-label {
+  font-size: clamp(18px, 1.3vw, 20px);
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  color: #26394d;
+  min-height: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.main-content .dashboard-overview .stat .stat-value {
+  color: var(--th-metric-color);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .main-content .dashboard-overview .stat .stat-label {
+    font-size: 18px;
+    line-height: 1.27;
+  }
+}
+/* Giữ nguyên quy tắc màu chữ lavender sẵn có của menu; không thay menu. */
+.sidebar .nav-link.active .nav-link-label {
+  color: var(--ctp-lavender, #b4befe);
+}

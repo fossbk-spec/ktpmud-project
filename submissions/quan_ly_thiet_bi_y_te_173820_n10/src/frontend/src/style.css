@@ -1,0 +1,293 @@
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202b35;background:#f7f8f9;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}body{margin:0;font-size:14px;line-height:1.55}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #59717d;outline-offset:2px}h1,h2,h3,p{margin-top:0}h1{font-size:25px;letter-spacing:-.5px;line-height:1.3;margin-bottom:6px;font-weight:680}h2{font-size:16px;font-weight:670;margin:0}h3{font-size:14px;margin:18px 0 10px}a{color:#405a66;text-decoration:none}a:hover{text-decoration:underline}small,.subtle,.muted{color:#6e7780}.subtle{font-size:13px;margin:4px 0 16px}.muted{padding:14px}.app-shell{display:flex;min-height:100vh}.sidebar{width:242px;flex:0 0 242px;background:#fff;border-right:1px solid #e4e7e9;display:flex;flex-direction:column;height:100vh;position:sticky;top:0}.brand{padding:22px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #eff1f3}.brand-mark{height:34px;width:34px;display:grid;place-items:center;border:1px solid #d6dfe2;border-radius:8px;background:#f1f4f5;color:#445d68}.brand strong{font-size:14px;letter-spacing:.04em;display:block}.brand small{font-size:11px}.nav-title{padding:20px 20px 8px;color:#8b939a;font-weight:700;font-size:10px;letter-spacing:.09em}.sidebar nav{overflow-y:auto;min-height:0;padding:0 11px 16px}.nav-link{display:flex;align-items:center;gap:11px;width:100%;padding:9px 12px;color:#626c73;border-radius:7px;min-height:39px;border:0;text-align:left;background:transparent;font-size:13px;font-weight:540;margin-bottom:3px}.nav-link:hover{background:#f1f4f5;color:#283842;text-decoration:none}.nav-link.active{background:#eef3f5;color:#2f4955;font-weight:650}.nav-link svg{flex-shrink:0}.sidebar-bottom{padding:10px 11px 17px;border-top:1px solid #eef0f1;margin-top:auto}.main-content{flex:1;min-width:0;padding:0 30px 54px;max-width:1800px}.account-bar{height:65px;border-bottom:1px solid #e3e6e8;display:flex;justify-content:flex-end;align-items:center;gap:12px;font-size:13px;color:#59666c}.role-text{padding:4px 9px;background:#eef1f3;border-radius:5px;font-size:11px}.page{padding-top:30px}.page-head{display:flex;justify-content:space-between;align-items:start;gap:18px;margin-bottom:26px}.page-head .subtle{margin-top:7px;margin-bottom:0}.panel{background:#fff;border:1px solid #e3e7e9;border-radius:10px;padding:20px;margin-bottom:18px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.panel>h2{margin-bottom:14px}.two-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.two-panel>.panel{margin-bottom:0}.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}.stat{padding:22px;background:#fff;border:1px solid #e4e7e9;border-radius:9px;min-height:122px}.stat-label{font-size:12px;color:#6b747b;min-height:42px}.stat-value{font-size:28px;font-weight:700;letter-spacing:-.04em;color:#2d3f47}.start-hint{margin-top:8px}.quick-links{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}.quick-links a{border:1px solid #d8e0e4;padding:8px 12px;border-radius:6px;background:#f9fafb}.form{min-width:0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:12px;font-weight:590;color:#4e5960}.field input,.field select,.field textarea,.search-field,.filter-field,.filters select,.filters input{border:1px solid #d6dcdf;border-radius:6px;background:#fff;padding:10px 11px;color:#27343c;min-width:0;outline:none;width:100%;font-size:13px;line-height:1.3}.field input:focus,.field select:focus,.field textarea:focus,.search-field:focus,.filter-field:focus{border-color:#6c8793}.field textarea{resize:vertical;min-height:70px}.field:has(textarea){grid-column:1/-1}.checkbox-field{flex-direction:row;align-items:center;grid-column:1/-1;font-size:13px}.checkbox-field input{width:auto;accent-color:#415e6d}.form-buttons{margin-top:16px;display:flex;align-items:center;gap:9px}.form-buttons button,.alloc-editor>button,button:not([class]),.upload-box button,.button-full{background:#354d58;color:white;border:1px solid #354d58;border-radius:6px;font-size:13px;font-weight:650;padding:9px 14px}.form-buttons button:hover,.alloc-editor>button:hover,.upload-box button:hover,.button-full:hover{background:#263c46}button.button-secondary,.button-secondary{background:#fff;border:1px solid #d7dfe3;border-radius:6px;padding:8px 11px;color:#40525c;font-weight:540;font-size:12px}.button-text,.button-quiet{background:transparent;border:0;padding:4px 5px;color:#3b5d6b;font-weight:650;font-size:12px}.button-text:hover,.button-quiet:hover{text-decoration:underline}.button-quiet.danger{color:#9c4545}.table-wrap{overflow-x:auto;max-width:100%;border:1px solid #ebedef;border-radius:7px}table{border-collapse:collapse;width:100%;min-width:560px;text-align:left}th{font-size:11px;letter-spacing:.015em;color:#67737b;font-weight:650;background:#f9fafb;white-space:nowrap}td{color:#35424b;font-size:12px;vertical-align:top}td,th{padding:11px 12px;border-bottom:1px solid #edf0f1}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fcfdfd}.pill{display:inline-flex;border:1px solid #d6dee2;background:#f1f4f5;border-radius:100px;padding:1px 9px;font-size:11px;color:#475b65;white-space:nowrap}.pill-urgent{color:#9b3b3b;background:#fff5f5;border-color:#ecd0d0}.urgent-text{font-weight:700;color:#a23f3f}.empty{text-align:center;color:#8c949a;padding:22px 10px;margin:0}.error{border:1px solid #edcbcb;background:#fff6f6;color:#a53d3d;padding:10px 12px;border-radius:6px;margin:0 0 12px;font-size:12px}.notice{padding:12px;border:1px solid #d6e2dc;background:#f3f8f6;color:#466255;border-radius:6px}.inline-action{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px}.action-error{display:block;color:#a53d3d;font-size:11px;max-width:220px}.search-field{width:250px}.filter-field{width:190px}.filters{display:flex;gap:8px;margin-bottom:13px;flex-wrap:wrap}.filters select,.filters input{width:auto}.device-detail{border-top:1px solid #e4e9ec;margin-top:18px;padding-top:8px}.details-grid{display:grid;grid-template-columns:170px 1fr 170px 1fr;gap:7px 13px;margin:16px 0;font-size:12px}.details-grid>span{color:#7b8389}.details-grid strong{font-weight:560}.document-list{border:1px solid #e9edf0;border-radius:6px;padding:5px 12px}.document-list>div{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #ecf0f2;padding:6px 0}.document-list>div:last-child{border-bottom:0}.upload-box{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.upload-box input{max-width:100%}.detail-actions{margin:20px 0}.form-section{border-top:1px solid #e7ecee;margin-top:20px;padding-top:5px}.alloc-editor{border:1px solid #e6ebee;padding:16px;border-radius:8px;max-width:650px}.alloc-row{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:9px 0;border-bottom:1px solid #edf0f1}.alloc-row:last-of-type{border-bottom:0}.alloc-row>span{display:flex;flex-direction:column}.alloc-row small{font-size:11px;color:#7a858c}.alloc-row input{width:100px;padding:8px;border:1px solid #d6dcdf;border-radius:5px}.alloc-editor>button{margin-top:12px}.seg-links{display:flex;gap:9px;margin-bottom:16px}.seg-links button{background:#fff;border:1px solid #d9dfe2;border-radius:6px;padding:7px 12px;font-size:12px}.seg-links button.active{background:#eaf0f3;border-color:#bfcdd4}.export-list{display:grid;gap:0}.export-list>div{display:flex;justify-content:space-between;align-items:center;padding:10px 8px;border-bottom:1px solid #e8ecee;gap:10px}.export-list>div:last-child{border-bottom:0}.login-page{min-height:100vh;display:grid;place-items:center;padding:20px;background:#f5f7f8}.login-card{background:#fff;border:1px solid #e0e5e8;border-radius:12px;width:min(100%,425px);padding:32px;box-shadow:0 12px 40px #25344008}.login-card h1{font-size:23px;margin-top:12px}.login-card>.subtle{margin-bottom:25px}.login-icon{width:44px;height:44px;background:#eef3f5;border:1px solid #dbe5e9;border-radius:11px;display:grid;place-items:center;color:#435d6a}.login-form{display:grid;gap:14px}.login-form .field{font-size:13px}.login-card small{display:block;margin-top:22px;line-height:1.5;font-size:11px}.button-full{width:100%;padding:11px 14px!important;margin-top:4px}.mobile-header{display:none}.nav-overlay{display:none}
+@media(max-width:1200px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two-panel{grid-template-columns:1fr}.two-panel>.panel{margin-bottom:0}.details-grid{grid-template-columns:130px 1fr 130px 1fr}}
+@media(max-width:850px){.sidebar{position:fixed;z-index:20;left:0;top:0;height:100vh;transform:translateX(-100%);transition:transform .2s ease;box-shadow:10px 0 34px #192d3914}.sidebar-open{transform:translateX(0)}.nav-overlay{display:block;position:fixed;inset:0;z-index:15;border:0;background:#1f2e3b66}.mobile-header{display:flex;position:fixed;top:0;right:0;left:0;z-index:10;height:56px;align-items:center;gap:12px;padding:0 15px;background:#fff;border-bottom:1px solid #e3e6e9}.mobile-header strong{font-size:13px}.mobile-header span{margin-left:auto;color:#7b848a;font-size:12px}.icon-button{background:transparent;border:0;padding:6px;display:grid;place-items:center;color:#324650}.main-content{padding:56px 18px 36px;width:100%}.account-bar{height:44px}.page{padding-top:22px}.panel{padding:16px}.stats-grid{gap:10px}.stat{padding:15px;min-height:100px}.stat-label{min-height:35px}.stat-value{font-size:24px}.page-head{margin-bottom:20px}}
+@media(max-width:560px){h1{font-size:22px}.form-grid{grid-template-columns:1fr}.field:has(textarea){grid-column:auto}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px;border-radius:7px}.account-bar{justify-content:flex-start;flex-wrap:wrap;height:auto;padding:12px 0}.role-text{margin-left:auto}.details-grid{grid-template-columns:105px 1fr}.page-head{flex-direction:column}.search-field{width:100%;min-width:0}.panel-head{align-items:stretch;flex-direction:column}.form-buttons button{max-width:100%}.alloc-row input{width:80px}.login-card{padding:25px 20px}}
+.user-inline{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #eceff1;padding:8px 0;font-size:12px}
+
+/* Nút mắt hiện/ẩn mật khẩu: không làm thay đổi giá trị trong input hoặc hành vi submit. */
+.password-wrap{position:relative;width:100%;min-width:0}
+.password-wrap input{padding-right:49px}
+.password-wrap .password-toggle{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#5e6c74;padding:0}
+.password-wrap .password-toggle:hover{background:#eef1f3;color:#233c49}
+.password-wrap .password-toggle:focus-visible{outline:2px solid #59717d;outline-offset:-2px}
+.reset-dialog{width:min(calc(100vw - 32px),460px);max-height:calc(100vh - 40px);overflow-y:auto;padding:26px;border:1px solid #dbe2e5;border-radius:12px;background:white;color:#26343c;box-shadow:0 20px 70px #0c1e2e29}
+.reset-dialog::backdrop{background:#172a386c}
+.reset-dialog h2{margin-bottom:8px}
+.reset-dialog .form-grid{grid-template-columns:1fr}
+@media(max-width:560px){.reset-dialog{padding:20px}}
+
+/* Nâng cấp giao diện 11/2026: chủ đạo xanh lá đậm, rõ thao tác phê duyệt. */
+:root{background:#f2f6f2;color:#21372b}
+.sidebar{background:#153e2d;border-right:0;color:#eaf5ed}
+.brand{border-bottom:1px solid #ffffff24}
+.brand strong{color:#fff}
+.brand small{color:#c6dfcd}
+.brand-mark{border:1px solid #7eb3944a;background:#2e654a;color:#e4ffec}
+.nav-title{color:#abccb7}
+.sidebar .nav-link{color:#e3f4e8}
+.sidebar .nav-link:hover{background:#ffffff20;color:#fff}
+.sidebar .nav-link.active{color:#103d25;background:#c6e9ce;font-weight:700}
+.sidebar-bottom{border-top:1px solid #ffffff2a}
+.main-content{background:#f2f6f2}
+.account-bar{border-bottom-color:#d6e4d9;color:#294c35}
+.role-text{background:#e1eee4;color:#2b643e;font-weight:650}
+.panel,.stat,.login-card{border-color:#d9e7dc}
+.stat-value{color:#27563b}
+.quick-links a{background:#fff;border-color:#d5e4d9}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#3b8857}
+.form-buttons button:not(.button-secondary),.alloc-editor>button,.button-full{background:#276741;border-color:#276741;color:white}
+.form-buttons button:not(.button-secondary):hover,.alloc-editor>button:hover,.button-full:hover{background:#1e5232}
+.button-quiet.success{background:#dcf5e2;border:1px solid #86cca0;color:#116335;padding:5px 10px;border-radius:6px;font-weight:700;text-decoration:none}
+.button-quiet.success:hover{background:#c0ebcd}
+.button-quiet.danger{background:#ffebea;border:1px solid #f0aaa5;color:#ad2929;padding:5px 10px;border-radius:6px;font-weight:700;text-decoration:none}
+.button-quiet.danger:hover{background:#ffdad7}
+.pill-success{background:#dff5e4;border-color:#94d2a4;color:#135c30;font-weight:700}
+.pill-danger{background:#ffebe9;border-color:#eeb0ab;color:#ab2f30;font-weight:700}
+.pill-warning{background:#fff4d8;border-color:#edca77;color:#815416;font-weight:650}
+.login-icon{background:#e5f3e9;color:#276c40;border-color:#cde4d4}
+.login-page{background:#eff5f0}
+.account-bar{gap:10px}
+.person-avatar{display:inline-grid;flex:0 0 auto;place-items:center;height:36px;width:36px;overflow:hidden;border-radius:50%;border:2px solid #c5dccc;background:#e1f1e7;color:#27623e;font-weight:750;font-size:12px;vertical-align:middle;letter-spacing:.02em}
+.person-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.person-avatar-sm{width:30px;height:30px;font-size:10px}
+.person-avatar-lg{width:72px;height:72px;font-size:22px}
+.employee-name,.profile-heading,.avatar-dialog-user{display:flex;align-items:center;gap:10px}
+.profile-heading{gap:15px}
+.profile-heading p{margin:5px 0 0;color:#677a6c}
+.avatar-dialog-user{padding:10px 0 12px;font-size:15px;font-weight:650}
+.approved-note{grid-column:1/-1;background:#f1f8f2;border:1px solid #d8e7d9;border-radius:7px;padding:9px 12px;margin:0;font-size:12px;color:#3e6850}
+.field input:read-only{background:#f5f8f5;color:#324d3c}
+/* Mật khẩu hiện tại giữa phía trên; mật khẩu mới + xác nhận ở hàng dưới. */
+.password-change-form .form-grid>.field:first-child{grid-column:1/-1;width:min(100%,calc(50% - 8px));justify-self:center}
+.password-change-form .form-grid>.field:nth-child(2){grid-column:1}
+.password-change-form .form-grid>.field:nth-child(3){grid-column:2}
+@media(max-width:850px){.mobile-header{background:#153e2d;color:white;border-bottom:0}.mobile-header .icon-button,.mobile-header span{color:#eef9f0}}
+@media(max-width:560px){.password-change-form .form-grid>.field:first-child,.password-change-form .form-grid>.field:nth-child(2),.password-change-form .form-grid>.field:nth-child(3){grid-column:1;width:100%}.person-avatar-lg{width:56px;height:56px;font-size:18px}}
+
+.password-change-page .login-card{width:min(100%,560px)}
+
+
+/* Bản tinh chỉnh từ tài liệu sủa đổi.docx: dark sidebar Catppuccin Mocha */
+:root {--ctp-base:#1e1e2e;--ctp-mantle:#181825;--ctp-surface:#313244;--ctp-overlay:#45475a;--ctp-text:#cdd6f4;--ctp-lavender:#b4befe}
+.sidebar{background:var(--ctp-base);color:var(--ctp-text);height:100dvh;overflow:hidden}
+.brand{border-bottom:1px solid #45475a}
+.brand strong{color:#f5f5ff}
+.brand small{color:#a6adc8}
+.brand-mark{background:#313244;border-color:#585b70;color:var(--ctp-lavender)}
+.nav-title{color:#a6adc8}
+.sidebar .nav-link{color:#cdd6f4}
+.sidebar .nav-link:hover{background:var(--ctp-surface);color:#fff}
+.sidebar .nav-link.active{background:#45475a;color:#f5f5ff;box-shadow:inset 3px 0 var(--ctp-lavender)}
+.sidebar nav{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#585b70 var(--ctp-base);background:var(--ctp-base)}
+.sidebar nav::-webkit-scrollbar{width:6px}
+.sidebar nav::-webkit-scrollbar-track{background:var(--ctp-base)}
+.sidebar nav::-webkit-scrollbar-thumb{background:#585b70;border-radius:8px}
+.sidebar-bottom{margin-top:0;flex:0 0 auto;background:var(--ctp-base);border-top:1px solid #45475a}
+.main-content{background:#f7f7fb}
+.account-bar{border-bottom-color:#e3e3ef}
+@media(max-width:850px){.mobile-header{background:var(--ctp-base);color:var(--ctp-text)}.sidebar{height:100dvh}}
+/* Actions in tables are badge-sized rather than full-size form buttons. */
+.inline-action{vertical-align:middle;white-space:nowrap;gap:2px}
+.inline-action .button-quiet{display:inline-flex;align-items:center;justify-content:center;min-height:23px;padding:2px 8px;border:1px solid transparent;border-radius:99px;font-size:11px;line-height:1.15;font-weight:700;text-decoration:none}
+.inline-action .button-quiet.success{background:#dcf5e2;border-color:#a7dcb7;color:#126137;padding:2px 8px}
+.inline-action .button-quiet.danger{background:#ffebea;border-color:#f1b8b4;color:#a52b2b;padding:2px 8px}
+.inline-action .button-quiet.avatar-highlight{background:#ebe9ff;border-color:#b6b1ee;color:#443a9c;box-shadow:0 0 0 1px #e5e1ff}
+.inline-action .button-quiet.avatar-highlight:hover{background:#dcd8ff}
+/* Smaller blue attachment upload button */
+.upload-box .upload-button{display:inline-flex;align-items:center;min-height:30px;padding:5px 10px;border-radius:6px;border:1px solid #3b70c3;background:#3b70c3;color:white;font-size:12px;font-weight:650}
+.upload-box .upload-button:hover{background:#2f5ea9}
+
+/* Điều chỉnh 24/11/2026: hành động rõ trạng thái, giữ kích thước gọn. */
+.button-detail{background:#ffe8e7;border:1px solid #efaaa6;border-radius:999px;padding:3px 10px;color:#ad2327;font-weight:750;white-space:nowrap}
+.button-detail:hover{background:#ffd2cf;color:#8f1c20;text-decoration:none}
+.inline-action .button-quiet.blue{background:#e0edff;border-color:#95b8e9;color:#1b4e97}
+.inline-action .button-quiet.blue:hover{background:#cbdfff}
+.action-spacer{display:inline-block;width:12px;vertical-align:middle}
+.table-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-width:max-content}
+.table-actions .inline-action{display:inline-flex}
+.pill{font-weight:650;padding:2px 10px}
+.assignment-filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.assignment-filters select,.inventory-date input{background:#fff;border:1px solid #d5d8e5;border-radius:7px;padding:7px 9px;font-size:12px;color:#33344a;min-width:126px;max-width:180px}
+.inventory-date{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#555b71;font-size:12px}
+.scroll-four-rows .table-wrap{height:230px;max-height:230px;overflow:auto;scrollbar-width:thin;scrollbar-color:#b8baca #fff}
+.scroll-four-rows table{min-width:580px}
+.scroll-four-rows thead{position:sticky;top:0;z-index:1}
+.scroll-four-rows th{background:#f7f8fb}
+.modal-backdrop{position:fixed;inset:0;z-index:45;background:#1e1e2eb0;display:grid;place-items:center;padding:15px}
+.confirm-dialog{width:min(100%,450px);background:#fff;color:#303247;border-radius:13px;padding:24px;box-shadow:0 20px 75px #11121c54}
+.confirm-dialog h2{font-size:18px;margin-bottom:12px}
+.confirm-dialog p{font-size:13px;line-height:1.7;color:#575969}
+.confirm-dialog .field{margin:15px 0}
+.dialog-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
+.dialog-actions button{padding:8px 15px;border-radius:999px;border:1px solid #d0d2dd;font-size:12px;font-weight:700}
+.dialog-actions .dialog-danger{color:#a3242a;border-color:#edb0b2;background:#ffe5e5}
+.dialog-actions .dialog-danger:hover{background:#ffcece}
+.login-page{background:var(--ctp-base)}
+@media(max-width:650px){.assignment-filters{width:100%;align-items:stretch}.assignment-filters select{flex:1;min-width:115px}.inventory-date{width:100%;justify-content:space-between}}
+
+.pill-blue{background:#dfeeff;border-color:#9cbce6;color:#1c4f94}
+
+/* Cập nhật giao diện 24-11: đăng nhập nền tối, viền trắng, nút tối đồng bộ. */
+.login-page .login-card{border:2px solid #fff}
+.login-page .login-card .button-full{background:var(--ctp-base);border-color:var(--ctp-base);color:#fff}
+.login-page .login-card .button-full:hover{background:var(--ctp-mantle);border-color:var(--ctp-mantle)}
+/* Bộ lọc chỉ thao tác trên dữ liệu đã được API cấp quyền truy cập. */
+.stock-filters,.usage-history-filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:0 0 16px}
+.stock-filters>.field,.usage-history-filters>.field{flex:1 1 175px;max-width:280px}
+.stock-filters .field select,.usage-history-filters .field select,.usage-history-filters .field input{min-height:38px}
+@media(max-width:650px){.stock-filters>.field,.usage-history-filters>.field{flex:1 1 100%;max-width:none}}
+
+
+/* Update 24/11: isolated white login canvas and accessible login interactions. */
+.login-page:not(.password-change-page){background:#fff}
+.login-page:not(.password-change-page) .login-card{border:1px solid #e6e5ed;box-shadow:0 14px 38px rgba(30,30,46,.11)}
+.login-page:not(.password-change-page) .login-form{gap:10px}
+.login-floating-field{height:53px;position:relative;border-radius:9px;border:1px solid #cfd1dc;background:#fff;transition:border-color .18s ease,box-shadow .18s ease}
+.login-floating-field:hover{border-color:#9d9bae}
+.login-floating-field:focus-within{border-color:#8377c4;box-shadow:0 0 0 3px rgba(131,119,196,.16)}
+.login-floating-field input{width:100%;height:100%;outline:0;border:0;background:transparent;border-radius:9px;padding:21px 13px 6px;color:#27253a;font-size:14px;letter-spacing:normal}
+.login-floating-field input:focus-visible{outline:0}
+.login-floating-field label{position:absolute;top:16px;left:13px;color:#6f7180;font-size:13px;pointer-events:none;transform-origin:left center;transition:transform .2s ease,color .2s ease}
+.login-floating-field:focus-within label,.login-floating-field input:not(:placeholder-shown)+label{transform:translateY(-10px) scale(.79);color:#655c9e}
+.login-password-field input{padding-right:48px}
+.login-eye{position:absolute;top:7px;right:7px;width:37px;height:37px;border:0;border-radius:8px;background:transparent;color:#56586d;display:grid;place-items:center;padding:0}
+.login-eye:hover{background:#f1f0fa;color:#343147}
+.login-eye:focus-visible{outline:2px solid #786dc0;outline-offset:1px}
+.login-error-space{min-height:18px}
+.login-inline-error{color:#b42843;font-size:12px;line-height:1.45}
+.login-form.has-error .login-floating-field{border-color:#c63b59}
+.login-form.has-error .login-floating-field label{color:#b42843}
+.login-form.is-shaking .login-floating-field{animation:login-field-shake .42s ease both}
+@keyframes login-field-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.login-page .login-card .login-submit{display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:43px}
+.login-page .login-card .login-submit.is-success{background:#238557;border-color:#238557;color:#fff;opacity:1}
+.login-spinner{animation:login-spin .8s linear infinite}
+@keyframes login-spin{to{transform:rotate(360deg)}}
+.cccd-masked-value{background:#f7f7fc;border:1px solid #e7e6f0;border-radius:8px;padding:12px;font-size:13px}
+@media(prefers-reduced-motion:reduce){.login-page .login-floating-field,.login-page .login-floating-field label,.login-page .login-spinner,.login-page .login-form.is-shaking .login-floating-field{transition:none!important;animation:none!important}}
+
+
+/* Toàn Hùng menu: Lucian #417-inspired motion, scoped to the existing sidebar.
+   Design reference: Lucian UX/UI Prompt #417, MIT License © 2026 Seokwoooo,
+   https://lucianlabs.dev/uxui-prompt/#417 . No demo navigation/script reused. */
+.sidebar{transition:width .38s cubic-bezier(.2,.8,.2,1),flex-basis .38s cubic-bezier(.2,.8,.2,1)}
+.sidebar .brand{position:relative;min-height:79px}
+.sidebar-toggle{position:absolute;top:24px;right:9px;z-index:2;width:29px;height:29px;padding:0;border:1px solid #585b70;
+  border-radius:9px;background:#313244;color:#cdd6f4;display:grid;place-items:center;
+  transition:transform .2s ease,background .2s ease,color .2s ease}
+.sidebar-toggle:hover{transform:scale(1.07);background:#45475a;color:#fff}
+.sidebar-toggle:focus-visible{outline:2px solid #b4befe;outline-offset:2px}
+.sidebar .brand-text{overflow:hidden;white-space:nowrap;margin-right:22px}
+.sidebar-nav-list{position:relative}
+.sidebar-nav-indicator{position:absolute;left:0;right:0;z-index:0;pointer-events:none;
+  border-radius:8px;background:#45475a;box-shadow:inset 3px 0 #b4befe;
+  transition:top .42s cubic-bezier(.2,.8,.2,1),height .3s ease}
+.sidebar .sidebar-nav-list .nav-link{position:relative;z-index:1;background:transparent;box-shadow:none;
+  transition:color .2s ease,transform .18s ease}
+.sidebar .sidebar-nav-list .nav-link.active{color:#f5f5ff}
+.sidebar .sidebar-nav-list .nav-link:hover{color:#fff;background:#ffffff17}
+.sidebar .nav-link:hover svg{transform:translateX(2px) scale(1.07)}
+.sidebar .nav-link:active svg{transform:scale(.92)}
+.sidebar .nav-link svg{transition:transform .2s ease}
+.sidebar .nav-link:focus-visible{outline:2px solid #b4befe;outline-offset:-2px}
+.sidebar-compact .sidebar{width:76px;flex-basis:76px}
+.sidebar-compact .brand{justify-content:center;padding:18px 10px 44px;min-height:108px}
+.sidebar-compact .brand-mark{flex:none}
+.sidebar-compact .brand-text,.sidebar-compact .nav-title{display:none}
+.sidebar-compact .sidebar-toggle{top:68px;right:24px}
+.sidebar-compact .sidebar nav{padding:9px 10px 16px}
+.sidebar-compact .sidebar .nav-link{justify-content:center;gap:0;padding:9px 6px}
+.sidebar-compact .sidebar .nav-link-label{display:none}
+.sidebar-compact .sidebar-bottom{padding:10px 10px 16px}
+.sidebar-compact .sidebar-nav-indicator{left:0;right:0}
+@media(max-width:850px){
+  .sidebar-compact .sidebar{width:242px;flex-basis:242px}
+  .sidebar-compact .brand{justify-content:flex-start;padding:22px 20px;min-height:79px}
+  .sidebar-compact .brand-text,.sidebar-compact .nav-title{display:block}
+  .sidebar-compact .sidebar nav{padding:0 11px 16px}
+  .sidebar-compact .sidebar .nav-link{justify-content:flex-start;gap:11px;padding:9px 12px}
+  .sidebar-compact .sidebar .nav-link-label{display:inline}
+  .sidebar-compact .sidebar-bottom{padding:10px 11px 17px}
+  .sidebar-toggle{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .sidebar,.sidebar-nav-indicator,.sidebar .nav-link,.sidebar .nav-link svg,.sidebar-toggle{transition:none!important;animation:none!important}
+}
+
+/* Logo from the user-provided clinic Word document; only the login and sidebar mark are updated. */
+.login-page:not(.password-change-page) .login-icon {
+  display:grid;place-items:center;width:88px;height:88px;
+  padding:5px;border-radius:14px;background:#fff;border:1px solid #e8e8ed;overflow:hidden;
+}
+.login-page:not(.password-change-page) .clinic-logo-login{width:76px;height:76px}
+.sidebar .brand-mark{display:grid;place-items:center;width:68px;height:68px;min-width:68px;
+  border-radius:12px;border:1px solid #e9e9ef;background:#fff;overflow:hidden;padding:4px;
+}
+.sidebar .clinic-logo-sidebar{width:56px;height:56px}
+.clinic-logo{display:block;object-fit:contain;flex:none;max-width:100%;max-height:100%}
+.sidebar-compact .sidebar .brand-mark{width:56px;height:56px;min-width:56px;padding:3px}
+.sidebar-compact .sidebar .clinic-logo-sidebar{width:50px;height:50px}
+@media(max-width:850px){.sidebar-compact .sidebar .brand-mark{width:68px;height:68px;min-width:68px}
+ .sidebar-compact .sidebar .clinic-logo-sidebar{width:56px;height:56px}}
+@media(max-width:560px){.login-page:not(.password-change-page) .login-icon{width:80px;height:80px}
+ .login-page:not(.password-change-page) .clinic-logo-login{width:72px;height:72px}}
+/* Day selector is scoped to the audit panel, retaining the existing table design. */
+.audit-controls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+.audit-date-field{display:flex;align-items:center;gap:8px;color:#44475e;font-size:12px;font-weight:600}
+.audit-date-field input{border:1px solid #cbd3de;border-radius:7px;padding:7px 8px;
+ background:#fff;color:#26283b;min-height:36px;font:inherit}
+.audit-date-field input:focus-visible{outline:2px solid #817bd4;outline-offset:2px}
+.audit-pagination{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:15px}
+.audit-pagination button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:560px){.audit-controls{justify-content:stretch}.audit-date-field{flex:1}
+ .audit-date-field input{width:100%;min-width:0}.audit-pagination{justify-content:center}}
+
+
+/* 25/11: brand button stays inside its header, clear of the logo in both modes. */
+.sidebar .brand{
+  position:relative;min-height:126px;padding:16px 18px 42px;
+  align-items:flex-start;gap:10px;
+}
+.sidebar .brand-text{flex:1;min-width:0;margin-right:0;padding-top:6px;overflow:hidden;white-space:normal}
+.sidebar .brand-text strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar .brand-description{display:block;position:relative;width:100%;min-width:0;overflow:hidden;white-space:nowrap;line-height:1.5}
+.sidebar .brand-description-text{display:inline-block;max-width:none;white-space:nowrap;will-change:transform}
+.sidebar .brand-description.is-scrolling .brand-description-text{
+  animation:brand-description-marquee 8s linear infinite;
+}
+.sidebar .brand-description.is-scrolling:hover .brand-description-text,
+.sidebar .brand-description.is-scrolling:focus .brand-description-text{animation-play-state:paused}
+@keyframes brand-description-marquee{
+  0%,12%{transform:translateX(0)}
+  88%,100%{transform:translateX(calc(-1 * var(--brand-travel,0px))) }
+}
+.sidebar .sidebar-toggle{top:auto;bottom:7px;right:14px}
+.sidebar-compact .sidebar .brand{
+  min-height:113px;padding:14px 8px 42px;justify-content:center;align-items:flex-start;
+}
+.sidebar-compact .sidebar .sidebar-toggle{top:auto;bottom:7px;right:24px}
+@media(max-width:850px){
+  /* The compact desktop layout is disabled on touch-sized screens as before. */
+  .sidebar .brand,.sidebar-compact .sidebar .brand{
+    min-height:101px;padding:16px 18px;justify-content:flex-start;align-items:center;
+  }
+  .sidebar .brand-text,.sidebar-compact .sidebar .brand-text{padding-top:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .sidebar .brand-description.is-scrolling{overflow-x:auto;scrollbar-width:thin}
+  .sidebar .brand-description.is-scrolling .brand-description-text{animation:none!important;will-change:auto}
+}
+
+/* TOAN_HUNG_SIDEBAR_SCROLLBAR_HIDDEN_V1
+   Chỉ ẩn hình thanh cuộn của menu trái; vẫn cuộn được bằng chuột/trackpad,
+   bàn phím và cảm ứng. Không thay đổi overflow-y hoặc giao diện phần khác. */
+.sidebar nav {
+  scrollbar-width: none !important; /* Firefox, Safari mới */
+  -ms-overflow-style: none;       /* Edge cũ */
+}
+.sidebar nav::-webkit-scrollbar {
+  display: none !important;      /* Chrome, Safari */
+  width: 0 !important;
+  height: 0 !important;
+}

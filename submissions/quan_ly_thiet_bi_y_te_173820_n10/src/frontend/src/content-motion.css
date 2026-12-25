@@ -1,0 +1,108 @@
+/*
+ * Toàn Hùng | Chuyển động tinh tế CHỈ cho khu vực nội dung đã đăng nhập.
+ * Không thay đổi biến màu, vị trí, layout hoặc thành phần .login-page / .sidebar.
+ * Import SAU style.css trong frontend/src/main.jsx.
+ */
+
+/* Vào trang mới: mờ và dịch rất ngắn, không làm chậm tương tác. */
+.main-content .page {
+  animation: th-content-enter 190ms cubic-bezier(.2,.7,.3,1) both;
+}
+
+@keyframes th-content-enter {
+  from { opacity: .95; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Thẻ/bảng thống kê: chỉ thay đổi bóng nhẹ, không làm xô lệch layout. */
+.main-content :is(.panel, .stat) {
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+/* Nút và liên kết hành động trong nội dung, không can thiệp mắt mật khẩu. */
+.main-content :is(button:not(.password-toggle), .quick-links a) {
+  transition: transform 140ms ease-out, filter 140ms ease-out,
+              box-shadow 140ms ease-out, background-color 140ms ease-out;
+}
+
+.main-content :is(button:not(.password-toggle), .quick-links a):focus-visible {
+  outline: 2px solid #817bd4;
+  outline-offset: 2px;
+}
+
+/* Không làm rung hoặc dịch các nút bị vô hiệu hóa. */
+.main-content button:not(.password-toggle):not(:disabled):active,
+.main-content .quick-links a:active {
+  transform: scale(.985);
+}
+
+/* Ô nhập/ô chọn: focus nhẹ, vẫn giữ màu và kiểu gốc của ứng dụng. */
+.main-content :is(
+  .field input:not([type="checkbox"]):not([type="radio"]),
+  .field select, .field textarea,
+  .search-field, .filter-field,
+  .filters input, .filters select,
+  .audit-date-field input,
+  .assignment-filters select,
+  .inventory-date input,
+  .alloc-row input
+) {
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.main-content :is(
+  .field input:not([type="checkbox"]):not([type="radio"]),
+  .field select, .field textarea,
+  .search-field, .filter-field,
+  .filters input, .filters select,
+  .audit-date-field input,
+  .assignment-filters select,
+  .inventory-date input,
+  .alloc-row input
+):focus {
+  box-shadow: 0 0 0 3px rgb(129 123 212 / 11%);
+}
+
+/* Hàng bảng đổi nền êm; không thay cột, kích thước hay dữ liệu. */
+.main-content .table-wrap tbody tr {
+  transition: background-color 160ms ease-out;
+}
+
+/* Hover chỉ áp dụng cho thiết bị có con trỏ chính xác (không gây dính hover trên điện thoại). */
+@media (hover: hover) and (pointer: fine) {
+  .main-content :is(.panel, .stat):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 16px rgb(30 30 46 / 6%);
+  }
+
+  .main-content :is(button:not(.password-toggle), .quick-links a):not(:disabled):hover {
+    transform: translateY(-1px);
+    filter: brightness(1.015);
+  }
+
+  .main-content .table-wrap tbody tr:hover {
+    background-color: #f7f8fc;
+  }
+}
+
+/* Giảm chuyển động: không có dịch chuyển, không có hiệu ứng xuất hiện. */
+@media (prefers-reduced-motion: reduce) {
+  .main-content .page {
+    animation: none !important;
+  }
+
+  .main-content :is(.panel, .stat, .table-wrap tbody tr,
+    button:not(.password-toggle), .quick-links a,
+    .field input, .field select, .field textarea,
+    .search-field, .filter-field,
+    .filters input, .filters select,
+    .audit-date-field input, .assignment-filters select,
+    .inventory-date input, .alloc-row input) {
+    transition: none !important;
+  }
+
+  .main-content :is(.panel, .stat, button:not(.password-toggle), .quick-links a):hover,
+  .main-content :is(button:not(.password-toggle), .quick-links a):active {
+    transform: none !important;
+  }
+}
