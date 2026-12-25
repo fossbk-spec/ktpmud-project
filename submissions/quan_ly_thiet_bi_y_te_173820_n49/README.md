@@ -24,8 +24,8 @@
 
 | Trạng thái | Nội dung |
 |---|---|
-| ✅ Đã làm | • Phân tích bài toán, đặc tả SRS v1.0, thiết kế kiến trúc C4, mô hình CSDL 3NF chuẩn hóa 10 bảng ([`src/db/V1__init_schema.sql`](src/db/V1__init_schema.sql), [`src/db/seed_data.sql`](src/db/seed_data.sql)) + lược đồ thực thi 18 bảng ([`src/database.sql`](src/database.sql)).<br>• Mã nguồn ứng dụng web chạy thực tế trong `src/` (`server.js`, `routes_extended.js`, `public/index.html`, `public/extended.js`, `docker-compose.yml`, `.env.example`) kèm bộ kiểm thử tự động `npm test` (9/9 PASS tại [`src/tests/mems.test.js`](src/tests/mems.test.js)).<br>• Báo cáo kiểm thử & Ma trận RTM đồng nhất `FR-*`/`NFR-*` ([`report/TEST_REPORT.md`](report/TEST_REPORT.md)), báo cáo bảo mật & AI ([`report/SECURITY_AND_AI_EVALUATION.md`](report/SECURITY_AND_AI_EVALUATION.md)), khai báo [`AI_USAGE.md`](AI_USAGE.md) đủ 8 mục.<br>• Báo cáo `.docx` (4.76 MB) & slide `.pptx` (8.63 MB) đã ẩn danh và xử lý sạch các lỗi rà soát; gắn link Demo Web (Google Drive) & Hướng dẫn sử dụng Web (Google Docs); CI `validate_submission.py` đạt **`[PASSED]`**. |
-| 🚧 Đang làm | Thực hiện bài Review chéo nhóm ngay khi giảng viên xác nhận nhóm phân công cho N49. |
+| ✅ Đã làm | • Phân tích bài toán, đặc tả SRS v1.0, thiết kế kiến trúc C4, mô hình CSDL 3NF chuẩn hóa 10 bảng ([`src/db/V1__init_schema.sql`](src/db/V1__init_schema.sql), [`src/db/seed_data.sql`](src/db/seed_data.sql)) + lược đồ thực thi 18 bảng ([`src/database.sql`](src/database.sql)).<br>• Mã nguồn ứng dụng web chạy thực tế trong `src/` (`server.js`, `routes_extended.js`, `public/index.html`, `public/extended.js`, `docker-compose.yml`, `.env.example`) kèm bộ kiểm thử tự động `npm test` (9/9 PASS tại [`src/tests/mems.test.js`](src/tests/mems.test.js)).<br>• Báo cáo kiểm thử & Ma trận RTM đồng nhất `FR-*`/`NFR-*` ([`report/TEST_REPORT.md`](report/TEST_REPORT.md)), báo cáo bảo mật & AI ([`report/SECURITY_AND_AI_EVALUATION.md`](report/SECURITY_AND_AI_EVALUATION.md)), khai báo [`AI_USAGE.md`](AI_USAGE.md) đủ 8 mục, và báo cáo Review chéo Nhóm 37 ([`report/ReviewCheo_N37.md`](report/ReviewCheo_N37.md)).<br>• Báo cáo `.docx` (4.76 MB) & slide `.pptx` (8.63 MB) đã ẩn danh và xử lý sạch các lỗi rà soát; gắn link Demo Web (Google Drive) & Hướng dẫn sử dụng Web (Google Docs); CI `validate_submission.py` đạt **`[PASSED]`**. |
+| 🚧 Đang làm | Hoàn thiện cập nhật phản biện (`PHAN_BIEN.md`) và rà soát bảo vệ cuối kỳ. |
 | ⬜ Chưa làm | Đóng gói triển khai đầy đủ phiên bản Spring Boot + ReactJS + MinIO/S3 cho hệ thống sản xuất quy mô lớn và kiểm thử tải (load benchmark 50–200 người dùng đồng thời). |
 | 🚫 Ngoài phạm vi | Điều khiển phần cứng thiết bị y tế từ xa, quản lý hồ sơ bệnh án điện tử (EMR/HIS), lập hóa đơn kế toán nội bộ bệnh viện. |
 
@@ -108,7 +108,7 @@ python scripts/validate_submission.py submissions/quan_ly_thiet_bi_y_te_173820_n
 | 11 (từ 18/11) | Chốt thiết kế & cấu trúc nộp bài | Hoàn thiện SRS v1.0, ERD 3NF, chuẩn hóa thư mục nộp bài `quan_ly_thiet_bi_y_te_173820_n49` | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | `validate_submission.py` PASS | ✅ |
 | 12 | Kiểm thử & ma trận RTM | Hoàn thiện bộ kịch bản Unit Test (Mockito), E2E (Cypress), Ma trận RTM & `report/TEST_REPORT.md` | `173820_n49_tv2`, `173820_n49_tv3` | Độ phủ yêu cầu 100%, ghi nhận kết quả kiểm thử | ✅ |
 | 13 | Bảo mật, ẩn danh & đánh giá AI | Ẩn danh toàn bộ MSSV/họ tên/email/điểm trên repo, lập `SECURITY_AND_AI_EVALUATION.md` và `AI_USAGE.md` | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | Zero PII/PHI trên toàn bộ PR & tài liệu đính kèm | ✅ |
-| 14 | Review chéo & Video demo | Hoàn thiện `AI_USAGE.md` đủ 8 mục, gắn link Demo Web & Hướng dẫn sử dụng Web vào `README.md`/`DEMO_VIDEO.md`; nhận phân công nhóm review chéo từ giảng viên và hoàn thiện `report/ReviewCheo_N<xx>.md` | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | Link mở được ẩn danh, nộp đủ báo cáo review chéo | 🚧 |
+| 14 | Review chéo & Video demo | Hoàn thiện `AI_USAGE.md` đủ 8 mục, gắn link Demo Web & Hướng dẫn sử dụng Web vào `README.md`/`DEMO_VIDEO.md`; hoàn thiện báo cáo review chéo Nhóm 37 (`report/ReviewCheo_N37.md`) | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | Link mở được ẩn danh, nộp đủ báo cáo review chéo | ✅ |
 | 15 | Nghiệm thu & bảo vệ | Chốt PR bản cuối, nộp bản PDF kèm bảng đối chiếu mã thành viên riêng trên MS Teams Assignment | `173820_n49_tv1`, `173820_n49_tv2`, `173820_n49_tv3` | CI xanh, hoàn tất bảo vệ | ⬜ |
 
 ## 6. Nhóm & tuân thủ
@@ -134,7 +134,7 @@ python scripts/validate_submission.py submissions/quan_ly_thiet_bi_y_te_173820_n
 - `report/SRS_v1.0.md` — Tài liệu đặc tả yêu cầu phần mềm (SRS) dạng Markdown
 - `report/TEST_REPORT.md` — Kế hoạch, kết quả kiểm thử và Ma trận truy vết yêu cầu (RTM)
 - `report/SECURITY_AND_AI_EVALUATION.md` — Báo cáo bảo mật & đánh giá sử dụng AI
-- `report/review_cheo/ReviewCheo_Nxx.md` — Thư mục & mẫu báo cáo review chéo (cập nhật và đổi tên thành `report/ReviewCheo_N<nhóm>.md` khi có phân công)
+- `report/ReviewCheo_N37.md` — Báo cáo Review chéo Nhóm 37 (`CS-9: MedEquip`) đã ẩn danh Zero PII/PHI
 - `slides/Slide_QuanLyThietBiYTe_N49.pptx` — Slide thuyết trình bản cuối (đã ẩn danh và tối ưu < 10MB)
 - `src/` — Mã nguồn ứng dụng web MEMS Pro, Flyway SQL migration, Docker Compose & bộ kiểm thử tự động:
   - [`src/db/V1__init_schema.sql`](src/db/V1__init_schema.sql) & [`src/db/seed_data.sql`](src/db/seed_data.sql) — Flyway SQL migration chuẩn hóa 10 bảng (PostgreSQL) & dữ liệu mẫu synthetic (`department_id NULL` cho thiết bị lưu kho)
