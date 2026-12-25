@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Cơ sở lưu trú của tôi – StayEasy{% endblock %}
+
+{% block extra_head %}
+<style>
+.management-scene {
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100vh - 150px);
+    overflow: hidden;
+}
+
+/* Ảnh nền rõ nét */
+.management-scene:before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    background: url("{% static 'images/stayeasy-hotel-lobby.jpg' %}") center 42% / cover no-repeat;
+    filter: none;
+    opacity: 1;
+    transform: scale(1.025);
+}
+
+/* Giảm tối đa lớp phủ trắng */
+.management-scene:after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* Giữ thẻ nội dung rõ ràng */
+.management-scene .card {
+    background: rgba(255, 255, 255, 0.97) !important;
+    backdrop-filter: none;
+}
+
+/* Làm dòng xin chào đậm và dễ đọc */
+.management-scene .text-center > p {
+    color: #234968 !important;
+    opacity: 1;
+    font-weight: 500;
+}
+.dashboard-greeting {
+    color: #123b60 !important;
+    opacity: 1 !important;
+    font-weight: 500;
+}
+</style>
+{% endblock %}
+{% block content %}
+<section class="management-scene py-5">
+  <span class="management-orb orb-one"></span><span class="management-orb orb-two"></span>
+  <div class="container" style="max-width:1180px">
+    <div class="text-center mb-5">
+      <span class="badge rounded-pill px-3 py-2 mb-3" style="background:#e2f2ff;color:#0875c7">KHÔNG GIAN QUẢN LÝ</span>
+      <h1 class="fw-bold mb-2" style="color:#123b60">Cơ sở lưu trú của tôi</h1>
+      <p class="mb-0 dashboard-greeting"> Xin chào {{ request.user.username }} · Quản lý thông tin và hoạt động đặt phòng </p>
+      <div class="d-flex justify-content-center flex-wrap gap-3 mt-4">
+
+        {% if can_create_hotel %}
+          <a href="{% url 'hotel_create' %}"
+            class="btn btn-brand px-4 py-2">
+            ＋ Thêm cơ sở mới
+          </a>
+        {% endif %}
+
+        {% if request.user.is_superuser %}
+          <a href="{% url 'system_owner_list' %}"
+            class="btn btn-warning fw-bold px-4 py-3 shadow"
+            style="border: 2px solid #f0ad00; font-size: 1.05rem;">
+            <span class="me-2">✓</span>
+            Duyệt tài khoản chủ cơ sở
+            <span class="ms-2">→</span>
+          </a>
+      {% endif %}
+
+    </div>
+    </div>
+    <div class="row g-4 justify-content-center">
+      {% for hotel in hotels %}
+      <div class="col-md-6 col-lg-5">
+        <article class="card h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <div><span class="small fw-bold text-uppercase" style="letter-spacing:1px;color:#1682cf">CƠ SỞ LƯU TRÚ</span><h4 class="mt-2 mb-1 fw-bold">{{ hotel.name }}</h4></div>
+            </div>
+            <p class="text-secondary mb-3">⌖ {{ hotel.address }}</p>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              {% if hotel.is_active %}<span class="badge rounded-pill text-bg-success px-3 py-2">Đang hoạt động</span>{% else %}<span class="badge rounded-pill text-bg-secondary px-3 py-2">Đã ngừng hoạt động</span>{% endif %}
+              {% if hotel.is_booking_open %}<span class="badge rounded-pill text-bg-primary px-3 py-2">Đang nhận đặt phòng</span>{% else %}<span class="badge rounded-pill text-bg-warning px-3 py-2">Đang đóng đặt phòng</span>{% endif %}
+            </div>
+            <div class="d-flex flex-wrap gap-2 border-top pt-3">
+              <a href="{% url 'hotel_manage' hotel.id %}" class="btn btn-brand">Quản lý cơ sở</a>
+              <a href="{% url 'hotel_detail' hotel.slug %}" class="btn btn-outline-primary" target="_blank">Xem trang công khai ↗</a>
+            </div>
+            <div class="mt-4">
+              <label class="form-label small fw-semibold text-secondary">LINK ĐẶT PHÒNG</label>
+              <input class="form-control" readonly value="{{ request.scheme }}://{{ request.get_host }}{% url 'hotel_detail' hotel.slug %}" onclick="this.select()">
+            </div>
+          </div>
+        </article>
+      </div>
+      {% empty %}
+      <div class="col-lg-8"><div class="card text-center p-5"><div style="font-size:42px;color:#78bce9">⌂</div><h4 class="fw-bold mt-3">Chưa có cơ sở lưu trú</h4><p class="text-secondary">Bạn chưa có cơ sở nào được cấp quyền quản lý.</p>{% if can_create_hotel %}<div><a href="{% url 'hotel_create' %}" class="btn btn-brand">＋ Tạo cơ sở đầu tiên</a></div>{% endif %}</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

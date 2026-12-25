@@ -1,0 +1,153 @@
+{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}StayEasy – Đặt phòng trực tuyến{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="{% static 'css/custom.css' %}" rel="stylesheet">
+  <style>
+    :root{--se-blue:#0878d1;--se-deep:#073b70;--se-pale:#eaf5ff;--se-ink:#17324d}
+    *{font-family:"Inter","Segoe UI",Arial,sans-serif}
+    html{scroll-behavior:smooth;height:100%;min-height:100%}
+    body{min-height:100vh;min-height:100dvh;height:auto;display:flex;flex-direction:column;background:#f4f8fc;color:var(--se-ink);font-family:"Inter","Segoe UI",Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+    body>main{display:block;flex:1 0 auto;width:100%;min-height:0}
+    .site-footer{display:block;width:100%;flex:0 0 auto;margin-top:auto!important;position:relative;z-index:1}
+    button,input,select,textarea{font:inherit}
+    h1,h2,h3,h4,h5,h6,p,a,label,button,small,span{letter-spacing:normal}
+    h1,h2,h3,h4,h5,h6{line-height:1.25}
+    .site-navbar{height:76px;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);box-shadow:0 3px 18px rgba(17,61,100,.08);z-index:1040}
+    .site-navbar .container-fluid{height:100%;padding:0 28px}
+    .brand-mark{font-size:1.55rem;font-weight:850;letter-spacing:-.8px;color:#07569b!important;display:flex;align-items:center;gap:10px}
+    .brand-icon{width:38px;height:38px;border-radius:12px;background:#e7f3ff;color:#0878d1;display:grid;place-items:center;font-size:24px}
+    .menu-toggle{width:44px;height:44px;border:0;border-radius:13px;background:transparent;color:#173b5d;font-size:25px;display:grid;place-items:center;transition:.2s}
+    .menu-toggle:hover,.menu-toggle:focus{background:#e5f3ff;color:#0878d1;transform:translateY(-1px)}
+    .top-actions{display:flex;align-items:center;gap:10px}
+    .top-link{padding:10px 14px;border-radius:11px;color:#254764;text-decoration:none;font-weight:600;transition:.2s}
+    .top-link:hover{background:#eaf5ff;color:#0878d1}
+    .side-backdrop{position:fixed;inset:76px 0 0;background:rgba(8,30,52,.25);opacity:0;visibility:hidden;transition:.25s;z-index:1020}
+    .side-menu{position:fixed;z-index:1030;left:0;top:76px;bottom:0;width:278px;background:#fff;box-shadow:10px 0 35px rgba(12,47,78,.12);padding:22px 14px;transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto}
+    .side-menu.open{transform:translateX(0)}
+    .side-backdrop.open{opacity:1;visibility:visible}
+    .side-label{font-size:.72rem;letter-spacing:1.4px;font-weight:800;color:#91a7ba;padding:12px 14px 8px}
+    .side-item{display:flex;align-items:center;gap:14px;padding:12px 14px;margin:3px 0;border-radius:12px;color:#34536e;text-decoration:none;font-weight:600;transition:background .18s,color .18s,transform .18s}
+    .side-item .side-icon{width:24px;text-align:center;font-size:19px;color:#6c91ae}
+    .side-item:hover{background:#e8f4ff;color:#0878d1;transform:translateX(3px)}
+    .side-item:hover .side-icon{color:#0878d1}
+    .side-item.active{background:#dff0ff;color:#0669b6}
+    .side-divider{height:1px;background:#e8eef4;margin:16px 8px}
+    .site-footer{background:#103454;color:#eaf4ff;padding:24px 0;margin-top:auto}
+    .site-footer small{color:#b9d4ea}
+    .btn-brand{background:#087bd1;border-color:#087bd1;color:#fff;font-weight:700;border-radius:11px}
+    .btn-brand:hover{background:#0568b5;border-color:#0568b5;color:#fff;box-shadow:0 7px 18px rgba(8,123,209,.22);transform:translateY(-1px)}
+    .card,.stay-card,.search-panel,.description-panel{border:1px solid #e3edf6!important;border-radius:17px!important;box-shadow:0 8px 26px rgba(24,67,104,.06)!important}
+    .card{overflow:hidden}
+    .card .card-body{padding:24px}
+    .card h5{font-weight:750;color:#173b5d}
+    .form-control,.form-select{border-radius:11px;border-color:#d7e5f1;padding:11px 13px}
+    .form-control:focus,.form-select:focus{border-color:#69b9f2;box-shadow:0 0 0 .2rem rgba(8,123,209,.12)}
+    /* Giữ footer ở cuối trang kể cả khi nội dung ngắn */
+    @supports (min-height: 100dvh){body{min-height:100dvh}}
+    @media(min-width:992px){.side-menu:hover{transform:translateX(0)}}
+    @media(max-width:767px){.site-navbar{height:68px}.site-navbar .container-fluid{padding:0 14px}.side-menu{top:68px;width:min(86vw,300px)}.side-backdrop{top:68px}.brand-mark{font-size:1.3rem}.top-link{padding:8px}}
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<nav class="navbar site-navbar sticky-top">
+  <div class="container-fluid d-flex align-items-center">
+    <button class="menu-toggle me-3" id="sideMenuToggle" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+    <a class="navbar-brand brand-mark me-auto" href="{% url 'home' %}">
+      <span class="brand-icon">✦</span> StayEasy
+    </a>
+    <div class="top-actions">
+      <a class="top-link d-none d-sm-inline-block" href="{% url 'home' %}">Trang chủ</a>
+      <a class="top-link d-none d-sm-inline-block" href="{% url 'lookup' %}">Tra cứu đơn</a>
+      {% if user.is_authenticated %}
+          <span class="top-link">{{ user.username }}</span>
+      {% else %}
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<div class="side-backdrop" id="sideBackdrop"></div>
+<aside class="side-menu" id="sideMenu" aria-label="Điều hướng chính">
+  <div class="side-label">KHÁM PHÁ</div>
+  <a class="side-item" href="{% url 'home' %}"><span class="side-icon">⌂</span>Trang chủ</a>
+  <a class="side-item" href="{% url 'lookup' %}"><span class="side-icon">⌕</span>Tra cứu đơn</a>
+  {% if user.is_authenticated %}
+    <div class="side-divider"></div>
+    <div class="side-label">QUẢN LÝ TÀI KHOẢN</div>
+    <a class="side-item" href="{% url 'dashboard' %}">
+      <span class="side-icon">▦</span>Dashboard / Cơ sở
+    </a>
+
+      <a class="side-item" href="{% url 'manage_bookings' %}">
+        <span class="side-icon">▤</span>Quản lý đơn đặt phòng
+      </a>
+
+      <a class="side-item" href="{% url 'user_guide' %}">
+        <span class="side-icon">📖</span>Hướng dẫn sử dụng
+      </a>
+
+    {% if user.owner_account.status == "ACTIVE" %}
+      <a class="side-item" href="{% url 'owner_referral_list' %}"><span class="side-icon">♙</span>Duyệt nhân viên</a>
+    {% endif %}
+    <a class="side-item" href="{% url 'account_settings' %}"><span class="side-icon">⚙</span>Cài đặt tài khoản</a>
+    {% if user.is_superuser %}
+      <div class="side-divider"></div>
+      <div class="side-label">QUẢN TRỊ HỆ THỐNG</div>
+      <a class="side-item" href="/admin/"><span class="side-icon">⌘</span>Quản trị hệ thống</a>
+      <a class="side-item" href="{% url 'system_owner_list' %}"><span class="side-icon">✓</span>Duyệt chủ cơ sở</a>
+      <a class="side-item" href="{% url 'system_audit_list' %}"><span class="side-icon">◷</span>Nhật ký quản trị</a>
+    {% endif %}
+    <div class="side-divider"></div>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="side-item w-100 border-0 bg-transparent text-danger text-start"><span class="side-icon">⇥</span>Đăng xuất</button>
+    </form>
+  {% else %}
+    <div class="side-divider"></div>
+    <a class="side-item" href="{% url 'login' %}"><span class="side-icon">↪</span>Đăng nhập</a>
+    <a class="side-item" href="{% url 'owner_register' %}"><span class="side-icon">＋</span>Đăng ký</a>
+  {% endif %}
+</aside>
+
+{% if messages %}
+<div class="container message-area mt-3">
+  {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+<footer class="site-footer">
+  <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+    <span><strong>StayEasy</strong> · Tìm nơi nghỉ dưỡng phù hợp với bạn</span>
+    <small>Đặt phòng trực tuyến dễ dàng và thuận tiện</small>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(()=>{const menu=document.getElementById('sideMenu'),backdrop=document.getElementById('sideBackdrop'),toggle=document.getElementById('sideMenuToggle');
+if(!menu||!backdrop||!toggle)return;
+const open=()=>{menu.classList.add('open');backdrop.classList.add('open');toggle.setAttribute('aria-expanded','true')};
+const close=()=>{menu.classList.remove('open');backdrop.classList.remove('open');toggle.setAttribute('aria-expanded','false')};
+toggle.addEventListener('click',()=>menu.classList.contains('open')?close():open());
+backdrop.addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+if(window.matchMedia('(min-width: 992px)').matches){toggle.addEventListener('mouseenter',open);menu.addEventListener('mouseleave',close)}
+})();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

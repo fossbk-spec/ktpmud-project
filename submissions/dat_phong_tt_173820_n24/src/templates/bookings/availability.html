@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Phòng trống – {{ hotel.name }}{% endblock %}
+{% block content %}
+<section class="page-banner"><div class="container"><span class="eyebrow eyebrow-blue">KẾT QUẢ TÌM KIẾM</span><h1>{{ hotel.name }}</h1><p>Chọn loại phòng phù hợp với lịch trình của bạn.</p></div></section>
+<div class="container section-space">
+  <div class="search-panel mb-4">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-4"><label class="form-label">Ngày nhận / trả phòng</label>{{ form.check_in }}{{ form.check_out }}</div>
+      <div class="col-md-4"><label class="form-label">Số khách</label>{{ form.guests }}</div>
+      <div class="col-md-4"><button class="btn btn-brand w-100 btn-lg">Tìm lại phòng</button></div>
+    </form>
+    {% if form.errors %}<div class="alert alert-danger mt-3 mb-0">{{ form.non_field_errors }}{% for f in form %}{{ f.errors }}{% endfor %}</div>{% endif %}
+  </div>
+  {% if results %}
+  <div class="results-summary"><strong>{{ results|length }} lựa chọn phòng</strong><span>{{ check_in|date:"d/m/Y" }} → {{ check_out|date:"d/m/Y" }} · {{ nights }} đêm · {{ guests }} khách</span></div>
+  <div class="row g-4">
+    {% for r in results %}
+    <div class="col-lg-6">
+      <article class="result-card h-100">
+        <div class="result-room-icon">▤</div>
+        <div class="result-info">
+          <h3>{{ r.room_type.name }}</h3>
+          <p>♙ Tối đa {{ r.room_type.capacity }} khách · {{ r.room_type.base_price|floatformat:"0g" }} đ/đêm</p>
+          <strong class="room-price">Tổng {{ r.total|floatformat:"0g" }} đ</strong>
+          <div class="mt-2">
+            {% if r.free > 0 %}<span class="availability-pill available">Còn {{ r.free }} phòng</span>
+            {% elif r.held > 0 %}<span class="availability-pill pending">Đang có khách giữ chỗ</span>
+            {% else %}<span class="availability-pill unavailable">Hết phòng</span>{% endif %}
+          </div>
+        </div>
+        {% if r.free > 0 %}
+        <a class="btn btn-brand result-action" href="{% url 'book' hotel.slug %}?room_type={{ r.room_type.id }}&check_in={{ check_in|date:'Y-m-d' }}&check_out={{ check_out|date:'Y-m-d' }}&guests={{ guests }}">Đặt phòng</a>
+        {% endif %}
+      </article>
+    </div>
+    {% endfor %}
+  </div>
+  {% elif not form.errors %}<div class="empty-state"><h3>Chưa tìm thấy loại phòng phù hợp</h3><p>Hãy thử thay đổi số lượng khách hoặc ngày lưu trú.</p></div>{% endif %}
+</div>
+{% endblock %}
