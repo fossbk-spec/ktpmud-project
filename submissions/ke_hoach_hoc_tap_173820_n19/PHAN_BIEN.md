@@ -57,7 +57,7 @@ Người trả lời: `173820_n19_tv2`
 - Giao diện Kanban, báo cáo tuần, bảng điểm, sản phẩm demo: [`kanban.html`](src/kanban.html), [`reports.html`](src/reports.html), [`gradebook.html`](src/gradebook.html), [`demo.html`](src/demo.html).
 - Khảo sát người dùng: [SURVEY_REPORT.md](report/SURVEY_REPORT.md), [survey_responses_anonymized.csv](report/survey_responses_anonymized.csv).
 - Báo cáo bảo mật và đánh giá AI tuần 13: [SECURITY_AND_AI_REPORT.md](report/SECURITY_AND_AI_REPORT.md).
-- Báo cáo và slide cuối kỳ làm chung với nhóm trưởng: [BaoCao_CuoiKy.docx](report/BaoCao_CuoiKy.docx), [Slide_CuoiKy.pptx](slides/Slide_CuoiKy.pptx).
+- Báo cáo và slide cuối kỳ làm chung với nhóm trưởng: [173820_N19_report.docx](report/173820_N19_report.docx), [173820_N19_slide.pptx](slides/173820_N19_slide.pptx).
 
 ## Câu 3. Bảo vệ một quyết định kỹ thuật
 

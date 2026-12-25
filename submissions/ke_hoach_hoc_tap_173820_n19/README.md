@@ -20,7 +20,7 @@
   4. **Báo cáo tuần & xem trực tiếp trên web:** Nộp tệp đính kèm và xem trực tiếp `.docx`, `.pdf`, `.xlsx` ngay trong trình duyệt (kèm nút tải về).
   5. **Sản phẩm Demo hai chiều & Bảng điểm Excel:** Gắn link chạy thử để giảng viên nhận xét, yêu cầu sửa và nhóm báo lại; tổng hợp điểm ĐQT/ĐGK/ĐCK và xuất `.xlsx`.
 - **Demo:** [Video demo 3–5 phút (Google Drive)](https://drive.google.com/file/d/1e4f5OGMK6ATfbCgoizt3PB6G9whvVWe2/view?usp=sharing) · **Sơ đồ kiến trúc & CSDL:** `report/erd_11_bang.png`, `report/seq_import_google.png`, `report/seq_demo_feedback.png`.
-- **Báo cáo & Slide cuối kỳ:** `report/BaoCao_CuoiKy.docx`, `slides/Slide_CuoiKy.pptx`.
+- **Báo cáo & Slide cuối kỳ:** `report/173820_N19_report.docx`, `slides/173820_N19_slide.pptx`.
 
 ---
 
@@ -35,7 +35,7 @@
 | ✅ Đã làm | Mục Sản phẩm Demo với luồng trao đổi sửa lỗi hai chiều giữa Giảng viên và Nhóm trưởng |
 | ✅ Đã làm | Chấm điểm thành phần (ĐQT 30%, ĐGK 20%, ĐCK 50%) & xuất bảng điểm Excel (`.xlsx`) |
 | ✅ Đã làm | Bộ kiểm thử tự động `src/tests/run_tests.js` (28/28 PASS, gồm test HTTP API & coverage) |
-| ✅ Đã làm | Hoàn thiện hồ sơ (`DATABASE_DESIGN.md`, `OPENAPI_SPEC.yaml`, `SRS_RTM_ADR.md`, `SURVEY_REPORT.md`, `SECURITY_AND_AI_REPORT.md`, `ReviewCheo_N57.md`, `PEER_REVIEW.md`, `AI_USAGE.md`, `report/BaoCao_CuoiKy.docx`), slide bảo vệ (`slides/Slide_CuoiKy.pptx`) và video demo 3–5 phút |
+| ✅ Đã làm | Hoàn thiện hồ sơ (`DATABASE_DESIGN.md`, `OPENAPI_SPEC.yaml`, `SRS_RTM_ADR.md`, `SURVEY_REPORT.md`, `SECURITY_AND_AI_REPORT.md`, `ReviewCheo_N57.md`, `PEER_REVIEW.md`, `AI_USAGE.md`, `report/173820_N19_report.docx`), slide bảo vệ (`slides/173820_N19_slide.pptx`) và video demo 3–5 phút |
 | ✅ Đã làm | Gắn tag `v1.0` cho bản nộp cuối |
 | ⬜ Chưa làm | Tích hợp xác thực Single Sign-On (SSO) trực tiếp qua cổng thông tin trường |
 | 🚫 Ngoài phạm vi | Hệ thống gọi video hoặc chat thời gian thực dạng WebSocket |
