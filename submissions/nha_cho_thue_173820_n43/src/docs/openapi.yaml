@@ -1,0 +1,378 @@
+openapi: 3.0.3
+info:
+  title: API Quản lý Nhà cho thuê — Nhà 57 Giảng Võ
+  version: 1.0.0
+  description: >
+    Đặc tả REST API cho hệ thống quản lý nhà cho thuê (Nhà 57 Giảng Võ).
+    Hỗ trợ hai vai trò: Chủ nhà/Quản lý (admin) và Người thuê (tenant) qua JWT Bearer Authentication.
+servers:
+  - url: http://localhost:5000/api
+    description: Local Development Server
+
+tags:
+  - name: Auth
+    description: Xác thực, đổi mật khẩu, quản lý phiên đăng nhập
+  - name: Contracts
+    description: Quản lý hợp đồng thuê phòng
+  - name: Invoices
+    description: Xuất hóa đơn hàng kỳ, tra cứu công nợ và xác nhận thanh toán
+  - name: Rooms
+    description: Quản lý phòng thuê
+  - name: Stats
+    description: Thống kê doanh thu, công nợ, trạng thái phòng
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          example: Bạn không có quyền thực hiện chức năng này
+
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          example: admin
+        password:
+          type: string
+          format: password
+          example: admin123
+
+    ContractCreateRequest:
+      type: object
+      required: [room_id, tenant_id, start_date, end_date]
+      properties:
+        room_id:
+          type: integer
+          example: 4
+        tenant_id:
+          type: integer
+          example: 11
+        start_date:
+          type: string
+          format: date
+          example: "2026-12-01"
+        end_date:
+          type: string
+          format: date
+          example: "2027-12-01"
+        monthly_rent:
+          type: integer
+          minimum: 0
+          example: 3800000
+        deposit:
+          type: integer
+          minimum: 0
+          example: 3800000
+        payment_day:
+          type: integer
+          minimum: 1
+          maximum: 28
+          default: 5
+          example: 5
+        occupants:
+          type: integer
+          minimum: 1
+          default: 1
+          example: 2
+        terms:
+          type: string
+          example: Thanh toán trước ngày 5 hằng tháng. Báo trước 30 ngày khi trả phòng.
+
+    ContractResponse:
+      type: object
+      properties:
+        id: { type: integer, example: 12 }
+        code: { type: string, example: HD2026-0012 }
+        room_id: { type: integer, example: 4 }
+        room_code: { type: string, example: P104 }
+        room_floor: { type: integer, example: 1 }
+        room_area: { type: number, example: 25 }
+        tenant_id: { type: integer, example: 11 }
+        tenant_name: { type: string, example: Phan Văn Quân }
+        tenant_phone: { type: string, example: "0912345681" }
+        start_date: { type: string, format: date, example: "2026-12-01" }
+        end_date: { type: string, format: date, example: "2027-12-01" }
+        monthly_rent: { type: integer, example: 3800000 }
+        deposit: { type: integer, example: 3800000 }
+        payment_day: { type: integer, example: 5 }
+        occupants: { type: integer, example: 2 }
+        status: { type: string, enum: [active, ended], example: active }
+        days_left: { type: integer, example: 365 }
+
+    InvoiceGenerateRequest:
+      type: object
+      required: [period]
+      properties:
+        period:
+          type: string
+          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+          example: "2026-11"
+        due_date:
+          type: string
+          format: date
+          nullable: true
+          example: "2026-12-05"
+        contract_ids:
+          type: array
+          items: { type: integer }
+          nullable: true
+
+    InvoiceGenerateResponse:
+      type: object
+      properties:
+        created:
+          type: array
+          items: { $ref: '#/components/schemas/InvoiceSummary' }
+        missingReadings:
+          type: array
+          items: { type: string }
+          example: ["P104"]
+        existing:
+          type: integer
+          example: 9
+        message:
+          type: string
+          example: "Đã tạo 1 hóa đơn kỳ 11/2026; 9 phòng đã có hóa đơn; chưa có chỉ số điện nước: P104"
+
+    InvoiceSummary:
+      type: object
+      properties:
+        id: { type: integer, example: 25 }
+        code: { type: string, example: INV-202611-P101 }
+        contract_id: { type: integer, example: 1 }
+        room_code: { type: string, example: P101 }
+        tenant_name: { type: string, example: Nguyễn Văn An }
+        period: { type: string, example: "2026-11" }
+        due_date: { type: string, format: date, example: "2026-12-05" }
+        total: { type: integer, example: 4120000 }
+        paid_amount: { type: integer, example: 2000000 }
+        remaining: { type: integer, example: 2120000 }
+        overdue: { type: boolean, example: false }
+        status: { type: string, enum: [unpaid, partial, paid], example: partial }
+
+    PaymentCreateRequest:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: integer
+          minimum: 1
+          example: 2120000
+        method:
+          type: string
+          enum: [cash, transfer, other]
+          default: cash
+          example: transfer
+        paid_at:
+          type: string
+          format: date-time
+          nullable: true
+        note:
+          type: string
+          example: Chuyển khoản Vietcombank đợt 2
+
+    InvoiceDetailResponse:
+      allOf:
+        - $ref: '#/components/schemas/InvoiceSummary'
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  item_type: { type: string, enum: [rent, electricity, water, service, other] }
+                  description: { type: string }
+                  quantity: { type: number }
+                  unit_price: { type: integer }
+                  amount: { type: integer }
+            payments:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  amount: { type: integer }
+                  method: { type: string, enum: [cash, transfer, other] }
+                  paid_at: { type: string, format: date-time }
+                  confirmed_by_name: { type: string }
+                  note: { type: string, nullable: true }
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Đăng nhập hệ thống (FR01)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        "200":
+          description: Đăng nhập thành công, trả về JWT token và thông tin người dùng
+        "400":
+          description: Thiếu tài khoản hoặc mật khẩu
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+        "401":
+          description: Sai thông tin đăng nhập
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+        "403":
+          description: Tài khoản đã bị khóa
+
+  /contracts:
+    get:
+      tags: [Contracts]
+      summary: Tra cứu danh sách hợp đồng (FR16, FR25)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, ended] }
+        - name: expiring
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Danh sách hợp đồng (tenant chỉ thấy hợp đồng của mình)
+        "401":
+          description: Chưa đăng nhập hoặc token hết hạn
+
+    post:
+      tags: [Contracts]
+      summary: Lập hợp đồng thuê phòng mới (FR13, FR07)
+      description: >
+        Chỉ Chủ nhà (admin) được gọi. Khóa bản ghi phòng bằng `SELECT ... FOR UPDATE` trong transaction,
+        tạo hợp đồng, tự động chuyển phòng sang `occupied`, cập nhật người thuê `active` và gửi thông báo.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContractCreateRequest' }
+      responses:
+        "201":
+          description: Lập hợp đồng thành công
+          content: { application/json: { schema: { $ref: '#/components/schemas/ContractResponse' } } }
+        "400":
+          description: Dữ liệu không hợp lệ (ngày kết thúc <= ngày bắt đầu, vượt số người tối đa...)
+          content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } }
+        "401":
+          description: Chưa xác thực
+        "403":
+          description: Không đủ quyền (vai trò tenant)
+        "404":
+          description: Không tìm thấy phòng hoặc người thuê
+        "409":
+          description: Phòng không ở trạng thái trống hoặc đã có hợp đồng hiệu lực
+
+  /invoices:
+    get:
+      tags: [Invoices]
+      summary: Danh sách, lọc hóa đơn và tổng hợp công nợ (FR22, FR24, FR25, FR26)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: period
+          in: query
+          schema: { type: string, example: "2026-11" }
+        - name: status
+          in: query
+          schema: { type: string, enum: [unpaid, partial, paid, debt] }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: overdue
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Danh sách hóa đơn kèm tổng tiền/đã thu/còn nợ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/InvoiceSummary' }
+                  summary:
+                    type: object
+                    properties:
+                      total: { type: integer }
+                      paid: { type: integer }
+                      remaining: { type: integer }
+        "401":
+          description: Chưa xác thực
+
+  /invoices/generate:
+    post:
+      tags: [Invoices]
+      summary: Tổng hợp và xuất hóa đơn hàng kỳ (FR19, FR21)
+      description: >
+        Chỉ Chủ nhà (admin) được gọi. Có tính idempotent theo cặp `(contract_id, period)`:
+        phòng đã có hóa đơn kỳ đó sẽ được bỏ qua (`existing`), phòng chưa ghi chỉ số được liệt kê vào `missingReadings`.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InvoiceGenerateRequest' }
+      responses:
+        "201":
+          description: Kết quả tạo hóa đơn hàng loạt
+          content: { application/json: { schema: { $ref: '#/components/schemas/InvoiceGenerateResponse' } } }
+        "400":
+          description: Kỳ hoặc hạn thanh toán sai định dạng
+        "401":
+          description: Chưa xác thực
+        "403":
+          description: Không đủ quyền (vai trò tenant)
+
+  /invoices/{id}/payments:
+    post:
+      tags: [Invoices]
+      summary: Xác nhận thanh toán hóa đơn (FR23, FR24)
+      description: >
+        Chỉ Chủ nhà (admin) được gọi. Dùng `SELECT ... FOR UPDATE OF i` trong transaction để chống race condition
+        khi xác nhận đồng thời, hỗ trợ trả từng đợt (`partial`) hoặc tất toán (`paid`), ghi lịch sử và gửi thông báo.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentCreateRequest' }
+      responses:
+        "201":
+          description: Ghi nhận thanh toán thành công, trả về hóa đơn đã cập nhật
+          content: { application/json: { schema: { $ref: '#/components/schemas/InvoiceDetailResponse' } } }
+        "400":
+          description: Số tiền <= 0 hoặc vượt quá số tiền còn nợ
+        "401":
+          description: Chưa xác thực
+        "403":
+          description: Không đủ quyền (vai trò tenant)
+        "404":
+          description: Không tìm thấy hóa đơn
+        "409":
+          description: Hóa đơn đã thanh toán đủ trước đó

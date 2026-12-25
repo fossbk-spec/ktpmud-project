@@ -1,0 +1,25 @@
+# API & Data Integrity Test Log
+# Command: npm --prefix backend test (node --test tests/integrity_and_api.test.mjs)
+# Date: 2026-12-18 02:13:53 +07:00
+
+▶ Câu 8: Toàn vẹn dữ liệu, Đồng thời & Phân quyền (NFR09, NFR10)
+  ✔ Chặn truy cập không có token (401) và chặn tenant gọi API của admin (403) (17.5662ms)
+  ✔ Tenant chỉ xem được hóa đơn của chính mình; xem hóa đơn phòng khác trả 403 (21.3309ms)
+  ✔ Ràng buộc toàn vẹn: không cho xóa phòng đang cho thuê hoặc đã có lịch sử hợp đồng (409) (9.7392ms)
+  ✔ Chống race condition khi lập 2 hợp đồng đồng thời cho cùng 1 phòng trống (24.4443ms)
+  ✔ Chống race condition & trả vượt công nợ khi xác nhận thanh toán đồng thời (29.7349ms)
+✔ Câu 8: Toàn vẹn dữ liệu, Đồng thời & Phân quyền (NFR09, NFR10) (9821.9734ms)
+▶ Câu 9: Kiểm thử hợp đồng API (Validation, Idempotency, Status Codes)
+  ✔ POST /api/contracts — từ chối dữ liệu sai (end_date <= start_date -> 400) (5.2384ms)
+  ✔ POST /api/invoices/generate — idempotent khi gọi lặp lại cùng một kỳ (19.9519ms)
+  ✔ POST /api/invoices/:id/payments — trả từng đợt (partial) và chặn số tiền vượt nợ (400) (24.6599ms)
+  ✔ POST /api/auth/logout — hủy phiên đăng nhập (tăng token_version -> token cũ trả 401) (99.8717ms)
+✔ Câu 9: Kiểm thử hợp đồng API (Validation, Idempotency, Status Codes) (150.2798ms)
+ℹ tests 9
+ℹ suites 2
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10797.2649
