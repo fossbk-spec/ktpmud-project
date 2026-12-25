@@ -129,6 +129,7 @@ python scripts/validate_submission.py submissions/quan_ly_thiet_bi_y_te_173820_n
 - `README.md` — Tài liệu tổng quan (đủ 6 mục chuẩn CI) & vị trí gắn link video demo 3–5 phút
 - `DEMO_VIDEO.md` — Đường dẫn Demo Web / Video Demo (Google Drive), Hướng dẫn sử dụng Web (Google Docs) và checklist kiểm tra quyền truy cập
 - `AI_USAGE.md` — Báo cáo minh bạch việc sử dụng công cụ AI
+- `PHAN_BIEN.md` — Trả lời câu hỏi phản biện cuối kỳ (Câu 1–3, phân công `173820_n49_tv1..3`)
 - `report/BaoCao_QuanLyThietBiYTe_N49.docx` — Báo cáo đầy đủ của nhóm (đã ẩn danh MSSV/họ tên/điểm)
 - `report/BaoCao_DanhGiaCuoiKy_CS9_N49.docx` — Báo cáo Đánh giá Cuối kỳ Câu 1–10 (bản đã ẩn danh 100% họ tên & MSSV theo quy định repo công khai)
 - `report/SRS_v1.0.md` — Tài liệu đặc tả yêu cầu phần mềm (SRS) dạng Markdown
